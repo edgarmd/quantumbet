@@ -34,7 +34,6 @@ class TelegramMonitor:
         self._pending_groups: MediaGroupBuffer = {}
         self._lock = asyncio.Lock()
         self._handlers_registered = False
-        self._channel_id: Optional[str] = None
 
     def register_handlers(self) -> None:
         """Registra el handler UNA sola vez (usa filtro por username/id, no requiere estar
@@ -43,19 +42,25 @@ class TelegramMonitor:
             return
         self._handlers_registered = True
 
-        @self.client.on(events.NewMessage(chats=settings.tg_channel))
+        @self.client.on(events.NewMessage(chats=settings.tg_channel_list))
         async def _handler(event):
-            channel_id = self._channel_id or str(event.chat_id)
-            await self._handle_message(event, channel_id)
+            await self._handle_message(event, str(event.chat_id))
 
     async def start(self) -> None:
         await self.client.start(phone=lambda: settings.tg_phone)
         me = await self.client.get_me()
         log.info(f"[telegram] conectado como {me.username or me.id}")
 
-        entity = await self.client.get_entity(settings.tg_channel)
-        self._channel_id = str(entity.id)
-        log.info(f"[telegram] monitoreando canal '{settings.tg_channel}' (id={self._channel_id}) 24/7")
+        for channel in settings.tg_channel_list:
+            try:
+                entity = await self.client.get_entity(channel)
+                log.info(f"[telegram] monitoreando canal '{channel}' (id={entity.id}) 24/7")
+            except Exception as e:
+                log.error(
+                    f"[telegram] no se pudo resolver el canal '{channel}': {e}. "
+                    "Si es un link de invitacion privado, unete manualmente desde tu app de "
+                    "Telegram (con esta misma cuenta) antes de correr el bot."
+                )
 
         await self._notify_admin_startup()
 

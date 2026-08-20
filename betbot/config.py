@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     tg_api_hash: str
     tg_phone: str
     tg_session_name: str = "betbot_session"
-    tg_channel: str
+    tg_channels: str
     tg_admin_chat: str = "me"
 
     # Interpretation
@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     log_dir: str = "logs"
     screenshot_dir: str = "logs/screenshots"
     images_dir: str = "data/images"
+
+    @property
+    def tg_channel_list(self) -> list[str]:
+        return [c.strip() for c in self.tg_channels.split(",") if c.strip()]
 
     def ensure_dirs(self) -> None:
         for p in (self.log_dir, self.screenshot_dir, self.images_dir, Path(self.db_path).parent):

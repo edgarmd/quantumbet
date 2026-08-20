@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("TG_API_ID", "1")
 os.environ.setdefault("TG_API_HASH", "x")
 os.environ.setdefault("TG_PHONE", "+10000000000")
-os.environ.setdefault("TG_CHANNEL", "@x")
+os.environ.setdefault("TG_CHANNELS", "@x")
 os.environ.setdefault("ANTHROPIC_API_KEY", "sk-x")
 
 import pytest

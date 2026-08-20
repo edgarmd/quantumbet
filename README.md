@@ -52,7 +52,9 @@ Edita `.env` y completa:
 
 - **`TG_API_ID` / `TG_API_HASH`**: crea una app en https://my.telegram.org → API development tools.
 - **`TG_PHONE`**: tu número con lada (ej `+52...`).
-- **`TG_CHANNEL`**: username del canal a monitorear (ej `@nombre_del_canal`) o su ID numérico.
+- **`TG_CHANNELS`**: canales a monitorear, separados por coma (username, ID numérico, o link de
+  invitación `t.me/+hash`). Si son links privados, la cuenta de Telegram debe unirse manualmente a
+  cada uno (desde la app) antes de correr el bot.
 - **`TG_ADMIN_CHAT`**: déjalo en `me` para recibir confirmaciones/alertas en tus Mensajes Guardados.
 - **`ANTHROPIC_API_KEY`**: tu API key de Anthropic.
 - Revisa los valores de banca/riesgo (`STAKE_PCT_PER_BET`, `DAILY_STOP_LOSS_PCT`,
