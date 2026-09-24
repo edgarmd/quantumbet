@@ -1,0 +1,10812 @@
+{
+ "sports": [
+  {
+   "catIds": [
+    1325,
+    903,
+    2145
+   ],
+   "count": 14,
+   "typeId": 90,
+   "iconName": "specials",
+   "hasLiveEvents": false,
+   "id": 90,
+   "name": "Especiales"
+  },
+  {
+   "catIds": [
+    1134,
+    560,
+    1133,
+    501,
+    497,
+    502,
+    503,
+    506,
+    1178,
+    1131,
+    574,
+    593,
+    1132,
+    550,
+    499,
+    585,
+    513,
+    518,
+    605,
+    916,
+    595,
+    1155,
+    797,
+    727,
+    565,
+    554,
+    590,
+    544,
+    852,
+    517,
+    796,
+    882,
+    810,
+    820,
+    693,
+    557,
+    795,
+    759,
+    566,
+    707,
+    567,
+    902,
+    703,
+    516,
+    767,
+    845,
+    876,
+    908,
+    890,
+    548,
+    569,
+    888,
+    511,
+    716,
+    576,
+    760,
+    729,
+    814,
+    561,
+    582,
+    1149,
+    601,
+    854,
+    606,
+    495,
+    496,
+    512,
+    604,
+    591,
+    603,
+    515,
+    602,
+    563,
+    507,
+    816,
+    588,
+    826,
+    847,
+    811,
+    575
+   ],
+   "count": 2807,
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": true,
+   "id": 66,
+   "name": "Fútbol"
+  },
+  {
+   "catIds": [
+    666,
+    823
+   ],
+   "count": 307,
+   "typeId": 20,
+   "iconName": "american-football",
+   "hasLiveEvents": false,
+   "id": 75,
+   "name": "Fútbol americano"
+  },
+  {
+   "catIds": [
+    668,
+    875,
+    963,
+    1254,
+    972
+   ],
+   "count": 46,
+   "typeId": 13,
+   "iconName": "baseball",
+   "hasLiveEvents": false,
+   "id": 76,
+   "name": "Béisbol"
+  },
+  {
+   "catIds": [
+    2281,
+    2280,
+    2279,
+    2278,
+    542,
+    553,
+    839,
+    742,
+    547,
+    592,
+    607,
+    1852,
+    1882,
+    1883
+   ],
+   "count": 250,
+   "typeId": 4,
+   "iconName": "tennis",
+   "hasLiveEvents": true,
+   "id": 68,
+   "name": "Tenis"
+  },
+  {
+   "catIds": [
+    522,
+    1062,
+    1061,
+    1063,
+    686,
+    556,
+    535,
+    537,
+    541,
+    531,
+    572,
+    558,
+    546,
+    983,
+    732,
+    734,
+    571,
+    545,
+    921,
+    539,
+    751,
+    536,
+    533,
+    523,
+    540,
+    724,
+    527,
+    530,
+    528,
+    988,
+    521,
+    552,
+    1114,
+    1119,
+    730,
+    526,
+    524,
+    915,
+    700,
+    519,
+    708,
+    538,
+    587,
+    711,
+    543,
+    685,
+    2374
+   ],
+   "count": 1084,
+   "typeId": 12,
+   "iconName": "basketball",
+   "hasLiveEvents": true,
+   "id": 67,
+   "name": "Baloncesto"
+  },
+  {
+   "catIds": [
+    650
+   ],
+   "count": 52,
+   "typeId": 11,
+   "iconName": "boxing",
+   "hasLiveEvents": false,
+   "id": 71,
+   "name": "Boxeo"
+  },
+  {
+   "catIds": [
+    674,
+    1363,
+    1376,
+    2061,
+    2417
+   ],
+   "count": 54,
+   "typeId": 40,
+   "iconName": "mma",
+   "hasLiveEvents": false,
+   "id": 84,
+   "name": "MMA"
+  },
+  {
+   "catIds": [
+    638,
+    1060,
+    1066,
+    1068,
+    642,
+    648,
+    647,
+    634,
+    645,
+    640,
+    632,
+    719,
+    649,
+    639,
+    695,
+    635,
+    643,
+    636,
+    646
+   ],
+   "count": 353,
+   "typeId": 16,
+   "iconName": "ice-hockey",
+   "hasLiveEvents": true,
+   "id": 70,
+   "name": "Hockey"
+  },
+  {
+   "catIds": [
+    1992,
+    1909,
+    1910,
+    1911,
+    1980,
+    1982,
+    1988,
+    1989,
+    1990,
+    1991,
+    1995,
+    2024,
+    2103
+   ],
+   "count": 319,
+   "typeId": 2,
+   "iconName": "horse-racing",
+   "hasLiveEvents": false,
+   "id": 165,
+   "name": "Carreras de Caballos"
+  },
+  {
+   "catIds": [
+    1983,
+    1986,
+    2112
+   ],
+   "count": 261,
+   "typeId": 3,
+   "iconName": "greyhounds",
+   "hasLiveEvents": false,
+   "id": 100,
+   "name": "Carreras de Galgos"
+  },
+  {
+   "catIds": [
+    1534,
+    1533,
+    1531,
+    1539,
+    1532,
+    1725,
+    1746,
+    2138,
+    2148,
+    2155,
+    2184
+   ],
+   "count": 137,
+   "typeId": 317,
+   "iconName": "e-sports-+",
+   "hasLiveEvents": true,
+   "id": 145,
+   "name": "E-sports +"
+  },
+  {
+   "catIds": [
+    1248,
+    1446,
+    1449,
+    1247,
+    1476
+   ],
+   "count": 78,
+   "typeId": 7,
+   "iconName": "motorsport",
+   "hasLiveEvents": false,
+   "id": 103,
+   "name": "Carreras de Autos"
+  },
+  {
+   "catIds": [
+    675,
+    676
+   ],
+   "count": 44,
+   "typeId": 15,
+   "iconName": "golf",
+   "hasLiveEvents": true,
+   "id": 85,
+   "name": "Golf"
+  },
+  {
+   "catIds": [
+    1054,
+    962,
+    1730,
+    1731
+   ],
+   "count": 405,
+   "typeId": 34,
+   "iconName": "table-tennis",
+   "hasLiveEvents": true,
+   "id": 77,
+   "name": "Tenis de mesa"
+  },
+  {
+   "catIds": [
+    1015,
+    1020,
+    1016,
+    1013,
+    715,
+    617,
+    682,
+    619,
+    1046,
+    608,
+    689,
+    630,
+    610,
+    714,
+    699
+   ],
+   "count": 89,
+   "typeId": 19,
+   "iconName": "volleyball",
+   "hasLiveEvents": true,
+   "id": 69,
+   "name": "Voleibol"
+  },
+  {
+   "catIds": [
+    1086,
+    1087,
+    1098,
+    1084,
+    912,
+    661,
+    804,
+    861,
+    652,
+    658,
+    662,
+    651,
+    657,
+    750,
+    746,
+    654
+   ],
+   "count": 96,
+   "typeId": 17,
+   "iconName": "handball",
+   "hasLiveEvents": true,
+   "id": 73,
+   "name": "Balonmano"
+  },
+  {
+   "catIds": [
+    755
+   ],
+   "count": 7,
+   "typeId": 35,
+   "iconName": "badminton",
+   "hasLiveEvents": false,
+   "id": 72,
+   "name": "Bádminton"
+  },
+  {
+   "catIds": [
+    1003,
+    1002,
+    999,
+    860,
+    2182
+   ],
+   "count": 6,
+   "typeId": 27,
+   "iconName": "waterpolo",
+   "hasLiveEvents": false,
+   "id": 83,
+   "name": "Polo acuático"
+  },
+  {
+   "catIds": [
+    2478
+   ],
+   "count": 2,
+   "typeId": 328,
+   "iconName": "e-american-football",
+   "hasLiveEvents": true,
+   "id": 183,
+   "name": "e-Fútbol americano"
+  },
+  {
+   "catIds": [
+    2085,
+    1728,
+    1571,
+    1594,
+    1595
+   ],
+   "count": 109,
+   "typeId": 318,
+   "iconName": "e-football",
+   "hasLiveEvents": true,
+   "id": 146,
+   "name": "e-Fútbol"
+  },
+  {
+   "catIds": [
+    1729,
+    2086,
+    2091,
+    2130
+   ],
+   "count": 23,
+   "typeId": 320,
+   "iconName": "e-basketball",
+   "hasLiveEvents": true,
+   "id": 147,
+   "name": "e-Baloncesto "
+  },
+  {
+   "catIds": [
+    1545
+   ],
+   "count": 10,
+   "typeId": 319,
+   "iconName": "e-ice-hockey",
+   "hasLiveEvents": true,
+   "id": 148,
+   "name": "e-Hockey"
+  },
+  {
+   "catIds": [
+    931,
+    1111,
+    740,
+    679,
+    1413
+   ],
+   "count": 13,
+   "typeId": 23,
+   "iconName": "futsal",
+   "hasLiveEvents": false,
+   "id": 88,
+   "name": "Fútbol sala"
+  },
+  {
+   "catIds": [
+    1128,
+    901,
+    665,
+    843,
+    1121,
+    1341,
+    1737,
+    1893,
+    2136
+   ],
+   "count": 38,
+   "typeId": 31,
+   "iconName": "cricket",
+   "hasLiveEvents": true,
+   "id": 74,
+   "name": "Críquet"
+  },
+  {
+   "catIds": [
+    1245
+   ],
+   "count": 13,
+   "typeId": 82,
+   "iconName": "rugby-league",
+   "hasLiveEvents": false,
+   "id": 101,
+   "name": "Rugby League"
+  },
+  {
+   "catIds": [
+    1244
+   ],
+   "count": 57,
+   "typeId": 5,
+   "iconName": "rugby",
+   "hasLiveEvents": false,
+   "id": 102,
+   "name": "Rugby"
+  },
+  {
+   "catIds": [
+    1256
+   ],
+   "count": 9,
+   "typeId": 26,
+   "iconName": "aussie-rules",
+   "hasLiveEvents": false,
+   "id": 106,
+   "name": "Fútbol australiano"
+  },
+  {
+   "catIds": [
+    893
+   ],
+   "count": 40,
+   "typeId": 14,
+   "iconName": "cycling",
+   "hasLiveEvents": false,
+   "id": 89,
+   "name": "Ciclismo"
+  },
+  {
+   "catIds": [
+    1486
+   ],
+   "count": 2,
+   "typeId": 309,
+   "iconName": "surfing",
+   "hasLiveEvents": false,
+   "id": 129,
+   "name": "Surf"
+  },
+  {
+   "catIds": [
+    670
+   ],
+   "count": 14,
+   "typeId": 9,
+   "iconName": "darts",
+   "hasLiveEvents": true,
+   "id": 78,
+   "name": "Dardos"
+  },
+  {
+   "catIds": [
+    1327
+   ],
+   "count": 1,
+   "typeId": 65,
+   "iconName": "pesapallo",
+   "hasLiveEvents": false,
+   "id": 109,
+   "name": "Pesapallo"
+  },
+  {
+   "catIds": [
+    672
+   ],
+   "count": 3,
+   "typeId": 6,
+   "iconName": "snooker",
+   "hasLiveEvents": false,
+   "id": 81,
+   "name": "Snooker"
+  },
+  {
+   "catIds": [
+    726,
+    671,
+    735,
+    696,
+    739
+   ],
+   "count": 43,
+   "typeId": 18,
+   "iconName": "floorball",
+   "hasLiveEvents": false,
+   "id": 80,
+   "name": "Unihockey"
+  },
+  {
+   "catIds": [
+    2128
+   ],
+   "count": 2,
+   "typeId": 95,
+   "iconName": "soccer",
+   "hasLiveEvents": true,
+   "id": 179,
+   "name": "Fútbol Rápido"
+  },
+  {
+   "catIds": [
+    1405,
+    1406
+   ],
+   "count": 3,
+   "typeId": 39,
+   "iconName": "cross-country-skiing",
+   "hasLiveEvents": false,
+   "id": 118,
+   "name": "Esquí de fondo"
+  },
+  {
+   "catIds": [
+    923,
+    904
+   ],
+   "count": 3,
+   "typeId": 43,
+   "iconName": "biathlon",
+   "hasLiveEvents": false,
+   "id": 93,
+   "name": "Biatlón"
+  }
+ ],
+ "categories": [
+  {
+   "eventsCount": 9,
+   "champIds": [
+    34847
+   ],
+   "iso": "BSO",
+   "hasLiveEvents": false,
+   "id": 1325,
+   "name": "Deportes"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    4935,
+    60677
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 903,
+   "name": "Política"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    51021
+   ],
+   "hasLiveEvents": false,
+   "id": 2145,
+   "name": "Premios"
+  },
+  {
+   "eventsCount": 37,
+   "champIds": [
+    3645,
+    4280,
+    3669,
+    5504,
+    18774,
+    28427,
+    49055,
+    -475
+   ],
+   "hasLiveEvents": true,
+   "id": 1134,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 41,
+   "champIds": [
+    10009,
+    3103,
+    17210,
+    3668,
+    35652,
+    55103
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  },
+  {
+   "eventsCount": 1076,
+   "champIds": [
+    16808,
+    16809,
+    31608,
+    5098,
+    17241,
+    17271,
+    3031
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1133,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 129,
+   "champIds": [
+    2941,
+    2973,
+    3111,
+    3049,
+    3322,
+    32613
+   ],
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 501,
+   "name": "España"
+  },
+  {
+   "eventsCount": 204,
+   "champIds": [
+    2936,
+    2935,
+    2972,
+    2937,
+    2947,
+    2946,
+    3142,
+    3614,
+    5381,
+    3022,
+    2955,
+    2959,
+    23721,
+    3536,
+    3476,
+    45494
+   ],
+   "iso": "ENG",
+   "hasLiveEvents": false,
+   "id": 497,
+   "name": "Inglaterra"
+  },
+  {
+   "eventsCount": 90,
+   "champIds": [
+    2942,
+    3102,
+    3079,
+    41433
+   ],
+   "iso": "ITA",
+   "hasLiveEvents": false,
+   "id": 502,
+   "name": "Italia"
+  },
+  {
+   "eventsCount": 50,
+   "champIds": [
+    2943,
+    3070,
+    3143,
+    3671,
+    3667
+   ],
+   "iso": "FRA",
+   "hasLiveEvents": false,
+   "id": 503,
+   "name": "Francia"
+  },
+  {
+   "eventsCount": 82,
+   "champIds": [
+    2950,
+    3112,
+    2954,
+    3044
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 506,
+   "name": "Alemania"
+  },
+  {
+   "eventsCount": 20,
+   "champIds": [
+    3709,
+    3108
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1178,
+   "name": "Américas"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    39667,
+    43441,
+    43491,
+    63532
+   ],
+   "hasLiveEvents": false,
+   "id": 1131,
+   "name": "Asia"
+  },
+  {
+   "eventsCount": 94,
+   "champIds": [
+    3075,
+    3979,
+    4257,
+    3916,
+    3089,
+    7421,
+    4972,
+    4619,
+    3978,
+    4269,
+    4452,
+    39879
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": true,
+   "id": 574,
+   "name": "Argentina"
+  },
+  {
+   "eventsCount": 85,
+   "champIds": [
+    11318,
+    11005,
+    3973,
+    8396,
+    8349,
+    49013,
+    4079,
+    16913,
+    33829,
+    48986
+   ],
+   "iso": "BRA",
+   "hasLiveEvents": false,
+   "id": 593,
+   "name": "Brasil"
+  },
+  {
+   "eventsCount": 24,
+   "champIds": [
+    18388,
+    38694
+   ],
+   "hasLiveEvents": true,
+   "id": 1132,
+   "name": "Africa"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3032
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 550,
+   "name": "Australia"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    56985
+   ],
+   "iso": "DZA",
+   "hasLiveEvents": false,
+   "id": 499,
+   "name": "Argelia"
+  },
+  {
+   "eventsCount": 41,
+   "champIds": [
+    3094,
+    3093,
+    4755,
+    3989,
+    62717,
+    62804
+   ],
+   "iso": "AUT",
+   "hasLiveEvents": false,
+   "id": 585,
+   "name": "Austria"
+  },
+  {
+   "eventsCount": 23,
+   "champIds": [
+    2965,
+    3144,
+    3869
+   ],
+   "iso": "BEL",
+   "hasLiveEvents": false,
+   "id": 513,
+   "name": "Bélgica"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    40282
+   ],
+   "iso": "BOL",
+   "hasLiveEvents": false,
+   "id": 518,
+   "name": "Bolivia"
+  },
+  {
+   "eventsCount": 15,
+   "champIds": [
+    3163,
+    4600
+   ],
+   "iso": "BGR",
+   "hasLiveEvents": false,
+   "id": 605,
+   "name": "Bulgaria"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    5086
+   ],
+   "iso": "CAN",
+   "hasLiveEvents": false,
+   "id": 916,
+   "name": "Canadá"
+  },
+  {
+   "eventsCount": 21,
+   "champIds": [
+    3837,
+    3133,
+    3679
+   ],
+   "iso": "CHL",
+   "hasLiveEvents": false,
+   "id": 595,
+   "name": "Chile"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    8625,
+    61124
+   ],
+   "iso": "CHN",
+   "hasLiveEvents": false,
+   "id": 1155,
+   "name": "China"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    3857,
+    4009
+   ],
+   "iso": "COL",
+   "hasLiveEvents": false,
+   "id": 797,
+   "name": "Colombia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3818
+   ],
+   "iso": "CRI",
+   "hasLiveEvents": false,
+   "id": 727,
+   "name": "Costa Rica"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    3061,
+    4719,
+    39164
+   ],
+   "iso": "HRV",
+   "hasLiveEvents": true,
+   "id": 565,
+   "name": "Croacia"
+  },
+  {
+   "eventsCount": 30,
+   "champIds": [
+    3040,
+    3558
+   ],
+   "iso": "CYP",
+   "hasLiveEvents": false,
+   "id": 554,
+   "name": "Chipre"
+  },
+  {
+   "eventsCount": 23,
+   "champIds": [
+    3105,
+    5116,
+    3954,
+    8684,
+    4641,
+    4837
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": false,
+   "id": 590,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 26,
+   "champIds": [
+    3145,
+    3016,
+    3072,
+    5035,
+    8694,
+    32316
+   ],
+   "iso": "DNK",
+   "hasLiveEvents": false,
+   "id": 544,
+   "name": "Dinamarca"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    4564,
+    4884,
+    8795
+   ],
+   "iso": "ECU",
+   "hasLiveEvents": false,
+   "id": 852,
+   "name": "Ecuador"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    3795,
+    43825
+   ],
+   "iso": "EGY",
+   "hasLiveEvents": true,
+   "id": 517,
+   "name": "Egipto"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3854,
+    4115,
+    35008
+   ],
+   "iso": "SLV",
+   "hasLiveEvents": false,
+   "id": 796,
+   "name": "El Salvador"
+  },
+  {
+   "eventsCount": 54,
+   "champIds": [
+    4610,
+    5005,
+    11305,
+    48358
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 882,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    5145,
+    11257
+   ],
+   "iso": "EST",
+   "hasLiveEvents": true,
+   "id": 810,
+   "name": "Estonia"
+  },
+  {
+   "eventsCount": 28,
+   "champIds": [
+    4593,
+    5165,
+    46452,
+    11342,
+    60275
+   ],
+   "iso": "FIN",
+   "hasLiveEvents": false,
+   "id": 820,
+   "name": "Finlandia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    21799
+   ],
+   "iso": "GHA",
+   "hasLiveEvents": false,
+   "id": 693,
+   "name": "Ghana"
+  },
+  {
+   "eventsCount": 51,
+   "champIds": [
+    3046,
+    3052,
+    3443
+   ],
+   "iso": "GRC",
+   "hasLiveEvents": false,
+   "id": 557,
+   "name": "Grecia"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    4394
+   ],
+   "iso": "GTM",
+   "hasLiveEvents": false,
+   "id": 795,
+   "name": "Guatemala"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    35427
+   ],
+   "iso": "HND",
+   "hasLiveEvents": false,
+   "id": 759,
+   "name": "Honduras"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3062,
+    5283
+   ],
+   "iso": "HUN",
+   "hasLiveEvents": false,
+   "id": 566,
+   "name": "Hungría"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    11352
+   ],
+   "iso": "ISL",
+   "hasLiveEvents": false,
+   "id": 707,
+   "name": "Islandia"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    9132,
+    9227,
+    9313
+   ],
+   "iso": "IND",
+   "hasLiveEvents": false,
+   "id": 567,
+   "name": "India"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    5325
+   ],
+   "iso": "IDN",
+   "hasLiveEvents": false,
+   "id": 902,
+   "name": "Indonesia"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    3571,
+    4208,
+    3398
+   ],
+   "iso": "IRL",
+   "hasLiveEvents": false,
+   "id": 703,
+   "name": "Irlanda"
+  },
+  {
+   "eventsCount": 22,
+   "champIds": [
+    3057,
+    3077,
+    2971,
+    3051
+   ],
+   "iso": "ISR",
+   "hasLiveEvents": true,
+   "id": 516,
+   "name": "Israel"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    4173
+   ],
+   "iso": "JPN",
+   "hasLiveEvents": false,
+   "id": 767,
+   "name": "Japón"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    9693,
+    9691
+   ],
+   "iso": "JOR",
+   "hasLiveEvents": false,
+   "id": 845,
+   "name": "Jordania"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    5326
+   ],
+   "iso": "KOS",
+   "hasLiveEvents": false,
+   "id": 876,
+   "name": "Kosovo"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    4988
+   ],
+   "iso": "LTU",
+   "hasLiveEvents": false,
+   "id": 908,
+   "name": "Lituania"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    4992
+   ],
+   "iso": "LUX",
+   "hasLiveEvents": false,
+   "id": 890,
+   "name": "Luxemburgo"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3041
+   ],
+   "iso": "MAR",
+   "hasLiveEvents": true,
+   "id": 548,
+   "name": "Marruecos"
+  },
+  {
+   "eventsCount": 30,
+   "champIds": [
+    3065,
+    3066,
+    3119
+   ],
+   "iso": "NLD",
+   "hasLiveEvents": false,
+   "id": 569,
+   "name": "Países Bajos"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    5549,
+    5508
+   ],
+   "iso": "MKD",
+   "hasLiveEvents": true,
+   "id": 888,
+   "name": "Macedonia del Norte"
+  },
+  {
+   "eventsCount": 17,
+   "champIds": [
+    2961,
+    3817,
+    10212
+   ],
+   "iso": "NIR",
+   "hasLiveEvents": false,
+   "id": 511,
+   "name": "Irlanda del Norte"
+  },
+  {
+   "eventsCount": 23,
+   "champIds": [
+    3458,
+    5243,
+    11365,
+    5379
+   ],
+   "iso": "NOR",
+   "hasLiveEvents": false,
+   "id": 716,
+   "name": "Noruega"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    9885
+   ],
+   "iso": "OMN",
+   "hasLiveEvents": true,
+   "id": 576,
+   "name": "Omán"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    3686,
+    21760,
+    24573
+   ],
+   "iso": "PAN",
+   "hasLiveEvents": false,
+   "id": 760,
+   "name": "Panamá"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    3522,
+    9914,
+    9918
+   ],
+   "iso": "PRY",
+   "hasLiveEvents": false,
+   "id": 729,
+   "name": "Paraguay"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    4042
+   ],
+   "iso": "PER",
+   "hasLiveEvents": false,
+   "id": 814,
+   "name": "Perú"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    3054,
+    17255,
+    5040
+   ],
+   "iso": "POL",
+   "hasLiveEvents": false,
+   "id": 561,
+   "name": "Polonia"
+  },
+  {
+   "eventsCount": 30,
+   "champIds": [
+    3152,
+    3100,
+    3707,
+    3088,
+    3404
+   ],
+   "iso": "PRT",
+   "hasLiveEvents": false,
+   "id": 582,
+   "name": "Portugal"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    9700
+   ],
+   "iso": "PRI",
+   "hasLiveEvents": false,
+   "id": 1149,
+   "name": "Puerto Rico"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    63303
+   ],
+   "iso": "QAT",
+   "hasLiveEvents": true,
+   "id": 601,
+   "name": "Catar"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    4276
+   ],
+   "iso": "KOR",
+   "hasLiveEvents": false,
+   "id": 854,
+   "name": "Corea del Sur"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3164,
+    3842,
+    4570,
+    5043
+   ],
+   "iso": "ROU",
+   "hasLiveEvents": false,
+   "id": 606,
+   "name": "Rumanía"
+  },
+  {
+   "eventsCount": 29,
+   "champIds": [
+    4966
+   ],
+   "iso": "RUS",
+   "hasLiveEvents": false,
+   "id": 495,
+   "name": "Rusia"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    2934,
+    39638
+   ],
+   "iso": "SAU",
+   "hasLiveEvents": false,
+   "id": 496,
+   "name": "Arabia Saudita"
+  },
+  {
+   "eventsCount": 24,
+   "champIds": [
+    3023,
+    2962,
+    2964,
+    2963,
+    3024,
+    9449,
+    4458
+   ],
+   "iso": "SCO",
+   "hasLiveEvents": false,
+   "id": 512,
+   "name": "Escocia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3162,
+    4990
+   ],
+   "iso": "SRB",
+   "hasLiveEvents": false,
+   "id": 604,
+   "name": "Serbia"
+  },
+  {
+   "eventsCount": 18,
+   "champIds": [
+    3106,
+    5041,
+    9338,
+    4100
+   ],
+   "iso": "SVK",
+   "hasLiveEvents": true,
+   "id": 591,
+   "name": "Eslovaquia"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    5042
+   ],
+   "iso": "SVN",
+   "hasLiveEvents": false,
+   "id": 603,
+   "name": "Eslovenia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    2967
+   ],
+   "iso": "ZAF",
+   "hasLiveEvents": false,
+   "id": 515,
+   "name": "Sudáfrica"
+  },
+  {
+   "eventsCount": 63,
+   "champIds": [
+    3537,
+    4825,
+    9251,
+    9109,
+    11347,
+    11327
+   ],
+   "iso": "SWE",
+   "hasLiveEvents": false,
+   "id": 602,
+   "name": "Suecia"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    3059,
+    37364,
+    43296
+   ],
+   "iso": "CHE",
+   "hasLiveEvents": false,
+   "id": 563,
+   "name": "Suiza"
+  },
+  {
+   "eventsCount": 41,
+   "champIds": [
+    2951,
+    3718
+   ],
+   "iso": "TUR",
+   "hasLiveEvents": false,
+   "id": 507,
+   "name": "Turquía"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    4004,
+    4970
+   ],
+   "iso": "UKR",
+   "hasLiveEvents": false,
+   "id": 816,
+   "name": "Ucrania"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    8797,
+    3345
+   ],
+   "iso": "ARE",
+   "hasLiveEvents": true,
+   "id": 588,
+   "name": "Emiratos Árabes Unidos"
+  },
+  {
+   "eventsCount": 12,
+   "champIds": [
+    10288,
+    4632,
+    36890
+   ],
+   "iso": "URY",
+   "hasLiveEvents": false,
+   "id": 826,
+   "name": "Uruguay"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    4631
+   ],
+   "iso": "VEN",
+   "hasLiveEvents": false,
+   "id": 847,
+   "name": "Venezuela"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    5315
+   ],
+   "iso": "VNM",
+   "hasLiveEvents": false,
+   "id": 811,
+   "name": "Vietnam"
+  },
+  {
+   "eventsCount": 15,
+   "champIds": [
+    3078,
+    3334
+   ],
+   "iso": "WAL",
+   "hasLiveEvents": false,
+   "id": 575,
+   "name": "Gales"
+  },
+  {
+   "eventsCount": 301,
+   "champIds": [
+    3281,
+    3284
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 666,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    4076
+   ],
+   "iso": "CAN",
+   "hasLiveEvents": false,
+   "id": 823,
+   "name": "Canadá"
+  },
+  {
+   "eventsCount": 32,
+   "champIds": [
+    3286
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 668,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    4457
+   ],
+   "iso": "JPN",
+   "hasLiveEvents": false,
+   "id": 875,
+   "name": "Japón"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    5536
+   ],
+   "iso": "NIC",
+   "hasLiveEvents": false,
+   "id": 963,
+   "name": "Nicaragua"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    10899
+   ],
+   "iso": "KOR",
+   "hasLiveEvents": false,
+   "id": 1254,
+   "name": "Corea del Sur"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    6705
+   ],
+   "iso": "TWN",
+   "hasLiveEvents": false,
+   "id": 972,
+   "name": "Taiwan"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3158,
+    3039
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2281,
+   "name": "Wimbledon"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3013,
+    3036
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2280,
+   "name": "Open de Australia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3028,
+    3037
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2279,
+   "name": "Roland Garros"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3027,
+    3038
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2278,
+   "name": "Abierto de Estados Unidos"
+  },
+  {
+   "eventsCount": 43,
+   "champIds": [
+    43469,
+    48828,
+    43473,
+    48830
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 542,
+   "name": "ATP"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    38135,
+    38137,
+    51525,
+    51526
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 553,
+   "name": "WTA"
+  },
+  {
+   "eventsCount": 17,
+   "champIds": [
+    55148,
+    55150,
+    56549,
+    56550,
+    63552,
+    63561
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 839,
+   "name": "Challenge Femenino"
+  },
+  {
+   "eventsCount": 34,
+   "champIds": [
+    32665,
+    32668,
+    35940,
+    35941,
+    63545,
+    63554,
+    63555,
+    63556,
+    63557
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 742,
+   "name": "Challenger"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    33167,
+    33168
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 547,
+   "name": "Exhibición"
+  },
+  {
+   "eventsCount": 58,
+   "champIds": [
+    53496,
+    53497,
+    55864,
+    55865,
+    56703,
+    56704,
+    56841,
+    56842,
+    56880,
+    56881,
+    56890,
+    56891,
+    63587,
+    63589,
+    63598,
+    63599,
+    63602,
+    63603
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 592,
+   "name": "ITF Masculino"
+  },
+  {
+   "eventsCount": 50,
+   "champIds": [
+    51202,
+    51204,
+    52164,
+    52166,
+    52957,
+    52958,
+    53219,
+    53233,
+    53511,
+    53512,
+    63582,
+    63584,
+    63592,
+    63593,
+    63596,
+    63597,
+    63600,
+    63601
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 607,
+   "name": "ITF Femenino"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    56721
+   ],
+   "hasLiveEvents": true,
+   "id": 1852,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    11052
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1882,
+   "name": "UTR (M)"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    11137
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1883,
+   "name": "UTR (W)"
+  },
+  {
+   "eventsCount": 227,
+   "champIds": [
+    2980,
+    2981,
+    5519,
+    2979,
+    42526
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 522,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 34,
+   "champIds": [
+    3859,
+    4708,
+    7443,
+    3572
+   ],
+   "hasLiveEvents": true,
+   "id": 1062,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 460,
+   "champIds": [
+    2995,
+    7222,
+    7417,
+    7197,
+    2994,
+    33581
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1061,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    7145
+   ],
+   "hasLiveEvents": false,
+   "id": 1063,
+   "name": "Asia"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    44627,
+    3321
+   ],
+   "iso": "DZA",
+   "hasLiveEvents": false,
+   "id": 686,
+   "name": "Argelia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3043
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 556,
+   "name": "Argentina"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3015
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 535,
+   "name": "Australia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3008
+   ],
+   "iso": "AUT",
+   "hasLiveEvents": false,
+   "id": 537,
+   "name": "Austria"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    3374,
+    3982
+   ],
+   "iso": "BEL",
+   "hasLiveEvents": false,
+   "id": 541,
+   "name": "Bélgica"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    33868,
+    7748,
+    3001
+   ],
+   "iso": "BRA",
+   "hasLiveEvents": false,
+   "id": 531,
+   "name": "Brasil"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3069
+   ],
+   "iso": "BGR",
+   "hasLiveEvents": false,
+   "id": 572,
+   "name": "Bulgaria"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3047
+   ],
+   "iso": "CHL",
+   "hasLiveEvents": false,
+   "id": 558,
+   "name": "Chile"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3018
+   ],
+   "iso": "CHN",
+   "hasLiveEvents": false,
+   "id": 546,
+   "name": "China"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    48945
+   ],
+   "iso": "CRI",
+   "hasLiveEvents": false,
+   "id": 983,
+   "name": "Costa Rica"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3534
+   ],
+   "iso": "HRV",
+   "hasLiveEvents": false,
+   "id": 732,
+   "name": "Croacia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3550
+   ],
+   "iso": "CYP",
+   "hasLiveEvents": false,
+   "id": 734,
+   "name": "Chipre"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3348,
+    3068,
+    3506
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": false,
+   "id": 571,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3017,
+    3604
+   ],
+   "iso": "DNK",
+   "hasLiveEvents": false,
+   "id": 545,
+   "name": "Dinamarca"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    5141
+   ],
+   "iso": "SLV",
+   "hasLiveEvents": false,
+   "id": 921,
+   "name": "El Salvador"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    49867
+   ],
+   "iso": "ENG",
+   "hasLiveEvents": false,
+   "id": 539,
+   "name": "Inglaterra"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3631
+   ],
+   "iso": "EST",
+   "hasLiveEvents": false,
+   "id": 751,
+   "name": "Estonia"
+  },
+  {
+   "eventsCount": 63,
+   "champIds": [
+    4259,
+    5289,
+    3007,
+    3698
+   ],
+   "iso": "FRA",
+   "hasLiveEvents": false,
+   "id": 536,
+   "name": "Francia"
+  },
+  {
+   "eventsCount": 54,
+   "champIds": [
+    3004,
+    3003
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 533,
+   "name": "Alemania"
+  },
+  {
+   "eventsCount": 31,
+   "champIds": [
+    33156,
+    2982,
+    3405,
+    3155,
+    3154
+   ],
+   "iso": "GRC",
+   "hasLiveEvents": false,
+   "id": 523,
+   "name": "Grecia"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3347
+   ],
+   "iso": "HUN",
+   "hasLiveEvents": false,
+   "id": 540,
+   "name": "Hungría"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    8024
+   ],
+   "iso": "ISL",
+   "hasLiveEvents": false,
+   "id": 724,
+   "name": "Islandia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    8039,
+    2987
+   ],
+   "iso": "ISR",
+   "hasLiveEvents": false,
+   "id": 527,
+   "name": "Israel"
+  },
+  {
+   "eventsCount": 43,
+   "champIds": [
+    8053,
+    3000
+   ],
+   "iso": "ITA",
+   "hasLiveEvents": false,
+   "id": 530,
+   "name": "Italia"
+  },
+  {
+   "eventsCount": 12,
+   "champIds": [
+    2990,
+    2989
+   ],
+   "iso": "JPN",
+   "hasLiveEvents": false,
+   "id": 528,
+   "name": "Japón"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    8090
+   ],
+   "iso": "KEN",
+   "hasLiveEvents": true,
+   "id": 988,
+   "name": "Kenia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    2978
+   ],
+   "iso": "LTU",
+   "hasLiveEvents": false,
+   "id": 521,
+   "name": "Lituania"
+  },
+  {
+   "eventsCount": 11,
+   "champIds": [
+    38331,
+    51774,
+    3035,
+    8122
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 552,
+   "name": "México"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    8282
+   ],
+   "iso": "NZL",
+   "hasLiveEvents": false,
+   "id": 1114,
+   "name": "Nueva Zelanda"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    8326
+   ],
+   "iso": "PRY",
+   "hasLiveEvents": false,
+   "id": 1119,
+   "name": "Paraguay"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    36032,
+    8268
+   ],
+   "iso": "PHL",
+   "hasLiveEvents": false,
+   "id": 730,
+   "name": "Filipinas"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    3408,
+    2985,
+    3365
+   ],
+   "iso": "POL",
+   "hasLiveEvents": false,
+   "id": 526,
+   "name": "Polonia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3073
+   ],
+   "iso": "PRT",
+   "hasLiveEvents": false,
+   "id": 524,
+   "name": "Portugal"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    33268
+   ],
+   "iso": "PRI",
+   "hasLiveEvents": false,
+   "id": 915,
+   "name": "Puerto Rico"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3410
+   ],
+   "iso": "ROU",
+   "hasLiveEvents": false,
+   "id": 700,
+   "name": "Rumanía"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    7430
+   ],
+   "iso": "RUS",
+   "hasLiveEvents": false,
+   "id": 519,
+   "name": "Rusia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3414,
+    3554
+   ],
+   "iso": "SVK",
+   "hasLiveEvents": false,
+   "id": 708,
+   "name": "Eslovaquia"
+  },
+  {
+   "eventsCount": 46,
+   "champIds": [
+    3157,
+    3009
+   ],
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 538,
+   "name": "España"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3097,
+    8527
+   ],
+   "iso": "SWE",
+   "hasLiveEvents": false,
+   "id": 587,
+   "name": "Suecia"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    18374
+   ],
+   "iso": "CHE",
+   "hasLiveEvents": false,
+   "id": 711,
+   "name": "Suiza"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3125,
+    3014
+   ],
+   "iso": "TUR",
+   "hasLiveEvents": false,
+   "id": 543,
+   "name": "Turquía"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    8586,
+    8591
+   ],
+   "iso": "URY",
+   "hasLiveEvents": false,
+   "id": 685,
+   "name": "Uruguay"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    63463
+   ],
+   "iso": "MOZ",
+   "hasLiveEvents": false,
+   "id": 2374,
+   "name": "Mozambique"
+  },
+  {
+   "eventsCount": 52,
+   "champIds": [
+    18264
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 650,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 18,
+   "champIds": [
+    62984,
+    63372,
+    63542,
+    63610
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 674,
+   "name": "UFC"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    58981
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1363,
+   "name": "One FC"
+  },
+  {
+   "eventsCount": 9,
+   "champIds": [
+    58613
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1376,
+   "name": "Oktagon"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    58614
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2061,
+   "name": "Cage Warriors"
+  },
+  {
+   "eventsCount": 12,
+   "champIds": [
+    58863
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 2417,
+   "name": "Bare Knuckle"
+  },
+  {
+   "eventsCount": 134,
+   "champIds": [
+    3232,
+    6869
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 638,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3220
+   ],
+   "hasLiveEvents": false,
+   "id": 1060,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 21,
+   "champIds": [
+    3213,
+    3221,
+    3216
+   ],
+   "hasLiveEvents": false,
+   "id": 1066,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3219
+   ],
+   "hasLiveEvents": false,
+   "id": 1068,
+   "name": "Asia"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    3240
+   ],
+   "iso": "AUT",
+   "hasLiveEvents": false,
+   "id": 642,
+   "name": "Austria"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    3313
+   ],
+   "iso": "BLR",
+   "hasLiveEvents": false,
+   "id": 648,
+   "name": "Bielorrusia"
+  },
+  {
+   "eventsCount": 22,
+   "champIds": [
+    3247,
+    3249,
+    3248
+   ],
+   "iso": "CAN",
+   "hasLiveEvents": false,
+   "id": 647,
+   "name": "Canadá"
+  },
+  {
+   "eventsCount": 27,
+   "champIds": [
+    3222,
+    3223
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": false,
+   "id": 634,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    3245
+   ],
+   "iso": "DNK",
+   "hasLiveEvents": false,
+   "id": 645,
+   "name": "Dinamarca"
+  },
+  {
+   "eventsCount": 18,
+   "champIds": [
+    3237,
+    3236,
+    3238
+   ],
+   "iso": "FIN",
+   "hasLiveEvents": false,
+   "id": 640,
+   "name": "Finlandia"
+  },
+  {
+   "eventsCount": 22,
+   "champIds": [
+    40625,
+    3212,
+    3211
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 632,
+   "name": "Alemania"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3462
+   ],
+   "iso": "KAZ",
+   "hasLiveEvents": true,
+   "id": 719,
+   "name": "Kazajistán"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3251
+   ],
+   "iso": "LVA",
+   "hasLiveEvents": false,
+   "id": 649,
+   "name": "Letonia"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3411,
+    3235
+   ],
+   "iso": "NOR",
+   "hasLiveEvents": false,
+   "id": 639,
+   "name": "Noruega"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    3354
+   ],
+   "iso": "POL",
+   "hasLiveEvents": false,
+   "id": 695,
+   "name": "Polonia"
+  },
+  {
+   "eventsCount": 34,
+   "champIds": [
+    3224,
+    3225,
+    3226
+   ],
+   "iso": "RUS",
+   "hasLiveEvents": true,
+   "id": 635,
+   "name": "Rusia"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    3243,
+    3242
+   ],
+   "iso": "SVK",
+   "hasLiveEvents": false,
+   "id": 643,
+   "name": "Eslovaquia"
+  },
+  {
+   "eventsCount": 17,
+   "champIds": [
+    3228,
+    3229,
+    3227
+   ],
+   "iso": "SWE",
+   "hasLiveEvents": false,
+   "id": 636,
+   "name": "Suecia"
+  },
+  {
+   "eventsCount": 11,
+   "champIds": [
+    3246,
+    3355
+   ],
+   "iso": "CHE",
+   "hasLiveEvents": false,
+   "id": 646,
+   "name": "Suiza"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    44244
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 1992,
+   "name": "MX"
+  },
+  {
+   "eventsCount": 44,
+   "champIds": [
+    41446,
+    41461,
+    41579,
+    44216,
+    45084,
+    46377,
+    53373
+   ],
+   "iso": "GBR",
+   "hasLiveEvents": false,
+   "id": 1909,
+   "name": "Reino Unido"
+  },
+  {
+   "eventsCount": 62,
+   "champIds": [
+    41501,
+    41521,
+    41622,
+    41944,
+    42562,
+    43550,
+    45088,
+    49110
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 1910,
+   "name": "AU"
+  },
+  {
+   "eventsCount": 9,
+   "champIds": [
+    41506
+   ],
+   "iso": "NZL",
+   "hasLiveEvents": false,
+   "id": 1911,
+   "name": "NZ"
+  },
+  {
+   "eventsCount": 33,
+   "champIds": [
+    44231,
+    44247,
+    47175
+   ],
+   "iso": "IRL",
+   "hasLiveEvents": false,
+   "id": 1980,
+   "name": "IE"
+  },
+  {
+   "eventsCount": 40,
+   "champIds": [
+    44210
+   ],
+   "iso": "CHL",
+   "hasLiveEvents": false,
+   "id": 1982,
+   "name": "CL"
+  },
+  {
+   "eventsCount": 39,
+   "champIds": [
+    46662,
+    46856
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 1988,
+   "name": "US"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    46584
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 1989,
+   "name": "DE"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    44242
+   ],
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 1990,
+   "name": "ES"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    44243,
+    46508,
+    63319
+   ],
+   "iso": "ITA",
+   "hasLiveEvents": false,
+   "id": 1991,
+   "name": "IT"
+  },
+  {
+   "eventsCount": 15,
+   "champIds": [
+    44264
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 1995,
+   "name": "AR"
+  },
+  {
+   "eventsCount": 22,
+   "champIds": [
+    47678
+   ],
+   "iso": "SAU",
+   "hasLiveEvents": false,
+   "id": 2024,
+   "name": "SA"
+  },
+  {
+   "eventsCount": 11,
+   "champIds": [
+    47531
+   ],
+   "iso": "MYS",
+   "hasLiveEvents": false,
+   "id": 2103,
+   "name": "MY"
+  },
+  {
+   "eventsCount": 98,
+   "champIds": [
+    44204,
+    44206,
+    44207,
+    44208,
+    47733,
+    47763,
+    49659,
+    56462,
+    58505
+   ],
+   "iso": "GBR",
+   "hasLiveEvents": false,
+   "id": 1983,
+   "name": "UK"
+  },
+  {
+   "eventsCount": 27,
+   "champIds": [
+    44223,
+    44272,
+    44321
+   ],
+   "iso": "IRL",
+   "hasLiveEvents": false,
+   "id": 1986,
+   "name": "IE"
+  },
+  {
+   "eventsCount": 136,
+   "champIds": [
+    47710,
+    47712,
+    47713,
+    47716,
+    47717,
+    47730,
+    47745,
+    47749,
+    47800,
+    47801,
+    47802,
+    52984
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 2112,
+   "name": "AU"
+  },
+  {
+   "eventsCount": 70,
+   "champIds": [
+    52224,
+    57366,
+    63057,
+    63058,
+    63059,
+    63061,
+    63127,
+    63333,
+    63408,
+    63417,
+    63419,
+    63469,
+    63483,
+    63484,
+    63513,
+    63534,
+    63551,
+    63571,
+    63606,
+    63607,
+    63612,
+    63613
+   ],
+   "iso": "e03",
+   "hasLiveEvents": true,
+   "id": 1534,
+   "name": "Counter-Strike"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    48455,
+    63424,
+    63497,
+    63846
+   ],
+   "iso": "e05",
+   "hasLiveEvents": true,
+   "id": 1533,
+   "name": "Dota2"
+  },
+  {
+   "eventsCount": 15,
+   "champIds": [
+    63164,
+    63340,
+    63519,
+    63529,
+    63833
+   ],
+   "iso": "e15",
+   "hasLiveEvents": true,
+   "id": 1531,
+   "name": "League of Legends"
+  },
+  {
+   "eventsCount": 17,
+   "champIds": [
+    63171,
+    63185,
+    63188,
+    63189
+   ],
+   "iso": "e24",
+   "hasLiveEvents": false,
+   "id": 1539,
+   "name": "Rainbow Six"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    63351
+   ],
+   "iso": "e37",
+   "hasLiveEvents": false,
+   "id": 1532,
+   "name": "Valorant"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    62992
+   ],
+   "iso": "e38",
+   "hasLiveEvents": false,
+   "id": 1725,
+   "name": "Arena of Valor"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    62935
+   ],
+   "iso": "e40",
+   "hasLiveEvents": false,
+   "id": 1746,
+   "name": "Mobile Legends"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    63567
+   ],
+   "iso": "e03",
+   "hasLiveEvents": true,
+   "id": 2138,
+   "name": "Counter-Strike 2 Duels"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    49176
+   ],
+   "iso": "e42",
+   "hasLiveEvents": true,
+   "id": 2148,
+   "name": "Fortnite"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    63382
+   ],
+   "iso": "e04",
+   "hasLiveEvents": false,
+   "id": 2155,
+   "name": "Crossfire"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    63609
+   ],
+   "iso": "e45",
+   "hasLiveEvents": false,
+   "id": 2184,
+   "name": "Deadlock"
+  },
+  {
+   "eventsCount": 72,
+   "champIds": [
+    58707,
+    57729
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1248,
+   "name": "Fórmula 1"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    58570
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1446,
+   "name": "Moto2"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    58617
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1449,
+   "name": "MotoGP"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    58261,
+    59797,
+    59860
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1247,
+   "name": "Nascar"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    60681
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1476,
+   "name": "Speedway"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    24716,
+    36691,
+    53992,
+    31989,
+    56735
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 675,
+   "name": "Masculino"
+  },
+  {
+   "eventsCount": 38,
+   "champIds": [
+    47377,
+    63595
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 676,
+   "name": "Femenino"
+  },
+  {
+   "eventsCount": 60,
+   "champIds": [
+    35507,
+    47269,
+    5363,
+    63572
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1054,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 242,
+   "champIds": [
+    35402,
+    37292
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": true,
+   "id": 962,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 82,
+   "champIds": [
+    37299
+   ],
+   "iso": "UKR",
+   "hasLiveEvents": true,
+   "id": 1730,
+   "name": "Ukraine"
+  },
+  {
+   "eventsCount": 21,
+   "champIds": [
+    37298
+   ],
+   "iso": "MDA",
+   "hasLiveEvents": true,
+   "id": 1731,
+   "name": "Moldova"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    3703,
+    3174,
+    3566
+   ],
+   "hasLiveEvents": true,
+   "id": 1015,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    31869,
+    63605
+   ],
+   "hasLiveEvents": true,
+   "id": 1020,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    32920,
+    42377
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1016,
+   "name": "Américas"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    32838
+   ],
+   "hasLiveEvents": true,
+   "id": 1013,
+   "name": "Africa"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    6906,
+    6908,
+    23722
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 715,
+   "name": "Argentina"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    44955,
+    53728,
+    54499,
+    6682,
+    6788,
+    3192,
+    3438
+   ],
+   "iso": "BRA",
+   "hasLiveEvents": true,
+   "id": 617,
+   "name": "Brasil"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    11079,
+    56419
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": true,
+   "id": 682,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3196,
+    3195
+   ],
+   "iso": "GRC",
+   "hasLiveEvents": false,
+   "id": 619,
+   "name": "Grecia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    9396,
+    9397
+   ],
+   "iso": "ISL",
+   "hasLiveEvents": false,
+   "id": 1046,
+   "name": "Iceland"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3168
+   ],
+   "iso": "ITA",
+   "hasLiveEvents": false,
+   "id": 608,
+   "name": "Italia"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    38260
+   ],
+   "iso": "PHL",
+   "hasLiveEvents": false,
+   "id": 689,
+   "name": "Filipinas"
+  },
+  {
+   "eventsCount": 4,
+   "champIds": [
+    3548
+   ],
+   "iso": "POL",
+   "hasLiveEvents": false,
+   "id": 630,
+   "name": "Polonia"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    31753,
+    5393
+   ],
+   "iso": "RUS",
+   "hasLiveEvents": false,
+   "id": 610,
+   "name": "Rusia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    63527
+   ],
+   "iso": "SWE",
+   "hasLiveEvents": false,
+   "id": 714,
+   "name": "Suecia"
+  },
+  {
+   "eventsCount": 15,
+   "champIds": [
+    26281
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 699,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    10694,
+    33096,
+    19231
+   ],
+   "hasLiveEvents": true,
+   "id": 1086,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3264,
+    3265
+   ],
+   "hasLiveEvents": false,
+   "id": 1087,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    38428
+   ],
+   "hasLiveEvents": false,
+   "id": 1098,
+   "name": "Américas"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    39186,
+    43549
+   ],
+   "hasLiveEvents": false,
+   "id": 1084,
+   "name": "Asia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    40912
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 912,
+   "name": "Argentina"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    3276
+   ],
+   "iso": "AUT",
+   "hasLiveEvents": false,
+   "id": 661,
+   "name": "Austria"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    4266
+   ],
+   "iso": "HRV",
+   "hasLiveEvents": false,
+   "id": 804,
+   "name": "Croacia"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    4301
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": false,
+   "id": 861,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    3743,
+    3259,
+    3257
+   ],
+   "iso": "DNK",
+   "hasLiveEvents": false,
+   "id": 652,
+   "name": "Dinamarca"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    3273
+   ],
+   "iso": "EST",
+   "hasLiveEvents": false,
+   "id": 658,
+   "name": "Estonia"
+  },
+  {
+   "eventsCount": 16,
+   "champIds": [
+    3277,
+    4369
+   ],
+   "iso": "FRA",
+   "hasLiveEvents": false,
+   "id": 662,
+   "name": "Francia"
+  },
+  {
+   "eventsCount": 9,
+   "champIds": [
+    3253,
+    3256
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 651,
+   "name": "Alemania"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    3271
+   ],
+   "iso": "ISL",
+   "hasLiveEvents": false,
+   "id": 657,
+   "name": "Islandia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    7051,
+    17491
+   ],
+   "iso": "ISR",
+   "hasLiveEvents": false,
+   "id": 750,
+   "name": "Israel"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    3948
+   ],
+   "iso": "SVN",
+   "hasLiveEvents": false,
+   "id": 746,
+   "name": "Eslovenia"
+  },
+  {
+   "eventsCount": 9,
+   "champIds": [
+    3266
+   ],
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 654,
+   "name": "España"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    58946,
+    63842
+   ],
+   "hasLiveEvents": false,
+   "id": 755,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    48994
+   ],
+   "hasLiveEvents": false,
+   "id": 1003,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    4336
+   ],
+   "hasLiveEvents": false,
+   "id": 1002,
+   "name": "Europa"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    50152,
+    58263
+   ],
+   "iso": "GRC",
+   "hasLiveEvents": false,
+   "id": 999,
+   "name": "Grecia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    4299
+   ],
+   "iso": "ITA",
+   "hasLiveEvents": false,
+   "id": 860,
+   "name": "Italia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    50158
+   ],
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 2182,
+   "name": "España"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    62567
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2478,
+   "name": "GGleague"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    47155
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2085,
+   "name": "H2H GG League"
+  },
+  {
+   "eventsCount": 75,
+   "champIds": [
+    38256,
+    43830,
+    44071,
+    49426,
+    49835,
+    58189,
+    58883,
+    58884,
+    58885,
+    60466
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1728,
+   "name": "E-battles"
+  },
+  {
+   "eventsCount": 19,
+   "champIds": [
+    63564,
+    63565,
+    63568
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1571,
+   "name": "Rush Football"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    47305,
+    47324,
+    61853
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1594,
+   "name": "Cyber Live Arena"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    56505
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1595,
+   "name": "GT Sports League"
+  },
+  {
+   "eventsCount": 13,
+   "champIds": [
+    41972,
+    57091
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1729,
+   "name": "E-battles"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    47765
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2086,
+   "name": "H2H GG League"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    47311
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2091,
+   "name": "Cyber Live Arena"
+  },
+  {
+   "eventsCount": 6,
+   "champIds": [
+    63566
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2130,
+   "name": "Rush Basketball"
+  },
+  {
+   "eventsCount": 10,
+   "champIds": [
+    44957,
+    44959,
+    60863,
+    60864
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1545,
+   "name": "E-Battles"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    17111,
+    47465
+   ],
+   "iso": "BRA",
+   "hasLiveEvents": false,
+   "id": 931,
+   "name": "Brasil"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    36709
+   ],
+   "iso": "PER",
+   "hasLiveEvents": false,
+   "id": 1111,
+   "name": "Perú"
+  },
+  {
+   "eventsCount": 5,
+   "champIds": [
+    3580
+   ],
+   "iso": "POL",
+   "hasLiveEvents": false,
+   "id": 740,
+   "name": "Polonia"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    3305
+   ],
+   "iso": "RUS",
+   "hasLiveEvents": false,
+   "id": 679,
+   "name": "Rusia"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    20055
+   ],
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 1413,
+   "name": "Argentina"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    24557,
+    7367,
+    17374,
+    32048
+   ],
+   "iso": "ENG",
+   "hasLiveEvents": true,
+   "id": 1128,
+   "name": "Inglaterra"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    48791,
+    4926,
+    56622,
+    63524
+   ],
+   "iso": "IND",
+   "hasLiveEvents": false,
+   "id": 901,
+   "name": "India"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    7320,
+    7323,
+    3280
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 665,
+   "name": "Australia"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    39542,
+    21671
+   ],
+   "iso": "ZAF",
+   "hasLiveEvents": false,
+   "id": 843,
+   "name": "Sudáfrica"
+  },
+  {
+   "eventsCount": 13,
+   "champIds": [
+    33463,
+    48379,
+    53241,
+    7257,
+    5104,
+    60755,
+    62120,
+    62323,
+    63611
+   ],
+   "hasLiveEvents": true,
+   "id": 1121,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    61923
+   ],
+   "iso": "DEU",
+   "hasLiveEvents": false,
+   "id": 1341,
+   "name": "Alemania"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    37432
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 1737,
+   "name": "Estados Unidos"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    49300
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 1893,
+   "name": "Clubes Internacionales"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    63490
+   ],
+   "iso": "KWT",
+   "hasLiveEvents": true,
+   "id": 2136,
+   "name": "Kuwait"
+  },
+  {
+   "eventsCount": 13,
+   "champIds": [
+    49302,
+    10444,
+    10801,
+    10798,
+    10495,
+    10799
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1245,
+   "name": "Rugby League"
+  },
+  {
+   "eventsCount": 57,
+   "champIds": [
+    31699,
+    43890,
+    10775,
+    10778,
+    10776,
+    10781,
+    10780,
+    10779,
+    10777,
+    10796,
+    10784,
+    10782,
+    18746,
+    20947,
+    62252
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1244,
+   "name": "Rugby Union"
+  },
+  {
+   "eventsCount": 9,
+   "champIds": [
+    21070,
+    10865
+   ],
+   "iso": "AUS",
+   "hasLiveEvents": false,
+   "id": 1256,
+   "name": "Australia"
+  },
+  {
+   "eventsCount": 40,
+   "champIds": [
+    17498,
+    17101,
+    57006
+   ],
+   "hasLiveEvents": false,
+   "id": 893,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    61397,
+    61398
+   ],
+   "hasLiveEvents": false,
+   "id": 1486,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 14,
+   "champIds": [
+    23523,
+    3288
+   ],
+   "hasLiveEvents": true,
+   "id": 670,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    16750
+   ],
+   "iso": "FIN",
+   "hasLiveEvents": false,
+   "id": 1327,
+   "name": "Finlandia"
+  },
+  {
+   "eventsCount": 3,
+   "champIds": [
+    4936,
+    17332,
+    3850
+   ],
+   "hasLiveEvents": false,
+   "id": 672,
+   "name": "Internacional"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    53441,
+    56589
+   ],
+   "iso": "CZE",
+   "hasLiveEvents": false,
+   "id": 726,
+   "name": "República Checa"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    40441,
+    56588
+   ],
+   "iso": "FIN",
+   "hasLiveEvents": false,
+   "id": 671,
+   "name": "Finlandia"
+  },
+  {
+   "eventsCount": 8,
+   "champIds": [
+    3551,
+    56586
+   ],
+   "iso": "NOR",
+   "hasLiveEvents": false,
+   "id": 735,
+   "name": "Noruega"
+  },
+  {
+   "eventsCount": 13,
+   "champIds": [
+    23587,
+    3356,
+    3533
+   ],
+   "iso": "SWE",
+   "hasLiveEvents": false,
+   "id": 696,
+   "name": "Suecia"
+  },
+  {
+   "eventsCount": 7,
+   "champIds": [
+    40465,
+    3579
+   ],
+   "iso": "CHE",
+   "hasLiveEvents": false,
+   "id": 739,
+   "name": "Suiza"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    49104,
+    49107
+   ],
+   "iso": "",
+   "hasLiveEvents": true,
+   "id": 2128,
+   "name": "Mundo"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    20011,
+    20039
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1405,
+   "name": "Esquí de fondo"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    20018
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1406,
+   "name": "Esquí de fondo Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "champIds": [
+    17338
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 923,
+   "name": "Biatlón"
+  },
+  {
+   "eventsCount": 2,
+   "champIds": [
+    17339
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 904,
+   "name": "Biatlón Femenino"
+  }
+ ],
+ "champs": [
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 34847,
+   "name": "PLAY BOOSTS"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4935,
+   "name": "Elecciones presidenciales de EE. UU."
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 60677,
+   "name": "Reino Unido - Elecciones de liderazgo"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 51021,
+   "name": "BBC Sports Personality"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": true,
+   "id": 3645,
+   "name": "Partidos Amistosos Internacionales"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 4280,
+   "name": "Amistosos Sub-20"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": true,
+   "id": 3669,
+   "name": "Amistosos Sub-19"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5504,
+   "name": "Balón de Oro"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 18774,
+   "name": "Partidos Amistosos Sub-21"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 28427,
+   "name": "Liga de Naciones CONCACAF"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 49055,
+   "name": "FIFA Intercontinental Cup"
+  },
+  {
+   "champIds": [
+    2932
+   ],
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": -475,
+   "name": "Amistosos de Clubes"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3103,
+   "name": "Liga de Expansión MX"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 17210,
+   "name": "Liga MX Femenil"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3668,
+   "name": "Segunda División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 35652,
+   "name": "Mexico Liga TDP"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 55103,
+   "name": "U21 Liga MX"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 325,
+   "hasLiveEvents": false,
+   "id": 16808,
+   "name": "UEFA Champions League"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 313,
+   "hasLiveEvents": false,
+   "id": 16809,
+   "name": "Europa League"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 363,
+   "hasLiveEvents": false,
+   "id": 31608,
+   "name": "Conference League"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 56,
+   "hasLiveEvents": false,
+   "id": 5098,
+   "name": "Liga de Naciones UEFA"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 17,
+   "hasLiveEvents": false,
+   "id": 17241,
+   "name": "Europeo Sub-21 Campeonato, Clasificación"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17271,
+   "name": "Liga Campeones UEFA Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3031,
+   "name": "Euro 2028"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 45,
+   "hasLiveEvents": false,
+   "id": 2941,
+   "name": "LaLiga"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2973,
+   "name": "Copa del Rey"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 3111,
+   "name": "LaLiga 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 45,
+   "hasLiveEvents": false,
+   "id": 3049,
+   "name": "Segunda Division B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3322,
+   "name": "Primera División Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 19,
+   "hasLiveEvents": false,
+   "id": 32613,
+   "name": "Primera Federación"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 92,
+   "hasLiveEvents": false,
+   "id": 2936,
+   "name": "Premier League"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2935,
+   "name": "FA Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 2972,
+   "name": "EFL Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 18,
+   "hasLiveEvents": false,
+   "id": 2937,
+   "name": "Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 2947,
+   "name": "League One"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 15,
+   "hasLiveEvents": false,
+   "id": 2946,
+   "name": "League Two"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3142,
+   "name": "EFL Trophy"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3614,
+   "name": "FA Trophy"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5381,
+   "name": "Isthmian League, Division One South Central"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 13,
+   "hasLiveEvents": false,
+   "id": 3022,
+   "name": "National League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 2955,
+   "name": "National League Norte"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 2959,
+   "name": "National League Sur"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 23721,
+   "name": "FA Championship, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3536,
+   "name": "Development League "
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3476,
+   "name": "Mujeres Super League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 45494,
+   "name": "FA Women's National League Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 47,
+   "hasLiveEvents": false,
+   "id": 2942,
+   "name": "Serie A"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3102,
+   "name": "Copa Italia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3079,
+   "name": "Serie B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 31,
+   "hasLiveEvents": false,
+   "id": 41433,
+   "name": "\tSerie C"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 30,
+   "hasLiveEvents": false,
+   "id": 2943,
+   "name": "Ligue 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3070,
+   "name": "Coupe de France"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 3143,
+   "name": "Ligue 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3671,
+   "name": "Ligue 3"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3667,
+   "name": "Championnat National Sub-19"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 43,
+   "hasLiveEvents": false,
+   "id": 2950,
+   "name": "Bundesliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 3112,
+   "name": "Copa de Alemania"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 2954,
+   "name": "2. Bundesliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3044,
+   "name": "3ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 3709,
+   "name": "Copa Libertadores"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 3108,
+   "name": "Copa Sudamericana"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 39667,
+   "name": "Copa del Golfo"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 43441,
+   "name": "Juegos Asiáticos"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 43491,
+   "name": "Juegos Asiaticos, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63532,
+   "name": "FIFA ASEAN Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 33,
+   "hasLiveEvents": false,
+   "id": 3075,
+   "name": "Liga Profesional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 3979,
+   "name": "Primera B"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 18,
+   "hasLiveEvents": false,
+   "id": 4257,
+   "name": "Primera Nacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3916,
+   "name": "Copa Argentina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3089,
+   "name": "Primera C"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 7421,
+   "name": "Campeonato de Reserva de Primera Division C"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 4972,
+   "name": "Primera B, Reserve"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 4619,
+   "name": "Camp. de Reserva de Primera Division B National"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3978,
+   "name": "Campeonato de Reserva de Primera División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 4269,
+   "name": "Torneo Regional Federal Amateur"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 4452,
+   "name": "Primera División, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 39879,
+   "name": "Supercopa Internacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 39,
+   "hasLiveEvents": false,
+   "id": 11318,
+   "name": "Brasileiro Serie A"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 11005,
+   "name": "Brasileiro Serie B"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3973,
+   "name": "Copa de Brasil"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8396,
+   "name": "Carioca, Serie B1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 8349,
+   "name": "Paulista Sub-20"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 49013,
+   "name": "U20 Copa Sul"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 4079,
+   "name": "Camp. Brasileiro, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 16913,
+   "name": "Brasileiro Serie C"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 33829,
+   "name": "Paraibano, Serie B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 48986,
+   "name": "U20 Copa Alagoas"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 22,
+   "hasLiveEvents": false,
+   "id": 18388,
+   "name": "Copa de Naciones Africanas, Cla"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 38694,
+   "name": "UNAF U20 Tournament"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3032,
+   "name": "A-League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 56985,
+   "name": "Algeria U20 League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 13,
+   "hasLiveEvents": false,
+   "id": 3094,
+   "name": "Bundesliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3093,
+   "name": "2ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 4755,
+   "name": "Austrian Landesliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3989,
+   "name": "Liga Regional, Este"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 62717,
+   "name": "Regionalliga South"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 62804,
+   "name": "Regionalliga North"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 18,
+   "hasLiveEvents": false,
+   "id": 2965,
+   "name": "Pro League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3144,
+   "name": "Beker van Belgie"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3869,
+   "name": "Super League, Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 40282,
+   "name": "Copa Division Profesional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3163,
+   "name": "Parva Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 4600,
+   "name": "B PFG"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 5086,
+   "name": "Liga Premier de Canadá"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 3837,
+   "name": "Liga de Primera"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3133,
+   "name": "Primera B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3679,
+   "name": "Copa Chile"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8625,
+   "name": "China Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 61124,
+   "name": "China League U20"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3857,
+   "name": "Primera A"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 4009,
+   "name": "Primera B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3818,
+   "name": "Liga de Ascenso, Apertura"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3061,
+   "name": "HNL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4719,
+   "name": "2ª NHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 39164,
+   "name": "Druga NL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 29,
+   "hasLiveEvents": false,
+   "id": 3040,
+   "name": "Cyprus League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3558,
+   "name": "Copa de Chipre"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3105,
+   "name": "1. Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 5116,
+   "name": "MSFL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3954,
+   "name": "Copa"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 8684,
+   "name": "Czech Republic Fourth Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 4641,
+   "name": "1ª División Sub-19"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4837,
+   "name": "1ª Liga, Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3145,
+   "name": "Superligaen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3016,
+   "name": "1ª División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3072,
+   "name": "DBU Pokalen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 5035,
+   "name": "2ª Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8694,
+   "name": "1 División, Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 32316,
+   "name": "3rd Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 4564,
+   "name": "LigaPro"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4884,
+   "name": "LigaPro Primera B"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8795,
+   "name": "Copa Ecuador"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": true,
+   "id": 3795,
+   "name": "2ª División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 43825,
+   "name": "Egypt Second Division B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3854,
+   "name": "Primera División, Apertura"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4115,
+   "name": "Segunda Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 35008,
+   "name": "Primera Division, Reserves, Apertura"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 34,
+   "hasLiveEvents": false,
+   "id": 4610,
+   "name": "MLS"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 5005,
+   "name": "USL Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 11305,
+   "name": "National Soccer League Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 48358,
+   "name": "USL Super League, Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 5145,
+   "name": "Copa"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 11257,
+   "name": "Meistriliiga Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 4593,
+   "name": "Veikkausliiga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 5165,
+   "name": "Ykkosliiga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 46452,
+   "name": "Ykkonen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 11342,
+   "name": "Kolmonen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 60275,
+   "name": "U21 Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 21799,
+   "name": "Division One"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 33,
+   "hasLiveEvents": false,
+   "id": 3046,
+   "name": "Super League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3052,
+   "name": "Super League 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3443,
+   "name": "Copa de Grecia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 4394,
+   "name": "Liga Nacional. Apertura"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 35427,
+   "name": "Reserve League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3062,
+   "name": "NB I"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5283,
+   "name": "NB I, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 11352,
+   "name": "Urvalsdeild (F)"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 9132,
+   "name": "Super División Bangalore"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 9227,
+   "name": "Mizoram Premier League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9313,
+   "name": "Liga Premier Shillong"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5325,
+   "name": "Liga 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3571,
+   "name": "Premier Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 4208,
+   "name": "First División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3398,
+   "name": "Liga Senior Leinster"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3057,
+   "name": "Liga Nacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3077,
+   "name": "Liga Alef"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 2971,
+   "name": "Ligat Al, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 3051,
+   "name": "Liga Bet"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 4173,
+   "name": "Liga J 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 9693,
+   "name": "1º División Jordania"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9691,
+   "name": "Liga Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5326,
+   "name": "Liga Primera"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 4988,
+   "name": "A Lyga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4992,
+   "name": "Promoción de Honor"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 3041,
+   "name": "Botola"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 20,
+   "hasLiveEvents": false,
+   "id": 3065,
+   "name": "Eredivisie"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3066,
+   "name": "Eerste Divisie"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3119,
+   "name": "Copa de los Países Bajos"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 5549,
+   "name": "2ª MFL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5508,
+   "name": "1. WFL (F)"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 2961,
+   "name": "Premiership"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3817,
+   "name": "Campeonato"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 10212,
+   "name": "Premier League, Feminino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3458,
+   "name": "Eliteserien"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5243,
+   "name": "Toppserien, Feminino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 11365,
+   "name": "3ª División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 5379,
+   "name": "Interkrets Sub-19, Hombres"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 9885,
+   "name": "Copa de Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3686,
+   "name": "Liga Panameña de Fútbol, Clausura"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 21760,
+   "name": "Liga Nacional de Ascenso"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 24573,
+   "name": "Liga Profesional de Fútbol Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3522,
+   "name": "Primera Division"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 9914,
+   "name": "Segunda División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 9918,
+   "name": "Copa Paraguay"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 4042,
+   "name": "Liga 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3054,
+   "name": "Ekstraklasa"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 17255,
+   "name": "IV Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 5040,
+   "name": "Liga III, Grupo 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 25,
+   "hasLiveEvents": false,
+   "id": 3152,
+   "name": "Primeira Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3100,
+   "name": "Taca de Portugal"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3707,
+   "name": "League Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3088,
+   "name": "Liga Revelacao Sub-23"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3404,
+   "name": "Championship Sub-19"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9700,
+   "name": "Puerto Rico National Football League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 63303,
+   "name": "League U20"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4276,
+   "name": "K-League 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3164,
+   "name": "Liga 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3842,
+   "name": "Liga 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4570,
+   "name": "Copa Rumana"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5043,
+   "name": "Liga Iii"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 29,
+   "hasLiveEvents": false,
+   "id": 4966,
+   "name": "Russian Second League"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 2934,
+   "name": "Saudi Pro League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 39638,
+   "name": "Premier League, Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 3023,
+   "name": "Premiership"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 2962,
+   "name": "Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2964,
+   "name": "League One"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2963,
+   "name": "League Two"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3024,
+   "name": "Scottish Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9449,
+   "name": "Copa de la Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4458,
+   "name": "Challenge Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3162,
+   "name": "SuperLiga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4990,
+   "name": "Superliga, Mujeres\t\t"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3106,
+   "name": "Superliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 5041,
+   "name": "2ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 9338,
+   "name": "3. Liga, East"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4100,
+   "name": "Copa Eslovena"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 5042,
+   "name": "2ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2967,
+   "name": "Premiership"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3537,
+   "name": "Allsvenskan"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4825,
+   "name": "Superettan"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 9251,
+   "name": "Damallsvenskan"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 9109,
+   "name": "Elitettan, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 29,
+   "hasLiveEvents": false,
+   "id": 11347,
+   "name": "Division 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 15,
+   "hasLiveEvents": false,
+   "id": 11327,
+   "name": "Division 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3059,
+   "name": "Super League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 37364,
+   "name": "1. Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 43296,
+   "name": "2 Liga Interregional, Group 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 24,
+   "hasLiveEvents": false,
+   "id": 2951,
+   "name": "Süper Lig"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 17,
+   "hasLiveEvents": false,
+   "id": 3718,
+   "name": "2. Lig"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 4004,
+   "name": "Premier League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4970,
+   "name": "Copa de Ucrania"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 8797,
+   "name": "Division 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 3345,
+   "name": "Liga Sub-21"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10288,
+   "name": "Segunda División"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 4632,
+   "name": "Primera División"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 36890,
+   "name": "Copa Uruguay"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4631,
+   "name": "Segunda División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5315,
+   "name": "V-Liga 2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3078,
+   "name": "Cymru Premier"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3334,
+   "name": "Cymru Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 109,
+   "hasLiveEvents": false,
+   "id": 3281,
+   "name": "NFL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 192,
+   "hasLiveEvents": false,
+   "id": 3284,
+   "name": "NCAAF"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 4076,
+   "name": "CFL"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 32,
+   "hasLiveEvents": false,
+   "id": 3286,
+   "name": "MLB"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 4457,
+   "name": "NPB"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 5536,
+   "name": "Campeonato Gpo"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 10899,
+   "name": "Liga KBO"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 6705,
+   "name": "LBPC"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3158,
+   "name": "Wimbledon Individual Masculino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3039,
+   "name": "Wimbledon (F) Indiv."
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3013,
+   "name": "Open de Australia, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3036,
+   "name": "Open de Australia, Mujeres Sencillos"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3028,
+   "name": "Abierto de Francia Indiv. Masc. "
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3037,
+   "name": "Abierto de Francia Indiv. Fem."
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3027,
+   "name": "Abierto de Estados Unidos, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3038,
+   "name": "Abierto de Estados Unidos, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 43469,
+   "name": "ATP Chengdu, China, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 48828,
+   "name": "ATP Hangzhou, China, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 43473,
+   "name": "ATP Chengdu, China, Hombres Dobles"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 48830,
+   "name": "ATP Hangzhou, China, Hombres Dobles"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 38135,
+   "name": "WTA Seoul, Corea del Sur, Mujeres Sencillos "
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 38137,
+   "name": "WTA Seoul, Corea del Sur, Mujeres Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 51525,
+   "name": "WTA Singapur, Singapur, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 51526,
+   "name": "WTA Singapur, Singapur, Mujeres Dobles"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 55148,
+   "name": "WTA 125 Oporto, Portugal, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 55150,
+   "name": "WTA 125 Oporto, Portugal, Mujeres Dobles"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": true,
+   "id": 56549,
+   "name": "WTA 125 Tolentino, Italia, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 56550,
+   "name": "WTA 125 Tolentino, Italia, Mujeres Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 63552,
+   "name": "WTA 125 Ankara, Turquía, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63561,
+   "name": "WTA 125 Ankara, Turquía, Mujeres Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 32665,
+   "name": "ATP Challenger Saint Tropez, Francia, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 32668,
+   "name": "ATP Challenger Saint Tropez, Francia, Hombres Dobles"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": true,
+   "id": 35940,
+   "name": "ATP Challenger Buenos Aires 2, Argentina, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 35941,
+   "name": "ATP Challenger Buenos Aires 2, Argentina, Hombres Dobles"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63545,
+   "name": "ATP Challenger Génova 2, Italia, Hombres Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 63554,
+   "name": "ATP Challenger Génova 2, Italia, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": true,
+   "id": 63555,
+   "name": "ATP Challenger Plovdiv 4, Bulgaria, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 63556,
+   "name": "ATP Challenger San Diego 2, EE. UU., Hombres Sencillos"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63557,
+   "name": "ATP Challenger San Diego 2, EE. UU., Hombres Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 33167,
+   "name": "Laver Cup Exhibición Masc. Individual"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 33168,
+   "name": "Laver Cup Exhibición Masc. Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 53496,
+   "name": "ITF M25 Sabadell Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 53497,
+   "name": "ITF M25 Sabadell"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 55864,
+   "name": "ITF M25 Yinchuan"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 55865,
+   "name": "ITF M25 Yinchuan Dobles"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 56703,
+   "name": "ITF M25 Setubal"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 56704,
+   "name": "ITF M25 Setubal Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 56841,
+   "name": "ITF M25 Falun"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 56842,
+   "name": "ITF M25 Falun Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 56880,
+   "name": "ITF M25 Pardubice Dobles"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": true,
+   "id": 56881,
+   "name": "ITF M25 Pardubice"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 56890,
+   "name": "ITF M15 Forbach"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 56891,
+   "name": "ITF M15 Forbach Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63587,
+   "name": "ITF M15 Telavi"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63589,
+   "name": "ITF M15 Baku"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": true,
+   "id": 63598,
+   "name": "ITF M15 Curitiba"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63599,
+   "name": "ITF M15 Curitiba Dobles"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 63602,
+   "name": "ITF M15 Columbia, SC Dobles"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": true,
+   "id": 63603,
+   "name": "ITF M15 Columbia, SC"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 51202,
+   "name": "ITF W15 Monastir"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 51204,
+   "name": "ITF W15 Monastir Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 52164,
+   "name": "ITF W15 Maanshan"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 52166,
+   "name": "ITF W15 Maanshan Dobles"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 52957,
+   "name": "ITF W35 Santa Margherita di Pula Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 52958,
+   "name": "ITF W35 Santa Margherita di Pula"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 53219,
+   "name": "ITF W35 Sharm ElSheikh Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 53233,
+   "name": "ITF W35 Sharm ElSheikh"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 53511,
+   "name": "ITF W50 Yecla"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 53512,
+   "name": "ITF W50 Yecla Dobles"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 63582,
+   "name": "ITF W50 Nanao"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63584,
+   "name": "ITF W50 Nanao Dobles"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63592,
+   "name": "ITF W50 Plovdiv Dobles"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63593,
+   "name": "ITF W15 Constanta"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 63596,
+   "name": "ITF W15 Belem"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63597,
+   "name": "ITF W15 Belem Dobles"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 63600,
+   "name": "ITF W50 Berkeley, CA"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63601,
+   "name": "ITF W50 Berkeley, CA Dobles"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 56721,
+   "name": "Billie Jean King Cup 2026 Mujeres"
+  },
+  {
+   "eventsCount": 16,
+   "hasLiveEvents": true,
+   "id": 11052,
+   "name": "UTR Pro Match Series, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 11137,
+   "name": "UTR Pro Match Series, Mujeres Sencillos"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 202,
+   "hasLiveEvents": false,
+   "id": 2980,
+   "name": "NBA"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2981,
+   "name": "NCAAB (F)"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 16,
+   "hasLiveEvents": false,
+   "id": 5519,
+   "name": "WNBA"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2979,
+   "name": "NCAAB "
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 42526,
+   "name": "NBA Cup\t\t"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 3859,
+   "name": "Amistosos de Clubes, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 23,
+   "hasLiveEvents": false,
+   "id": 4708,
+   "name": "Clasificación Mundial - Europa"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 7443,
+   "name": "Amistosos de Clubes"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 3572,
+   "name": "Eurocopa, Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 251,
+   "hasLiveEvents": false,
+   "id": 2995,
+   "name": "Euroliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 68,
+   "hasLiveEvents": false,
+   "id": 7222,
+   "name": "Liga de Campeones"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 127,
+   "hasLiveEvents": false,
+   "id": 7417,
+   "name": "EuroCup"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 7197,
+   "name": "Liga ABA"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 2994,
+   "name": "Estonian-Latvian League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 33581,
+   "name": "European North Basketball League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 7145,
+   "name": "Juegos Asiático, Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 44627,
+   "name": "Nationale 1, Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3321,
+   "name": "D1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3043,
+   "name": "LNB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3015,
+   "name": "NBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3008,
+   "name": "ABL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3374,
+   "name": "2ª División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3982,
+   "name": "Copa de Bélgica"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 33868,
+   "name": "U20 Campeonato Paulista"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 7748,
+   "name": "Paulista League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3001,
+   "name": "NBB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3069,
+   "name": "NBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3047,
+   "name": "Liga Nacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3018,
+   "name": "CBA"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 48945,
+   "name": "Liga de Desarrollo"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3534,
+   "name": "Liga Premier"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3550,
+   "name": "División A"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3348,
+   "name": "1ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3068,
+   "name": "NBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3506,
+   "name": "ZBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3017,
+   "name": "Basketligaen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3604,
+   "name": "Dameligaen"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 5141,
+   "name": "Liga Mayor de Baloncesto"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 49867,
+   "name": "SLB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3631,
+   "name": "I Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4259,
+   "name": "Copa Líderes LNB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 5289,
+   "name": "Nationale 1"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 47,
+   "hasLiveEvents": false,
+   "id": 3007,
+   "name": "LNB Élite"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3698,
+   "name": "Pro B"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 53,
+   "hasLiveEvents": false,
+   "id": 3004,
+   "name": "BBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3003,
+   "name": "Pro A"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 33156,
+   "name": "Super Cup"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 25,
+   "hasLiveEvents": false,
+   "id": 2982,
+   "name": "GBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3405,
+   "name": "A1, Fem"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3155,
+   "name": "Elite League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3154,
+   "name": "Copa de Grecia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3347,
+   "name": "NB I"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8024,
+   "name": "Iceland Supercup Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8039,
+   "name": "Copa de Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2987,
+   "name": "Superliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 37,
+   "hasLiveEvents": false,
+   "id": 8053,
+   "name": "Serie A"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3000,
+   "name": "Serie A2"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 2990,
+   "name": "B.Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 2989,
+   "name": "B2.Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 8090,
+   "name": "Premier League, Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2978,
+   "name": "Liga LKL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 38331,
+   "name": "Cibapac"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 51774,
+   "name": "México Liga ABE Femenino"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3035,
+   "name": "LNBP"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8122,
+   "name": "Mexico Liga ABE"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 8282,
+   "name": "Campeonato de Baloncesto Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 8326,
+   "name": "Liga Nacional de Baloncesto"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 36032,
+   "name": "NCAA, Seniors"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 8268,
+   "name": "UAAP"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3408,
+   "name": "1ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 2985,
+   "name": "PLK"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3365,
+   "name": "PLKK"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3073,
+   "name": "LPB"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 33268,
+   "name": "BSNF, Women"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3410,
+   "name": "Liga Nacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 7430,
+   "name": "VTB United League"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3414,
+   "name": "Extraliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3554,
+   "name": "Extraliga, Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3157,
+   "name": "Primera FEB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 45,
+   "hasLiveEvents": false,
+   "id": 3009,
+   "name": "Liga ACB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3097,
+   "name": "SBL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8527,
+   "name": "Superettan"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 18374,
+   "name": "NLB"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3125,
+   "name": "Superliga, Femenina"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3014,
+   "name": "TBSL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 8586,
+   "name": "Liga de Ascenso"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 8591,
+   "name": "Tercera de Ascenso"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63463,
+   "name": "Championship"
+  },
+  {
+   "eventsCount": 52,
+   "hasLiveEvents": false,
+   "id": 18264,
+   "name": "Apuestas Boxeo Internacional"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 62984,
+   "name": "UFC 333 - Volkanovski vs Evloev"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63372,
+   "name": "UFC 332 - Silva vs Wang"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 63542,
+   "name": "UFC Fight Night - Rosas Jr. vs Barcelos"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63610,
+   "name": "UFC 334 - Gane vs Hokit"
+  },
+  {
+   "eventsCount": 14,
+   "hasLiveEvents": false,
+   "id": 58981,
+   "name": "ONE Championship"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 58613,
+   "name": "Oktagon"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 58614,
+   "name": "Cage Warriors"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 58863,
+   "name": "Bare Knuckle Fighting Championship"
+  },
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    },
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 129,
+   "hasLiveEvents": false,
+   "id": 3232,
+   "name": "NHL"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 6869,
+   "name": "NHL Pretemporada"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3220,
+   "name": "IIHF Campeonato Mundial"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3213,
+   "name": "Liga de Hockey Alps"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 13,
+   "hasLiveEvents": false,
+   "id": 3221,
+   "name": "Liga de Campeones Hockey"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3216,
+   "name": "Liga Erste"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3219,
+   "name": "Liga Asia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 3240,
+   "name": "EHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3313,
+   "name": "Extraliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3247,
+   "name": "OHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3249,
+   "name": "Liga de Hockey Juvenil Quebec Major"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3248,
+   "name": "WHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3222,
+   "name": "1ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 20,
+   "hasLiveEvents": false,
+   "id": 3223,
+   "name": "Extraliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3245,
+   "name": "Superliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3237,
+   "name": "Liiga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3236,
+   "name": "Mestis"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3238,
+   "name": "Sub20"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 40625,
+   "name": "Oberliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3212,
+   "name": "DEL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3211,
+   "name": "DEL 2"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 3462,
+   "name": "Liga Superior"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3251,
+   "name": "Liga Hockey Letonia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3411,
+   "name": "1ª División"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3235,
+   "name": "EHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3354,
+   "name": "Liga de Hockey de Polonia"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 16,
+   "hasLiveEvents": false,
+   "id": 3224,
+   "name": "KHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 10,
+   "hasLiveEvents": true,
+   "id": 3225,
+   "name": "MHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3226,
+   "name": "VHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3243,
+   "name": "1ª Liga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3242,
+   "name": "Extraliga"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3228,
+   "name": "Allsvenskan"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3229,
+   "name": "SDHL, Femenino"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3227,
+   "name": "SHL"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3246,
+   "name": "Liga Nacional"
+  },
+  {
+   "offers": [
+    {
+     "type": 6
+    }
+   ],
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3355,
+   "name": "Liga Suiza"
+  },
+  {
+   "eventsCount": 16,
+   "hasLiveEvents": false,
+   "id": 44244,
+   "name": "Las Americas"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 41446,
+   "name": "Newcastle"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 41461,
+   "name": "Worcester"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 41579,
+   "name": "Southwell"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 44216,
+   "name": "Newmarket"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 45084,
+   "name": "Haydock"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 46377,
+   "name": "Pontefract"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 53373,
+   "name": "Perth"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 41501,
+   "name": "Darwin"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 41521,
+   "name": "Sunshine Coast"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 41622,
+   "name": "Lismore"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 41944,
+   "name": "Scone"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 42562,
+   "name": "Launceston"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 43550,
+   "name": "Ewan"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 45088,
+   "name": "Cranbourne"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 49110,
+   "name": "Coleraine"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 41506,
+   "name": "Te Rapa"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 44231,
+   "name": "Dundalk"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 44247,
+   "name": "Curragh"
+  },
+  {
+   "eventsCount": 18,
+   "hasLiveEvents": false,
+   "id": 47175,
+   "name": "Listowel"
+  },
+  {
+   "eventsCount": 40,
+   "hasLiveEvents": false,
+   "id": 44210,
+   "name": "Hipo Chile"
+  },
+  {
+   "eventsCount": 16,
+   "hasLiveEvents": false,
+   "id": 46662,
+   "name": "Belterra Pk"
+  },
+  {
+   "eventsCount": 23,
+   "hasLiveEvents": false,
+   "id": 46856,
+   "name": "Prairie Medw"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 46584,
+   "name": "Dresden"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 44242,
+   "name": "Madrid"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 44243,
+   "name": "Rome"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 46508,
+   "name": "Merano"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 63319,
+   "name": "Florence"
+  },
+  {
+   "eventsCount": 15,
+   "hasLiveEvents": false,
+   "id": 44264,
+   "name": "Palermo"
+  },
+  {
+   "eventsCount": 22,
+   "hasLiveEvents": false,
+   "id": 47678,
+   "name": "Taif"
+  },
+  {
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 47531,
+   "name": "Selangor"
+  },
+  {
+   "eventsCount": 27,
+   "hasLiveEvents": false,
+   "id": 44204,
+   "name": "Harlow"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 44206,
+   "name": "Valley"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 44207,
+   "name": "Monmore"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 44208,
+   "name": "Hove"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 47733,
+   "name": "Central Park"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47763,
+   "name": "Newcastle"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 49659,
+   "name": "Star Pelaw"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 56462,
+   "name": "Dunstall Park"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 58505,
+   "name": "Towcester"
+  },
+  {
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 44223,
+   "name": "Limerick DG"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 44272,
+   "name": "Mullingar"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 44321,
+   "name": "Kilkenny"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 47710,
+   "name": "Murray Bridge"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 47712,
+   "name": "Mandurah"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47713,
+   "name": "Healesville"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47716,
+   "name": "Richmond"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47717,
+   "name": "Grafton"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47730,
+   "name": "Traralgon"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47745,
+   "name": "Townsville"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47749,
+   "name": "Geelong"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 47800,
+   "name": "Goulburn"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47801,
+   "name": "The Gardens"
+  },
+  {
+   "eventsCount": 12,
+   "hasLiveEvents": false,
+   "id": 47802,
+   "name": "Bendigo"
+  },
+  {
+   "eventsCount": 11,
+   "hasLiveEvents": false,
+   "id": 52984,
+   "name": "Q1 Lakeside"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 52224,
+   "name": "ESL Pro League"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 57366,
+   "name": "Gamers Club Liga Série A"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63057,
+   "name": "ESL Challenger League Season 52: South America - Cup"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63058,
+   "name": "ESL Challenger League Season 52: Oceania - Cup"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63059,
+   "name": "ESL Challenger League Season 52: North America - Cup"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 63061,
+   "name": "ESL Challenger League Season 52: Asia - Cup"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63127,
+   "name": "ESL Challenger League Season 52: Europe - Cup"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63333,
+   "name": "DACH CS Masters Season 6: Division 2"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63408,
+   "name": "Pulse Beat II"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63417,
+   "name": "Private Club 1"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63419,
+   "name": "European Pro League Series 9"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 63469,
+   "name": "CCT Europe 2026 Series 9"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 63483,
+   "name": "Tip Open Cup 2"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63484,
+   "name": "CROSSFIRE Season 6"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63513,
+   "name": "iBUYPOWER Masters Mythical LAN 2026"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 63534,
+   "name": "CCT Europe 2026 Series 10 Play-In"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 63551,
+   "name": "FERJEE In House 2"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": true,
+   "id": 63571,
+   "name": "CCT South America 2026 Series 6"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63606,
+   "name": "ESEA Season 58: European Finals"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 63607,
+   "name": "ESEA Season 58: North American Finals"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63612,
+   "name": "L Masters Season 1"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": true,
+   "id": 63613,
+   "name": "Ranked Episode 5: Closed Qualifier"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 48455,
+   "name": "Mad Dogs League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63424,
+   "name": "European Pro League Season 40"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 63497,
+   "name": "PGL Wallachia Season 9"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63846,
+   "name": "BLAST SLAM VIII"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63164,
+   "name": "CBLOL 2026 Split 2 Playoffs"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63340,
+   "name": "LCS 2026 Summer Playoffs"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 63519,
+   "name": "World Star Challengers Invitational 2026"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63529,
+   "name": "CBLOL 2027 Promotion"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63833,
+   "name": "LES 2027 Promotion"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 63171,
+   "name": "North America League 2026 - Stage 2"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 63185,
+   "name": "CN League 2026 - Stage 2"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 63188,
+   "name": "Asia Pacific League 2026 - North - Stage 2"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 63189,
+   "name": "South America League 2026 - Stage 2"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 63351,
+   "name": "VALORANT Champions 2026"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 62992,
+   "name": "Garena Challenger Series Summer 2026"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 62935,
+   "name": "MPL Philippines Season 18"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 63567,
+   "name": "Berserk CS2 League 2 2026 Week #39"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 49176,
+   "name": "Fortnite live - Dakkoss"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 63382,
+   "name": "CrossFire Mobile League Season 20"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63609,
+   "name": "W tourney deadlock 02"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 58707,
+   "name": "Fórmula 1 2026"
+  },
+  {
+   "eventsCount": 70,
+   "hasLiveEvents": false,
+   "id": 57729,
+   "name": "Gran Premio de Azerbaiyán"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 58570,
+   "name": "Moto2 2026"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 58617,
+   "name": "MotoGP 2026"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 58261,
+   "name": "Nascar Cup Series 2026"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 59797,
+   "name": "Nascar O Reilly Auto Parts Series 2026"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 59860,
+   "name": "Nascar Truck Series 2026"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 60681,
+   "name": "World Championship"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 24716,
+   "name": "Masters Tournament"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 36691,
+   "name": "U.S. Open"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 53992,
+   "name": "PGA Championship"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 31989,
+   "name": "The Open Championship "
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 56735,
+   "name": "FedEx Open de France"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 47377,
+   "name": "Ladies Italian Open"
+  },
+  {
+   "eventsCount": 35,
+   "hasLiveEvents": false,
+   "id": 63595,
+   "name": "Walmart NW Arkansas Championship (W)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 35507,
+   "name": "TT Elite Series"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 47269,
+   "name": "Wincup"
+  },
+  {
+   "eventsCount": 47,
+   "hasLiveEvents": true,
+   "id": 5363,
+   "name": "TT Cup"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": true,
+   "id": 63572,
+   "name": "TT Star Series 2026 Week #39"
+  },
+  {
+   "eventsCount": 224,
+   "hasLiveEvents": true,
+   "id": 35402,
+   "name": "Czech Liga Pro"
+  },
+  {
+   "eventsCount": 18,
+   "hasLiveEvents": true,
+   "id": 37292,
+   "name": "Setka Cup (M) CZ"
+  },
+  {
+   "eventsCount": 82,
+   "hasLiveEvents": true,
+   "id": 37299,
+   "name": "Setka Cup (M) UA"
+  },
+  {
+   "eventsCount": 21,
+   "hasLiveEvents": true,
+   "id": 37298,
+   "name": "Setka Cup (M) MD"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3703,
+   "name": "Amistosos de Clubes"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3174,
+   "name": "Amistosos de Clubes, Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 3566,
+   "name": "U20 European Championship, Qualification"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 31869,
+   "name": "Campeonato Europeo"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 63605,
+   "name": "CEV European Championship Qualification Women U20"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 32920,
+   "name": "Pan American Cup, Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 42377,
+   "name": "Copa Panamericana Sub-23"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": true,
+   "id": 32838,
+   "name": "African Nations Championship"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 6906,
+   "name": "Argentina División de Honor Women"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 6908,
+   "name": "Argentina Metropolitana Torneo Superiores Women"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 23722,
+   "name": "Argentina Segunda Metropolitana Division Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 44955,
+   "name": "U19 Campeonato Carioca, Women"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 53728,
+   "name": "Interclubes U21"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 54499,
+   "name": "Copa Rio U21"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 6682,
+   "name": "Campeonato Paulista, Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 6788,
+   "name": "U19 Paulista"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3192,
+   "name": "Superliga"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3438,
+   "name": "Superliga Femenino"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 11079,
+   "name": "Regional Leagues"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 56419,
+   "name": "Regional League Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3196,
+   "name": "A1"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3195,
+   "name": "A1, Fem"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9396,
+   "name": "Iceland Mizunodeild KK"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 9397,
+   "name": "Iceland Mizunodeild Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3168,
+   "name": "Superliga"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 38260,
+   "name": "Shakeys Super League"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 3548,
+   "name": "I Liga"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 31753,
+   "name": "Pro League, Women"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 5393,
+   "name": "Pro League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63527,
+   "name": "Sweden League Cup"
+  },
+  {
+   "eventsCount": 15,
+   "hasLiveEvents": false,
+   "id": 26281,
+   "name": "NCAA Women, Regular Season"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10694,
+   "name": "Campeonato Mundial"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 33096,
+   "name": "Super Globe"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 19231,
+   "name": "Amistosos Internac, Fem."
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3264,
+   "name": "Liga de Campeones"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3265,
+   "name": "Liga de Campeones, Femenino"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 38428,
+   "name": "South American Games"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 39186,
+   "name": "Juegos Asiáticos, Fem."
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 43549,
+   "name": "Juegos Asiáticos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 40912,
+   "name": "Liga de Honor Plata"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3276,
+   "name": "HLA"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 4266,
+   "name": "Liga Premier"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 4301,
+   "name": "Extraliga"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 3743,
+   "name": "1ª División"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3259,
+   "name": "Liga de Balonmano Fem"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3257,
+   "name": "Handboldligaen"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3273,
+   "name": "Esiliiga"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3277,
+   "name": "LNH División 1"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 4369,
+   "name": "Proliga LNH"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 3253,
+   "name": "Bundesliga"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3256,
+   "name": "Copa DHB"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 3271,
+   "name": "Urvalsdeild"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 7051,
+   "name": "Copa, Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17491,
+   "name": "Israel Cup"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 3948,
+   "name": "1a División, Mujeres"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 3266,
+   "name": "Liga Asobal"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 58946,
+   "name": "Asian Games, Hombres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 63842,
+   "name": "BWF Asian Games, Mujeres Sencillos"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 48994,
+   "name": "LEN Super Cup"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4336,
+   "name": "Liga de Campeones"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 50152,
+   "name": "Water Polo League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 58263,
+   "name": "Water Polo League Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4299,
+   "name": "Serie A1"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 50158,
+   "name": "Division de Honor"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 62567,
+   "name": "eAmericanFootball H2H GG League (4x4 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 47155,
+   "name": "H2H GG League (2x4 mins)"
+  },
+  {
+   "eventsCount": 20,
+   "hasLiveEvents": false,
+   "id": 38256,
+   "name": "Champions VOLTA league 4x4 (2x3 mins)"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": true,
+   "id": 43830,
+   "name": "Volta Premier League 4x4 (2x3 mins)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 44071,
+   "name": "International I (2x6 mins)"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 49426,
+   "name": "ESportsBattle. Portugal Primera (2x4 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 49835,
+   "name": "ESportsBattle. Argentinian Super League (2x6 mins)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 58189,
+   "name": "Super Lig"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 58883,
+   "name": "Europa League (2x4 mins)"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": false,
+   "id": 58884,
+   "name": "La Liga (2x4 mins)"
+  },
+  {
+   "eventsCount": 11,
+   "hasLiveEvents": true,
+   "id": 58885,
+   "name": "Champions League (2x4 mins)"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 60466,
+   "name": "World Cup B (2x4 mins)"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": true,
+   "id": 63564,
+   "name": "Valkyrie Cup 2026 Week #39 (2x4 mins)"
+  },
+  {
+   "eventsCount": 10,
+   "hasLiveEvents": true,
+   "id": 63565,
+   "name": "Valhalla Cup 2026 Week #39 (2x4 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 63568,
+   "name": "Valhalla Cup 4 2026 Week #39 (2x4 mins)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 47305,
+   "name": " CLA-UA Spain Cyber Cup (UA) (2x5 mins)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 47324,
+   "name": "CLA-UA World Cyber Cup (UA) (2x5 mins)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 61853,
+   "name": " CLA-UA Italy Cyber Cup (UA) (2x5 mins)"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": true,
+   "id": 56505,
+   "name": "GT Leagues (E) (2x6 mins)"
+  },
+  {
+   "eventsCount": 11,
+   "hasLiveEvents": true,
+   "id": 41972,
+   "name": "ESportsBattle (4x5 mins, OT-3 mins)"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 57091,
+   "name": "European Conference (4x5 mins, OT-3 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 47765,
+   "name": "H2H GG League (4x5 mins)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 47311,
+   "name": "CLA-UA Eastern Cyber Conference (UA)"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": true,
+   "id": 63566,
+   "name": "Valhalla League 2026 Week #39 (4x5 mins, OT-3 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 44957,
+   "name": "ESportsBattle Hockey: Western Conference (3x4 mins)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 44959,
+   "name": "ESportsBattle Hockey: Eastern Conference (3x4 mins)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 60863,
+   "name": "Mixed Conference (3x4 min.)"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 60864,
+   "name": "National Teams (3x4 mins)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17111,
+   "name": "Liga de Fútsal"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 47465,
+   "name": "Copa do Brasil Sicredi"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 36709,
+   "name": "División de Honor"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3580,
+   "name": "Ekstraklasa"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3305,
+   "name": "Superliga"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 20055,
+   "name": "División de Honor"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": true,
+   "id": 24557,
+   "name": "County Championship"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 7367,
+   "name": "T20 Vitality Blast"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17374,
+   "name": "The Hundred"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 32048,
+   "name": "The Hundred, Women"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 48791,
+   "name": "T20 Uttarakhand Premier League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4926,
+   "name": "Liga Premier de India"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 56622,
+   "name": "Odisha Pro T20 League"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63524,
+   "name": "India Andhra Premier League T20 Women"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 7320,
+   "name": "Copa JLT One-Day"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 7323,
+   "name": "Liga Big Bash, Fem."
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3280,
+   "name": "Liga Big Bash"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 39542,
+   "name": "SA20 League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 21671,
+   "name": "CSA T20 Challenge"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 33463,
+   "name": "T20 World Cup"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 48379,
+   "name": "Friendlies ODI"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 53241,
+   "name": "T20 North American Cup"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": true,
+   "id": 7257,
+   "name": "ICC ODI Championship"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 5104,
+   "name": "Copa Mundial"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 60755,
+   "name": "T20 World Cup Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 62120,
+   "name": "Test International Friendlies"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 62323,
+   "name": "Friendlies ODI Women"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 63611,
+   "name": "Asia Games"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 61923,
+   "name": "German Super League T10"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 37432,
+   "name": "T20 Minor League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 49300,
+   "name": "ILT20 Development Tournament"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": true,
+   "id": 63490,
+   "name": "Kuwait ILT20 Development League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 49302,
+   "name": "Copa Mundial de Rugby League"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 10444,
+   "name": "NRL, Femenino"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 10801,
+   "name": "NRL"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 10798,
+   "name": "Campeonato RFL"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10495,
+   "name": "Super League, Women"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 10799,
+   "name": "Superliga"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 31699,
+   "name": "Amistosos Internacionales"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 43890,
+   "name": "WXV, Women"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 10775,
+   "name": "Liga Premier Inglesa"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10778,
+   "name": "Copa Europea Campeones"
+  },
+  {
+   "eventsCount": 9,
+   "hasLiveEvents": false,
+   "id": 10776,
+   "name": "United Rugby Championship"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 10781,
+   "name": "Pro D2"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10780,
+   "name": "Six Nations"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10779,
+   "name": "Super Rugby Pacific"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 10777,
+   "name": "Top 14"
+  },
+  {
+   "eventsCount": 7,
+   "hasLiveEvents": false,
+   "id": 10796,
+   "name": "URBA Top 14"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10784,
+   "name": "Liga Premier Galesa"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10782,
+   "name": "Copa del Mundo"
+  },
+  {
+   "eventsCount": 6,
+   "hasLiveEvents": false,
+   "id": 18746,
+   "name": "National Provincial Championship"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 20947,
+   "name": "Super Rugby AU"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 62252,
+   "name": "Campeonato de Naciones"
+  },
+  {
+   "eventsCount": 8,
+   "hasLiveEvents": false,
+   "id": 21070,
+   "name": "AFL, Femenino"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 10865,
+   "name": "AFL"
+  },
+  {
+   "eventsCount": 15,
+   "hasLiveEvents": false,
+   "id": 17498,
+   "name": "UCI Campeonato Mundial (F)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17101,
+   "name": "Tour de Francia"
+  },
+  {
+   "eventsCount": 24,
+   "hasLiveEvents": false,
+   "id": 57006,
+   "name": "UCI Campeonato Mundial"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 61397,
+   "name": "Championship Tour"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 61398,
+   "name": "Championship Tour (F)"
+  },
+  {
+   "eventsCount": 13,
+   "hasLiveEvents": true,
+   "id": 23523,
+   "name": "Modus Darts Online Live League"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3288,
+   "name": "Campeonato del Mundo PDC"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 16750,
+   "name": "Superpesis, Femenina"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 4936,
+   "name": "Campeonato Mundial"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17332,
+   "name": "Camp del Reino Unido"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 3850,
+   "name": "The Masters"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 53441,
+   "name": "Extraliga Women"
+  },
+  {
+   "eventsCount": 4,
+   "hasLiveEvents": false,
+   "id": 56589,
+   "name": "1. Liga"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 40441,
+   "name": "F-Liiga, Women"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 56588,
+   "name": "Divari"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3551,
+   "name": "Eliteserien"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 56586,
+   "name": "Eliteserien Femenino"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 23587,
+   "name": "Allsvenskan"
+  },
+  {
+   "eventsCount": 3,
+   "hasLiveEvents": false,
+   "id": 3356,
+   "name": "Superliga Sueca"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3533,
+   "name": "Superliga Sueca, Fem."
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 40465,
+   "name": "Unihockey Prime League, Women"
+  },
+  {
+   "eventsCount": 5,
+   "hasLiveEvents": false,
+   "id": 3579,
+   "name": "Liga Nacional"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 49104,
+   "name": "5x5 League-2"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": true,
+   "id": 49107,
+   "name": "5x5 League-1"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 20011,
+   "name": "Copa del Mundo - Sprint"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 20039,
+   "name": "Tour de Ski"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 20018,
+   "name": "Copa del Mundo - Sprint (F)"
+  },
+  {
+   "eventsCount": 1,
+   "hasLiveEvents": false,
+   "id": 17338,
+   "name": "Sprint, World Cup"
+  },
+  {
+   "eventsCount": 2,
+   "hasLiveEvents": false,
+   "id": 17339,
+   "name": "Sprint, World Cup"
+  }
+ ]
+}

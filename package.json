@@ -1,0 +1,35 @@
+{
+  "name": "quantumbet-playdoit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuantumBet — Playdoit Automation Engine: resuelve apuestas normalizadas y las deja preparadas en el cupón de Playdoit (sin confirmar).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run tests/unit",
+    "test:watch": "vitest tests/unit",
+    "test:integration": "QB_LIVE=1 vitest run tests/integration",
+    "test:e2e": "QB_E2E=1 vitest run tests/e2e --testTimeout=180000",
+    "login": "tsx src/cli/login.ts",
+    "prepare-bet": "tsx src/cli/prepare.ts",
+    "serve": "tsx src/cli/serve.ts",
+    "report": "tsx src/cli/report.ts",
+    "fixtures:refresh": "tsx tools/build-fixtures.ts",
+    "bench": "tsx tools/bench-engine.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.63.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "happy-dom": "^15.11.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

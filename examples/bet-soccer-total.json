@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "requestId": "example-total-1",
+  "sport": "soccer",
+  "event": { "home": "Xolos", "away": "Atlas" },
+  "market": { "kind": "total" },
+  "selection": { "side": "over", "line": 2.5 },
+  "odds": { "format": "decimal", "value": 1.87 },
+  "stake": { "amount": 20 }
+}

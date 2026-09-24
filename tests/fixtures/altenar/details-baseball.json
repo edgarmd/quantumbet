@@ -1,0 +1,1790 @@
+{
+ "id": 16640931,
+ "feedEventId": 23956320,
+ "name": "MIA Marlins @ CHI Cubs",
+ "et": 0,
+ "sport": {
+  "typeId": 13,
+  "iconName": "baseball",
+  "hasLiveEvents": false,
+  "id": 76,
+  "name": "Béisbol"
+ },
+ "champ": {
+  "hasLiveEvents": false,
+  "id": 3286,
+  "name": "MLB"
+ },
+ "category": {
+  "iso": "USA",
+  "hasLiveEvents": false,
+  "id": 668,
+  "name": "Estados Unidos"
+ },
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIA",
+   "id": 50137,
+   "name": "MIA Marlins"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHI",
+   "id": 50131,
+   "name": "CHI Cubs"
+  }
+ ],
+ "marketGroups": [
+  {
+   "type": 0,
+   "marketIds": [
+    1747170931,
+    1747170948,
+    1747170937,
+    1747170945,
+    1747170943
+   ],
+   "isBundle": false,
+   "sortOrder": 0,
+   "id": 1,
+   "name": "Principal"
+  },
+  {
+   "type": 3,
+   "marketIds": [
+    1747170931,
+    1747170937,
+    1747170948,
+    1747170945,
+    1747170943
+   ],
+   "isBundle": false,
+   "sortOrder": 1,
+   "id": 23,
+   "name": "Crear Apuesta"
+  },
+  {
+   "type": 6,
+   "marketIds": [
+    1747170937,
+    1747170945,
+    1747170943,
+    1747170948
+   ],
+   "isBundle": false,
+   "sortOrder": 2,
+   "id": 1629,
+   "name": "Insights"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 4,
+   "id": 1191,
+   "name": "Pitcher Lines"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 5,
+   "id": 1044,
+   "name": "Instant"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 6,
+   "id": 15,
+   "name": "Innings"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "childMarketGroupIds": [
+    34873,
+    34872,
+    34871
+   ],
+   "isBundle": false,
+   "sortOrder": 7,
+   "id": 17,
+   "name": "Especiales por jugador"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 8,
+   "id": 1363,
+   "name": "Jugador VS Jugador"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 9,
+   "id": 1660,
+   "name": "Jugadas iniciales"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1747170937
+   ],
+   "isBundle": false,
+   "sortOrder": 10,
+   "id": 1423,
+   "name": "Proposiciones  del Partido"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1747170945,
+    1747170943
+   ],
+   "isBundle": false,
+   "sortOrder": 11,
+   "id": 1424,
+   "name": "Especialidades de equipo"
+  }
+ ],
+ "childMarketGroups": [],
+ "markets": [
+  {
+   "shortName": "Ganador (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4548105572
+    ],
+    [
+     4548105571
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548105572
+    ],
+    [
+     4548105571
+    ]
+   ],
+   "isBB": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "so": 1,
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747170931,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "shortName": "Hándicap (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4548942247,
+     4548105609,
+     4548942243,
+     4548942241,
+     4548105607,
+     4548942245,
+     4548105611,
+     4548942249,
+     4548105615,
+     4548942251,
+     4548105617
+    ],
+    [
+     4548942246,
+     4548105608,
+     4548942242,
+     4548942240,
+     4548105606,
+     4548942244,
+     4548105610,
+     4548942248,
+     4548105614,
+     4548942250,
+     4548105616
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548942247,
+     4548105609,
+     4548942243,
+     4548942241,
+     4548105607,
+     4548942245,
+     4548105611,
+     4548942249,
+     4548105615,
+     4548942251,
+     4548105617,
+     4548942246,
+     4548105608,
+     4548942242,
+     4548942240,
+     4548105606,
+     4548942244,
+     4548105610,
+     4548942248,
+     4548105614,
+     4548942250,
+     4548105616
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 2,
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "hint": "Los MIA Marlins han perdido contra el hándicap de +1.5 carreras en 8 de sus últimos 11 partidos contra equipos de NL Central.",
+   "hintSpov": "-1.5",
+   "id": 1747170948,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "shortName": "Totales (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4551452196,
+     4548105582,
+     4548105624,
+     4548105584,
+     4548105626,
+     4548105586,
+     4548105628,
+     4548105588,
+     4548105630,
+     4548105590,
+     4548105632
+    ],
+    [
+     4551452197,
+     4548105583,
+     4548105625,
+     4548105585,
+     4548105627,
+     4548105587,
+     4548105629,
+     4548105589,
+     4548105631,
+     4548105591,
+     4548105633
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4551452196,
+     4548105582,
+     4548105624,
+     4548105584,
+     4548105626,
+     4548105586,
+     4548105628,
+     4548105588,
+     4548105630,
+     4548105590,
+     4548105632
+    ],
+    [
+     4551452197,
+     4548105583,
+     4548105625,
+     4548105585,
+     4548105627,
+     4548105587,
+     4548105629,
+     4548105589,
+     4548105631,
+     4548105591,
+     4548105633
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 3,
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "5.5",
+   "hint": "Se han convertido menos de 9 carreras en 14 de los últimos 16 partidos como visitante de los MIA Marlins contra equipos con un porcentaje de victorias como los CHI Cubs (52-58%).",
+   "hintSpov": "8.5",
+   "id": 1747170937,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "shortName": "CHI Cubs Más de/Menos de (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4549572116,
+     4548942236,
+     4548105600,
+     4548105602,
+     4548105604
+    ],
+    [
+     4549572117,
+     4548942237,
+     4548105601,
+     4548105603,
+     4548105605
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4549572116,
+     4548942236,
+     4548105600,
+     4548105602,
+     4548105604
+    ],
+    [
+     4549572117,
+     4548942237,
+     4548105601,
+     4548105603,
+     4548105605
+    ]
+   ],
+   "isBB": false,
+   "so": 18,
+   "typeId": 260,
+   "sportMarketId": 70843,
+   "sv": "3.5",
+   "hint": "Los CHI Cubs han marcado al menos 4 carreras en 17 de sus últimos 20 partidos contra equipos con un porcentaje de victorias como los MIA Marlins (46-52%).",
+   "hintSpov": "3.5",
+   "id": 1747170945,
+   "name": "CHI Cubs Más de/Menos de (incl. extra innings)"
+  },
+  {
+   "shortName": "MIA Marlins Más de/Menos de (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4549572112,
+     4548942232,
+     4548105594,
+     4548105596,
+     4548105598
+    ],
+    [
+     4549572113,
+     4548942233,
+     4548105595,
+     4548105597,
+     4548105599
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4549572112,
+     4548942232,
+     4548105594,
+     4548105596,
+     4548105598
+    ],
+    [
+     4549572113,
+     4548942233,
+     4548105595,
+     4548105597,
+     4548105599
+    ]
+   ],
+   "isBB": false,
+   "so": 19,
+   "typeId": 261,
+   "sportMarketId": 70844,
+   "sv": "3.5",
+   "hint": "Los MIA Marlins han marcado menos de 4 carreras en 9 de sus últimos 11 partidos como visitante contra los CHI Cubs.",
+   "hintSpov": "3.5",
+   "id": 1747170943,
+   "name": "MIA Marlins Más de/Menos de (incl. extra innings)"
+  },
+  {
+   "shortName": "Ganador (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4548105572
+    ],
+    [
+     4548105571
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548105572
+    ],
+    [
+     4548105571
+    ]
+   ],
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "so": 0,
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747170931,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "shortName": "Totales (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4548105582,
+     4548105584,
+     4548105586,
+     4548105588,
+     4548105590
+    ],
+    [
+     4548105583,
+     4548105585,
+     4548105587,
+     4548105589,
+     4548105591
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548105582,
+     4548105584,
+     4548105586,
+     4548105588,
+     4548105590
+    ],
+    [
+     4548105583,
+     4548105585,
+     4548105587,
+     4548105589,
+     4548105591
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 1,
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "5.5",
+   "id": 1747170937,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "shortName": "Hándicap (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4548105609,
+     4548105607,
+     4548105611,
+     4548105615,
+     4548105617
+    ],
+    [
+     4548105608,
+     4548105606,
+     4548105610,
+     4548105614,
+     4548105616
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548105609,
+     4548105607,
+     4548105611,
+     4548105615,
+     4548105617,
+     4548105608,
+     4548105606,
+     4548105610,
+     4548105614,
+     4548105616
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 2,
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "id": 1747170948,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "shortName": "CHI Cubs Más de/Menos de (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4549572116,
+     4548942236,
+     4548105600,
+     4548105602,
+     4548105604
+    ],
+    [
+     4549572117,
+     4548942237,
+     4548105601,
+     4548105603,
+     4548105605
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4549572116,
+     4548942236,
+     4548105600,
+     4548105602,
+     4548105604
+    ],
+    [
+     4549572117,
+     4548942237,
+     4548105601,
+     4548105603,
+     4548105605
+    ]
+   ],
+   "isBB": true,
+   "so": 3,
+   "typeId": 260,
+   "sportMarketId": 70843,
+   "sv": "3.5",
+   "id": 1747170945,
+   "name": "CHI Cubs Más de/Menos de (incl. extra innings)"
+  },
+  {
+   "shortName": "MIA Marlins Más de/Menos de (incl. extra innings)",
+   "desktopOddIds": [
+    [
+     4549572112,
+     4548942232,
+     4548105594,
+     4548105596,
+     4548105598
+    ],
+    [
+     4549572113,
+     4548942233,
+     4548105595,
+     4548105597,
+     4548105599
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4549572112,
+     4548942232,
+     4548105594,
+     4548105596,
+     4548105598
+    ],
+    [
+     4549572113,
+     4548942233,
+     4548105595,
+     4548105597,
+     4548105599
+    ]
+   ],
+   "isBB": true,
+   "so": 4,
+   "typeId": 261,
+   "sportMarketId": 70844,
+   "sv": "3.5",
+   "id": 1747170943,
+   "name": "MIA Marlins Más de/Menos de (incl. extra innings)"
+  }
+ ],
+ "childMarkets": [],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105572,
+   "name": "MIA Marlins"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105571,
+   "name": "CHI Cubs"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2",
+   "competitorId": 50131,
+   "id": 4548942246,
+   "name": "CHI Cubs (+2)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105608,
+   "name": "CHI Cubs (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1",
+   "competitorId": 50131,
+   "id": 4548942242,
+   "name": "CHI Cubs (+1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 50131,
+   "id": 4548942240,
+   "name": "CHI Cubs (-1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105606,
+   "name": "CHI Cubs (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 50131,
+   "id": 4548942244,
+   "name": "CHI Cubs (-2)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105610,
+   "name": "CHI Cubs (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3",
+   "competitorId": 50131,
+   "id": 4548942248,
+   "name": "CHI Cubs (-3)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105614,
+   "name": "CHI Cubs (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4",
+   "competitorId": 50131,
+   "id": 4548942250,
+   "name": "CHI Cubs (-4)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105616,
+   "name": "CHI Cubs (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2",
+   "competitorId": 50137,
+   "id": 4548942247,
+   "name": "MIA Marlins (-2)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105609,
+   "name": "MIA Marlins (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1",
+   "competitorId": 50137,
+   "id": 4548942243,
+   "name": "MIA Marlins (-1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 50137,
+   "id": 4548942241,
+   "name": "MIA Marlins (+1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105607,
+   "name": "MIA Marlins (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 50137,
+   "id": 4548942245,
+   "name": "MIA Marlins (+2)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105611,
+   "name": "MIA Marlins (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3",
+   "competitorId": 50137,
+   "id": 4548942249,
+   "name": "MIA Marlins (+3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105615,
+   "name": "MIA Marlins (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4",
+   "competitorId": 50137,
+   "id": 4548942251,
+   "name": "MIA Marlins (+4)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105617,
+   "name": "MIA Marlins (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4",
+   "id": 4551452196,
+   "name": "Más de 4"
+  },
+  {
+   "typeId": 12,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105582,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5",
+   "id": 4548105624,
+   "name": "Más de 5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548105584,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6",
+   "id": 4548105626,
+   "name": "Más de 6"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4548105586,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "7",
+   "id": 4548105628,
+   "name": "Más de 7"
+  },
+  {
+   "typeId": 12,
+   "price": 2.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4548105588,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8",
+   "id": 4548105630,
+   "name": "Más de 8"
+  },
+  {
+   "typeId": 12,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4548105590,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9",
+   "id": 4548105632,
+   "name": "Más de 9"
+  },
+  {
+   "typeId": 13,
+   "price": 4.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4",
+   "id": 4551452197,
+   "name": "Menos de 4"
+  },
+  {
+   "typeId": 13,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105583,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5",
+   "id": 4548105625,
+   "name": "Menos de 5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548105585,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6",
+   "id": 4548105627,
+   "name": "Menos de 6"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4548105587,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "7",
+   "id": 4548105629,
+   "name": "Menos de 7"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6471,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4548105589,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8",
+   "id": 4548105631,
+   "name": "Menos de 8"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4548105591,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3449,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9",
+   "id": 4548105633,
+   "name": "Menos de 9"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4549572116,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4548942236,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6897,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548105600,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105602,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548105604,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4549572117,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4548942237,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548105601,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105603,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548105605,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4549572112,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4548942232,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4548105594,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548105596,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105598,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4549572113,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4548942233,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4548105595,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548105597,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548105599,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105572,
+   "name": "MIA Marlins"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105571,
+   "name": "CHI Cubs"
+  },
+  {
+   "typeId": 12,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105582,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105584,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105586,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105588,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105590,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105583,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105585,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105587,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6471,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105589,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105591,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105608,
+   "name": "CHI Cubs (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105606,
+   "name": "CHI Cubs (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105610,
+   "name": "CHI Cubs (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105614,
+   "name": "CHI Cubs (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105616,
+   "name": "CHI Cubs (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105609,
+   "name": "MIA Marlins (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105607,
+   "name": "MIA Marlins (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105611,
+   "name": "MIA Marlins (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105615,
+   "name": "MIA Marlins (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105617,
+   "name": "MIA Marlins (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4549572116,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548942236,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6897,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105600,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105602,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105604,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4549572117,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548942237,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105601,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105603,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105605,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4549572112,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548942232,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105594,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105596,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105598,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4549572113,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548942233,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105595,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105597,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548105599,
+   "name": "Menos de 4.5"
+  }
+ ],
+ "boosts": [],
+ "nonBoosts": [],
+ "isParlay": true,
+ "eventCode": 1062,
+ "rc": true,
+ "pitchers": [
+  {
+   "competitorId": 50137,
+   "name": "Phillips, Tyler",
+   "hand": "R"
+  },
+  {
+   "competitorId": 50131,
+   "name": "Boyd, Matthew",
+   "hand": "L"
+  }
+ ],
+ "startDate": "2026-09-24T18:20:00Z",
+ "showAll": true
+}

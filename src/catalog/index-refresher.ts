@@ -1,0 +1,136 @@
+import type { AltenarClient } from '../altenar/client.js';
+import type { ASportMenu } from '../altenar/types.js';
+import type { Logger } from '../observability/logger.js';
+import { silentLogger } from '../observability/logger.js';
+import type { EventIndex } from './event-index.js';
+import { normalizeName } from './normalize.js';
+
+export interface IndexRefresherOptions {
+  /** League names as shown by Playdoit (resolved to champ ids through GetSportMenu). */
+  leagues: string[];
+  /** Extra champ ids to always index. */
+  champIds?: number[];
+  /** Sports (menu ids) whose live list and next upcoming events are indexed. */
+  sportIds: number[];
+  leagueRefreshMs: number;
+  liveRefreshMs: number;
+  upcomingRefreshMs: number;
+  concurrency?: number;
+}
+
+async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
+  const out: PromiseSettledResult<R>[] = new Array(items.length);
+  let i = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (i < items.length) {
+      const idx = i++;
+      try {
+        out[idx] = { status: 'fulfilled', value: await fn(items[idx]!) };
+      } catch (e) {
+        out[idx] = { status: 'rejected', reason: e };
+      }
+    }
+  });
+  await Promise.all(workers);
+  return out;
+}
+
+/** Keeps the EventIndex warm in the background so resolution never waits on the network. */
+export class IndexRefresher {
+  private timers: NodeJS.Timeout[] = [];
+  private champIds: number[] = [];
+  private menu?: ASportMenu;
+  private running = new Set<string>();
+
+  constructor(
+    private readonly client: AltenarClient,
+    private readonly index: EventIndex,
+    private readonly opts: IndexRefresherOptions,
+    private readonly log: Logger = silentLogger,
+  ) {}
+
+  get trackedChampIds(): number[] {
+    return [...this.champIds];
+  }
+
+  /** Resolve league names → champ ids (exact normalized name match, first match wins). */
+  resolveLeagues(menu: ASportMenu, names: string[]): number[] {
+    const ids = new Set<number>(this.opts.champIds ?? []);
+    for (const n of names) {
+      const target = normalizeName(n).text;
+      const hit = menu.champs.find((c) => normalizeName(c.name).text === target);
+      if (hit) ids.add(hit.id);
+      else this.log.warn('league not found in sport menu', { league: n });
+    }
+    return [...ids];
+  }
+
+  async warmUp(): Promise<void> {
+    const s = performance.now();
+    try {
+      this.menu = await this.client.sportMenu();
+      this.champIds = this.resolveLeagues(this.menu, this.opts.leagues);
+    } catch (e) {
+      this.champIds = [...(this.opts.champIds ?? [])];
+      this.log.warn('sport menu unavailable; indexing configured champ ids only', { error: String(e) });
+    }
+    await Promise.all([this.refreshLeagues(), this.refreshLive(), this.refreshUpcoming()]);
+    this.log.info(`index warm: ${this.index.size} events in ${Math.round(performance.now() - s)} ms`, { leagues: this.champIds.length });
+  }
+
+  start(): void {
+    this.stop();
+    this.timers.push(setInterval(() => void this.refreshLeagues(), this.opts.leagueRefreshMs));
+    this.timers.push(setInterval(() => void this.refreshLive(), this.opts.liveRefreshMs));
+    this.timers.push(setInterval(() => void this.refreshUpcoming(), this.opts.upcomingRefreshMs));
+    for (const t of this.timers) t.unref();
+  }
+
+  stop(): void {
+    for (const t of this.timers) clearInterval(t);
+    this.timers = [];
+  }
+
+  /** Index one league on demand (used by the resolver fallback). Adds it to the tracked set. */
+  async ingestChamp(champId: number): Promise<number> {
+    const r = await this.client.eventsByChamp(champId);
+    if (!this.champIds.includes(champId)) this.champIds.push(champId);
+    return this.index.ingest(r);
+  }
+
+  private async guard(name: string, fn: () => Promise<void>) {
+    if (this.running.has(name)) return;
+    this.running.add(name);
+    const s = performance.now();
+    try {
+      await fn();
+      this.log.debug(`index refresh ${name}`, { ms: Math.round(performance.now() - s), events: this.index.size });
+    } catch (e) {
+      this.log.warn(`index refresh ${name} failed`, { error: String(e) });
+    } finally {
+      this.running.delete(name);
+    }
+  }
+
+  refreshLeagues(): Promise<void> {
+    return this.guard('leagues', async () => {
+      const res = await mapLimit(this.champIds, this.opts.concurrency ?? 6, (id) => this.client.eventsByChamp(id));
+      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+      this.index.prune();
+    });
+  }
+
+  refreshLive(): Promise<void> {
+    return this.guard('live', async () => {
+      const res = await mapLimit(this.opts.sportIds, this.opts.concurrency ?? 6, (id) => this.client.liveNow(id, 100));
+      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+    });
+  }
+
+  refreshUpcoming(): Promise<void> {
+    return this.guard('upcoming', async () => {
+      const res = await mapLimit(this.opts.sportIds, this.opts.concurrency ?? 6, (id) => this.client.upcoming(id, 100));
+      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+    });
+  }
+}

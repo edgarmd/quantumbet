@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "example-mlb-1",
+  "receivedAt": "2026-09-24T15:00:00.000Z",
+  "sport": "baseball",
+  "event": { "participants": ["Cubs"] },
+  "market": { "kind": "moneyline" },
+  "selection": { "side": "home", "team": "Chicago Cubs" },
+  "stake": { "amount": 10 },
+  "source": { "channel": "telegram:ejemplo", "rawText": "Cubs ML" }
+}

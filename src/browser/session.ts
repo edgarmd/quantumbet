@@ -1,0 +1,222 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, type BrowserContext, type Page } from 'playwright';
+import type { EngineConfig } from '../config/config.js';
+import { EngineError } from '../engine/errors.js';
+import type { Logger } from '../observability/logger.js';
+import type { PageHealth } from '../betslip/driver.js';
+import { PAGE_HELPER } from './page-helper.js';
+import { SafetyGuard } from './safety.js';
+
+const THIRD_PARTY = /(googletagmanager|google-analytics|doubleclick|googleadservices|optimove|d2wzl9lnvjz3bh\.cloudfront|branch\.io|app\.link|fanplayr|freshchat|sentry\.io|tm\.ads\.sportradar|inpref\.com|facebook|tiktok|hotjar|clarity\.ms)/i;
+
+interface Probe {
+  blocked: boolean;
+  challenge: boolean;
+  widgetError: boolean;
+  modals: Array<{ text: string }>;
+  inactive: boolean;
+  counters: { connectionError: number; signOut: number; tokenExpired: number; signIn: number };
+}
+
+/**
+ * Owns the long-lived, headed, persistent-profile browser with Playdoit loaded and the SDK warm.
+ * The user logs in manually once (npm run login); the profile keeps the session.
+ */
+export class BrowserSession {
+  context?: BrowserContext;
+  page?: Page;
+  readonly safety: SafetyGuard;
+  private healthCache?: PageHealth;
+  private loggedInCache?: { value: boolean | undefined; at: number };
+  private timers: NodeJS.Timeout[] = [];
+  /** Last page errors (console errors, uncaught exceptions, failed Playdoit/Altenar requests). */
+  readonly recentErrors: string[] = [];
+
+  constructor(private readonly cfg: EngineConfig, private readonly log: Logger) {
+    this.safety = new SafetyGuard(cfg.blockPlacement, log);
+  }
+
+  get isOpen(): boolean {
+    return !!this.page && !this.page.isClosed();
+  }
+
+  async start(opts: { waitReady?: boolean } = {}): Promise<void> {
+    if (this.cfg.headless) this.log.warn('headless mode requested: Cloudflare blocks headless Chromium on www.playdoit.mx (403)');
+    fs.mkdirSync(this.cfg.profileDir, { recursive: true });
+    this.context = await chromium.launchPersistentContext(this.cfg.profileDir, {
+      headless: this.cfg.headless,
+      executablePath: this.cfg.browserExecutable,
+      viewport: { width: 1440, height: 900 },
+      locale: 'es-MX',
+      timezoneId: 'America/Mexico_City',
+      // requests served by a Service Worker would bypass context.route (and thus the placement block)
+      serviceWorkers: 'block',
+    });
+    await this.context.addInitScript({ content: PAGE_HELPER });
+    await this.safety.install(this.context);
+    if (this.cfg.blockThirdParty) {
+      await this.context.route((u) => THIRD_PARTY.test(u.hostname), (r) => r.abort('blockedbyclient'));
+    }
+    this.page = this.context.pages()[0] ?? (await this.context.newPage());
+    this.page.on('crash', () => this.log.error('page crashed'));
+    this.page.on('pageerror', (e) => this.remember(`pageerror: ${e.message}`));
+    this.page.on('console', (m) => { if (m.type() === 'error') this.remember(`console: ${m.text()}`); });
+    this.page.on('requestfailed', (r) => { if (/playdoit\.mx|biahosted/.test(r.url())) this.remember(`requestfailed: ${r.url().split('?')[0]} ${r.failure()?.errorText ?? ''}`); });
+    await this.gotoHome();
+    if (opts.waitReady !== false) {
+      try {
+        // normal mount takes ~2 s; if nothing after 12 s the shell gave up mounting → reload once
+        await this.waitReady(Math.min(12_000, this.cfg.readyTimeoutMs));
+      } catch (e) {
+        if (!(e instanceof EngineError) || e.code !== 'PAGE_NOT_READY') throw e;
+        this.log.warn('sportsbook did not mount; reloading once', { recentErrors: this.recentErrors.slice(-8) });
+        await this.gotoHome();
+        await this.waitReady();
+      }
+      await this.health({ force: true }).catch(() => undefined); // prime the cache used by preflight
+    }
+    this.timers.push(setInterval(() => void this.health({ force: true }).catch(() => {}), this.cfg.healthIntervalMs));
+    this.timers.push(setInterval(() => void this.keepAlive().catch(() => {}), this.cfg.keepAliveMs));
+    for (const t of this.timers) t.unref();
+  }
+
+  private remember(line: string) {
+    this.recentErrors.push(`${new Date().toISOString().slice(11, 23)} ${line.slice(0, 300)}`);
+    if (this.recentErrors.length > 50) this.recentErrors.shift();
+  }
+
+  requirePage(): Page {
+    if (!this.page || this.page.isClosed()) throw new EngineError('ENGINE_NOT_READY', 'browser page is not open');
+    return this.page;
+  }
+
+  async gotoHome(): Promise<void> {
+    const page = this.requirePage();
+    const res = await page.goto(this.cfg.baseUrl, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch((e) => {
+      throw new EngineError('PAGE_NOT_READY', `navigation failed: ${e instanceof Error ? e.message : e}`);
+    });
+    if (res && res.status() === 403) {
+      const title = await page.title().catch(() => '');
+      throw new EngineError('ACCESS_BLOCKED', `Playdoit returned 403 (${title})`, { retryable: false });
+    }
+  }
+
+  /** Wait until the WSDK public API, the shadow root and sportsbook content are present. */
+  async waitReady(timeoutMs = this.cfg.readyTimeoutMs): Promise<void> {
+    const page = this.requirePage();
+    const start = Date.now();
+    let last: unknown;
+    while (Date.now() - start < timeoutMs) {
+      const [ready, probe] = await Promise.all([
+        page.evaluate(() => (window as unknown as { __qb?: { ready(): unknown } }).__qb?.ready() ?? null).catch(() => null),
+        this.probe().catch(() => null),
+      ]);
+      last = ready;
+      if (probe?.blocked) throw new EngineError('ACCESS_BLOCKED', 'Cloudflare "Acceso bloqueado" page', { retryable: false });
+      if (probe?.challenge) throw new EngineError('CAPTCHA_OR_CHALLENGE', 'Cloudflare challenge shown — resolve it manually in the browser window', { retryable: false });
+      const r = ready as { wsdk: boolean; shadow: boolean; content: boolean; sportsbookReady: boolean } | null;
+      if (r?.wsdk && r.shadow && (r.content || r.sportsbookReady)) {
+        this.log.info(`sportsbook ready in ${Date.now() - start} ms`);
+        return;
+      }
+      await page.waitForTimeout(100);
+    }
+    throw new EngineError('PAGE_NOT_READY', `sportsbook not ready after ${timeoutMs} ms`, { details: { ready: last, recentErrors: this.recentErrors.slice(-10) } });
+  }
+
+  async probe(): Promise<Probe | null> {
+    const page = this.requirePage();
+    return page.evaluate(() => (window as unknown as { __qb?: { probe(): unknown } }).__qb?.probe() ?? null) as Promise<Probe | null>;
+  }
+
+  /** Session check via the shell's own endpoint (same origin, cookies). Cached 5 min unless forced. */
+  async loggedIn(force = false): Promise<boolean | undefined> {
+    const now = Date.now();
+    if (!force && this.loggedInCache && now - this.loggedInCache.at < 300_000) return this.loggedInCache.value;
+    const page = this.requirePage();
+    const value = await page
+      .evaluate(async () => {
+        try {
+          const r = await fetch('/api/player/initDetails', { credentials: 'include' });
+          const j = await r.json();
+          return !(j && (j.error === 'NoAvailableSessionException' || j.errorCode === 115));
+        } catch {
+          return null;
+        }
+      })
+      .catch(() => null);
+    this.loggedInCache = { value: value ?? undefined, at: now };
+    return value ?? undefined;
+  }
+
+  invalidateLogin(): void {
+    this.loggedInCache = undefined;
+  }
+
+  async health(opts: { force?: boolean; maxAgeMs?: number } = {}): Promise<PageHealth> {
+    const now = Date.now();
+    // the background timer refreshes every healthIntervalMs; allow 2× so preflight never races it
+    const maxAge = opts.maxAgeMs ?? this.cfg.healthIntervalMs * 2;
+    if (!opts.force && this.healthCache && now - this.healthCache.checkedAt < maxAge) return this.healthCache;
+    if (!this.isOpen) {
+      return { ready: false, wsdk: false, shadow: false, blocked: false, challenge: false, widgetError: false, inactive: false, modals: [], connectionErrors: 0, placementBlocked: this.safety.blocked, checkedAt: now };
+    }
+    const page = this.requirePage();
+    const [ready, probe] = await Promise.all([
+      page.evaluate(() => (window as unknown as { __qb?: { ready(): unknown } }).__qb?.ready() ?? null).catch(() => null) as Promise<{ wsdk: boolean; shadow: boolean; content: boolean; sportsbookReady: boolean } | null>,
+      this.probe().catch(() => null),
+    ]);
+    const prev = this.healthCache;
+    if (probe && prev && (probe.counters.signOut > 0 || probe.counters.tokenExpired > 0)) this.invalidateLogin();
+    const loggedIn = await this.loggedIn();
+    this.healthCache = {
+      ready: !!(ready?.wsdk && ready.shadow),
+      wsdk: !!ready?.wsdk,
+      shadow: !!ready?.shadow,
+      blocked: !!probe?.blocked,
+      challenge: !!probe?.challenge,
+      widgetError: !!probe?.widgetError,
+      inactive: !!probe?.inactive,
+      modals: probe?.modals ?? [],
+      loggedIn,
+      connectionErrors: probe?.counters.connectionError ?? 0,
+      placementBlocked: this.safety.blocked,
+      checkedAt: now,
+    };
+    return this.healthCache;
+  }
+
+  /** Keep the SDK polling alive in a long-lived page (inactivity timer defaults to 2700 s). */
+  async keepAlive(): Promise<void> {
+    const page = this.requirePage();
+    await page.evaluate(() => {
+      const w = (window as unknown as { altenarWSDK?: { resumeActivity?: () => void } }).altenarWSDK;
+      w?.resumeActivity?.();
+    });
+  }
+
+  async recover(): Promise<void> {
+    this.log.warn('recovering page (reload)');
+    this.healthCache = undefined;
+    await this.gotoHome();
+    await this.waitReady();
+  }
+
+  async screenshot(name: string): Promise<string | undefined> {
+    if (!this.isOpen) return undefined;
+    const dir = path.join(this.cfg.logDir, 'screens');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}_${name.replace(/[^a-z0-9_-]/gi, '_')}.png`);
+    await this.requirePage().screenshot({ path: file, timeout: 5000, animations: 'disabled' }).catch(() => undefined);
+    return file;
+  }
+
+  async close(): Promise<void> {
+    for (const t of this.timers) clearInterval(t);
+    this.timers = [];
+    await this.context?.close().catch(() => {});
+    this.context = undefined;
+    this.page = undefined;
+  }
+}

@@ -1,0 +1,583 @@
+{
+ "id": 17801891,
+ "feedEventId": 23966971,
+ "name": "Samira de Stefano vs. Oksana Selekhmeteva",
+ "et": 0,
+ "ls": "No Iniciado",
+ "sport": {
+  "typeId": 4,
+  "iconName": "tennis",
+  "hasLiveEvents": false,
+  "id": 68,
+  "name": "Tenis"
+ },
+ "champ": {
+  "hasLiveEvents": false,
+  "id": 56549,
+  "name": "WTA 125 Tolentino, Italia, Mujeres Sencillos"
+ },
+ "category": {
+  "iso": "",
+  "hasLiveEvents": false,
+  "id": 839,
+  "name": "Challenge Femenino"
+ },
+ "competitors": [
+  {
+   "abbreviation": "DE",
+   "id": 179479,
+   "name": "Samira de Stefano"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SEL",
+   "id": 71484,
+   "name": "Oksana Selekhmeteva"
+  }
+ ],
+ "marketGroups": [
+  {
+   "type": 0,
+   "marketIds": [
+    1745740646,
+    1745750488,
+    1745750503,
+    1745740653,
+    1745740647
+   ],
+   "isBundle": false,
+   "sortOrder": 0,
+   "id": 1,
+   "name": "Principal"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 3,
+   "id": 1651,
+   "name": "Breaks"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1745740647,
+    1745750498
+   ],
+   "isBundle": false,
+   "sortOrder": 5,
+   "id": 1655,
+   "name": "Set 1"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 10,
+   "id": 1045,
+   "name": "Mercados de Juegos"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 11,
+   "id": 1603,
+   "name": "Mercados de Jugador"
+  }
+ ],
+ "childMarketGroups": [],
+ "markets": [
+  {
+   "shortName": "Ganador",
+   "desktopOddIds": [
+    [
+     4543278213
+    ],
+    [
+     4543278214
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543278213
+    ],
+    [
+     4543278214
+    ]
+   ],
+   "isBB": false,
+   "so": 1,
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1745740646,
+   "name": "Ganador"
+  },
+  {
+   "shortName": "Total juegos",
+   "desktopOddIds": [
+    [
+     4543300466,
+     4543300468,
+     4543300470,
+     4543300472,
+     4543300474
+    ],
+    [
+     4543300467,
+     4543300469,
+     4543300471,
+     4543300473,
+     4543300475
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543300466,
+     4543300468,
+     4543300470,
+     4543300472,
+     4543300474
+    ],
+    [
+     4543300467,
+     4543300469,
+     4543300471,
+     4543300473,
+     4543300475
+    ]
+   ],
+   "headers": [
+    {
+     "typeId": 189,
+     "mst": 0,
+     "odds": [
+      {
+       "id": 12,
+       "name": "Más de"
+      },
+      {
+       "id": 13,
+       "name": "Menos de"
+      }
+     ]
+    }
+   ],
+   "isBB": false,
+   "variant": 10,
+   "so": 2,
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "19.5",
+   "id": 1745750488,
+   "name": "Total juegos"
+  },
+  {
+   "shortName": "Hándicap de juego",
+   "desktopOddIds": [
+    [
+     4543300496
+    ],
+    [
+     4543300497
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543300496,
+     4543300497
+    ]
+   ],
+   "isBB": false,
+   "so": 3,
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-0.5",
+   "id": 1745750503,
+   "name": "Hándicap de juego"
+  },
+  {
+   "shortName": "Hándicap de Set",
+   "desktopOddIds": [
+    [
+     4543278239
+    ],
+    [
+     4543278240
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543278239,
+     4543278240
+    ]
+   ],
+   "isBB": false,
+   "so": 4,
+   "typeId": 188,
+   "sportMarketId": 70761,
+   "sv": "-1.5",
+   "id": 1745740653,
+   "name": "Hándicap de Set"
+  },
+  {
+   "shortName": "Primer set - ganador",
+   "desktopOddIds": [
+    [
+     4543278215
+    ],
+    [
+     4543278216
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543278215
+    ],
+    [
+     4543278216
+    ]
+   ],
+   "isBB": false,
+   "so": 5,
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "id": 1745740647,
+   "name": "Primer set - ganador"
+  },
+  {
+   "shortName": "Primer set - total juegos",
+   "desktopOddIds": [
+    [
+     4543300488,
+     4543300490,
+     4543300492,
+     4543300494,
+     4543300484,
+     4543300486
+    ],
+    [
+     4543300489,
+     4543300491,
+     4543300493,
+     4543300495,
+     4543300485,
+     4543300487
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543300488,
+     4543300490,
+     4543300492,
+     4543300494,
+     4543300484,
+     4543300486
+    ],
+    [
+     4543300489,
+     4543300491,
+     4543300493,
+     4543300495,
+     4543300485,
+     4543300487
+    ]
+   ],
+   "isBB": false,
+   "so": 14,
+   "typeId": 204,
+   "sportMarketId": 70777,
+   "sv": "1|12.5",
+   "id": 1745750498,
+   "name": "Primer set - total juegos"
+  }
+ ],
+ "childMarkets": [],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 1.7778,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 179479,
+   "id": 4543278213,
+   "name": "Samira de Stefano"
+  },
+  {
+   "typeId": 3,
+   "price": 1.96,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 71484,
+   "id": 4543278214,
+   "name": "Oksana Selekhmeteva"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "id": 4543300466,
+   "name": "Más de 19.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "id": 4543300468,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "id": 4543300470,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "id": 4543300472,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "id": 4543300474,
+   "name": "Más de 23.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "id": 4543300467,
+   "name": "Menos de 19.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "id": 4543300469,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "id": 4543300471,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "id": 4543300473,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5883,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "id": 4543300475,
+   "name": "Menos de 23.5"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 179479,
+   "id": 4543300496,
+   "name": "Samira de Stefano (-0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 71484,
+   "id": 4543300497,
+   "name": "Oksana Selekhmeteva (+0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 179479,
+   "id": 4543278239,
+   "name": "Samira de Stefano (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3847,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 71484,
+   "id": 4543278240,
+   "name": "Oksana Selekhmeteva (+1.5)"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 179479,
+   "id": 4543278215,
+   "name": "Samira de Stefano"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9412,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 71484,
+   "id": 4543278216,
+   "name": "Oksana Selekhmeteva"
+  },
+  {
+   "typeId": 12,
+   "price": 1.02,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "id": 4543300488,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "id": 4543300490,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4543300492,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.96,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "id": 4543300494,
+   "name": "Más de 9.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "id": 4543300484,
+   "name": "Más de 10.5"
+  },
+  {
+   "typeId": 12,
+   "price": 5.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "12.5",
+   "id": 4543300486,
+   "name": "Más de 12.5"
+  },
+  {
+   "typeId": 13,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "id": 4543300489,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "id": 4543300491,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4543300493,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "id": 4543300495,
+   "name": "Menos de 9.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "id": 4543300485,
+   "name": "Menos de 10.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "12.5",
+   "id": 4543300487,
+   "name": "Menos de 12.5"
+  }
+ ],
+ "boosts": [],
+ "nonBoosts": [],
+ "isParlay": false,
+ "eventCode": 3823,
+ "rc": false,
+ "startDate": "2026-09-24T15:30:00Z",
+ "showAll": true
+}

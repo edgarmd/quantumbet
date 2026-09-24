@@ -1,0 +1,139 @@
+{
+ "events": [
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43685,
+    46415
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T01:00:00Z",
+   "id": 17641964,
+   "name": "Atlante FC vs. Monterrey"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    103864,
+    103862
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 17210,
+   "status": 0,
+   "startDate": "2026-09-27T18:00:00Z",
+   "id": 17792708,
+   "name": "Puebla (F) vs. Monterrey (F)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3421244,
+    2299882
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 55103,
+   "status": 0,
+   "startDate": "2026-09-25T18:00:00Z",
+   "id": 17754899,
+   "name": "Atlante FC U21 vs. CF Monterrey Sub-21"
+  }
+ ],
+ "sports": [
+  {
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  }
+ ],
+ "champs": [
+  {
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 17210,
+   "name": "Liga MX Femenil"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 55103,
+   "name": "U21 Liga MX"
+  }
+ ],
+ "competitors": [
+  {
+   "id": 43685,
+   "name": "Atlante FC"
+  },
+  {
+   "id": 46415,
+   "name": "Monterrey"
+  },
+  {
+   "id": 103864,
+   "name": "Puebla (F)"
+  },
+  {
+   "id": 103862,
+   "name": "Monterrey (F)"
+  },
+  {
+   "id": 3421244,
+   "name": "Atlante FC U21"
+  },
+  {
+   "id": 2299882,
+   "name": "CF Monterrey Sub-21"
+  }
+ ],
+ "foundSports": [],
+ "foundCategories": [],
+ "foundChamps": []
+}

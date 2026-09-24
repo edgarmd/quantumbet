@@ -1,0 +1,17 @@
+const API='https://sb2frontend-altenar2.biahosted.com/api/';
+const Q='culture=es-ES&timezoneOffset=360&integration=playdoit2&deviceType=1&numFormat=en-GB&countryCode=MX';
+const t=async(l,u)=>{const s=performance.now(); const r=await fetch(u); const b=await r.text(); const ms=(performance.now()-s)|0; let j; try{j=JSON.parse(b)}catch{j=null}; console.log(`${l.padEnd(46)} ${r.status} ${ms}ms ${(b.length/1024).toFixed(0)}KB events=${j?.events?.length ?? '-'} pageCount=${j?.pageCount ?? '-'}`); return j;};
+const menu=await t('GetSportMenu period=0', `${API}widget/GetSportMenu?${Q}&period=0`);
+console.log('sports:', menu.sports.map(s=>`${s.id}:${s.name}(${s.count}) typeId=${s.typeId}`).join(', '));
+console.log('menu keys', Object.keys(menu), 'champs', menu.champs?.length, 'cats', menu.categories?.length);
+const soccer=menu.sports.find(s=>s.id===66);
+const champIds=menu.categories.filter(c=>soccer.catIds.includes(c.id)).flatMap(c=>c.champIds);
+console.log('soccer champs:', champIds.length);
+await t('GetEventsByChamp 1 champ', `${API}widget/GetEventsByChamp?${Q}&champIds=10009`);
+await t('GetEventsByChamp 20 champs', `${API}widget/GetEventsByChamp?${Q}&champIds=${champIds.slice(0,20).join(',')}`);
+await t('GetEventsByChamp 100 champs', `${API}widget/GetEventsByChamp?${Q}&champIds=${champIds.slice(0,100).join(',')}`);
+await t('GetUpcoming soccer eventCount=100', `${API}widget/GetUpcoming?${Q}&eventCount=100&sportId=66`);
+await t('GetUpcoming soccer eventCount=1000', `${API}widget/GetUpcoming?${Q}&eventCount=1000&sportId=66`);
+await t('GetUpcoming all sports eventCount=5000', `${API}widget/GetUpcoming?${Q}&eventCount=5000&sportId=0`);
+await t('GetLivenow all sports eventCount=500', `${API}widget/GetLivenow?${Q}&eventCount=500&sportId=0`);
+await t('GetSportMenu period=1 (today?)', `${API}widget/GetSportMenu?${Q}&period=1`);

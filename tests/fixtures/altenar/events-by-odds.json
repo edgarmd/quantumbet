@@ -1,0 +1,131 @@
+{
+ "markets": [
+  {
+   "oddIds": [
+    4531684142
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741896943,
+   "name": "Resultado Final (Tiempo Regular)"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43685,
+   "isDBB": true,
+   "id": 4531684142,
+   "name": "Atlante FC"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1741896943
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 41,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651925",
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43685,
+    46415
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T01:00:00Z",
+   "id": 17641964,
+   "name": "Atlante FC vs. Monterrey"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    560
+   ],
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    10009
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 43685,
+   "name": "Atlante FC"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MON",
+   "id": 46415,
+   "name": "Monterrey"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "requestId": "example-ligamx-ml-1",
+  "sport": "soccer",
+  "league": "Liga MX",
+  "event": { "home": "Atlante", "away": "Monterrey" },
+  "market": { "kind": "moneyline" },
+  "selection": { "side": "away", "team": "Monterrey" },
+  "odds": { "format": "american", "value": 100 },
+  "pricePolicy": { "mode": "max_drop_pct", "value": 5 },
+  "stake": { "amount": 10 }
+}

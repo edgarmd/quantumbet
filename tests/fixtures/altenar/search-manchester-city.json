@@ -1,0 +1,398 @@
+{
+ "events": [
+  {
+   "liveTime": "9'",
+   "ls": "2ª parte",
+   "score": [
+    1,
+    5
+   ],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": true,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3381250,
+    3381252
+   ],
+   "sportId": 146,
+   "catId": 1571,
+   "champId": 63564,
+   "status": 0,
+   "startDate": "2026-09-24T15:01:00Z",
+   "id": 17828960,
+   "name": "Manchester City (Maddy) vs. Spurs (Gigi)"
+  },
+  {
+   "liveTime": "8'",
+   "ls": "2ª parte",
+   "score": [
+    2,
+    1
+   ],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    2592269,
+    3079269
+   ],
+   "sportId": 146,
+   "catId": 1595,
+   "champId": 56505,
+   "status": 0,
+   "startDate": "2026-09-24T15:00:00Z",
+   "id": 17829789,
+   "name": "Manchester City Fc (jose) vs. Real Madrid (viper)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43691,
+    43671
+   ],
+   "sportId": 66,
+   "catId": 1133,
+   "champId": 16808,
+   "status": 0,
+   "startDate": "2026-10-14T19:00:00Z",
+   "id": 17672487,
+   "name": "Manchester City vs. PSG"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43703,
+    43691
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-11T15:30:00Z",
+   "id": 17664681,
+   "name": "Liverpool vs. Manchester City"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43691,
+    43975
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T14:00:00Z",
+   "id": 17668729,
+   "name": "Manchester City vs. Ipswich"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43691,
+    43693
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2972,
+   "status": 0,
+   "startDate": "2026-10-28T19:30:00Z",
+   "id": 17755204,
+   "name": "Manchester City vs. Brighton"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    62256,
+    52262
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 3476,
+   "status": 0,
+   "startDate": "2026-09-26T12:30:00Z",
+   "id": 17778045,
+   "name": "Charlton (F) vs. Manchester City (F)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    1368480,
+    457080
+   ],
+   "sportId": 146,
+   "catId": 1571,
+   "champId": 63565,
+   "status": 0,
+   "startDate": "2026-09-24T15:16:00Z",
+   "id": 17828961,
+   "name": "Manchester City (Antonio) vs. Crystal Palace (Holis)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    207178,
+    1368480
+   ],
+   "sportId": 146,
+   "catId": 1571,
+   "champId": 63565,
+   "status": 0,
+   "startDate": "2026-09-24T15:30:00Z",
+   "id": 17828994,
+   "name": "Chelsea (Sheerpy) vs. Manchester City (Antonio)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    1865356,
+    1368480
+   ],
+   "sportId": 146,
+   "catId": 1571,
+   "champId": 63565,
+   "status": 0,
+   "startDate": "2026-09-24T15:44:00Z",
+   "id": 17829091,
+   "name": "Everton (Eder) vs. Manchester City (Antonio)"
+  }
+ ],
+ "sports": [
+  {
+   "typeId": 318,
+   "iconName": "e-football",
+   "hasLiveEvents": false,
+   "id": 146,
+   "name": "e-Fútbol"
+  },
+  {
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1571,
+   "name": "Rush Football"
+  },
+  {
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1595,
+   "name": "GT Sports League"
+  },
+  {
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1133,
+   "name": "Europa"
+  },
+  {
+   "iso": "ENG",
+   "hasLiveEvents": false,
+   "id": 497,
+   "name": "Inglaterra"
+  }
+ ],
+ "champs": [
+  {
+   "hasLiveEvents": false,
+   "id": 63564,
+   "name": "Valkyrie Cup 2026 Week #39 (2x4 mins)"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56505,
+   "name": "GT Leagues (E) (2x6 mins)"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 16808,
+   "name": "UEFA Champions League"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 2936,
+   "name": "Premier League"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 2972,
+   "name": "EFL Cup"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 3476,
+   "name": "Mujeres Super League"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63565,
+   "name": "Valhalla Cup 2026 Week #39 (2x4 mins)"
+  }
+ ],
+ "competitors": [
+  {
+   "id": 3381250,
+   "name": "Manchester City (Maddy)"
+  },
+  {
+   "id": 3381252,
+   "name": "Spurs (Gigi)"
+  },
+  {
+   "id": 2592269,
+   "name": "Manchester City Fc (jose)"
+  },
+  {
+   "id": 3079269,
+   "name": "Real Madrid (viper)"
+  },
+  {
+   "id": 43691,
+   "name": "Manchester City"
+  },
+  {
+   "id": 43671,
+   "name": "PSG"
+  },
+  {
+   "id": 43703,
+   "name": "Liverpool"
+  },
+  {
+   "id": 43975,
+   "name": "Ipswich"
+  },
+  {
+   "id": 43693,
+   "name": "Brighton"
+  },
+  {
+   "id": 62256,
+   "name": "Charlton (F)"
+  },
+  {
+   "id": 52262,
+   "name": "Manchester City (F)"
+  },
+  {
+   "id": 1368480,
+   "name": "Manchester City (Antonio)"
+  },
+  {
+   "id": 457080,
+   "name": "Crystal Palace (Holis)"
+  },
+  {
+   "id": 207178,
+   "name": "Chelsea (Sheerpy)"
+  },
+  {
+   "id": 1865356,
+   "name": "Everton (Eder)"
+  }
+ ],
+ "foundSports": [],
+ "foundCategories": [],
+ "foundChamps": []
+}

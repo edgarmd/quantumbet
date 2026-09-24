@@ -1,0 +1,2298 @@
+{
+ "availableChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  }
+ ],
+ "availableCategories": [
+  {
+   "champIds": [
+    10009
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  }
+ ],
+ "availableSports": [
+  {
+   "catIds": [
+    560
+   ],
+   "count": 9,
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 1,
+   "name": "Resultado Final (Tiempo Regular)",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 2,
+     "name": "X"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  },
+  {
+   "typeId": 18,
+   "name": "Total",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 12,
+     "name": "más de"
+    },
+    {
+     "id": 13,
+     "name": "menos de"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 1,
+    "name": "Goles"
+   }
+  },
+  {
+   "typeId": 10,
+   "name": "Doble oportunidad",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 9,
+     "name": "1X"
+    },
+    {
+     "id": 10,
+     "name": "12"
+    },
+    {
+     "id": 11,
+     "name": "X2"
+    }
+   ]
+  },
+  {
+   "typeId": 29,
+   "name": "Ambos equipos marcan",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 74,
+     "name": "sí"
+    },
+    {
+     "id": 76,
+     "name": "no"
+    }
+   ]
+  },
+  {
+   "typeId": 11,
+   "name": "Empate No Accion",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  }
+ ],
+ "pageCount": 0,
+ "page": 0,
+ "markets": [
+  {
+   "oddIds": [
+    4531684142,
+    4531684143,
+    4531684144
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741896943,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4531683950,
+    4531683948,
+    4531683949
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741896901,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4531684005,
+    4531684006
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741896912,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4531683724,
+    4531683725
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741896845,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4531683880,
+    4531683881
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1741896892,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4535606620,
+    4535606621,
+    4535606622
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743292598,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4535606434,
+    4535606432,
+    4535606433
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743292557,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4535606489,
+    4535606490
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743292568,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4535606288,
+    4535606289
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743292510,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4535606364,
+    4535606365
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743292548,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4535603384,
+    4535603385,
+    4535603386
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743291644,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4535603192,
+    4535603190,
+    4535603191
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743291602,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4535603247,
+    4535603248
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743291613,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4535603044,
+    4535603045
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743291554,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4535603122,
+    4535603123
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743291593,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4536045649,
+    4536045650,
+    4536045651
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743425505,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4536045457,
+    4536045455,
+    4536045456
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743425463,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4536045512,
+    4536045513
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743425474,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4536045309,
+    4536045310
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "3.5",
+   "sn": "3.5",
+   "id": 1743425415,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4536045387,
+    4536045388
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743425454,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4535608227,
+    4535608228,
+    4535608229
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743293075,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4535608035,
+    4535608033,
+    4535608034
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743293033,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4535608090,
+    4535608091
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743293044,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4535607887,
+    4535607888
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743292985,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4535607965,
+    4535607966
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743293024,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4531685608,
+    4531685609,
+    4531685610
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741897481,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4531685416,
+    4531685414,
+    4531685415
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741897439,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4531685471,
+    4531685472
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741897450,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4531685268,
+    4531685269
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741897391,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4531685346,
+    4531685347
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1741897430,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4535605008,
+    4535605009,
+    4535605010
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743292123,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4535604816,
+    4535604814,
+    4535604815
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743292081,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4535604871,
+    4535604872
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743292092,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4535604668,
+    4535604669
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743292033,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4535604746,
+    4535604747
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743292072,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4536048888,
+    4536048889,
+    4536048890
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743426347,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4536048696,
+    4536048694,
+    4536048695
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743426270,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4536048751,
+    4536048752
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743426288,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4536048548,
+    4536048549
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743426174,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4536048626,
+    4536048627
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743426249,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "oddIds": [
+    4536047267,
+    4536047268,
+    4536047269
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1743425981,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4536047075,
+    4536047073,
+    4536047074
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743425939,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4536047130,
+    4536047131
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743425950,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4536046927,
+    4536046928
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1743425891,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4536047005,
+    4536047006
+   ],
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "id": 1743425930,
+   "name": "Ambos equipos marcan"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43685,
+   "isDBB": true,
+   "id": 4531684142,
+   "name": "Atlante FC"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531684143,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46415,
+   "isDBB": true,
+   "id": 4531684144,
+   "name": "Monterrey"
+  },
+  {
+   "typeId": 9,
+   "price": 1.7334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43685,
+   "isDBB": true,
+   "id": 4531683950,
+   "name": "Atlante FC o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2728,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531683948,
+   "name": "Atlante FC o  Monterrey"
+  },
+  {
+   "typeId": 11,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46415,
+   "isDBB": true,
+   "id": 4531683949,
+   "name": "Empate o Monterrey"
+  },
+  {
+   "typeId": 1,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43685,
+   "id": 4531684005,
+   "name": "Atlante FC"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46415,
+   "id": 4531684006,
+   "name": "Monterrey"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531683724,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531683725,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.6471,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531683880,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531683881,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606620,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606621,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606622,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606434,
+   "name": "Xolos de Tijuana o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606432,
+   "name": "Xolos de Tijuana o  Atlas"
+  },
+  {
+   "typeId": 11,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606433,
+   "name": "Empate o Atlas"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "id": 4535606489,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "id": 4535606490,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606288,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606289,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606364,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606365,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 50908,
+   "isDBB": true,
+   "id": 4535603384,
+   "name": "Cruz Azul"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603385,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47209,
+   "isDBB": true,
+   "id": 4535603386,
+   "name": "Deportivo Toluca"
+  },
+  {
+   "typeId": 9,
+   "price": 1.48,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50908,
+   "isDBB": true,
+   "id": 4535603192,
+   "name": "Cruz Azul o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2728,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603190,
+   "name": "Cruz Azul o  Deportivo Toluca"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4706,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47209,
+   "isDBB": true,
+   "id": 4535603191,
+   "name": "Empate o Deportivo Toluca"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50908,
+   "id": 4535603247,
+   "name": "Cruz Azul"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47209,
+   "id": 4535603248,
+   "name": "Deportivo Toluca"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603044,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603045,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603122,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535603123,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 1.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46420,
+   "isDBB": true,
+   "id": 4536045649,
+   "name": "Guadalajara Chivas"
+  },
+  {
+   "typeId": 2,
+   "price": 5.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045650,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47210,
+   "isDBB": true,
+   "id": 4536045651,
+   "name": "Queretaro"
+  },
+  {
+   "typeId": 9,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46420,
+   "isDBB": true,
+   "id": 4536045457,
+   "name": "Guadalajara Chivas o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045455,
+   "name": "Guadalajara Chivas o  Queretaro"
+  },
+  {
+   "typeId": 11,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47210,
+   "isDBB": true,
+   "id": 4536045456,
+   "name": "Empate o Queretaro"
+  },
+  {
+   "typeId": 1,
+   "price": 1.125,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46420,
+   "id": 4536045512,
+   "name": "Guadalajara Chivas"
+  },
+  {
+   "typeId": 3,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47210,
+   "id": 4536045513,
+   "name": "Queretaro"
+  },
+  {
+   "typeId": 12,
+   "price": 2.35,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045309,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5556,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045310,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045387,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536045388,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 3.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47212,
+   "isDBB": true,
+   "id": 4535608227,
+   "name": "Santos Laguna"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535608228,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46419,
+   "isDBB": true,
+   "id": 4535608229,
+   "name": "Pachuca"
+  },
+  {
+   "typeId": 9,
+   "price": 1.6364,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47212,
+   "isDBB": true,
+   "id": 4535608035,
+   "name": "Santos Laguna o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535608033,
+   "name": "Santos Laguna o  Pachuca"
+  },
+  {
+   "typeId": 11,
+   "price": 1.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46419,
+   "isDBB": true,
+   "id": 4535608034,
+   "name": "Empate o Pachuca"
+  },
+  {
+   "typeId": 1,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47212,
+   "id": 4535608090,
+   "name": "Santos Laguna"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46419,
+   "id": 4535608091,
+   "name": "Pachuca"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535607887,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535607888,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535607965,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535607966,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46418,
+   "isDBB": true,
+   "id": 4531685608,
+   "name": "Tigres UANL"
+  },
+  {
+   "typeId": 2,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685609,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 5.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 52662,
+   "isDBB": true,
+   "id": 4531685610,
+   "name": "Puebla"
+  },
+  {
+   "typeId": 9,
+   "price": 1.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46418,
+   "isDBB": true,
+   "id": 4531685416,
+   "name": "Tigres UANL o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685414,
+   "name": "Tigres UANL o  Puebla"
+  },
+  {
+   "typeId": 11,
+   "price": 2.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 52662,
+   "isDBB": true,
+   "id": 4531685415,
+   "name": "Empate o Puebla"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46418,
+   "id": 4531685471,
+   "name": "Tigres UANL"
+  },
+  {
+   "typeId": 3,
+   "price": 3.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 52662,
+   "id": 4531685472,
+   "name": "Puebla"
+  },
+  {
+   "typeId": 12,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685268,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685269,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685346,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4531685347,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 1.96,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 50928,
+   "isDBB": true,
+   "id": 4535605008,
+   "name": "Pumas UNAM"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535605009,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 50927,
+   "isDBB": true,
+   "id": 4535605010,
+   "name": "Atletico San Luis"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2728,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50928,
+   "isDBB": true,
+   "id": 4535604816,
+   "name": "Pumas UNAM o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2728,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535604814,
+   "name": "Pumas UNAM o  Atletico San Luis"
+  },
+  {
+   "typeId": 11,
+   "price": 1.76,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50927,
+   "isDBB": true,
+   "id": 4535604815,
+   "name": "Empate o Atletico San Luis"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50928,
+   "id": 4535604871,
+   "name": "Pumas UNAM"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50927,
+   "id": 4535604872,
+   "name": "Atletico San Luis"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535604668,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.15,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535604669,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535604746,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535604747,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47213,
+   "isDBB": true,
+   "id": 4536048888,
+   "name": "Club Leon"
+  },
+  {
+   "typeId": 2,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048889,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 5.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 50909,
+   "isDBB": true,
+   "id": 4536048890,
+   "name": "Juarez"
+  },
+  {
+   "typeId": 9,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47213,
+   "isDBB": true,
+   "id": 4536048696,
+   "name": "Club Leon o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048694,
+   "name": "Club Leon o  Juarez"
+  },
+  {
+   "typeId": 11,
+   "price": 2.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50909,
+   "isDBB": true,
+   "id": 4536048695,
+   "name": "Empate o Juarez"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2353,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47213,
+   "id": 4536048751,
+   "name": "Club Leon"
+  },
+  {
+   "typeId": 3,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50909,
+   "id": 4536048752,
+   "name": "Juarez"
+  },
+  {
+   "typeId": 12,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048548,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048549,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048626,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536048627,
+   "name": "No"
+  },
+  {
+   "typeId": 1,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46434,
+   "isDBB": true,
+   "id": 4536047267,
+   "name": "Necaxa"
+  },
+  {
+   "typeId": 2,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536047268,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 1.8889,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46417,
+   "isDBB": true,
+   "id": 4536047269,
+   "name": "America"
+  },
+  {
+   "typeId": 9,
+   "price": 1.8182,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46434,
+   "isDBB": true,
+   "id": 4536047075,
+   "name": "Necaxa o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536047073,
+   "name": "Necaxa o  America"
+  },
+  {
+   "typeId": 11,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46417,
+   "isDBB": true,
+   "id": 4536047074,
+   "name": "Empate o America"
+  },
+  {
+   "typeId": 1,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46434,
+   "id": 4536047130,
+   "name": "Necaxa"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46417,
+   "id": 4536047131,
+   "name": "America"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536046927,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.15,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536046928,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536047005,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536047006,
+   "name": "No"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1741896943,
+    1741896901,
+    1741896912,
+    1741896845,
+    1741896892
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 41,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651925",
+   "sc": 6930,
+   "mc": 288,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43685,
+    46415
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T01:00:00Z",
+   "id": 17641964,
+   "name": "Atlante FC vs. Monterrey"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743292598,
+    1743292557,
+    1743292568,
+    1743292510,
+    1743292548
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 2929,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651926",
+   "sc": 6537,
+   "mc": 289,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    47211,
+    46433
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T03:00:00Z",
+   "id": 17641971,
+   "name": "Xolos de Tijuana vs. Atlas"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743291644,
+    1743291602,
+    1743291613,
+    1743291554,
+    1743291593
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 2953,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651927",
+   "sc": 7269,
+   "mc": 271,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50908,
+    47209
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T22:50:00Z",
+   "id": 17641972,
+   "name": "Cruz Azul vs. Deportivo Toluca"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743425505,
+    1743425463,
+    1743425474,
+    1743425415,
+    1743425454
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 3015,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651929",
+   "sc": 6164,
+   "mc": 269,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    46420,
+    47210
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-26T23:07:00Z",
+   "id": 17641973,
+   "name": "Guadalajara Chivas vs. Queretaro"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743293075,
+    1743293033,
+    1743293044,
+    1743292985,
+    1743293024
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 2980,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651931",
+   "sc": 6784,
+   "mc": 269,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    47212,
+    46419
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-27T03:05:00Z",
+   "id": 17641974,
+   "name": "Santos Laguna vs. Pachuca"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741897481,
+    1741897439,
+    1741897450,
+    1741897391,
+    1741897430
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 226,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651932",
+   "sc": 4185,
+   "mc": 267,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    46418,
+    52662
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-27T03:10:00Z",
+   "id": 17641975,
+   "name": "Tigres UANL vs. Puebla"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743292123,
+    1743292081,
+    1743292092,
+    1743292033,
+    1743292072
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 6418,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651941",
+   "sc": 2708,
+   "mc": 227,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50928,
+    50927
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-27T18:00:00Z",
+   "id": 17642051,
+   "name": "Pumas UNAM vs. Atletico San Luis"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743426347,
+    1743426270,
+    1743426288,
+    1743426174,
+    1743426249
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 4811,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651945",
+   "sc": 2727,
+   "mc": 227,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    47213,
+    50909
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-28T01:00:00Z",
+   "id": 17642053,
+   "name": "Club Leon vs. Juarez"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743425981,
+    1743425939,
+    1743425950,
+    1743425891,
+    1743425930
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 7524,
+   "hasStream": false,
+   "extId": "fp32_ar:match:651943",
+   "sc": 2716,
+   "mc": 227,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    46434,
+    46417
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-28T03:10:00Z",
+   "id": 17642052,
+   "name": "Necaxa vs. America"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    560
+   ],
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    10009
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 43685,
+   "name": "Atlante FC"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MON",
+   "id": 46415,
+   "name": "Monterrey"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TIJ",
+   "id": 47211,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 46433,
+   "name": "Atlas"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CAZ",
+   "id": 50908,
+   "name": "Cruz Azul"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TOL",
+   "id": 47209,
+   "name": "Deportivo Toluca"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "GDC",
+   "id": 46420,
+   "name": "Guadalajara Chivas"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "QUE",
+   "id": 47210,
+   "name": "Queretaro"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SLA",
+   "id": 47212,
+   "name": "Santos Laguna"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PAC",
+   "id": 46419,
+   "name": "Pachuca"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TIG",
+   "id": 46418,
+   "name": "Tigres UANL"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PUE",
+   "id": 52662,
+   "name": "Puebla"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PUM",
+   "id": 50928,
+   "name": "Pumas UNAM"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ASL",
+   "id": 50927,
+   "name": "Atletico San Luis"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LEO",
+   "id": 47213,
+   "name": "Club Leon"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "JUA",
+   "id": 50909,
+   "name": "Juarez"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NCX",
+   "id": 46434,
+   "name": "Necaxa"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "AME",
+   "id": 46417,
+   "name": "America"
+  }
+ ]
+}

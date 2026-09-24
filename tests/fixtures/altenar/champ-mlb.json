@@ -1,0 +1,2166 @@
+{
+ "availableChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 3286,
+   "name": "MLB"
+  }
+ ],
+ "availableCategories": [
+  {
+   "champIds": [
+    3286
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 668,
+   "name": "Estados Unidos"
+  }
+ ],
+ "availableSports": [
+  {
+   "catIds": [
+    668
+   ],
+   "count": 12,
+   "typeId": 13,
+   "iconName": "baseball",
+   "hasLiveEvents": false,
+   "id": 76,
+   "name": "Béisbol"
+  }
+ ],
+ "outrightGroups": [
+  {
+   "champId": 3286,
+   "groups": [
+    {
+     "id": 738,
+     "name": "Ganador"
+    },
+    {
+     "id": 735,
+     "name": "División"
+    },
+    {
+     "id": 1755,
+     "name": "Liga"
+    },
+    {
+     "id": 757,
+     "name": "Premios"
+    }
+   ]
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 256,
+   "name": "Hándicap",
+   "mst": 0,
+   "odds": [],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 258,
+   "name": "Totales",
+   "mst": 0,
+   "odds": [],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 251,
+   "name": "Ganador",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  }
+ ],
+ "pageCount": 0,
+ "page": 0,
+ "markets": [
+  {
+   "oddIds": [
+    4547664856,
+    4547664855
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747017803,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547664891,
+    4547664890
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747017820,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547664912,
+    4547664913
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "7",
+   "sn": "7",
+   "id": 1747017831,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549052863,
+    4549052862
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747444030,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549052908,
+    4549052907
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1747444052,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549052881,
+    4549052882
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "8.5",
+   "sn": "8.5",
+   "id": 1747444039,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548105572,
+    4548105571
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747170931,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548105607,
+    4548105606
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747170948,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548105628,
+    4548105629
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "7",
+   "sn": "7",
+   "id": 1747170959,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549064381,
+    4549064380
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747447116,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549064424,
+    4549064423
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747447137,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549064399,
+    4549064400
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "8.5",
+   "sn": "8.5",
+   "id": 1747447125,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547796463,
+    4547796462
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747068948,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547796500,
+    4547796499
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1747068966,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547796511,
+    4547796512
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "10",
+   "sn": "10",
+   "id": 1747068972,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548839184,
+    4548839183
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747374214,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548839219,
+    4548839218
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747374231,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548839242,
+    4548839243
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "8",
+   "sn": "8",
+   "id": 1747374243,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548945616,
+    4548945615
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747403303,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548945651,
+    4548945650
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747403320,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548945672,
+    4548945673
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "7",
+   "sn": "7",
+   "id": 1747403331,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547660398,
+    4547660397
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747016180,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547660433,
+    4547660432
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747016197,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547660452,
+    4547660453
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "6",
+   "sn": "6",
+   "id": 1747016207,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547751804,
+    4547751803
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747051083,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547751839,
+    4547751838
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747051100,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547751820,
+    4547751821
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "7.5",
+   "sn": "7.5",
+   "id": 1747051091,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549513589,
+    4549513588
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747571804,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549513626,
+    4549513625
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1747571822,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4549513593,
+    4549513594
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "10.5",
+   "sn": "10.5",
+   "id": 1747571806,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548683883,
+    4548683882
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747331565,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548683918,
+    4548683917
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747331582,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4548683939,
+    4548683940
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "7",
+   "sn": "7",
+   "id": 1747331593,
+   "name": "Totales (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547688523,
+    4547688522
+   ],
+   "typeId": 251,
+   "sportMarketId": 70835,
+   "id": 1747027279,
+   "name": "Ganador (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547688558,
+    4547688557
+   ],
+   "typeId": 256,
+   "sportMarketId": 70839,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1747027296,
+   "name": "Hándicap (incl. extra innings)"
+  },
+  {
+   "oddIds": [
+    4547688581,
+    4547688582
+   ],
+   "typeId": 258,
+   "sportMarketId": 70841,
+   "sv": "8",
+   "sn": "8",
+   "id": 1747027308,
+   "name": "Totales (incl. extra innings)"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50134,
+   "isDBB": true,
+   "id": 4547664856,
+   "name": "STL Cardinals"
+  },
+  {
+   "typeId": 1,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50142,
+   "isDBB": true,
+   "id": 4547664855,
+   "name": "PIT Pirates"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.35,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50142,
+   "isDBB": true,
+   "id": 4547664890,
+   "name": "PIT Pirates (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50134,
+   "isDBB": true,
+   "id": 4547664891,
+   "name": "STL Cardinals (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547664912,
+   "name": "Más de 7"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547664913,
+   "name": "Menos de 7"
+  },
+  {
+   "typeId": 3,
+   "price": 1.7693,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50116,
+   "isDBB": true,
+   "id": 4549052863,
+   "name": "CHI White Sox"
+  },
+  {
+   "typeId": 1,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50119,
+   "isDBB": true,
+   "id": 4549052862,
+   "name": "KC Royals"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50119,
+   "isDBB": true,
+   "id": 4549052907,
+   "name": "KC Royals (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50116,
+   "isDBB": true,
+   "id": 4549052908,
+   "name": "CHI White Sox (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549052881,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549052882,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105572,
+   "name": "MIA Marlins"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105571,
+   "name": "CHI Cubs"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50131,
+   "isDBB": true,
+   "id": 4548105606,
+   "name": "CHI Cubs (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50137,
+   "isDBB": true,
+   "id": 4548105607,
+   "name": "MIA Marlins (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548105628,
+   "name": "Más de 7"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548105629,
+   "name": "Menos de 7"
+  },
+  {
+   "typeId": 3,
+   "price": 2.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50141,
+   "isDBB": true,
+   "id": 4549064381,
+   "name": "NY Mets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50127,
+   "isDBB": true,
+   "id": 4549064380,
+   "name": "TEX Rangers"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.45,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50127,
+   "isDBB": true,
+   "id": 4549064423,
+   "name": "TEX Rangers (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50141,
+   "isDBB": true,
+   "id": 4549064424,
+   "name": "NY Mets (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549064399,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549064400,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50143,
+   "isDBB": true,
+   "id": 4547796463,
+   "name": "ARI Diamondbacks"
+  },
+  {
+   "typeId": 1,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50133,
+   "isDBB": true,
+   "id": 4547796462,
+   "name": "COL Rockies"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50133,
+   "isDBB": true,
+   "id": 4547796499,
+   "name": "COL Rockies (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50143,
+   "isDBB": true,
+   "id": 4547796500,
+   "name": "ARI Diamondbacks (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547796511,
+   "name": "Más de 10"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547796512,
+   "name": "Menos de 10"
+  },
+  {
+   "typeId": 3,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50140,
+   "isDBB": true,
+   "id": 4548839184,
+   "name": "MIL Brewers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.7693,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50138,
+   "isDBB": true,
+   "id": 4548839183,
+   "name": "PHI Phillies"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.55,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50138,
+   "isDBB": true,
+   "id": 4548839218,
+   "name": "PHI Phillies (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5264,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50140,
+   "isDBB": true,
+   "id": 4548839219,
+   "name": "MIL Brewers (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548839242,
+   "name": "Más de 8"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548839243,
+   "name": "Menos de 8"
+  },
+  {
+   "typeId": 3,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50117,
+   "isDBB": true,
+   "id": 4548945616,
+   "name": "CLE Guardians"
+  },
+  {
+   "typeId": 1,
+   "price": 1.7693,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50121,
+   "isDBB": true,
+   "id": 4548945615,
+   "name": "BOS Red Sox"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.65,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50121,
+   "isDBB": true,
+   "id": 4548945650,
+   "name": "BOS Red Sox (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50117,
+   "isDBB": true,
+   "id": 4548945651,
+   "name": "CLE Guardians (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548945672,
+   "name": "Más de 7"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548945673,
+   "name": "Menos de 7"
+  },
+  {
+   "typeId": 3,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50128,
+   "isDBB": true,
+   "id": 4547660398,
+   "name": "TB Rays"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50118,
+   "isDBB": true,
+   "id": 4547660397,
+   "name": "NY Yankees"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.5,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50118,
+   "isDBB": true,
+   "id": 4547660432,
+   "name": "NY Yankees (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5556,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50128,
+   "isDBB": true,
+   "id": 4547660433,
+   "name": "TB Rays (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547660452,
+   "name": "Más de 6"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547660453,
+   "name": "Menos de 6"
+  },
+  {
+   "typeId": 3,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50132,
+   "isDBB": true,
+   "id": 4547751804,
+   "name": "CIN Reds"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50144,
+   "isDBB": true,
+   "id": 4547751803,
+   "name": "ATL Braves"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50144,
+   "isDBB": true,
+   "id": 4547751838,
+   "name": "ATL Braves (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50132,
+   "isDBB": true,
+   "id": 4547751839,
+   "name": "CIN Reds (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4547751820,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4547751821,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50124,
+   "isDBB": true,
+   "id": 4549513589,
+   "name": "HOU Astros"
+  },
+  {
+   "typeId": 1,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50123,
+   "isDBB": true,
+   "id": 4549513588,
+   "name": "Athletics"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50123,
+   "isDBB": true,
+   "id": 4549513625,
+   "name": "Athletics (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50124,
+   "isDBB": true,
+   "id": 4549513626,
+   "name": "HOU Astros (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549513593,
+   "name": "Más de 10.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4549513594,
+   "name": "Menos de 10.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50130,
+   "isDBB": true,
+   "id": 4548683883,
+   "name": "LA Angels"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4762,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50122,
+   "isDBB": true,
+   "id": 4548683882,
+   "name": "SEA Mariners"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50122,
+   "isDBB": true,
+   "id": 4548683917,
+   "name": "SEA Mariners (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50130,
+   "isDBB": true,
+   "id": 4548683918,
+   "name": "LA Angels (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548683939,
+   "name": "Más de 7"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548683940,
+   "name": "Menos de 7"
+  },
+  {
+   "typeId": 3,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50136,
+   "isDBB": true,
+   "id": 4547688523,
+   "name": "SD Padres"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    }
+   ],
+   "competitorId": 50139,
+   "isDBB": true,
+   "id": 4547688522,
+   "name": "LA Dodgers"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50139,
+   "isDBB": true,
+   "id": 4547688557,
+   "name": "LA Dodgers (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 50136,
+   "isDBB": true,
+   "id": 4547688558,
+   "name": "SD Padres (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547688581,
+   "name": "Más de 8"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547688582,
+   "name": "Menos de 8"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1747017803,
+    1747017820,
+    1747017831
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 885,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668743",
+   "sc": 2507,
+   "mc": 146,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50142,
+     "name": "Skenes, Paul",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50134,
+     "name": "Leahy, Kyle",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50134,
+    50142
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T16:35:00Z",
+   "id": 16640060,
+   "name": "STL Cardinals @ PIT Pirates"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747444030,
+    1747444052,
+    1747444039
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 6188,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668744",
+   "sc": 2669,
+   "mc": 147,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50119,
+     "name": "Dobnak, Randy",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50116,
+     "name": "Sandlin, David",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50116,
+    50119
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T18:10:00Z",
+   "id": 16640930,
+   "name": "CHI White Sox @ KC Royals"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747170931,
+    1747170948,
+    1747170959
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1062,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668750",
+   "sc": 2612,
+   "mc": 148,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50137,
+     "name": "Phillips, Tyler",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50131,
+     "name": "Boyd, Matthew",
+     "hand": "L"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50137,
+    50131
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T18:20:00Z",
+   "id": 16640931,
+   "name": "MIA Marlins @ CHI Cubs"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747447116,
+    1747447137,
+    1747447125
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 97,
+   "hasStream": true,
+   "extId": "fp32_ar:match:664311",
+   "sc": 2869,
+   "mc": 146,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50127,
+     "name": "Rocker, Kumar",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50141,
+     "name": "Thornton, Zach ",
+     "hand": "L"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50141,
+    50127
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T18:35:00Z",
+   "id": 16640932,
+   "name": "NY Mets @ TEX Rangers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747068948,
+    1747068966,
+    1747068972
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 74,
+   "hasStream": true,
+   "extId": "fp32_ar:match:664310",
+   "sc": 2786,
+   "mc": 148,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50143,
+     "name": "Rodriguez, Eduardo",
+     "hand": "L"
+    },
+    {
+     "competitorId": 50133,
+     "name": "Gordon, Tanner",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50143,
+    50133
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T19:10:00Z",
+   "id": 16641904,
+   "name": "ARI Diamondbacks @ COL Rockies"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747374214,
+    1747374231,
+    1747374243
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 497,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668752",
+   "sc": 2779,
+   "mc": 146,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50140,
+     "name": "Wilson, Bryse",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50138,
+     "name": "Painter, Andrew",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50140,
+    50138
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T22:05:00Z",
+   "id": 16642550,
+   "name": "MIL Brewers @ PHI Phillies"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747403303,
+    1747403320,
+    1747403331
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 3848,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668751",
+   "sc": 2469,
+   "mc": 144,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50121,
+     "name": "Suarez, Ranger",
+     "hand": "L"
+    },
+    {
+     "competitorId": 50117,
+     "name": "Espino , Daniel ",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50117,
+    50121
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T22:45:00Z",
+   "id": 16642549,
+   "name": "CLE Guardians @ BOS Red Sox"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747016180,
+    1747016197,
+    1747016207
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1009,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668749",
+   "sc": 2577,
+   "mc": 147,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50118,
+     "name": "Schlittler, Cam",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50128,
+     "name": "Seymour, Ian",
+     "hand": "L"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50128,
+    50118
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T23:05:00Z",
+   "id": 16643224,
+   "name": "TB Rays @ NY Yankees"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747051083,
+    1747051100,
+    1747051091
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1488,
+   "hasStream": true,
+   "extId": "fp32_ar:match:668748",
+   "sc": 2870,
+   "mc": 147,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50144,
+     "name": "Mahle, Tyler",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50132,
+     "name": "Brady Singer",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50132,
+    50144
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-24T23:15:00Z",
+   "id": 16643222,
+   "name": "CIN Reds @ ATL Braves"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747571804,
+    1747571822,
+    1747571806
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 5613,
+   "hasStream": true,
+   "extId": "fp32_ar:match:665704",
+   "sc": 2421,
+   "mc": 138,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50124,
+     "name": "Lambert, Peter",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50123,
+     "name": "Mason, Barnett",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50124,
+    50123
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-25T01:40:00Z",
+   "id": 16643413,
+   "name": "HOU Astros @ Athletics"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747331565,
+    1747331582,
+    1747331593
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 3585,
+   "hasStream": true,
+   "extId": "fp32_ar:match:665703",
+   "sc": 2556,
+   "mc": 148,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50130,
+     "name": "Grayson Rodriguez",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50122,
+     "name": "Woo, Bryan",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50130,
+    50122
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-25T01:40:00Z",
+   "id": 16643412,
+   "name": "LA Angels @ SEA Mariners"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1747027279,
+    1747027296,
+    1747027308
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1653,
+   "hasStream": false,
+   "extId": "fp32_ar:match:668745",
+   "sc": 2586,
+   "mc": 137,
+   "rc": true,
+   "pitchers": [
+    {
+     "competitorId": 50136,
+     "name": "Nicholas Pivetta",
+     "hand": "R"
+    },
+    {
+     "competitorId": 50139,
+     "name": "Glasnow, Tyler",
+     "hand": "R"
+    }
+   ],
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50136,
+    50139
+   ],
+   "sportId": 76,
+   "catId": 668,
+   "champId": 3286,
+   "status": 0,
+   "startDate": "2026-09-25T02:10:00Z",
+   "id": 16643749,
+   "name": "SD Padres @ LA Dodgers"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    668
+   ],
+   "typeId": 13,
+   "iconName": "baseball",
+   "hasLiveEvents": false,
+   "id": 76,
+   "name": "Béisbol"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    3286
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 668,
+   "name": "Estados Unidos"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 5
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 3286,
+   "name": "MLB"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "STL",
+   "id": 50134,
+   "name": "STL Cardinals"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PIT",
+   "id": 50142,
+   "name": "PIT Pirates"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CWS",
+   "id": 50116,
+   "name": "CHI White Sox"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "KC",
+   "id": 50119,
+   "name": "KC Royals"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIA",
+   "id": 50137,
+   "name": "MIA Marlins"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHI",
+   "id": 50131,
+   "name": "CHI Cubs"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NY",
+   "id": 50141,
+   "name": "NY Mets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TEX",
+   "id": 50127,
+   "name": "TEX Rangers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ARI",
+   "id": 50143,
+   "name": "ARI Diamondbacks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "COL",
+   "id": 50133,
+   "name": "COL Rockies"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIL",
+   "id": 50140,
+   "name": "MIL Brewers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PHI",
+   "id": 50138,
+   "name": "PHI Phillies"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CLE",
+   "id": 50117,
+   "name": "CLE Guardians"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BOS",
+   "id": 50121,
+   "name": "BOS Red Sox"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TB",
+   "id": 50128,
+   "name": "TB Rays"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NYY",
+   "id": 50118,
+   "name": "NY Yankees"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CIN",
+   "id": 50132,
+   "name": "CIN Reds"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 50144,
+   "name": "ATL Braves"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "HOU",
+   "id": 50124,
+   "name": "HOU Astros"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "OAK",
+   "id": 50123,
+   "name": "Athletics"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LAA",
+   "id": 50130,
+   "name": "LA Angels"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SEA",
+   "id": 50122,
+   "name": "SEA Mariners"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SD",
+   "id": 50136,
+   "name": "SD Padres"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LAD",
+   "id": 50139,
+   "name": "LA Dodgers"
+  }
+ ]
+}

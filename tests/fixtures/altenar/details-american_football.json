@@ -1,0 +1,6176 @@
+{
+ "id": 16551680,
+ "feedEventId": 22154692,
+ "name": "ATL Falcons @ GB Packers\t",
+ "et": 0,
+ "sport": {
+  "typeId": 20,
+  "iconName": "american-football",
+  "hasLiveEvents": false,
+  "id": 75,
+  "name": "Fútbol americano"
+ },
+ "champ": {
+  "hasLiveEvents": false,
+  "id": 3281,
+  "name": "NFL"
+ },
+ "category": {
+  "iso": "USA",
+  "hasLiveEvents": false,
+  "id": 666,
+  "name": "Estados Unidos"
+ },
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 49365,
+   "name": "ATL Falcons"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "GBP",
+   "id": 50098,
+   "name": "GB Packers\t"
+  }
+ ],
+ "marketGroups": [
+  {
+   "type": 0,
+   "marketIds": [
+    1574972541,
+    1574972697,
+    1611923919,
+    1744355184,
+    1744355222,
+    1744355238,
+    1746158341,
+    1743921039
+   ],
+   "isBundle": false,
+   "sortOrder": 0,
+   "id": 1,
+   "name": "Principal"
+  },
+  {
+   "type": 3,
+   "marketIds": [
+    1574972541,
+    1574972697,
+    1611923919,
+    1744355184,
+    1744355222,
+    1744355238,
+    1743921039,
+    1746158341,
+    1744355226,
+    1743922163
+   ],
+   "isBundle": false,
+   "sortOrder": 1,
+   "id": 23,
+   "name": "Crear Apuesta"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "childMarketGroupIds": [
+    49712,
+    43291,
+    43288,
+    43289,
+    43290
+   ],
+   "isBundle": false,
+   "sortOrder": 2,
+   "id": 17,
+   "name": "Especiales por jugador"
+  },
+  {
+   "type": 6,
+   "marketIds": [
+    1574972541,
+    1744355238
+   ],
+   "isBundle": false,
+   "sortOrder": 3,
+   "id": 1629,
+   "name": "Insights"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "childMarketGroupIds": [
+    43977,
+    43974,
+    43975
+   ],
+   "isBundle": false,
+   "sortOrder": 6,
+   "id": 1334,
+   "name": "TD Jugadores"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 8,
+   "id": 1363,
+   "name": "Jugador VS Jugador"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 9,
+   "id": 1422,
+   "name": "Scoring Props"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 10,
+   "id": 1423,
+   "name": "Proposiciones  del Partido"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 11,
+   "id": 1424,
+   "name": "Especialidades de equipo"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1743921035,
+    1744355238,
+    1743921039,
+    1746158341
+   ],
+   "isBundle": false,
+   "sortOrder": 14,
+   "id": 2,
+   "name": "1ª mitad"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 15,
+   "id": 3,
+   "name": "2ª mitad"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1744355226,
+    1744046990,
+    1745259473,
+    1745927277,
+    1745815270,
+    1743922163,
+    1746601444,
+    1743921044,
+    1745259474,
+    1745259470
+   ],
+   "isBundle": false,
+   "sortOrder": 16,
+   "id": 8,
+   "name": "Cuartos"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1744355226,
+    1744046990,
+    1743922163,
+    1743921044
+   ],
+   "isBundle": false,
+   "sortOrder": 17,
+   "id": 1590,
+   "name": "1er Cuarto"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1745927277,
+    1745815270,
+    1745259474
+   ],
+   "isBundle": false,
+   "sortOrder": 18,
+   "id": 1591,
+   "name": "2do Cuarto"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1745259473,
+    1746601444,
+    1745259470
+   ],
+   "isBundle": false,
+   "sortOrder": 19,
+   "id": 1592,
+   "name": "3er Cuarto"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 20,
+   "id": 1593,
+   "name": "4to Cuarto"
+  }
+ ],
+ "childMarketGroups": [],
+ "markets": [
+  {
+   "shortName": "Ganador (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4005875469
+    ],
+    [
+     4005875468
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4005875469
+    ],
+    [
+     4005875468
+    ]
+   ],
+   "isBB": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "so": 3,
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "hint": "Los GB Packers\t han ganado 9 de sus últimos 12 partidos como local contra equipos de NFC South.",
+   "id": 1574972541,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "shortName": "Hándicap (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4537729305,
+     4425538392,
+     4471661973,
+     4425538390,
+     4426027002,
+     4426064354,
+     4425538402,
+     4425587095,
+     4425538404,
+     4425607934,
+     4425538406,
+     4425587097,
+     4425539690,
+     4425586775,
+     4425539692,
+     4425607936,
+     4425539694,
+     4425607938,
+     4005875919,
+     4425587099,
+     4425539696,
+     4425607940,
+     4425539698,
+     4425587087,
+     4425539686,
+     4425587089,
+     4425540723,
+     4425587091,
+     4425539688,
+     4425607930,
+     4425540725,
+     4425587337,
+     4425540727,
+     4425587093,
+     4425540729,
+     4425607932,
+     4425540731,
+     4426064437
+    ],
+    [
+     4537729304,
+     4425538391,
+     4471661972,
+     4425538389,
+     4426027001,
+     4426064353,
+     4425538401,
+     4425587094,
+     4425538403,
+     4425607933,
+     4425538405,
+     4425587096,
+     4425539689,
+     4425586774,
+     4425539691,
+     4425607935,
+     4425539693,
+     4425607937,
+     4005875918,
+     4425587098,
+     4425539695,
+     4425607939,
+     4425539697,
+     4425587086,
+     4425539685,
+     4425587088,
+     4425540722,
+     4425587090,
+     4425539687,
+     4425607929,
+     4425540724,
+     4425587336,
+     4425540726,
+     4425587092,
+     4425540728,
+     4425607931,
+     4425540730,
+     4426064436
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4537729305,
+     4425538392,
+     4471661973,
+     4425538390,
+     4426027002,
+     4426064354,
+     4425538402,
+     4425587095,
+     4425538404,
+     4425607934,
+     4425538406,
+     4425587097,
+     4425539690,
+     4425586775,
+     4425539692,
+     4425607936,
+     4425539694,
+     4425607938,
+     4005875919,
+     4425587099,
+     4425539696,
+     4425607940,
+     4425539698,
+     4425587087,
+     4425539686,
+     4425587089,
+     4425540723,
+     4425587091,
+     4425539688,
+     4425607930,
+     4425540725,
+     4425587337,
+     4425540727,
+     4425587093,
+     4425540729,
+     4425607932,
+     4425540731,
+     4426064437
+    ],
+    [
+     4537729304,
+     4425538391,
+     4471661972,
+     4425538389,
+     4426027001,
+     4426064353,
+     4425538401,
+     4425587094,
+     4425538403,
+     4425607933,
+     4425538405,
+     4425587096,
+     4425539689,
+     4425586774,
+     4425539691,
+     4425607935,
+     4425539693,
+     4425607937,
+     4005875918,
+     4425587098,
+     4425539695,
+     4425607939,
+     4425539697,
+     4425587086,
+     4425539685,
+     4425587088,
+     4425540722,
+     4425587090,
+     4425539687,
+     4425607929,
+     4425540724,
+     4425587336,
+     4425540726,
+     4425587092,
+     4425540728,
+     4425607931,
+     4425540730,
+     4426064436
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 4,
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-7.5",
+   "id": 1574972697,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "shortName": "Totales (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4546737486,
+     4425538407,
+     4426962251,
+     4425538409,
+     4426962253,
+     4425538411,
+     4426957213,
+     4425538413,
+     4426957215,
+     4425538415,
+     4426027444,
+     4425538417,
+     4425607941,
+     4425538419,
+     4425607943,
+     4425539699,
+     4425586538,
+     4425539701,
+     4425586540,
+     4425539703,
+     4425607945,
+     4425539705,
+     4425607947,
+     4425539707,
+     4425607949,
+     4005875996,
+     4425586776,
+     4122910046,
+     4425607951,
+     4425539709,
+     4425607953,
+     4425539711,
+     4425586778,
+     4425539713,
+     4425586780,
+     4425539715,
+     4425587100,
+     4425539717,
+     4425607955,
+     4425540710,
+     4425607957,
+     4425540712,
+     4426027446,
+     4425540714,
+     4426060435
+    ],
+    [
+     4546737487,
+     4425538408,
+     4426962252,
+     4425538410,
+     4426962254,
+     4425538412,
+     4426957214,
+     4425538414,
+     4426957216,
+     4425538416,
+     4426027445,
+     4425538418,
+     4425607942,
+     4425538420,
+     4425607944,
+     4425539700,
+     4425586539,
+     4425539702,
+     4425586541,
+     4425539704,
+     4425607946,
+     4425539706,
+     4425607948,
+     4425539708,
+     4425607950,
+     4005875997,
+     4425586777,
+     4122910047,
+     4425607952,
+     4425539710,
+     4425607954,
+     4425539712,
+     4425586779,
+     4425539714,
+     4425586781,
+     4425539716,
+     4425587101,
+     4425539718,
+     4425607956,
+     4425540711,
+     4425607958,
+     4425540713,
+     4426027448,
+     4425540715,
+     4426060436
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546737486,
+     4425538407,
+     4426962251,
+     4425538409,
+     4426962253,
+     4425538411,
+     4426957213,
+     4425538413,
+     4426957215,
+     4425538415,
+     4426027444,
+     4425538417,
+     4425607941,
+     4425538419,
+     4425607943,
+     4425539699,
+     4425586538,
+     4425539701,
+     4425586540,
+     4425539703,
+     4425607945,
+     4425539705,
+     4425607947,
+     4425539707,
+     4425607949,
+     4005875996,
+     4425586776,
+     4122910046,
+     4425607951,
+     4425539709,
+     4425607953,
+     4425539711,
+     4425586778,
+     4425539713,
+     4425586780,
+     4425539715,
+     4425587100,
+     4425539717,
+     4425607955,
+     4425540710,
+     4425607957,
+     4425540712,
+     4426027446,
+     4425540714,
+     4426060435
+    ],
+    [
+     4546737487,
+     4425538408,
+     4426962252,
+     4425538410,
+     4426962254,
+     4425538412,
+     4426957214,
+     4425538414,
+     4426957216,
+     4425538416,
+     4426027445,
+     4425538418,
+     4425607942,
+     4425538420,
+     4425607944,
+     4425539700,
+     4425586539,
+     4425539702,
+     4425586541,
+     4425539704,
+     4425607946,
+     4425539706,
+     4425607948,
+     4425539708,
+     4425607950,
+     4005875997,
+     4425586777,
+     4122910047,
+     4425607952,
+     4425539710,
+     4425607954,
+     4425539712,
+     4425586779,
+     4425539714,
+     4425586781,
+     4425539716,
+     4425587101,
+     4425539718,
+     4425607956,
+     4425540711,
+     4425607958,
+     4425540713,
+     4426027448,
+     4425540715,
+     4426060436
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 5,
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "46.5",
+   "id": 1611923919,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "shortName": "GB Packers\t total (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4538906360,
+     4538906368,
+     4538906372,
+     4538906396,
+     4538906390
+    ],
+    [
+     4538906361,
+     4538906369,
+     4538906373,
+     4538906397,
+     4538906391
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906360,
+     4538906368,
+     4538906372,
+     4538906396,
+     4538906390
+    ],
+    [
+     4538906361,
+     4538906369,
+     4538906373,
+     4538906397,
+     4538906391
+    ]
+   ],
+   "isBB": false,
+   "so": 6,
+   "typeId": 227,
+   "sportMarketId": 70807,
+   "sv": "21.5",
+   "id": 1744355184,
+   "name": "GB Packers\t total (incl. prórroga)"
+  },
+  {
+   "shortName": "ATL Falcons Totales (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4538906440,
+     4538906438,
+     4538906436,
+     4538906434,
+     4538906406
+    ],
+    [
+     4538906441,
+     4538906439,
+     4538906437,
+     4538906435,
+     4538906407
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906440,
+     4538906438,
+     4538906436,
+     4538906434,
+     4538906406
+    ],
+    [
+     4538906441,
+     4538906439,
+     4538906437,
+     4538906435,
+     4538906407
+    ]
+   ],
+   "isBB": false,
+   "so": 7,
+   "typeId": 228,
+   "sportMarketId": 70809,
+   "sv": "18.5",
+   "id": 1744355222,
+   "name": "ATL Falcons Totales (incl. prórroga)"
+  },
+  {
+   "shortName": "1ª Mitad - 1x2",
+   "desktopOddIds": [
+    [
+     4538906470
+    ],
+    [
+     4538906472
+    ],
+    [
+     4538906471
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906470,
+     4538906472,
+     4538906471
+    ]
+   ],
+   "isBB": false,
+   "so": 8,
+   "typeId": 60,
+   "sportMarketId": 70595,
+   "hint": "Los ATL Falcons han perdido el 1er tiempo en 5 de sus últimos 6 partidos como visitante contra equipos de NFC North.",
+   "id": 1744355238,
+   "name": "1ª Mitad - 1x2"
+  },
+  {
+   "shortName": "1ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4546389242,
+     4546389238,
+     4544765708,
+     4538222958,
+     4537813236
+    ],
+    [
+     4546389243,
+     4546389239,
+     4544765709,
+     4538222959,
+     4537813237
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389242,
+     4546389238,
+     4544765708,
+     4538222958,
+     4537813236
+    ],
+    [
+     4546389243,
+     4546389239,
+     4544765709,
+     4538222959,
+     4537813237
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 9,
+   "typeId": 68,
+   "sportMarketId": 70619,
+   "sv": "20.5",
+   "id": 1746158341,
+   "name": "1ª Mitad - total"
+  },
+  {
+   "shortName": "1ª Mitad - Hándicap",
+   "desktopOddIds": [
+    [
+     4546389224,
+     4546389226,
+     4537813232,
+     4546389214,
+     4546389234
+    ],
+    [
+     4546389225,
+     4546389227,
+     4537813233,
+     4546389215,
+     4546389235
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389224,
+     4546389226,
+     4537813232,
+     4546389214,
+     4546389234
+    ],
+    [
+     4546389225,
+     4546389227,
+     4537813233,
+     4546389215,
+     4546389235
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 10,
+   "typeId": 66,
+   "sportMarketId": 70614,
+   "sv": "-3.5",
+   "id": 1743921039,
+   "name": "1ª Mitad - Hándicap"
+  },
+  {
+   "shortName": "Ganador (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4005875469
+    ],
+    [
+     4005875468
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4005875469
+    ],
+    [
+     4005875468
+    ]
+   ],
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "so": 0,
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574972541,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "shortName": "Hándicap (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4425538392,
+     4425538390,
+     4425538402,
+     4425538404,
+     4425538406,
+     4425539690,
+     4425539692,
+     4425539694,
+     4005875919,
+     4425539696,
+     4425539698,
+     4425539686,
+     4425540723,
+     4425539688,
+     4425540725,
+     4425540727,
+     4425540729,
+     4425540731
+    ],
+    [
+     4425538391,
+     4425538389,
+     4425538401,
+     4425538403,
+     4425538405,
+     4425539689,
+     4425539691,
+     4425539693,
+     4005875918,
+     4425539695,
+     4425539697,
+     4425539685,
+     4425540722,
+     4425539687,
+     4425540724,
+     4425540726,
+     4425540728,
+     4425540730
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4425538392,
+     4425538390,
+     4425538402,
+     4425538404,
+     4425538406,
+     4425539690,
+     4425539692,
+     4425539694,
+     4005875919,
+     4425539696,
+     4425539698,
+     4425539686,
+     4425540723,
+     4425539688,
+     4425540725,
+     4425540727,
+     4425540729,
+     4425540731
+    ],
+    [
+     4425538391,
+     4425538389,
+     4425538401,
+     4425538403,
+     4425538405,
+     4425539689,
+     4425539691,
+     4425539693,
+     4005875918,
+     4425539695,
+     4425539697,
+     4425539685,
+     4425540722,
+     4425539687,
+     4425540724,
+     4425540726,
+     4425540728,
+     4425540730
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 1,
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-7.5",
+   "id": 1574972697,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "shortName": "Totales (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4425538407,
+     4425538409,
+     4425538411,
+     4425538413,
+     4425538415,
+     4425538417,
+     4425538419,
+     4425539699,
+     4425539701,
+     4425539703,
+     4425539705,
+     4425539707,
+     4005875996,
+     4122910046,
+     4425539709,
+     4425539711,
+     4425539713,
+     4425539715,
+     4425539717,
+     4425540710,
+     4425540712,
+     4425540714
+    ],
+    [
+     4425538408,
+     4425538410,
+     4425538412,
+     4425538414,
+     4425538416,
+     4425538418,
+     4425538420,
+     4425539700,
+     4425539702,
+     4425539704,
+     4425539706,
+     4425539708,
+     4005875997,
+     4122910047,
+     4425539710,
+     4425539712,
+     4425539714,
+     4425539716,
+     4425539718,
+     4425540711,
+     4425540713,
+     4425540715
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4425538407,
+     4425538409,
+     4425538411,
+     4425538413,
+     4425538415,
+     4425538417,
+     4425538419,
+     4425539699,
+     4425539701,
+     4425539703,
+     4425539705,
+     4425539707,
+     4005875996,
+     4122910046,
+     4425539709,
+     4425539711,
+     4425539713,
+     4425539715,
+     4425539717,
+     4425540710,
+     4425540712,
+     4425540714
+    ],
+    [
+     4425538408,
+     4425538410,
+     4425538412,
+     4425538414,
+     4425538416,
+     4425538418,
+     4425538420,
+     4425539700,
+     4425539702,
+     4425539704,
+     4425539706,
+     4425539708,
+     4005875997,
+     4122910047,
+     4425539710,
+     4425539712,
+     4425539714,
+     4425539716,
+     4425539718,
+     4425540711,
+     4425540713,
+     4425540715
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 2,
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "46.5",
+   "id": 1611923919,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "shortName": "GB Packers\t total (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4538906360,
+     4538906368,
+     4538906372,
+     4538906396,
+     4538906390
+    ],
+    [
+     4538906361,
+     4538906369,
+     4538906373,
+     4538906397,
+     4538906391
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906360,
+     4538906368,
+     4538906372,
+     4538906396,
+     4538906390
+    ],
+    [
+     4538906361,
+     4538906369,
+     4538906373,
+     4538906397,
+     4538906391
+    ]
+   ],
+   "isBB": true,
+   "so": 17,
+   "typeId": 227,
+   "sportMarketId": 70807,
+   "sv": "21.5",
+   "id": 1744355184,
+   "name": "GB Packers\t total (incl. prórroga)"
+  },
+  {
+   "shortName": "ATL Falcons Totales (incl. prórroga)",
+   "desktopOddIds": [
+    [
+     4538906440,
+     4538906438,
+     4538906436,
+     4538906434,
+     4538906406
+    ],
+    [
+     4538906441,
+     4538906439,
+     4538906437,
+     4538906435,
+     4538906407
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906440,
+     4538906438,
+     4538906436,
+     4538906434,
+     4538906406
+    ],
+    [
+     4538906441,
+     4538906439,
+     4538906437,
+     4538906435,
+     4538906407
+    ]
+   ],
+   "isBB": true,
+   "so": 18,
+   "typeId": 228,
+   "sportMarketId": 70809,
+   "sv": "18.5",
+   "id": 1744355222,
+   "name": "ATL Falcons Totales (incl. prórroga)"
+  },
+  {
+   "shortName": "1ª Mitad - 1x2",
+   "desktopOddIds": [
+    [
+     4538906470
+    ],
+    [
+     4538906472
+    ],
+    [
+     4538906471
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906470,
+     4538906472,
+     4538906471
+    ]
+   ],
+   "isBB": true,
+   "so": 31,
+   "typeId": 60,
+   "sportMarketId": 70595,
+   "id": 1744355238,
+   "name": "1ª Mitad - 1x2"
+  },
+  {
+   "shortName": "1ª Mitad - Hándicap",
+   "desktopOddIds": [
+    [
+     4546389224,
+     4546389226,
+     4537813232,
+     4546389214,
+     4546389234
+    ],
+    [
+     4546389225,
+     4546389227,
+     4537813233,
+     4546389215,
+     4546389235
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389224,
+     4546389226,
+     4537813232,
+     4546389214,
+     4546389234
+    ],
+    [
+     4546389225,
+     4546389227,
+     4537813233,
+     4546389215,
+     4546389235
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 32,
+   "typeId": 66,
+   "sportMarketId": 70614,
+   "sv": "-3.5",
+   "id": 1743921039,
+   "name": "1ª Mitad - Hándicap"
+  },
+  {
+   "shortName": "1ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4546389242,
+     4546389238,
+     4544765708,
+     4538222958,
+     4537813236
+    ],
+    [
+     4546389243,
+     4546389239,
+     4544765709,
+     4538222959,
+     4537813237
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389242,
+     4546389238,
+     4544765708,
+     4538222958,
+     4537813236
+    ],
+    [
+     4546389243,
+     4546389239,
+     4544765709,
+     4538222959,
+     4537813237
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 33,
+   "typeId": 68,
+   "sportMarketId": 70619,
+   "sv": "20.5",
+   "id": 1746158341,
+   "name": "1ª Mitad - total"
+  },
+  {
+   "shortName": "Primer cuarto   - 1x2",
+   "desktopOddIds": [
+    [
+     4538906445
+    ],
+    [
+     4538906444
+    ],
+    [
+     4538906446
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906445
+    ],
+    [
+     4538906444
+    ],
+    [
+     4538906446
+    ]
+   ],
+   "isBB": true,
+   "so": 42,
+   "typeId": 235,
+   "sportMarketId": 70821,
+   "sv": "1",
+   "id": 1744355226,
+   "name": "Primer cuarto   - 1x2"
+  },
+  {
+   "shortName": "Primer Cuarto  - Totales",
+   "desktopOddIds": [
+    [
+     4546389117,
+     4546389112,
+     4537815979,
+     4537813234,
+     4546389114
+    ],
+    [
+     4546389116,
+     4546389113,
+     4537815978,
+     4537813235,
+     4546389115
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389117,
+     4546389112,
+     4537815979,
+     4537813234,
+     4546389114
+    ],
+    [
+     4546389116,
+     4546389113,
+     4537815978,
+     4537813235,
+     4546389115
+    ]
+   ],
+   "isBB": true,
+   "so": 43,
+   "typeId": 236,
+   "sportMarketId": 70823,
+   "sv": "7.5|1",
+   "id": 1743922163,
+   "name": "Primer Cuarto  - Totales"
+  },
+  {
+   "shortName": "1ª Mitad - Apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4537813228
+    ],
+    [
+     4537813229
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4537813228
+    ],
+    [
+     4537813229
+    ]
+   ],
+   "isBB": false,
+   "so": 0,
+   "typeId": 64,
+   "sportMarketId": 70606,
+   "id": 1743921035,
+   "name": "1ª Mitad - Apuesta sin empate"
+  },
+  {
+   "shortName": "Primer cuarto   - 1x2",
+   "desktopOddIds": [
+    [
+     4538906445
+    ],
+    [
+     4538906444
+    ],
+    [
+     4538906446
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4538906445
+    ],
+    [
+     4538906444
+    ],
+    [
+     4538906446
+    ]
+   ],
+   "isBB": false,
+   "so": 42,
+   "typeId": 235,
+   "sportMarketId": 70821,
+   "sv": "1",
+   "id": 1744355226,
+   "name": "Primer cuarto   - 1x2"
+  },
+  {
+   "shortName": "Primer cuarto   - hándicap",
+   "desktopOddIds": [
+    [
+     4546389120,
+     4546389123,
+     4538143743,
+     4537813230,
+     4537815980
+    ],
+    [
+     4546389121,
+     4546389122,
+     4538143744,
+     4537813231,
+     4537815981
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389120,
+     4546389123,
+     4538143743,
+     4537813230,
+     4537815980
+    ],
+    [
+     4546389121,
+     4546389122,
+     4538143744,
+     4537813231,
+     4537815981
+    ]
+   ],
+   "isBB": false,
+   "so": 2,
+   "typeId": 303,
+   "sportMarketId": 70885,
+   "sv": "-0.5|1",
+   "id": 1744046990,
+   "name": "Primer cuarto   - hándicap"
+  },
+  {
+   "shortName": "Tercer cuarto   - hándicap",
+   "desktopOddIds": [
+    [
+     4542028966
+    ],
+    [
+     4542028967
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4542028966
+    ],
+    [
+     4542028967
+    ]
+   ],
+   "isBB": false,
+   "so": 2,
+   "typeId": 303,
+   "sportMarketId": 70885,
+   "sv": "-0.5|3",
+   "id": 1745259473,
+   "name": "Tercer cuarto   - hándicap"
+  },
+  {
+   "shortName": "Segundo cuarto   - hándicap",
+   "desktopOddIds": [
+    [
+     4543874108
+    ],
+    [
+     4543874109
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543874108
+    ],
+    [
+     4543874109
+    ]
+   ],
+   "isBB": false,
+   "so": 2,
+   "typeId": 303,
+   "sportMarketId": 70885,
+   "sv": "-1.5|2",
+   "id": 1745927277,
+   "name": "Segundo cuarto   - hándicap"
+  },
+  {
+   "shortName": "Segundo Cuarto  - Totales",
+   "desktopOddIds": [
+    [
+     4543484838
+    ],
+    [
+     4543484839
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4543484838
+    ],
+    [
+     4543484839
+    ]
+   ],
+   "isBB": false,
+   "so": 43,
+   "typeId": 236,
+   "sportMarketId": 70823,
+   "sv": "12.5|2",
+   "id": 1745815270,
+   "name": "Segundo Cuarto  - Totales"
+  },
+  {
+   "shortName": "Primer Cuarto  - Totales",
+   "desktopOddIds": [
+    [
+     4546389117,
+     4546389112,
+     4537815979,
+     4537813234,
+     4546389114
+    ],
+    [
+     4546389116,
+     4546389113,
+     4537815978,
+     4537813235,
+     4546389115
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546389117,
+     4546389112,
+     4537815979,
+     4537813234,
+     4546389114
+    ],
+    [
+     4546389116,
+     4546389113,
+     4537815978,
+     4537813235,
+     4546389115
+    ]
+   ],
+   "isBB": false,
+   "so": 43,
+   "typeId": 236,
+   "sportMarketId": 70823,
+   "sv": "7.5|1",
+   "id": 1743922163,
+   "name": "Primer Cuarto  - Totales"
+  },
+  {
+   "shortName": "Tercer Cuarto  - Totales",
+   "desktopOddIds": [
+    [
+     4546538942
+    ],
+    [
+     4546538943
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4546538942
+    ],
+    [
+     4546538943
+    ]
+   ],
+   "isBB": false,
+   "so": 43,
+   "typeId": 236,
+   "sportMarketId": 70823,
+   "sv": "8.5|3",
+   "id": 1746601444,
+   "name": "Tercer Cuarto  - Totales"
+  },
+  {
+   "shortName": "Primer cuarto - apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4537813238
+    ],
+    [
+     4537813239
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4537813238
+    ],
+    [
+     4537813239
+    ]
+   ],
+   "isBB": false,
+   "so": 6,
+   "typeId": 302,
+   "sportMarketId": 70883,
+   "sv": "1",
+   "id": 1743921044,
+   "name": "Primer cuarto - apuesta sin empate"
+  },
+  {
+   "shortName": "Segundo cuarto - apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4542028968
+    ],
+    [
+     4542028969
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4542028968
+    ],
+    [
+     4542028969
+    ]
+   ],
+   "isBB": false,
+   "so": 6,
+   "typeId": 302,
+   "sportMarketId": 70883,
+   "sv": "2",
+   "id": 1745259474,
+   "name": "Segundo cuarto - apuesta sin empate"
+  },
+  {
+   "shortName": "Tercer cuarto - apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4542028961
+    ],
+    [
+     4542028960
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4542028961
+    ],
+    [
+     4542028960
+    ]
+   ],
+   "isBB": false,
+   "so": 6,
+   "typeId": 302,
+   "sportMarketId": 70883,
+   "sv": "3",
+   "id": 1745259470,
+   "name": "Tercer cuarto - apuesta sin empate"
+  }
+ ],
+ "childMarkets": [],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 3.15,
+   "boostInfo": {
+    "id": 17551486,
+    "isLimitedTime": false,
+    "isBetOfTheDay": false,
+    "property": 1,
+    "endDate": "2026-09-25T00:15:00Z",
+    "price": 3.25,
+    "isWelcome": false
+   },
+   "priceType": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4005875469,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4005875468,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2174,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+3",
+   "competitorId": 50098,
+   "id": 4537729304,
+   "name": "GB Packers\t (+3)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538391,
+   "name": "GB Packers\t (+2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3031,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2",
+   "competitorId": 50098,
+   "id": 4471661972,
+   "name": "GB Packers\t (+2)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.33,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538389,
+   "name": "GB Packers\t (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1",
+   "competitorId": 50098,
+   "id": 4426027001,
+   "name": "GB Packers\t (+1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3929,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 50098,
+   "id": 4426064353,
+   "name": "GB Packers\t (-1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.431,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538401,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.463,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 50098,
+   "id": 4425587094,
+   "name": "GB Packers\t (-2)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538403,
+   "name": "GB Packers\t (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.588,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3",
+   "competitorId": 50098,
+   "id": 4425607933,
+   "name": "GB Packers\t (-3)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538405,
+   "name": "GB Packers\t (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.794,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4",
+   "competitorId": 50098,
+   "id": 4425587096,
+   "name": "GB Packers\t (-4)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "teasers": {
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4426027001,
+     "name": "GB Packers\t (+1)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538389,
+     "name": "GB Packers\t (+1.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.3031,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4471661972,
+     "name": "GB Packers\t (+2)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538391,
+     "name": "GB Packers\t (+2.5)"
+    }
+   },
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539689,
+   "name": "GB Packers\t (-4.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5",
+   "competitorId": 50098,
+   "id": 4425586774,
+   "name": "GB Packers\t (-5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539691,
+   "name": "GB Packers\t (-5.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6",
+   "competitorId": 50098,
+   "id": 4425607935,
+   "name": "GB Packers\t (-6)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539693,
+   "name": "GB Packers\t (-6.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.18,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7",
+   "competitorId": 50098,
+   "id": 4425607937,
+   "name": "GB Packers\t (-7)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4005875918,
+   "name": "GB Packers\t (-7.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.34,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8",
+   "competitorId": 50098,
+   "id": 4425587098,
+   "name": "GB Packers\t (-8)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.39,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539695,
+   "name": "GB Packers\t (-8.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.43,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9",
+   "competitorId": 50098,
+   "id": 4425607939,
+   "name": "GB Packers\t (-9)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.46,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539697,
+   "name": "GB Packers\t (-9.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.61,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10",
+   "competitorId": 50098,
+   "id": 4425587086,
+   "name": "GB Packers\t (-10)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.7,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539685,
+   "name": "GB Packers\t (-10.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.775,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11",
+   "competitorId": 50098,
+   "id": 4425587088,
+   "name": "GB Packers\t (-11)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.82,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540722,
+   "name": "GB Packers\t (-11.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.89,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12",
+   "competitorId": 50098,
+   "id": 4425587090,
+   "name": "GB Packers\t (-12)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.93,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539687,
+   "name": "GB Packers\t (-12.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13",
+   "competitorId": 50098,
+   "id": 4425607929,
+   "name": "GB Packers\t (-13)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540724,
+   "name": "GB Packers\t (-13.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.425,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14",
+   "competitorId": 50098,
+   "id": 4425587336,
+   "name": "GB Packers\t (-14)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.525,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540726,
+   "name": "GB Packers\t (-14.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15",
+   "competitorId": 50098,
+   "id": 4425587092,
+   "name": "GB Packers\t (-15)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540728,
+   "name": "GB Packers\t (-15.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.775,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16",
+   "competitorId": 50098,
+   "id": 4425607931,
+   "name": "GB Packers\t (-16)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.875,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540730,
+   "name": "GB Packers\t (-16.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "-17",
+   "competitorId": 50098,
+   "id": 4426064436,
+   "name": "GB Packers\t (-17)"
+  },
+  {
+   "typeId": 1715,
+   "price": 4.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+3",
+   "competitorId": 49365,
+   "id": 4537729305,
+   "name": "ATL Falcons (-3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538392,
+   "name": "ATL Falcons (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2",
+   "competitorId": 49365,
+   "id": 4471661973,
+   "name": "ATL Falcons (-2)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538390,
+   "name": "ATL Falcons (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.075,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1",
+   "competitorId": 49365,
+   "id": 4426027002,
+   "name": "ATL Falcons (-1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.88,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 49365,
+   "id": 4426064354,
+   "name": "ATL Falcons (+1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538402,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 49365,
+   "id": 4425587095,
+   "name": "ATL Falcons (+2)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538404,
+   "name": "ATL Falcons (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3",
+   "competitorId": 49365,
+   "id": 4425607934,
+   "name": "ATL Falcons (+3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538406,
+   "name": "ATL Falcons (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4",
+   "competitorId": 49365,
+   "id": 4425587097,
+   "name": "ATL Falcons (+4)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539696,
+     "name": "ATL Falcons (+8.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.529,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425607940,
+     "name": "ATL Falcons (+9)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539698,
+     "name": "ATL Falcons (+9.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587087,
+     "name": "ATL Falcons (+10)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539686,
+     "name": "ATL Falcons (+10.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587089,
+     "name": "ATL Falcons (+11)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540723,
+     "name": "ATL Falcons (+11.5)"
+    },
+    "10.0": {
+     "typeId": 1715,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540727,
+     "name": "ATL Falcons (+14.5)"
+    }
+   },
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539690,
+   "name": "ATL Falcons (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5",
+   "competitorId": 49365,
+   "id": 4425586775,
+   "name": "ATL Falcons (+5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539692,
+   "name": "ATL Falcons (+5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.775,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6",
+   "competitorId": 49365,
+   "id": 4425607936,
+   "name": "ATL Falcons (+6)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539694,
+   "name": "ATL Falcons (+6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.649,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7",
+   "competitorId": 49365,
+   "id": 4425607938,
+   "name": "ATL Falcons (+7)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.592,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4005875919,
+   "name": "ATL Falcons (+7.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.568,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8",
+   "competitorId": 49365,
+   "id": 4425587099,
+   "name": "ATL Falcons (+8)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.546,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539696,
+   "name": "ATL Falcons (+8.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.529,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9",
+   "competitorId": 49365,
+   "id": 4425607940,
+   "name": "ATL Falcons (+9)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.518,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539698,
+   "name": "ATL Falcons (+9.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.467,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10",
+   "competitorId": 49365,
+   "id": 4425587087,
+   "name": "ATL Falcons (+10)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.439,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539686,
+   "name": "ATL Falcons (+10.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.42,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11",
+   "competitorId": 49365,
+   "id": 4425587089,
+   "name": "ATL Falcons (+11)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.4075,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540723,
+   "name": "ATL Falcons (+11.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.39,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12",
+   "competitorId": 49365,
+   "id": 4425587091,
+   "name": "ATL Falcons (+12)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.38,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539688,
+   "name": "ATL Falcons (+12.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13",
+   "competitorId": 49365,
+   "id": 4425607930,
+   "name": "ATL Falcons (+13)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.345,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540725,
+   "name": "ATL Falcons (+13.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2942,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14",
+   "competitorId": 49365,
+   "id": 4425587337,
+   "name": "ATL Falcons (+14)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.28,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540727,
+   "name": "ATL Falcons (+14.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.27,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15",
+   "competitorId": 49365,
+   "id": 4425587093,
+   "name": "ATL Falcons (+15)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.267,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540729,
+   "name": "ATL Falcons (+15.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16",
+   "competitorId": 49365,
+   "id": 4425607932,
+   "name": "ATL Falcons (+16)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.24,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540731,
+   "name": "ATL Falcons (+16.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.21,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "-17",
+   "competitorId": 49365,
+   "id": 4426064437,
+   "name": "ATL Falcons (+17)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.244,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33",
+   "id": 4546737486,
+   "name": "Más de 33"
+  },
+  {
+   "typeId": 12,
+   "price": 1.286,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33.5",
+   "isDBB": true,
+   "id": 4425538407,
+   "name": "Más de 33.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34",
+   "id": 4426962251,
+   "name": "Más de 34"
+  },
+  {
+   "typeId": 12,
+   "price": 1.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34.5",
+   "isDBB": true,
+   "id": 4425538409,
+   "name": "Más de 34.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.33,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35",
+   "id": 4426962253,
+   "name": "Más de 35"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35.5",
+   "isDBB": true,
+   "id": 4425538411,
+   "name": "Más de 35.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.37,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36",
+   "id": 4426957213,
+   "name": "Más de 36"
+  },
+  {
+   "typeId": 12,
+   "price": 1.403,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36.5",
+   "isDBB": true,
+   "id": 4425538413,
+   "name": "Más de 36.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.431,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37",
+   "id": 4426957215,
+   "name": "Más de 37"
+  },
+  {
+   "typeId": 12,
+   "price": 1.485,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37.5",
+   "isDBB": true,
+   "id": 4425538415,
+   "name": "Más de 37.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38",
+   "id": 4426027444,
+   "name": "Más de 38"
+  },
+  {
+   "typeId": 12,
+   "price": 1.538,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38.5",
+   "isDBB": true,
+   "id": 4425538417,
+   "name": "Más de 38.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.552,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39",
+   "id": 4425607941,
+   "name": "Más de 39"
+  },
+  {
+   "typeId": 12,
+   "price": 1.581,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39.5",
+   "isDBB": true,
+   "id": 4425538419,
+   "name": "Más de 39.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.617,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40",
+   "id": 4425607943,
+   "name": "Más de 40"
+  },
+  {
+   "typeId": 12,
+   "price": 1.654,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40.5",
+   "isDBB": true,
+   "id": 4425539699,
+   "name": "Más de 40.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.69,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41",
+   "id": 4425586538,
+   "name": "Más de 41"
+  },
+  {
+   "typeId": 12,
+   "price": 1.746,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41.5",
+   "isDBB": true,
+   "id": 4425539701,
+   "name": "Más de 41.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.769,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42",
+   "id": 4425586540,
+   "name": "Más de 42"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42.5",
+   "isDBB": true,
+   "id": 4425539703,
+   "name": "Más de 42.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "43",
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.552,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607941,
+     "name": "Más de 39"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538417,
+     "name": "Más de 38.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027444,
+     "name": "Más de 38"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538415,
+     "name": "Más de 37.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426957215,
+     "name": "Más de 37"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538413,
+     "name": "Más de 36.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426957213,
+     "name": "Más de 36"
+    },
+    "10.0": {
+     "typeId": 12,
+     "price": 1.244,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4546737486,
+     "name": "Más de 33"
+    }
+   },
+   "id": 4425607945,
+   "name": "Más de 43"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "boostInfo": {
+    "id": 17551290,
+    "isLimitedTime": false,
+    "isBetOfTheDay": false,
+    "property": 1,
+    "endDate": "2026-09-25T00:15:00Z",
+    "price": 2.03,
+    "isWelcome": false
+   },
+   "priceType": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "43.5",
+   "isDBB": true,
+   "id": 4425539705,
+   "name": "Más de 43.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44",
+   "id": 4425607947,
+   "name": "Más de 44"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44.5",
+   "isDBB": true,
+   "id": 4425539707,
+   "name": "Más de 44.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.11,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45",
+   "id": 4425607949,
+   "name": "Más de 45"
+  },
+  {
+   "typeId": 12,
+   "price": 2.16,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45.5",
+   "isDBB": true,
+   "id": 4005875996,
+   "name": "Más de 45.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.21,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46",
+   "id": 4425586776,
+   "name": "Más de 46"
+  },
+  {
+   "typeId": 12,
+   "price": 2.26,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46.5",
+   "isDBB": true,
+   "id": 4122910046,
+   "name": "Más de 46.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47",
+   "id": 4425607951,
+   "name": "Más de 47"
+  },
+  {
+   "typeId": 12,
+   "price": 2.41,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47.5",
+   "isDBB": true,
+   "id": 4425539709,
+   "name": "Más de 47.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48",
+   "id": 4425607953,
+   "name": "Más de 48"
+  },
+  {
+   "typeId": 12,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48.5",
+   "isDBB": true,
+   "id": 4425539711,
+   "name": "Más de 48.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49",
+   "id": 4425586778,
+   "name": "Más de 49"
+  },
+  {
+   "typeId": 12,
+   "price": 2.69,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49.5",
+   "isDBB": true,
+   "id": 4425539713,
+   "name": "Más de 49.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.82,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50",
+   "id": 4425586780,
+   "name": "Más de 50"
+  },
+  {
+   "typeId": 12,
+   "price": 2.88,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50.5",
+   "isDBB": true,
+   "id": 4425539715,
+   "name": "Más de 50.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.075,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51",
+   "id": 4425587100,
+   "name": "Más de 51"
+  },
+  {
+   "typeId": 12,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51.5",
+   "isDBB": true,
+   "id": 4425539717,
+   "name": "Más de 51.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.325,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52",
+   "id": 4425607955,
+   "name": "Más de 52"
+  },
+  {
+   "typeId": 12,
+   "price": 3.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52.5",
+   "isDBB": true,
+   "id": 4425540710,
+   "name": "Más de 52.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.525,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53",
+   "id": 4425607957,
+   "name": "Más de 53"
+  },
+  {
+   "typeId": 12,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53.5",
+   "isDBB": true,
+   "id": 4425540712,
+   "name": "Más de 53.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.775,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "54",
+   "id": 4426027446,
+   "name": "Más de 54"
+  },
+  {
+   "typeId": 12,
+   "price": 3.825,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "54.5",
+   "isDBB": true,
+   "id": 4425540714,
+   "name": "Más de 54.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4.075,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "55",
+   "id": 4426060435,
+   "name": "Más de 55"
+  },
+  {
+   "typeId": 13,
+   "price": 3.825,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33",
+   "id": 4546737487,
+   "name": "Menos de 33"
+  },
+  {
+   "typeId": 13,
+   "price": 3.475,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33.5",
+   "isDBB": true,
+   "id": 4425538408,
+   "name": "Menos de 33.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34",
+   "id": 4426962252,
+   "name": "Menos de 34"
+  },
+  {
+   "typeId": 13,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34.5",
+   "isDBB": true,
+   "id": 4425538410,
+   "name": "Menos de 34.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35",
+   "id": 4426962254,
+   "name": "Menos de 35"
+  },
+  {
+   "typeId": 13,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35.5",
+   "isDBB": true,
+   "id": 4425538412,
+   "name": "Menos de 35.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.975,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36",
+   "id": 4426957214,
+   "name": "Menos de 36"
+  },
+  {
+   "typeId": 13,
+   "price": 2.84,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36.5",
+   "isDBB": true,
+   "id": 4425538414,
+   "name": "Menos de 36.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37",
+   "id": 4426957216,
+   "name": "Menos de 37"
+  },
+  {
+   "typeId": 13,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37.5",
+   "isDBB": true,
+   "id": 4425538416,
+   "name": "Menos de 37.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38",
+   "id": 4426027445,
+   "name": "Menos de 38"
+  },
+  {
+   "typeId": 13,
+   "price": 2.41,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38.5",
+   "isDBB": true,
+   "id": 4425538418,
+   "name": "Menos de 38.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.38,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39",
+   "id": 4425607942,
+   "name": "Menos de 39"
+  },
+  {
+   "typeId": 13,
+   "price": 2.31,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39.5",
+   "isDBB": true,
+   "id": 4425538420,
+   "name": "Menos de 39.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.24,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40",
+   "id": 4425607944,
+   "name": "Menos de 40"
+  },
+  {
+   "typeId": 13,
+   "price": 2.17,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40.5",
+   "isDBB": true,
+   "id": 4425539700,
+   "name": "Menos de 40.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.11,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41",
+   "id": 4425586539,
+   "name": "Menos de 41"
+  },
+  {
+   "typeId": 13,
+   "price": 2.03,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41.5",
+   "isDBB": true,
+   "id": 4425539702,
+   "name": "Menos de 41.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42",
+   "id": 4425586541,
+   "name": "Menos de 42"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42.5",
+   "isDBB": true,
+   "id": 4425539704,
+   "name": "Menos de 42.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "43",
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.5625,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607952,
+     "name": "Menos de 47"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539710,
+     "name": "Menos de 47.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607954,
+     "name": "Menos de 48"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539712,
+     "name": "Menos de 48.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586779,
+     "name": "Menos de 49"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539714,
+     "name": "Menos de 49.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586781,
+     "name": "Menos de 50"
+    },
+    "10.0": {
+     "typeId": 13,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607958,
+     "name": "Menos de 53"
+    }
+   },
+   "id": 4425607946,
+   "name": "Menos de 43"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "43.5",
+   "isDBB": true,
+   "id": 4425539706,
+   "name": "Menos de 43.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.781,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44",
+   "id": 4425607948,
+   "name": "Menos de 44"
+  },
+  {
+   "typeId": 13,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44.5",
+   "isDBB": true,
+   "id": 4425539708,
+   "name": "Menos de 44.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.69,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45",
+   "id": 4425607950,
+   "name": "Menos de 45"
+  },
+  {
+   "typeId": 13,
+   "price": 1.662,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45.5",
+   "isDBB": true,
+   "id": 4005875997,
+   "name": "Menos de 45.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46",
+   "id": 4425586777,
+   "name": "Menos de 46"
+  },
+  {
+   "typeId": 13,
+   "price": 1.606,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46.5",
+   "isDBB": true,
+   "id": 4122910047,
+   "name": "Menos de 46.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47",
+   "id": 4425607952,
+   "name": "Menos de 47"
+  },
+  {
+   "typeId": 13,
+   "price": 1.538,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47.5",
+   "isDBB": true,
+   "id": 4425539710,
+   "name": "Menos de 47.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48",
+   "id": 4425607954,
+   "name": "Menos de 48"
+  },
+  {
+   "typeId": 13,
+   "price": 1.481,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48.5",
+   "isDBB": true,
+   "id": 4425539712,
+   "name": "Menos de 48.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.455,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49",
+   "id": 4425586779,
+   "name": "Menos de 49"
+  },
+  {
+   "typeId": 13,
+   "price": 1.442,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49.5",
+   "isDBB": true,
+   "id": 4425539714,
+   "name": "Menos de 49.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4075,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50",
+   "id": 4425586781,
+   "name": "Menos de 50"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3929,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50.5",
+   "isDBB": true,
+   "id": 4425539716,
+   "name": "Menos de 50.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51",
+   "id": 4425587101,
+   "name": "Menos de 51"
+  },
+  {
+   "typeId": 13,
+   "price": 1.339,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51.5",
+   "isDBB": true,
+   "id": 4425539718,
+   "name": "Menos de 51.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.31,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52",
+   "id": 4425607956,
+   "name": "Menos de 52"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52.5",
+   "isDBB": true,
+   "id": 4425540711,
+   "name": "Menos de 52.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.28,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53",
+   "id": 4425607958,
+   "name": "Menos de 53"
+  },
+  {
+   "typeId": 13,
+   "price": 1.27,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53.5",
+   "isDBB": true,
+   "id": 4425540713,
+   "name": "Menos de 53.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "54",
+   "id": 4426027448,
+   "name": "Menos de 54"
+  },
+  {
+   "typeId": 13,
+   "price": 1.244,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "54.5",
+   "isDBB": true,
+   "id": 4425540715,
+   "name": "Menos de 54.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.22,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "55",
+   "id": 4426060436,
+   "name": "Menos de 55"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isDBB": true,
+   "id": 4538906360,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isDBB": true,
+   "id": 4538906368,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "isDBB": true,
+   "id": 4538906372,
+   "name": "Más de 23.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "24.5",
+   "isDBB": true,
+   "id": 4538906396,
+   "name": "Más de 24.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "25.5",
+   "isDBB": true,
+   "id": 4538906390,
+   "name": "Más de 25.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isDBB": true,
+   "id": 4538906361,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isDBB": true,
+   "id": 4538906369,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "isDBB": true,
+   "id": 4538906373,
+   "name": "Menos de 23.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "24.5",
+   "isDBB": true,
+   "id": 4538906397,
+   "name": "Menos de 24.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "25.5",
+   "isDBB": true,
+   "id": 4538906391,
+   "name": "Menos de 25.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "16.5",
+   "isDBB": true,
+   "id": 4538906440,
+   "name": "Más de 16.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "17.5",
+   "isDBB": true,
+   "id": 4538906438,
+   "name": "Más de 17.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isDBB": true,
+   "id": 4538906436,
+   "name": "Más de 18.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isDBB": true,
+   "id": 4538906434,
+   "name": "Más de 19.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isDBB": true,
+   "id": 4538906406,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "16.5",
+   "isDBB": true,
+   "id": 4538906441,
+   "name": "Menos de 16.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "17.5",
+   "isDBB": true,
+   "id": 4538906439,
+   "name": "Menos de 17.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isDBB": true,
+   "id": 4538906437,
+   "name": "Menos de 18.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isDBB": true,
+   "id": 4538906435,
+   "name": "Menos de 19.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isDBB": true,
+   "id": 4538906407,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4538906470,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 2,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4538906472,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4538906471,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isDBB": true,
+   "id": 4546389242,
+   "name": "Más de 18.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isDBB": true,
+   "id": 4546389238,
+   "name": "Más de 19.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isDBB": true,
+   "id": 4544765708,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isDBB": true,
+   "id": 4538222958,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isDBB": true,
+   "id": 4537813236,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isDBB": true,
+   "id": 4546389243,
+   "name": "Menos de 18.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isDBB": true,
+   "id": 4546389239,
+   "name": "Menos de 19.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isDBB": true,
+   "id": 4544765709,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isDBB": true,
+   "id": 4538222959,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isDBB": true,
+   "id": 4537813237,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389225,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389227,
+   "name": "GB Packers\t (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4537813233,
+   "name": "GB Packers\t (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389215,
+   "name": "GB Packers\t (-4.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389235,
+   "name": "GB Packers\t (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389224,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389226,
+   "name": "ATL Falcons (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4537813232,
+   "name": "ATL Falcons (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389214,
+   "name": "ATL Falcons (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389234,
+   "name": "ATL Falcons (+5.5)"
+  },
+  {
+   "typeId": 3,
+   "price": 3.15,
+   "boostInfo": {
+    "id": 17551486,
+    "isLimitedTime": false,
+    "isBetOfTheDay": false,
+    "property": 1,
+    "endDate": "2026-09-25T00:15:00Z",
+    "price": 3.25,
+    "isWelcome": false
+   },
+   "priceType": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4005875469,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4005875468,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538391,
+   "name": "GB Packers\t (+2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.33,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538389,
+   "name": "GB Packers\t (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.431,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538401,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538403,
+   "name": "GB Packers\t (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425538405,
+   "name": "GB Packers\t (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "teasers": {
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4426027001,
+     "name": "GB Packers\t (+1)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538389,
+     "name": "GB Packers\t (+1.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.3031,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4471661972,
+     "name": "GB Packers\t (+2)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538391,
+     "name": "GB Packers\t (+2.5)"
+    }
+   },
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539689,
+   "name": "GB Packers\t (-4.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539691,
+   "name": "GB Packers\t (-5.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539693,
+   "name": "GB Packers\t (-6.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4005875918,
+   "name": "GB Packers\t (-7.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.39,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539695,
+   "name": "GB Packers\t (-8.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.46,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539697,
+   "name": "GB Packers\t (-9.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.7,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539685,
+   "name": "GB Packers\t (-10.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.82,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540722,
+   "name": "GB Packers\t (-11.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.93,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539687,
+   "name": "GB Packers\t (-12.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540724,
+   "name": "GB Packers\t (-13.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.525,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540726,
+   "name": "GB Packers\t (-14.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540728,
+   "name": "GB Packers\t (-15.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.875,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425540730,
+   "name": "GB Packers\t (-16.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+2.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538392,
+   "name": "ATL Falcons (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538390,
+   "name": "ATL Falcons (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538402,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538404,
+   "name": "ATL Falcons (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425538406,
+   "name": "ATL Falcons (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539696,
+     "name": "ATL Falcons (+8.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.529,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425607940,
+     "name": "ATL Falcons (+9)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539698,
+     "name": "ATL Falcons (+9.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587087,
+     "name": "ATL Falcons (+10)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539686,
+     "name": "ATL Falcons (+10.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587089,
+     "name": "ATL Falcons (+11)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540723,
+     "name": "ATL Falcons (+11.5)"
+    },
+    "10.0": {
+     "typeId": 1715,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540727,
+     "name": "ATL Falcons (+14.5)"
+    }
+   },
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539690,
+   "name": "ATL Falcons (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539692,
+   "name": "ATL Falcons (+5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-6.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539694,
+   "name": "ATL Falcons (+6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.592,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-7.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4005875919,
+   "name": "ATL Falcons (+7.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.546,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-8.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539696,
+   "name": "ATL Falcons (+8.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.518,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-9.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539698,
+   "name": "ATL Falcons (+9.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.439,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-10.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539686,
+   "name": "ATL Falcons (+10.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.4075,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-11.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540723,
+   "name": "ATL Falcons (+11.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.38,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-12.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539688,
+   "name": "ATL Falcons (+12.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.345,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-13.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540725,
+   "name": "ATL Falcons (+13.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.28,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-14.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540727,
+   "name": "ATL Falcons (+14.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.267,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-15.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540729,
+   "name": "ATL Falcons (+15.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.24,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-16.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425540731,
+   "name": "ATL Falcons (+16.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.286,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538407,
+   "name": "Más de 33.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538409,
+   "name": "Más de 34.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538411,
+   "name": "Más de 35.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.403,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538413,
+   "name": "Más de 36.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.485,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538415,
+   "name": "Más de 37.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.538,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538417,
+   "name": "Más de 38.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.581,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538419,
+   "name": "Más de 39.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.654,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539699,
+   "name": "Más de 40.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.746,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539701,
+   "name": "Más de 41.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539703,
+   "name": "Más de 42.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "boostInfo": {
+    "id": 17551290,
+    "isLimitedTime": false,
+    "isBetOfTheDay": false,
+    "property": 1,
+    "endDate": "2026-09-25T00:15:00Z",
+    "price": 2.03,
+    "isWelcome": false
+   },
+   "priceType": 3,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "43.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539705,
+   "name": "Más de 43.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539707,
+   "name": "Más de 44.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.16,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4005875996,
+   "name": "Más de 45.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.26,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4122910046,
+   "name": "Más de 46.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.41,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539709,
+   "name": "Más de 47.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539711,
+   "name": "Más de 48.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.69,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539713,
+   "name": "Más de 49.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.88,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539715,
+   "name": "Más de 50.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539717,
+   "name": "Más de 51.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540710,
+   "name": "Más de 52.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540712,
+   "name": "Más de 53.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.825,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "54.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540714,
+   "name": "Más de 54.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.475,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "33.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538408,
+   "name": "Menos de 33.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "34.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538410,
+   "name": "Menos de 34.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "35.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538412,
+   "name": "Menos de 35.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.84,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "36.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538414,
+   "name": "Menos de 36.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "37.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538416,
+   "name": "Menos de 37.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.41,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "38.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538418,
+   "name": "Menos de 38.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.31,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "39.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425538420,
+   "name": "Menos de 39.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.17,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "40.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539700,
+   "name": "Menos de 40.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.03,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "41.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539702,
+   "name": "Menos de 41.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "42.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539704,
+   "name": "Menos de 42.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "43.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539706,
+   "name": "Menos de 43.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.73,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "44.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539708,
+   "name": "Menos de 44.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.662,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "45.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4005875997,
+   "name": "Menos de 45.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.606,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "46.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4122910047,
+   "name": "Menos de 46.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.538,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "47.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539710,
+   "name": "Menos de 47.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.481,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "48.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539712,
+   "name": "Menos de 48.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.442,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "49.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539714,
+   "name": "Menos de 49.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3929,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "50.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539716,
+   "name": "Menos de 50.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.339,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "51.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425539718,
+   "name": "Menos de 51.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "52.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540711,
+   "name": "Menos de 52.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.27,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "53.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540713,
+   "name": "Menos de 53.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.244,
+   "isMB": false,
+   "oddStatus": 7,
+   "sv": "54.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4425540715,
+   "name": "Menos de 54.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906360,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906368,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906372,
+   "name": "Más de 23.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "24.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906396,
+   "name": "Más de 24.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "25.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906390,
+   "name": "Más de 25.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906361,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906369,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "23.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906373,
+   "name": "Menos de 23.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "24.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906397,
+   "name": "Menos de 24.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "25.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906391,
+   "name": "Menos de 25.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "16.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906440,
+   "name": "Más de 16.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "17.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906438,
+   "name": "Más de 17.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906436,
+   "name": "Más de 18.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906434,
+   "name": "Más de 19.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906406,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "16.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906441,
+   "name": "Menos de 16.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "17.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906439,
+   "name": "Menos de 17.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906437,
+   "name": "Menos de 18.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906435,
+   "name": "Menos de 19.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906407,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4538906470,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 2,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906472,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4538906471,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389225,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389227,
+   "name": "GB Packers\t (-2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4537813233,
+   "name": "GB Packers\t (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389215,
+   "name": "GB Packers\t (-4.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389235,
+   "name": "GB Packers\t (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389224,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389226,
+   "name": "ATL Falcons (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-3.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4537813232,
+   "name": "ATL Falcons (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-4.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389214,
+   "name": "ATL Falcons (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-5.5",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389234,
+   "name": "ATL Falcons (+5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389242,
+   "name": "Más de 18.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389238,
+   "name": "Más de 19.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4544765708,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538222958,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537813236,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "18.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389243,
+   "name": "Menos de 18.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "19.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389239,
+   "name": "Menos de 19.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "20.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4544765709,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "21.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538222959,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "22.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537813237,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "isBB": true,
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4538906445,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 2,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4538906444,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "isBB": true,
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4538906446,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 12,
+   "price": 1.286,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389117,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.427,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389112,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537815979,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537813234,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389114,
+   "name": "Más de 9.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.475,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389116,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389113,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.781,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537815978,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.794,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4537813235,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.699,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4546389115,
+   "name": "Menos de 9.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 49365,
+   "id": 4537813228,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 50098,
+   "id": 4537813229,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 3,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4538906445,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 2,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "isDBB": true,
+   "id": 4538906444,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4538906446,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389121,
+   "name": "GB Packers\t (+2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.36,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4546389122,
+   "name": "GB Packers\t (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.01,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4538143744,
+   "name": "GB Packers\t (-0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.06,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4537813231,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.08,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4537815981,
+   "name": "GB Packers\t (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389120,
+   "name": "ATL Falcons (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.025,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4546389123,
+   "name": "ATL Falcons (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.763,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4538143743,
+   "name": "ATL Falcons (+0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.725,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4537813230,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.714,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4537815980,
+   "name": "ATL Falcons (+2.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 50098,
+   "id": 4542028967,
+   "name": "GB Packers\t (-0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 49365,
+   "id": 4542028966,
+   "name": "ATL Falcons (+0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 50098,
+   "id": 4543874109,
+   "name": "GB Packers\t (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 49365,
+   "id": 4543874108,
+   "name": "ATL Falcons (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.746,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "12.5",
+   "id": 4543484838,
+   "name": "Más de 12.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.03,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "12.5",
+   "id": 4543484839,
+   "name": "Menos de 12.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.286,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4546389117,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.427,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4546389112,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4537815979,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4537813234,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isDBB": true,
+   "id": 4546389114,
+   "name": "Más de 9.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.475,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4546389116,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4546389113,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.781,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4537815978,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.794,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4537813235,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.699,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isDBB": true,
+   "id": 4546389115,
+   "name": "Menos de 9.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4546538942,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4546538943,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 49365,
+   "id": 4537813238,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "competitorId": 50098,
+   "id": 4537813239,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 3,
+   "price": 2.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "competitorId": 49365,
+   "id": 4542028968,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "competitorId": 50098,
+   "id": 4542028969,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 3,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3",
+   "competitorId": 49365,
+   "id": 4542028961,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3",
+   "competitorId": 50098,
+   "id": 4542028960,
+   "name": "GB Packers\t"
+  }
+ ],
+ "boosts": [],
+ "nonBoosts": [],
+ "isParlay": true,
+ "eventCode": 3655,
+ "rc": true,
+ "startDate": "2026-09-25T00:15:00Z",
+ "showAll": true
+}

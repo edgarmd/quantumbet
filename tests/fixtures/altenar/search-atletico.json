@@ -1,0 +1,410 @@
+{
+ "events": [
+  {
+   "liveTime": "8'",
+   "lst": "2026-09-24T15:01:17.723Z",
+   "ls": "1ª parte",
+   "score": [
+    0,
+    0
+   ],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    168766,
+    176956
+   ],
+   "sportId": 66,
+   "catId": 574,
+   "champId": 4619,
+   "status": 0,
+   "startDate": "2026-09-24T15:00:00Z",
+   "id": 17772103,
+   "name": "Nueva Chicago Reserve vs. Club Atletico Mitre B"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50928,
+    50927
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-27T18:00:00Z",
+   "id": 17642051,
+   "name": "Pumas UNAM vs. Atletico San Luis"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": true,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    52657,
+    222936
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 3103,
+   "status": 0,
+   "startDate": "2026-09-25T01:00:00Z",
+   "id": 17765017,
+   "name": "Alebrijes de Oaxaca vs. Club Atletico La Paz"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": true,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    54117,
+    52661
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 3103,
+   "status": 0,
+   "startDate": "2026-09-26T23:00:00Z",
+   "id": 17774372,
+   "name": "Venados vs. Atletico Morelia "
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    103868,
+    103854
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 17210,
+   "status": 0,
+   "startDate": "2026-09-28T00:06:00Z",
+   "id": 17794106,
+   "name": "Tigres de la UANL (F) vs. Atletico San Luis (F)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43613,
+    43704
+   ],
+   "sportId": 66,
+   "catId": 1133,
+   "champId": 16808,
+   "status": 0,
+   "startDate": "2026-10-13T19:00:00Z",
+   "id": 17672475,
+   "name": "Atlético de Madrid vs. Manchester United"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43601,
+    43613
+   ],
+   "sportId": 66,
+   "catId": 501,
+   "champId": 2941,
+   "status": 0,
+   "startDate": "2026-10-10T14:15:00Z",
+   "id": 17706274,
+   "name": "Deportivo Alavés\t\t vs. Atlético de Madrid"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43607,
+    43613
+   ],
+   "sportId": 66,
+   "catId": 501,
+   "champId": 2941,
+   "status": 0,
+   "startDate": "2026-10-17T12:00:00Z",
+   "id": 17785606,
+   "name": "RCD Espanyol\t\t vs. Atlético de Madrid"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    47392,
+    68402
+   ],
+   "sportId": 66,
+   "catId": 1178,
+   "champId": 3108,
+   "status": 0,
+   "startDate": "2026-10-14T22:00:00Z",
+   "id": 17755273,
+   "name": "Atlético-MG vs. Torque"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    52638,
+    51627
+   ],
+   "sportId": 66,
+   "catId": 501,
+   "champId": 3049,
+   "status": 0,
+   "startDate": "2026-09-26T16:00:00Z",
+   "id": 17763799,
+   "name": "Don Benito vs. Atlético Sanluqueños"
+  }
+ ],
+ "sports": [
+  {
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "iso": "ARG",
+   "hasLiveEvents": false,
+   "id": 574,
+   "name": "Argentina"
+  },
+  {
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  },
+  {
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1133,
+   "name": "Europa"
+  },
+  {
+   "iso": "ESP",
+   "hasLiveEvents": false,
+   "id": 501,
+   "name": "España"
+  },
+  {
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1178,
+   "name": "Américas"
+  }
+ ],
+ "champs": [
+  {
+   "hasLiveEvents": false,
+   "id": 4619,
+   "name": "Camp. de Reserva de Primera Division B National"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 3103,
+   "name": "Liga de Expansión MX"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 17210,
+   "name": "Liga MX Femenil"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 16808,
+   "name": "UEFA Champions League"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 2941,
+   "name": "LaLiga"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 3108,
+   "name": "Copa Sudamericana"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 3049,
+   "name": "Segunda Division B"
+  }
+ ],
+ "competitors": [
+  {
+   "id": 168766,
+   "name": "Nueva Chicago Reserve"
+  },
+  {
+   "id": 176956,
+   "name": "Club Atletico Mitre B"
+  },
+  {
+   "id": 50928,
+   "name": "Pumas UNAM"
+  },
+  {
+   "id": 50927,
+   "name": "Atletico San Luis"
+  },
+  {
+   "id": 52657,
+   "name": "Alebrijes de Oaxaca"
+  },
+  {
+   "id": 222936,
+   "name": "Club Atletico La Paz"
+  },
+  {
+   "id": 54117,
+   "name": "Venados"
+  },
+  {
+   "id": 52661,
+   "name": "Atletico Morelia "
+  },
+  {
+   "id": 103868,
+   "name": "Tigres de la UANL (F)"
+  },
+  {
+   "id": 103854,
+   "name": "Atletico San Luis (F)"
+  },
+  {
+   "id": 43613,
+   "name": "Atlético de Madrid"
+  },
+  {
+   "id": 43704,
+   "name": "Manchester United"
+  },
+  {
+   "id": 43601,
+   "name": "Deportivo Alavés\t\t"
+  },
+  {
+   "id": 43607,
+   "name": "RCD Espanyol\t\t"
+  },
+  {
+   "id": 47392,
+   "name": "Atlético-MG"
+  },
+  {
+   "id": 68402,
+   "name": "Torque"
+  },
+  {
+   "id": 52638,
+   "name": "Don Benito"
+  },
+  {
+   "id": 51627,
+   "name": "Atlético Sanluqueños"
+  }
+ ],
+ "foundSports": [],
+ "foundCategories": [],
+ "foundChamps": []
+}

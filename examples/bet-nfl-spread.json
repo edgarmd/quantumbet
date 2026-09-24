@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "requestId": "example-nfl-spread-1",
+  "sport": "american_football",
+  "league": "NFL",
+  "event": { "participants": ["Packers"] },
+  "market": { "kind": "handicap" },
+  "selection": { "side": "home", "team": "Packers", "line": -4.5 },
+  "odds": { "format": "american", "value": -115 },
+  "stake": { "amount": 15 }
+}

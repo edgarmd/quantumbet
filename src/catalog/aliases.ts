@@ -1,0 +1,59 @@
+/**
+ * Alias dictionary: common tipster names → names used by the feed. Keys and values are in
+ * normalized form (lowercase, no accents, no stopwords). Extend as real tips show gaps
+ * (the metrics report lists EVENT_NOT_FOUND queries).
+ */
+const ALIASES: Record<string, string[]> = {
+  // Liga MX nicknames
+  rayados: ['monterrey'],
+  chivas: ['guadalajara'],
+  'chivas guadalajara': ['guadalajara'],
+  tuzos: ['pachuca'],
+  'diablos rojos': ['toluca'],
+  diablos: ['toluca'],
+  maquina: ['cruz azul'],
+  'maquina celeste': ['cruz azul'],
+  'gallos blancos': ['queretaro'],
+  gallos: ['queretaro'],
+  rayos: ['necaxa'],
+  zorros: ['atlas'],
+  bravos: ['juarez'],
+  fiera: ['leon'],
+  franja: ['puebla'],
+  'san luis': ['atletico san luis'],
+  xolos: ['tijuana'],
+  aguilas: ['america'],
+  'aguilas america': ['america'],
+  'santos laguna': ['santos'],
+  // Europe
+  'man city': ['manchester city'],
+  'man utd': ['manchester united'],
+  'man united': ['manchester united'],
+  'manchester utd': ['manchester united'],
+  psg: ['paris saint germain'],
+  'paris sg': ['psg', 'paris saint germain'],
+  'paris saint germain': ['psg'],
+  barca: ['barcelona'],
+  atleti: ['atletico madrid'],
+  'atletico madrid': ['atletico de madrid'],
+  'inter milan': ['inter'],
+  internazionale: ['inter milan', 'inter'],
+  'ac milan': ['milan'],
+  bayern: ['bayern munich'],
+  'bayern munchen': ['bayern munich'],
+  spurs: ['tottenham'],
+  wolves: ['wolverhampton'],
+  juve: ['juventus'],
+  bvb: ['borussia dortmund'],
+  dortmund: ['borussia dortmund'],
+  leverkusen: ['bayer leverkusen'],
+  // National teams (es/en)
+  mexico: ['mexico'],
+  usa: ['estados unidos'],
+  'united states': ['estados unidos'],
+  eeuu: ['estados unidos'],
+};
+
+export function expandAlias(normalizedText: string): string[] {
+  return ALIASES[normalizedText] ?? [];
+}

@@ -1,0 +1,4139 @@
+{
+ "availableChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 2936,
+   "name": "Premier League"
+  }
+ ],
+ "availableCategories": [
+  {
+   "champIds": [
+    2936
+   ],
+   "iso": "ENG",
+   "hasLiveEvents": false,
+   "id": 497,
+   "name": "Inglaterra"
+  }
+ ],
+ "availableSports": [
+  {
+   "catIds": [
+    497
+   ],
+   "count": 20,
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 1,
+   "name": "Resultado Final (Tiempo Regular)",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 2,
+     "name": "X"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  },
+  {
+   "typeId": 18,
+   "name": "Total",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 12,
+     "name": "más de"
+    },
+    {
+     "id": 13,
+     "name": "menos de"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 1,
+    "name": "Goles"
+   }
+  },
+  {
+   "typeId": 10,
+   "name": "Doble oportunidad",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 9,
+     "name": "1X"
+    },
+    {
+     "id": 10,
+     "name": "12"
+    },
+    {
+     "id": 11,
+     "name": "X2"
+    }
+   ]
+  },
+  {
+   "typeId": 11,
+   "name": "Empate No Accion",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  }
+ ],
+ "pageCount": 0,
+ "page": 0,
+ "markets": [
+  {
+   "oddIds": [
+    4491216972,
+    4491216973,
+    4491216974
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729307944,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491216804,
+    4491216802,
+    4491216803
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729307906,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491216859,
+    4491216860
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729307917,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491131560,
+    4491131561
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729273591,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4490982070,
+    4490982071,
+    4490982072
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729213555,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4490981884,
+    4490981882,
+    4490981883
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729213514,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4490981939,
+    4490981940
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729213525,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4490981738,
+    4490981739
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729213467,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491158425,
+    4491158426,
+    4491158427
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729284394,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491158239,
+    4491158237,
+    4491158238
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729284353,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491158294,
+    4491158295
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729284364,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491158089,
+    4491158090
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "3.5",
+   "sn": "3.5",
+   "id": 1729284305,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491278610,
+    4491278611,
+    4491278612
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729332364,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491278424,
+    4491278422,
+    4491278423
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729332323,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491278479,
+    4491278480
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729332334,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491278210,
+    4491278211
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729332242,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491132627,
+    4491132628,
+    4491132629
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729273818,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491132441,
+    4491132439,
+    4491132440
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729273777,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491132496,
+    4491132497
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729273788,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491132259,
+    4491132260
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729273728,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4492147114,
+    4492147115,
+    4492147116
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729678333,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4492146928,
+    4492146926,
+    4492146927
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729678292,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4492146983,
+    4492146984
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729678303,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4492146780,
+    4492146781
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "3.5",
+   "sn": "3.5",
+   "id": 1729678244,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491315111,
+    4491315112,
+    4491315113
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729348152,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491314925,
+    4491314923,
+    4491314924
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729348111,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491314980,
+    4491314981
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729348122,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491314783,
+    4491314784
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729348066,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491204077,
+    4491204079,
+    4491204081
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729302880,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491203759,
+    4491203757,
+    4491203758
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729302677,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491203851,
+    4491203854
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729302695,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491203590,
+    4491203591
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729302603,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491202753,
+    4491202755,
+    4491202757
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729302623,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491203175,
+    4491203171,
+    4491203173
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729302744,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491203394,
+    4491203396
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729302755,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491203980,
+    4491203983
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729302820,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4491133600,
+    4491133601,
+    4491133602
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1729274216,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4491133414,
+    4491133412,
+    4491133413
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1729274175,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4491133469,
+    4491133470
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1729274186,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4491133266,
+    4491133267
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1729274127,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529469542,
+    4529469543,
+    4529469544
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741018909,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529469356,
+    4529469354,
+    4529469355
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741018868,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529469411,
+    4529469412
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741018879,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529469214,
+    4529469215
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741018823,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529435242,
+    4529435243,
+    4529435244
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741006737,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529435056,
+    4529435054,
+    4529435055
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741006696,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529435111,
+    4529435112
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741006707,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529434906,
+    4529434907
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "3.5",
+   "sn": "3.5",
+   "id": 1741006648,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529406040,
+    4529406041,
+    4529406042
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1740994124,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529405854,
+    4529405852,
+    4529405853
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1740994083,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529405909,
+    4529405910
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1740994094,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529405706,
+    4529405707
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1740994035,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529462089,
+    4529462090,
+    4529462091
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741015941,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529461921,
+    4529461919,
+    4529461920
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741015903,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529461976,
+    4529461977
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741015914,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529434792,
+    4529434793
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "3.5",
+   "sn": "3.5",
+   "id": 1741006122,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529437493,
+    4529437494,
+    4529437495
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741007209,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529436674,
+    4529436672,
+    4529436673
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741007168,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529437362,
+    4529437363
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741007179,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529436526,
+    4529436527
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741007120,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529436504,
+    4529436505,
+    4529436506
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741006267,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529436318,
+    4529436316,
+    4529436317
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741006226,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529436373,
+    4529436374
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741006237,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529436112,
+    4529436114
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741006179,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529438953,
+    4529438955,
+    4529438957
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741007774,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529438418,
+    4529438416,
+    4529438417
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741007733,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529438519,
+    4529438521
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741007744,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529437890,
+    4529437891
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741007599,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529971288,
+    4529971289,
+    4529971290
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741217221,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529971668,
+    4529971666,
+    4529971667
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741217358,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529971157,
+    4529971158
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741217191,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529971425,
+    4529971426
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741217277,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529440571,
+    4529440573,
+    4529440576
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741007954,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529439922,
+    4529439915,
+    4529439919
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741007913,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529440125,
+    4529440126
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741007924,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529439201,
+    4529439204
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741007363,
+   "name": "Total"
+  },
+  {
+   "oddIds": [
+    4529508613,
+    4529508614,
+    4529508615
+   ],
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "id": 1741033421,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "oddIds": [
+    4529508427,
+    4529508425,
+    4529508426
+   ],
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1741033380,
+   "name": "Doble oportunidad"
+  },
+  {
+   "oddIds": [
+    4529508482,
+    4529508483
+   ],
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1741033391,
+   "name": "Empate No Accion"
+  },
+  {
+   "oddIds": [
+    4529508250,
+    4529508251
+   ],
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "2.5",
+   "sn": "2.5",
+   "id": 1741033322,
+   "name": "Total"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 1.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43699,
+   "isDBB": true,
+   "id": 4491216972,
+   "name": "Arsenal"
+  },
+  {
+   "typeId": 2,
+   "price": 4.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491216973,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 8.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43634,
+   "isDBB": true,
+   "id": 4491216974,
+   "name": "Leeds"
+  },
+  {
+   "typeId": 9,
+   "price": 1.091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43699,
+   "isDBB": true,
+   "id": 4491216804,
+   "name": "Arsenal o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491216802,
+   "name": "Arsenal o  Leeds"
+  },
+  {
+   "typeId": 11,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43634,
+   "isDBB": true,
+   "id": 4491216803,
+   "name": "Empate o Leeds"
+  },
+  {
+   "typeId": 1,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43699,
+   "id": 4491216859,
+   "name": "Arsenal"
+  },
+  {
+   "typeId": 3,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43634,
+   "id": 4491216860,
+   "name": "Leeds"
+  },
+  {
+   "typeId": 12,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491131560,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491131561,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43690,
+   "isDBB": true,
+   "id": 4490982070,
+   "name": "Aston Villa"
+  },
+  {
+   "typeId": 2,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4490982071,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43640,
+   "isDBB": true,
+   "id": 4490982072,
+   "name": "Brentford"
+  },
+  {
+   "typeId": 9,
+   "price": 1.48,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43690,
+   "isDBB": true,
+   "id": 4490981884,
+   "name": "Aston Villa o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4490981882,
+   "name": "Aston Villa o  Brentford"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43640,
+   "isDBB": true,
+   "id": 4490981883,
+   "name": "Empate o Brentford"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43690,
+   "id": 4490981939,
+   "name": "Aston Villa"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43640,
+   "id": 4490981940,
+   "name": "Brentford"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4490981738,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.1667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4490981739,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43700,
+   "isDBB": true,
+   "id": 4491158425,
+   "name": "Chelsea"
+  },
+  {
+   "typeId": 2,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491158426,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43696,
+   "isDBB": true,
+   "id": 4491158427,
+   "name": "Bournemouth"
+  },
+  {
+   "typeId": 9,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43700,
+   "isDBB": true,
+   "id": 4491158239,
+   "name": "Chelsea o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491158237,
+   "name": "Chelsea o  Bournemouth"
+  },
+  {
+   "typeId": 11,
+   "price": 1.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43696,
+   "isDBB": true,
+   "id": 4491158238,
+   "name": "Empate o Bournemouth"
+  },
+  {
+   "typeId": 1,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43700,
+   "id": 4491158294,
+   "name": "Chelsea"
+  },
+  {
+   "typeId": 3,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43696,
+   "id": 4491158295,
+   "name": "Bournemouth"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491158089,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491158090,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43975,
+   "isDBB": true,
+   "id": 4491278610,
+   "name": "Ipswich"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491278611,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43625,
+   "isDBB": true,
+   "id": 4491278612,
+   "name": "Fulham"
+  },
+  {
+   "typeId": 9,
+   "price": 1.48,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43975,
+   "isDBB": true,
+   "id": 4491278424,
+   "name": "Ipswich o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491278422,
+   "name": "Ipswich o  Fulham"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43625,
+   "isDBB": true,
+   "id": 4491278423,
+   "name": "Empate o Fulham"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43975,
+   "id": 4491278479,
+   "name": "Ipswich"
+  },
+  {
+   "typeId": 3,
+   "price": 1.8696,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43625,
+   "id": 4491278480,
+   "name": "Fulham"
+  },
+  {
+   "typeId": 12,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491278210,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491278211,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43974,
+   "isDBB": true,
+   "id": 4491132627,
+   "name": "Sunderland"
+  },
+  {
+   "typeId": 2,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491132628,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43693,
+   "isDBB": true,
+   "id": 4491132629,
+   "name": "Brighton"
+  },
+  {
+   "typeId": 9,
+   "price": 1.52,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43974,
+   "isDBB": true,
+   "id": 4491132441,
+   "name": "Sunderland o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491132439,
+   "name": "Sunderland o  Brighton"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4167,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43693,
+   "isDBB": true,
+   "id": 4491132440,
+   "name": "Empate o Brighton"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43974,
+   "id": 4491132496,
+   "name": "Sunderland"
+  },
+  {
+   "typeId": 3,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43693,
+   "id": 4491132497,
+   "name": "Brighton"
+  },
+  {
+   "typeId": 12,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491132259,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491132260,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43704,
+   "isDBB": true,
+   "id": 4492147114,
+   "name": "Manchester United"
+  },
+  {
+   "typeId": 2,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4492147115,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 4.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43702,
+   "isDBB": true,
+   "id": 4492147116,
+   "name": "Tottenham"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43704,
+   "isDBB": true,
+   "id": 4492146928,
+   "name": "Manchester United o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4492146926,
+   "name": "Manchester United o  Tottenham"
+  },
+  {
+   "typeId": 11,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43702,
+   "isDBB": true,
+   "id": 4492146927,
+   "name": "Empate o Tottenham"
+  },
+  {
+   "typeId": 1,
+   "price": 1.3077,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43704,
+   "id": 4492146983,
+   "name": "Manchester United"
+  },
+  {
+   "typeId": 3,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43702,
+   "id": 4492146984,
+   "name": "Tottenham"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4492146780,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4492146781,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43698,
+   "isDBB": true,
+   "id": 4491315111,
+   "name": "Crystal Palace"
+  },
+  {
+   "typeId": 2,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491315112,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43620,
+   "isDBB": true,
+   "id": 4491315113,
+   "name": "Nottingham Forest"
+  },
+  {
+   "typeId": 9,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43698,
+   "isDBB": true,
+   "id": 4491314925,
+   "name": "Crystal Palace o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491314923,
+   "name": "Crystal Palace o  Nottingham Forest"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43620,
+   "isDBB": true,
+   "id": 4491314924,
+   "name": "Empate o Nottingham Forest"
+  },
+  {
+   "typeId": 1,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43698,
+   "id": 4491314980,
+   "name": "Crystal Palace"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9091,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43620,
+   "id": 4491314981,
+   "name": "Nottingham Forest"
+  },
+  {
+   "typeId": 12,
+   "price": 1.96,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491314783,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7858,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491314784,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43596,
+   "isDBB": true,
+   "id": 4491204077,
+   "name": "Hull"
+  },
+  {
+   "typeId": 2,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491204079,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43692,
+   "isDBB": true,
+   "id": 4491204081,
+   "name": "Everton"
+  },
+  {
+   "typeId": 9,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43596,
+   "isDBB": true,
+   "id": 4491203759,
+   "name": "Hull o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.3077,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203757,
+   "name": "Hull o  Everton"
+  },
+  {
+   "typeId": 11,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43692,
+   "isDBB": true,
+   "id": 4491203758,
+   "name": "Empate o Everton"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43596,
+   "id": 4491203851,
+   "name": "Hull"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43692,
+   "id": 4491203854,
+   "name": "Everton"
+  },
+  {
+   "typeId": 12,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203590,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203591,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43703,
+   "isDBB": true,
+   "id": 4491202753,
+   "name": "Liverpool"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491202755,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43691,
+   "isDBB": true,
+   "id": 4491202757,
+   "name": "Manchester City"
+  },
+  {
+   "typeId": 9,
+   "price": 1.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43703,
+   "isDBB": true,
+   "id": 4491203175,
+   "name": "Liverpool o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203171,
+   "name": "Liverpool o  Manchester City"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43691,
+   "isDBB": true,
+   "id": 4491203173,
+   "name": "Empate o Manchester City"
+  },
+  {
+   "typeId": 1,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43703,
+   "id": 4491203394,
+   "name": "Liverpool"
+  },
+  {
+   "typeId": 3,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43691,
+   "id": 4491203396,
+   "name": "Manchester City"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203980,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491203983,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 3.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43969,
+   "isDBB": true,
+   "id": 4491133600,
+   "name": "Coventry"
+  },
+  {
+   "typeId": 2,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491133601,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43741,
+   "isDBB": true,
+   "id": 4491133602,
+   "name": "Newcastle"
+  },
+  {
+   "typeId": 9,
+   "price": 1.6471,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43969,
+   "isDBB": true,
+   "id": 4491133414,
+   "name": "Coventry o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491133412,
+   "name": "Coventry o  Newcastle"
+  },
+  {
+   "typeId": 11,
+   "price": 1.3077,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43741,
+   "isDBB": true,
+   "id": 4491133413,
+   "name": "Empate o Newcastle"
+  },
+  {
+   "typeId": 1,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43969,
+   "id": 4491133469,
+   "name": "Coventry"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43741,
+   "id": 4491133470,
+   "name": "Newcastle"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491133266,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.125,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4491133267,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43692,
+   "isDBB": true,
+   "id": 4529469542,
+   "name": "Everton"
+  },
+  {
+   "typeId": 2,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529469543,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43700,
+   "isDBB": true,
+   "id": 4529469544,
+   "name": "Chelsea"
+  },
+  {
+   "typeId": 9,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43692,
+   "isDBB": true,
+   "id": 4529469356,
+   "name": "Everton o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529469354,
+   "name": "Everton o  Chelsea"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43700,
+   "isDBB": true,
+   "id": 4529469355,
+   "name": "Empate o Chelsea"
+  },
+  {
+   "typeId": 1,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43692,
+   "id": 4529469411,
+   "name": "Everton"
+  },
+  {
+   "typeId": 3,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43700,
+   "id": 4529469412,
+   "name": "Chelsea"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6154,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529469214,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.2223,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529469215,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43640,
+   "isDBB": true,
+   "id": 4529435242,
+   "name": "Brentford"
+  },
+  {
+   "typeId": 2,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529435243,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43703,
+   "isDBB": true,
+   "id": 4529435244,
+   "name": "Liverpool"
+  },
+  {
+   "typeId": 9,
+   "price": 1.52,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43640,
+   "isDBB": true,
+   "id": 4529435056,
+   "name": "Brentford o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529435054,
+   "name": "Brentford o  Liverpool"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43703,
+   "isDBB": true,
+   "id": 4529435055,
+   "name": "Empate o Liverpool"
+  },
+  {
+   "typeId": 1,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43640,
+   "id": 4529435111,
+   "name": "Brentford"
+  },
+  {
+   "typeId": 3,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43703,
+   "id": 4529435112,
+   "name": "Liverpool"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2858,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529434906,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5834,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529434907,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43625,
+   "isDBB": true,
+   "id": 4529406040,
+   "name": "Fulham"
+  },
+  {
+   "typeId": 2,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529406041,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43596,
+   "isDBB": true,
+   "id": 4529406042,
+   "name": "Hull"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43625,
+   "isDBB": true,
+   "id": 4529405854,
+   "name": "Fulham o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529405852,
+   "name": "Fulham o  Hull"
+  },
+  {
+   "typeId": 11,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43596,
+   "isDBB": true,
+   "id": 4529405853,
+   "name": "Empate o Hull"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2778,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43625,
+   "id": 4529405909,
+   "name": "Fulham"
+  },
+  {
+   "typeId": 3,
+   "price": 3.45,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43596,
+   "id": 4529405910,
+   "name": "Hull"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529405706,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.1667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529405707,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43691,
+   "isDBB": true,
+   "id": 4529462089,
+   "name": "Manchester City"
+  },
+  {
+   "typeId": 2,
+   "price": 6.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529462090,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43975,
+   "isDBB": true,
+   "id": 4529462091,
+   "name": "Ipswich"
+  },
+  {
+   "typeId": 9,
+   "price": 1.0667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43691,
+   "isDBB": true,
+   "id": 4529461921,
+   "name": "Manchester City o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529461919,
+   "name": "Manchester City o  Ipswich"
+  },
+  {
+   "typeId": 11,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43975,
+   "isDBB": true,
+   "id": 4529461920,
+   "name": "Empate o Ipswich"
+  },
+  {
+   "typeId": 1,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43691,
+   "id": 4529461976,
+   "name": "Manchester City"
+  },
+  {
+   "typeId": 3,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43975,
+   "id": 4529461977,
+   "name": "Ipswich"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529434792,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.875,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529434793,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.0834,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43741,
+   "isDBB": true,
+   "id": 4529437493,
+   "name": "Newcastle"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529437494,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43690,
+   "isDBB": true,
+   "id": 4529437495,
+   "name": "Aston Villa"
+  },
+  {
+   "typeId": 9,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43741,
+   "isDBB": true,
+   "id": 4529436674,
+   "name": "Newcastle o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436672,
+   "name": "Newcastle o  Aston Villa"
+  },
+  {
+   "typeId": 11,
+   "price": 1.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43690,
+   "isDBB": true,
+   "id": 4529436673,
+   "name": "Empate o Aston Villa"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43741,
+   "id": 4529437362,
+   "name": "Newcastle"
+  },
+  {
+   "typeId": 3,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43690,
+   "id": 4529437363,
+   "name": "Aston Villa"
+  },
+  {
+   "typeId": 12,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436526,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436527,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43696,
+   "isDBB": true,
+   "id": 4529436504,
+   "name": "Bournemouth"
+  },
+  {
+   "typeId": 2,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436505,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43974,
+   "isDBB": true,
+   "id": 4529436506,
+   "name": "Sunderland"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43696,
+   "isDBB": true,
+   "id": 4529436318,
+   "name": "Bournemouth o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436316,
+   "name": "Bournemouth o  Sunderland"
+  },
+  {
+   "typeId": 11,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43974,
+   "isDBB": true,
+   "id": 4529436317,
+   "name": "Empate o Sunderland"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43696,
+   "id": 4529436373,
+   "name": "Bournemouth"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43974,
+   "id": 4529436374,
+   "name": "Sunderland"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7858,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436112,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.96,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529436114,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.52,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43693,
+   "isDBB": true,
+   "id": 4529438953,
+   "name": "Brighton"
+  },
+  {
+   "typeId": 2,
+   "price": 4.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529438955,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43698,
+   "isDBB": true,
+   "id": 4529438957,
+   "name": "Crystal Palace"
+  },
+  {
+   "typeId": 9,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43693,
+   "isDBB": true,
+   "id": 4529438418,
+   "name": "Brighton o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529438416,
+   "name": "Brighton o  Crystal Palace"
+  },
+  {
+   "typeId": 11,
+   "price": 2.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43698,
+   "isDBB": true,
+   "id": 4529438417,
+   "name": "Empate o Crystal Palace"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43693,
+   "id": 4529438519,
+   "name": "Brighton"
+  },
+  {
+   "typeId": 3,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43698,
+   "id": 4529438521,
+   "name": "Crystal Palace"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529437890,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529437891,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43634,
+   "isDBB": true,
+   "id": 4529971288,
+   "name": "Leeds"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529971289,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43704,
+   "isDBB": true,
+   "id": 4529971290,
+   "name": "Manchester United"
+  },
+  {
+   "typeId": 9,
+   "price": 1.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43634,
+   "isDBB": true,
+   "id": 4529971668,
+   "name": "Leeds o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529971666,
+   "name": "Leeds o  Manchester United"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43704,
+   "isDBB": true,
+   "id": 4529971667,
+   "name": "Empate o Manchester United"
+  },
+  {
+   "typeId": 1,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43634,
+   "id": 4529971157,
+   "name": "Leeds"
+  },
+  {
+   "typeId": 3,
+   "price": 1.6897,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43704,
+   "id": 4529971158,
+   "name": "Manchester United"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529971425,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.1667,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529971426,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43620,
+   "isDBB": true,
+   "id": 4529440571,
+   "name": "Nottingham Forest"
+  },
+  {
+   "typeId": 2,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529440573,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 1.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43699,
+   "isDBB": true,
+   "id": 4529440576,
+   "name": "Arsenal"
+  },
+  {
+   "typeId": 9,
+   "price": 2.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43620,
+   "isDBB": true,
+   "id": 4529439922,
+   "name": "Nottingham Forest o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529439915,
+   "name": "Nottingham Forest o  Arsenal"
+  },
+  {
+   "typeId": 11,
+   "price": 1.1334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43699,
+   "isDBB": true,
+   "id": 4529439919,
+   "name": "Empate o Arsenal"
+  },
+  {
+   "typeId": 1,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43620,
+   "id": 4529440125,
+   "name": "Nottingham Forest"
+  },
+  {
+   "typeId": 3,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43699,
+   "id": 4529440126,
+   "name": "Arsenal"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8889,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529439201,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.85,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529439204,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4706,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43702,
+   "isDBB": true,
+   "id": 4529508613,
+   "name": "Tottenham"
+  },
+  {
+   "typeId": 2,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529508614,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 43969,
+   "isDBB": true,
+   "id": 4529508615,
+   "name": "Coventry"
+  },
+  {
+   "typeId": 9,
+   "price": 1.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43702,
+   "isDBB": true,
+   "id": 4529508427,
+   "name": "Tottenham o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529508425,
+   "name": "Tottenham o  Coventry"
+  },
+  {
+   "typeId": 11,
+   "price": 2.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43969,
+   "isDBB": true,
+   "id": 4529508426,
+   "name": "Empate o Coventry"
+  },
+  {
+   "typeId": 1,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43702,
+   "id": 4529508482,
+   "name": "Tottenham"
+  },
+  {
+   "typeId": 3,
+   "price": 4.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 43969,
+   "id": 4529508483,
+   "name": "Coventry"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529508250,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4529508251,
+   "name": "Menos de 2.5"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1729307944,
+    1729307906,
+    1729307917,
+    1729273591
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:633183",
+   "sc": 2129,
+   "mc": 222,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43699,
+    43634
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T11:30:00Z",
+   "id": 17487533,
+   "name": "Arsenal vs. Leeds"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729213555,
+    1729213514,
+    1729213525,
+    1729213467
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:633184",
+   "sc": 2211,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43690,
+    43640
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T14:00:00Z",
+   "id": 17487543,
+   "name": "Aston Villa vs. Brentford"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729284394,
+    1729284353,
+    1729284364,
+    1729284305
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:633185",
+   "sc": 2230,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43700,
+    43696
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T14:00:00Z",
+   "id": 17487545,
+   "name": "Chelsea vs. Bournemouth"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729332364,
+    1729332323,
+    1729332334,
+    1729332242
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:633186",
+   "sc": 2193,
+   "mc": 224,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43975,
+    43625
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T14:00:00Z",
+   "id": 17487546,
+   "name": "Ipswich vs. Fulham"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729273818,
+    1729273777,
+    1729273788,
+    1729273728
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:633187",
+   "sc": 2135,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43974,
+    43693
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T14:00:00Z",
+   "id": 17487547,
+   "name": "Sunderland vs. Brighton"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729678333,
+    1729678292,
+    1729678303,
+    1729678244
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:657188",
+   "sc": 2174,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43704,
+    43702
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-10T16:30:00Z",
+   "id": 17664682,
+   "name": "Manchester United vs. Tottenham"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729348152,
+    1729348111,
+    1729348122,
+    1729348066
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:656908",
+   "sc": 2126,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43698,
+    43620
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-11T13:00:00Z",
+   "id": 17664679,
+   "name": "Crystal Palace vs. Nottingham Forest"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729302880,
+    1729302677,
+    1729302695,
+    1729302603
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:656907",
+   "sc": 2111,
+   "mc": 222,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43596,
+    43692
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-11T13:00:00Z",
+   "id": 17664683,
+   "name": "Hull vs. Everton"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729302623,
+    1729302744,
+    1729302755,
+    1729302820
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:656906",
+   "sc": 2212,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43703,
+    43691
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-11T15:30:00Z",
+   "id": 17664681,
+   "name": "Liverpool vs. Manchester City"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1729274216,
+    1729274175,
+    1729274186,
+    1729274127
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:656909",
+   "sc": 2183,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43969,
+    43741
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-12T19:00:00Z",
+   "id": 17664684,
+   "name": "Coventry vs. Newcastle"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741018909,
+    1741018868,
+    1741018879,
+    1741018823
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665194",
+   "sc": 2124,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43692,
+    43700
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T11:30:00Z",
+   "id": 17668732,
+   "name": "Everton vs. Chelsea"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741006737,
+    1741006696,
+    1741006707,
+    1741006648
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665205",
+   "sc": 2163,
+   "mc": 222,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43640,
+    43703
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T14:00:00Z",
+   "id": 17668735,
+   "name": "Brentford vs. Liverpool"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1740994124,
+    1740994083,
+    1740994094,
+    1740994035
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665195",
+   "sc": 2142,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43625,
+    43596
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T14:00:00Z",
+   "id": 17668731,
+   "name": "Fulham vs. Hull"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741015941,
+    1741015903,
+    1741015914,
+    1741006122
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665206",
+   "sc": 2140,
+   "mc": 221,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43691,
+    43975
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T14:00:00Z",
+   "id": 17668729,
+   "name": "Manchester City vs. Ipswich"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741007209,
+    1741007168,
+    1741007179,
+    1741007120
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665204",
+   "sc": 2212,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43741,
+    43690
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-17T16:30:00Z",
+   "id": 17668728,
+   "name": "Newcastle vs. Aston Villa"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741006267,
+    1741006226,
+    1741006237,
+    1741006179
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665202",
+   "sc": 2192,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43696,
+    43974
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-18T13:00:00Z",
+   "id": 17668734,
+   "name": "Bournemouth vs. Sunderland"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741007774,
+    1741007733,
+    1741007744,
+    1741007599
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665203",
+   "sc": 2164,
+   "mc": 223,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43693,
+    43698
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-18T13:00:00Z",
+   "id": 17668733,
+   "name": "Brighton vs. Crystal Palace"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741217221,
+    1741217358,
+    1741217191,
+    1741217277
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665286",
+   "sc": 2207,
+   "mc": 225,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43634,
+    43704
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-18T13:00:00Z",
+   "id": 17668730,
+   "name": "Leeds vs. Manchester United"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741007954,
+    1741007913,
+    1741007924,
+    1741007363
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665201",
+   "sc": 2126,
+   "mc": 220,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43620,
+    43699
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-18T15:30:00Z",
+   "id": 17668727,
+   "name": "Nottingham Forest vs. Arsenal"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1741033421,
+    1741033380,
+    1741033391,
+    1741033322
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:665200",
+   "sc": 2195,
+   "mc": 220,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    43702,
+    43969
+   ],
+   "sportId": 66,
+   "catId": 497,
+   "champId": 2936,
+   "status": 0,
+   "startDate": "2026-10-19T19:00:00Z",
+   "id": 17668726,
+   "name": "Tottenham vs. Coventry"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    497
+   ],
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    2936
+   ],
+   "iso": "ENG",
+   "hasLiveEvents": false,
+   "id": 497,
+   "name": "Inglaterra"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    },
+    {
+     "type": 2
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 2936,
+   "name": "Premier League"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ARS",
+   "id": 43699,
+   "name": "Arsenal"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LEE",
+   "id": 43634,
+   "name": "Leeds"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "AVL",
+   "id": 43690,
+   "name": "Aston Villa"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BRE",
+   "id": 43640,
+   "name": "Brentford"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHE",
+   "id": 43700,
+   "name": "Chelsea"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BOU",
+   "id": 43696,
+   "name": "Bournemouth"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "IPS",
+   "id": 43975,
+   "name": "Ipswich"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "FUL",
+   "id": 43625,
+   "name": "Fulham"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SUN",
+   "id": 43974,
+   "name": "Sunderland"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BHA",
+   "id": 43693,
+   "name": "Brighton"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MNU",
+   "id": 43704,
+   "name": "Manchester United"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TOT",
+   "id": 43702,
+   "name": "Tottenham"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CRY",
+   "id": 43698,
+   "name": "Crystal Palace"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NOF",
+   "id": 43620,
+   "name": "Nottingham Forest"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "HUC",
+   "id": 43596,
+   "name": "Hull"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "EVE",
+   "id": 43692,
+   "name": "Everton"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LIV",
+   "id": 43703,
+   "name": "Liverpool"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MNC",
+   "id": 43691,
+   "name": "Manchester City"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "COV",
+   "id": 43969,
+   "name": "Coventry"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NEW",
+   "id": 43741,
+   "name": "Newcastle"
+  }
+ ]
+}

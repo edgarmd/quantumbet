@@ -1,0 +1,1632 @@
+{
+ "id": 17103354,
+ "feedEventId": 23263295,
+ "name": "FLA Panthers @ CAR Hurricanes",
+ "et": 0,
+ "sport": {
+  "typeId": 16,
+  "iconName": "ice-hockey",
+  "hasLiveEvents": false,
+  "id": 70,
+  "name": "Hockey"
+ },
+ "champ": {
+  "hasLiveEvents": false,
+  "id": 3232,
+  "name": "NHL"
+ },
+ "category": {
+  "iso": "USA",
+  "hasLiveEvents": false,
+  "id": 638,
+  "name": "Estados Unidos"
+ },
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "FLA",
+   "id": 48686,
+   "name": "FLA Panthers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CAR",
+   "id": 48694,
+   "name": "CAR Hurricanes"
+  }
+ ],
+ "marketGroups": [
+  {
+   "type": 0,
+   "marketIds": [
+    1711745885,
+    1711745897,
+    1711745888,
+    1733565650,
+    1733565649,
+    1711745887,
+    1711745911,
+    1711745893,
+    1711745905,
+    1711745914
+   ],
+   "isBundle": false,
+   "sortOrder": 0,
+   "id": 1,
+   "name": "Principal"
+  },
+  {
+   "type": 3,
+   "marketIds": [
+    1711745885,
+    1711745897,
+    1711745888,
+    1733565650,
+    1733565649,
+    1711745887,
+    1711745905,
+    1711745914
+   ],
+   "isBundle": false,
+   "sortOrder": 1,
+   "id": 23,
+   "name": "Crear Apuesta"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 8,
+   "id": 9,
+   "name": "Periodos"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 10,
+   "id": 1594,
+   "name": "1er Período"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 13,
+   "id": 1280,
+   "name": "Otros"
+  }
+ ],
+ "childMarketGroups": [],
+ "markets": [
+  {
+   "shortName": "Ganador (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4435444480
+    ],
+    [
+     4435444479
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444480
+    ],
+    [
+     4435444479
+    ]
+   ],
+   "isBB": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "so": 1,
+   "typeId": 406,
+   "sportMarketId": 70901,
+   "id": 1711745885,
+   "name": "Ganador (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Hándicap (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4435444504,
+     4435444502,
+     4435444506
+    ],
+    [
+     4435444503,
+     4435444501,
+     4435444505
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444504,
+     4435444502,
+     4435444506,
+     4435444503,
+     4435444501,
+     4435444505
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 3,
+   "typeId": 410,
+   "sportMarketId": 70906,
+   "sv": "-2.5",
+   "id": 1711745897,
+   "name": "Hándicap (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Totales (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4545075689,
+     4435444487,
+     4435444489,
+     4435444491,
+     4545075691
+    ],
+    [
+     4545075690,
+     4435444488,
+     4435444490,
+     4435444492,
+     4545075692
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4545075689,
+     4435444487,
+     4435444489,
+     4435444491,
+     4545075691
+    ],
+    [
+     4545075690,
+     4435444488,
+     4435444490,
+     4435444492,
+     4545075692
+    ]
+   ],
+   "isBB": false,
+   "variant": 1,
+   "so": 4,
+   "typeId": 412,
+   "sportMarketId": 70908,
+   "sv": "5.5",
+   "id": 1711745888,
+   "name": "Totales (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Total CAR Hurricanes (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4503703705,
+     4503703707,
+     4503703709
+    ],
+    [
+     4503703706,
+     4503703708,
+     4503703710
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4503703705,
+     4503703707,
+     4503703709
+    ],
+    [
+     4503703706,
+     4503703708,
+     4503703710
+    ]
+   ],
+   "isBB": false,
+   "so": 13,
+   "typeId": 414,
+   "sportMarketId": 70910,
+   "sv": "2.5",
+   "id": 1733565650,
+   "name": "Total CAR Hurricanes (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Total FLA Panthers (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4503703699,
+     4503703701,
+     4503703703
+    ],
+    [
+     4503703700,
+     4503703702,
+     4503703704
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4503703699,
+     4503703701,
+     4503703703
+    ],
+    [
+     4503703700,
+     4503703702,
+     4503703704
+    ]
+   ],
+   "isBB": false,
+   "so": 14,
+   "typeId": 415,
+   "sportMarketId": 70911,
+   "sv": "4.5",
+   "id": 1733565649,
+   "name": "Total FLA Panthers (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "1x2",
+   "desktopOddIds": [
+    [
+     4435444486
+    ],
+    [
+     4435444485
+    ],
+    [
+     4435444484
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444486
+    ],
+    [
+     4435444485
+    ],
+    [
+     4435444484
+    ]
+   ],
+   "isBB": false,
+   "so": 21,
+   "typeId": 1,
+   "sportMarketId": 70477,
+   "id": 1711745887,
+   "name": "1x2"
+  },
+  {
+   "shortName": "Apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4435444538
+    ],
+    [
+     4435444537
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444538
+    ],
+    [
+     4435444537
+    ]
+   ],
+   "isBB": false,
+   "so": 22,
+   "typeId": 11,
+   "sportMarketId": 70503,
+   "id": 1711745911,
+   "name": "Apuesta sin empate"
+  },
+  {
+   "shortName": "Total",
+   "desktopOddIds": [
+    [
+     4435444495,
+     4435444497,
+     4435444499,
+     4502586972,
+     4545075685
+    ],
+    [
+     4435444496,
+     4435444498,
+     4435444500,
+     4502586973,
+     4545075686
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444495,
+     4435444497,
+     4435444499,
+     4502586972,
+     4545075685
+    ],
+    [
+     4435444496,
+     4435444498,
+     4435444500,
+     4502586973,
+     4545075686
+    ]
+   ],
+   "isBB": false,
+   "so": 25,
+   "typeId": 18,
+   "sportMarketId": 70523,
+   "sv": "5.5",
+   "id": 1711745893,
+   "name": "Total"
+  },
+  {
+   "shortName": "Doble oportunidad",
+   "desktopOddIds": [
+    [
+     4435444523
+    ],
+    [
+     4435444522
+    ],
+    [
+     4435444524
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444523,
+     4435444522,
+     4435444524
+    ]
+   ],
+   "isBB": false,
+   "so": 26,
+   "typeId": 10,
+   "sportMarketId": 70497,
+   "id": 1711745905,
+   "name": "Doble oportunidad"
+  },
+  {
+   "shortName": "Ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4435444544
+    ],
+    [
+     4435444545
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444544
+    ],
+    [
+     4435444545
+    ]
+   ],
+   "isBB": false,
+   "so": 29,
+   "typeId": 29,
+   "sportMarketId": 70546,
+   "id": 1711745914,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "shortName": "Ganador (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4435444480
+    ],
+    [
+     4435444479
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444480
+    ],
+    [
+     4435444479
+    ]
+   ],
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "so": 1,
+   "typeId": 406,
+   "sportMarketId": 70901,
+   "id": 1711745885,
+   "name": "Ganador (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Hándicap (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4435444504,
+     4435444502,
+     4435444506
+    ],
+    [
+     4435444503,
+     4435444501,
+     4435444505
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444504,
+     4435444502,
+     4435444506,
+     4435444503,
+     4435444501,
+     4435444505
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 2,
+   "typeId": 410,
+   "sportMarketId": 70906,
+   "sv": "-2.5",
+   "id": 1711745897,
+   "name": "Hándicap (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Totales (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4545075689,
+     4435444487,
+     4435444489,
+     4435444491,
+     4545075691
+    ],
+    [
+     4545075690,
+     4435444488,
+     4435444490,
+     4435444492,
+     4545075692
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4545075689,
+     4435444487,
+     4435444489,
+     4435444491,
+     4545075691
+    ],
+    [
+     4545075690,
+     4435444488,
+     4435444490,
+     4435444492,
+     4545075692
+    ]
+   ],
+   "isBB": true,
+   "variant": 1,
+   "so": 3,
+   "typeId": 412,
+   "sportMarketId": 70908,
+   "sv": "5.5",
+   "id": 1711745888,
+   "name": "Totales (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Total CAR Hurricanes (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4503703705,
+     4503703707,
+     4503703709
+    ],
+    [
+     4503703706,
+     4503703708,
+     4503703710
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4503703705,
+     4503703707,
+     4503703709
+    ],
+    [
+     4503703706,
+     4503703708,
+     4503703710
+    ]
+   ],
+   "isBB": true,
+   "so": 4,
+   "typeId": 414,
+   "sportMarketId": 70910,
+   "sv": "2.5",
+   "id": 1733565650,
+   "name": "Total CAR Hurricanes (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "Total FLA Panthers (incl. prórroga y penaltis)",
+   "desktopOddIds": [
+    [
+     4503703699,
+     4503703701,
+     4503703703
+    ],
+    [
+     4503703700,
+     4503703702,
+     4503703704
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4503703699,
+     4503703701,
+     4503703703
+    ],
+    [
+     4503703700,
+     4503703702,
+     4503703704
+    ]
+   ],
+   "isBB": true,
+   "so": 5,
+   "typeId": 415,
+   "sportMarketId": 70911,
+   "sv": "4.5",
+   "id": 1733565649,
+   "name": "Total FLA Panthers (incl. prórroga y penaltis)"
+  },
+  {
+   "shortName": "1x2",
+   "desktopOddIds": [
+    [
+     4435444486
+    ],
+    [
+     4435444485
+    ],
+    [
+     4435444484
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444486
+    ],
+    [
+     4435444485
+    ],
+    [
+     4435444484
+    ]
+   ],
+   "isBB": true,
+   "so": 15,
+   "typeId": 1,
+   "sportMarketId": 70477,
+   "id": 1711745887,
+   "name": "1x2"
+  },
+  {
+   "shortName": "Doble oportunidad",
+   "desktopOddIds": [
+    [
+     4435444523
+    ],
+    [
+     4435444522
+    ],
+    [
+     4435444524
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444523,
+     4435444522,
+     4435444524
+    ]
+   ],
+   "isBB": true,
+   "so": 16,
+   "typeId": 10,
+   "sportMarketId": 70497,
+   "id": 1711745905,
+   "name": "Doble oportunidad"
+  },
+  {
+   "shortName": "Ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4435444544
+    ],
+    [
+     4435444545
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4435444544
+    ],
+    [
+     4435444545
+    ]
+   ],
+   "isBB": true,
+   "so": 19,
+   "typeId": 29,
+   "sportMarketId": 70546,
+   "id": 1711745914,
+   "name": "Ambos equipos marcan"
+  }
+ ],
+ "childMarkets": [],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444480,
+   "name": "FLA Panthers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8696,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444479,
+   "name": "CAR Hurricanes"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3449,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444503,
+   "name": "CAR Hurricanes (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444501,
+   "name": "CAR Hurricanes (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444505,
+   "name": "CAR Hurricanes (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444504,
+   "name": "FLA Panthers (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3637,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444502,
+   "name": "FLA Panthers (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444506,
+   "name": "FLA Panthers (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4545075689,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4435444487,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4435444489,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4435444491,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4545075691,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4545075690,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4435444488,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isDBB": true,
+   "id": 4435444490,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4435444492,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4545075692,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4503703705,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4503703707,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4503703709,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4503703706,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4503703708,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2353,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4503703710,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4503703699,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4503703701,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4503703703,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4503703700,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4503703702,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4503703704,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444486,
+   "name": "FLA Panthers"
+  },
+  {
+   "typeId": 2,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4435444485,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444484,
+   "name": "CAR Hurricanes"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48686,
+   "id": 4435444538,
+   "name": "FLA Panthers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8696,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48694,
+   "id": 4435444537,
+   "name": "CAR Hurricanes"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3125,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "id": 4435444495,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "id": 4435444497,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.3,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "id": 4435444499,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "id": 4502586972,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4545075685,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "id": 4435444496,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "id": 4435444498,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6471,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "id": 4435444500,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "id": 4502586973,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "id": 4545075686,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 11,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444523,
+   "name": "Empate o FLA Panthers"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4435444522,
+   "name": "CAR Hurricanes o  FLA Panthers"
+  },
+  {
+   "typeId": 9,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444524,
+   "name": "CAR Hurricanes o empate"
+  },
+  {
+   "typeId": 74,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4435444544,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4435444545,
+   "name": "No"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9524,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444480,
+   "name": "FLA Panthers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8696,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 3
+    }
+   ],
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444479,
+   "name": "CAR Hurricanes"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3449,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444503,
+   "name": "CAR Hurricanes (+1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444501,
+   "name": "CAR Hurricanes (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444505,
+   "name": "CAR Hurricanes (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+1.5",
+   "isBB": true,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444504,
+   "name": "FLA Panthers (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3637,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444502,
+   "name": "FLA Panthers (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444506,
+   "name": "FLA Panthers (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4545075689,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6061,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444487,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444489,
+   "name": "Más de 6.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444491,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4545075691,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4545075690,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444488,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "6.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444490,
+   "name": "Menos de 6.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444492,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4545075692,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703705,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703707,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703709,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703706,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.625,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703708,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2353,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703710,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703699,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.25,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703701,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703703,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703700,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5715,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703702,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4503703704,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444486,
+   "name": "FLA Panthers"
+  },
+  {
+   "typeId": 2,
+   "price": 4.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444485,
+   "name": "Empate"
+  },
+  {
+   "typeId": 1,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444484,
+   "name": "CAR Hurricanes"
+  },
+  {
+   "typeId": 11,
+   "price": 1.5264,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 48686,
+   "isDBB": true,
+   "id": 4435444523,
+   "name": "Empate o FLA Panthers"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444522,
+   "name": "CAR Hurricanes o  FLA Panthers"
+  },
+  {
+   "typeId": 9,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 48694,
+   "isDBB": true,
+   "id": 4435444524,
+   "name": "CAR Hurricanes o empate"
+  },
+  {
+   "typeId": 74,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444544,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4435444545,
+   "name": "No"
+  }
+ ],
+ "boosts": [],
+ "nonBoosts": [],
+ "isParlay": true,
+ "eventCode": 483,
+ "rc": true,
+ "startDate": "2026-09-29T21:00:00Z",
+ "showAll": true
+}

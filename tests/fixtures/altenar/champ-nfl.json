@@ -1,0 +1,6510 @@
+{
+ "availableChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 3281,
+   "name": "NFL"
+  }
+ ],
+ "availableCategories": [
+  {
+   "champIds": [
+    3281
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 666,
+   "name": "Estados Unidos"
+  }
+ ],
+ "availableSports": [
+  {
+   "catIds": [
+    666
+   ],
+   "count": 16,
+   "typeId": 20,
+   "iconName": "american-football",
+   "hasLiveEvents": false,
+   "id": 75,
+   "name": "Fútbol americano"
+  }
+ ],
+ "outrightGroups": [
+  {
+   "champId": 3281,
+   "groups": [
+    {
+     "id": 738,
+     "name": "Ganador"
+    },
+    {
+     "id": 757,
+     "name": "Premios"
+    },
+    {
+     "id": 737,
+     "name": "Conferencia"
+    },
+    {
+     "id": 735,
+     "name": "División"
+    },
+    {
+     "id": 740,
+     "name": "Llegarán a los Playoffs"
+    },
+    {
+     "id": 742,
+     "name": "Especiales del equipo "
+    },
+    {
+     "id": 741,
+     "name": "Especiales del jugador"
+    },
+    {
+     "id": 736,
+     "name": "Total Victorias Temporada Regular"
+    },
+    {
+     "id": 2361,
+     "name": "Draft"
+    }
+   ]
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 223,
+   "name": "Hándicap",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1714,
+     "name": "1"
+    },
+    {
+     "id": 1715,
+     "name": "2"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 225,
+   "name": "Totales",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 12,
+     "name": "más de"
+    },
+    {
+     "id": 13,
+     "name": "menos de"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 219,
+   "name": "Ganador",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  }
+ ],
+ "pageCount": 0,
+ "page": 0,
+ "markets": [
+  {
+   "oddIds": [
+    4005875469,
+    4005875468
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574972541,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425539690,
+    4425539689
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-4.5",
+   "sn": "-4.5",
+   "id": 1708549610,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425607945,
+    4425607946
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "43",
+   "sn": "43",
+   "id": 1708578919,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4012992391,
+    4012992390
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1577207517,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608551,
+    4425608550
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-7",
+   "sn": "-7",
+   "id": 1708579194,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425552037,
+    4425552038
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "50.5",
+   "sn": "50.5",
+   "id": 1708555758,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005603057,
+    4005603056
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574902029,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4075692368,
+    4075692367
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1597092066,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608232,
+    4425608233
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "42",
+   "sn": "42",
+   "id": 1708579035,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005613298,
+    4005613297
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574905150,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425532255,
+    4425532254
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-6.5",
+   "sn": "-6.5",
+   "id": 1708545935,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608140,
+    4425608141
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "48",
+   "sn": "48",
+   "id": 1708578989,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005627165,
+    4005627164
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574908672,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425548906,
+    4425548905
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1708554200,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425548925,
+    4425548926
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "42.5",
+   "sn": "42.5",
+   "id": 1708554210,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005722819,
+    4005722818
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574930502,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425587021,
+    4425587020
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-3",
+   "sn": "-3",
+   "id": 1708570938,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005726999,
+    4005727000
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "46.5",
+   "sn": "46.5",
+   "id": 1574931426,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005646710,
+    4005646709
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574913716,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608155,
+    4425608154
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+11",
+   "sn": "+11",
+   "id": 1708578996,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608182,
+    4425608183
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "46",
+   "sn": "46",
+   "id": 1708579010,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005658613,
+    4005658612
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574916661,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425545748,
+    4425545747
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1708552627,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608258,
+    4425608259
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "39",
+   "sn": "39",
+   "id": 1708579048,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005677247,
+    4005677246
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574920730,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425550374,
+    4425550373
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+3.5",
+   "sn": "+3.5",
+   "id": 1708554931,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425550393,
+    4425550394
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "42.5",
+   "sn": "42.5",
+   "id": 1708554941,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005703013,
+    4005703012
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574926191,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425588087,
+    4425588086
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+7",
+   "sn": "+7",
+   "id": 1708571471,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425584922,
+    4425584930
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "40",
+   "sn": "40",
+   "id": 1708569926,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005747431,
+    4005747430
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574935829,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608415,
+    4425608414
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-8",
+   "sn": "-8",
+   "id": 1708579126,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425587354,
+    4425587355
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "48",
+   "sn": "48",
+   "id": 1708571105,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005772099,
+    4005772098
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574941190,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425555626,
+    4425555625
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1708557545,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425555645,
+    4425555646
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "42.5",
+   "sn": "42.5",
+   "id": 1708557555,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    3973837793,
+    3973837792
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1564865739,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608615,
+    4425608614
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+3",
+   "sn": "+3",
+   "id": 1708579226,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425549469,
+    4425549470
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "52.5",
+   "sn": "52.5",
+   "id": 1708554496,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005808047,
+    4005808046
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574949142,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608447,
+    4425608446
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "-3",
+   "sn": "-3",
+   "id": 1708579142,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425550491,
+    4425550492
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "43.5",
+   "sn": "43.5",
+   "id": 1708554990,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005824954,
+    4005824953
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574953270,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005825949,
+    4005825948
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1574953540,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608528,
+    4425608529
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "45",
+   "sn": "45",
+   "id": 1708579183,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4005837582,
+    4005837581
+   ],
+   "typeId": 219,
+   "sportMarketId": 70793,
+   "id": 1574956910,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425608579,
+    4425608578
+   ],
+   "typeId": 223,
+   "sportMarketId": 70799,
+   "sv": "+5",
+   "sn": "+5",
+   "id": 1708579208,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4425585936,
+    4425585937
+   ],
+   "typeId": 225,
+   "sportMarketId": 70803,
+   "sv": "41",
+   "sn": "41",
+   "id": 1708570438,
+   "name": "Totales (incl. prórroga)"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 3.15,
+   "boostInfo": {
+    "id": 17551486,
+    "isLimitedTime": false,
+    "isBetOfTheDay": false,
+    "property": 1,
+    "endDate": "2026-09-25T00:15:00Z",
+    "price": 3.25,
+    "isWelcome": false
+   },
+   "priceType": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4005875469,
+   "name": "ATL Falcons"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4005875468,
+   "name": "GB Packers\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4426027001,
+     "name": "GB Packers\t (+1)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538389,
+     "name": "GB Packers\t (+1.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.3031,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4471661972,
+     "name": "GB Packers\t (+2)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50098,
+     "id": 4425538391,
+     "name": "GB Packers\t (+2.5)"
+    }
+   },
+   "competitorId": 50098,
+   "isDBB": true,
+   "id": 4425539689,
+   "name": "GB Packers\t (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539696,
+     "name": "ATL Falcons (+8.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.529,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425607940,
+     "name": "ATL Falcons (+9)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539698,
+     "name": "ATL Falcons (+9.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587087,
+     "name": "ATL Falcons (+10)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425539686,
+     "name": "ATL Falcons (+10.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425587089,
+     "name": "ATL Falcons (+11)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540723,
+     "name": "ATL Falcons (+11.5)"
+    },
+    "10.0": {
+     "typeId": 1715,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49365,
+     "id": 4425540727,
+     "name": "ATL Falcons (+14.5)"
+    }
+   },
+   "competitorId": 49365,
+   "isDBB": true,
+   "id": 4425539690,
+   "name": "ATL Falcons (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.552,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607941,
+     "name": "Más de 39"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538417,
+     "name": "Más de 38.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027444,
+     "name": "Más de 38"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538415,
+     "name": "Más de 37.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426957215,
+     "name": "Más de 37"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538413,
+     "name": "Más de 36.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426957213,
+     "name": "Más de 36"
+    },
+    "10.0": {
+     "typeId": 12,
+     "price": 1.244,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4546737486,
+     "name": "Más de 33"
+    }
+   },
+   "id": 4425607945,
+   "name": "Más de 43"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.5625,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607952,
+     "name": "Menos de 47"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539710,
+     "name": "Menos de 47.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607954,
+     "name": "Menos de 48"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539712,
+     "name": "Menos de 48.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586779,
+     "name": "Menos de 49"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539714,
+     "name": "Menos de 49.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586781,
+     "name": "Menos de 50"
+    },
+    "10.0": {
+     "typeId": 13,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425607958,
+     "name": "Menos de 53"
+    }
+   },
+   "id": 4425607946,
+   "name": "Menos de 43"
+  },
+  {
+   "typeId": 3,
+   "price": 3.85,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50091,
+   "isDBB": true,
+   "id": 4012992391,
+   "name": "LA Chargers\t"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2942,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50078,
+   "isDBB": true,
+   "id": 4012992390,
+   "name": "BUF Bills"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50078,
+     "id": 4425588344,
+     "name": "BUF Bills (-3)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50078,
+     "id": 4012992756,
+     "name": "BUF Bills (-2.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50078,
+     "id": 4425590701,
+     "name": "BUF Bills (-2)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.32,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50078,
+     "id": 4425552017,
+     "name": "BUF Bills (-1.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.286,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50078,
+     "id": 4425608540,
+     "name": "BUF Bills (-1)"
+    }
+   },
+   "competitorId": 50078,
+   "id": 4425608550,
+   "name": "BUF Bills (-7)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4425608545,
+     "name": "LA Chargers\t (+11)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4425552392,
+     "name": "LA Chargers\t (+11.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4425608547,
+     "name": "LA Chargers\t (+12)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.51,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4425552394,
+     "name": "LA Chargers\t (+12.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4426027680,
+     "name": "LA Chargers\t (+13)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4425552396,
+     "name": "LA Chargers\t (+13.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50091,
+     "id": 4426064708,
+     "name": "LA Chargers\t (+14)"
+    }
+   },
+   "competitorId": 50091,
+   "id": 4425608551,
+   "name": "LA Chargers\t (+7)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.592,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552031,
+     "name": "Más de 46.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.5625,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608554,
+     "name": "Más de 46"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.552,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552029,
+     "name": "Más de 45.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584857,
+     "name": "Más de 45"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552027,
+     "name": "Más de 44.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.446,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584975,
+     "name": "Más de 44"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552025,
+     "name": "Más de 43.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425552037,
+   "name": "Más de 50.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.5625,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552410,
+     "name": "Menos de 54.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608569,
+     "name": "Menos de 55"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552412,
+     "name": "Menos de 55.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608571,
+     "name": "Menos de 56"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.459,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552414,
+     "name": "Menos de 56.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027897,
+     "name": "Menos de 57"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425552416,
+     "name": "Menos de 57.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425552038,
+   "name": "Menos de 50.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.68,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50101,
+   "isDBB": true,
+   "id": 4005603057,
+   "name": "CAR Panthers"
+  },
+  {
+   "typeId": 1,
+   "price": 2.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50083,
+   "isDBB": true,
+   "id": 4005603056,
+   "name": "CLE Browns"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.45,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425545937,
+     "name": "CLE Browns (+6.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.38,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425608204,
+     "name": "CLE Browns (+7)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425545939,
+     "name": "CLE Browns (+7.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425586672,
+     "name": "CLE Browns (+8)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425545941,
+     "name": "CLE Browns (+8.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425586674,
+     "name": "CLE Browns (+9)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.31,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50083,
+     "id": 4425545943,
+     "name": "CLE Browns (+9.5)"
+    }
+   },
+   "competitorId": 50083,
+   "isDBB": true,
+   "id": 4075692367,
+   "name": "CLE Browns (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425545946,
+     "name": "CAR Panthers (+1.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425608209,
+     "name": "CAR Panthers (+2)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425545948,
+     "name": "CAR Panthers (+2.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.38,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425608211,
+     "name": "CAR Panthers (+3)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425546580,
+     "name": "CAR Panthers (+3.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.2942,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425608213,
+     "name": "CAR Panthers (+4)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50101,
+     "id": 4425546582,
+     "name": "CAR Panthers (+4.5)"
+    }
+   },
+   "competitorId": 50101,
+   "isDBB": true,
+   "id": 4075692368,
+   "name": "CAR Panthers (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608226,
+     "name": "Más de 38"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.552,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545955,
+     "name": "Más de 37.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608224,
+     "name": "Más de 37"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545953,
+     "name": "Más de 36.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585419,
+     "name": "Más de 36"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545951,
+     "name": "Más de 35.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608222,
+     "name": "Más de 35"
+    }
+   },
+   "id": 4425608232,
+   "name": "Más de 42"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585623,
+     "name": "Menos de 46"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546594,
+     "name": "Menos de 46.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426063261,
+     "name": "Menos de 47"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546596,
+     "name": "Menos de 47.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027972,
+     "name": "Menos de 48"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.424,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546598,
+     "name": "Menos de 48.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.3929,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956979,
+     "name": "Menos de 49"
+    }
+   },
+   "id": 4425608233,
+   "name": "Menos de 42"
+  },
+  {
+   "typeId": 3,
+   "price": 3.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50077,
+   "isDBB": true,
+   "id": 4005613298,
+   "name": "NY Jets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50099,
+   "isDBB": true,
+   "id": 4005613297,
+   "name": "DET Lions"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50099,
+     "id": 4425532484,
+     "name": "DET Lions (-2.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50099,
+     "id": 4426064446,
+     "name": "DET Lions (-2)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.351,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50099,
+     "id": 4425532222,
+     "name": "DET Lions (-1.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.32,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50099,
+     "id": 4471661992,
+     "name": "DET Lions (-1)"
+    }
+   },
+   "competitorId": 50099,
+   "isDBB": true,
+   "id": 4425532254,
+   "name": "DET Lions (-6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425532225,
+     "name": "NY Jets (+10.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425588408,
+     "name": "NY Jets (+11)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.508,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425532227,
+     "name": "NY Jets (+11.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425588410,
+     "name": "NY Jets (+12)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.472,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425532229,
+     "name": "NY Jets (+12.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425588412,
+     "name": "NY Jets (+13)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50077,
+     "id": 4425532231,
+     "name": "NY Jets (+13.5)"
+    }
+   },
+   "competitorId": 50077,
+   "isDBB": true,
+   "id": 4425532255,
+   "name": "NY Jets (+6.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608132,
+     "name": "Más de 44"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532530,
+     "name": "Más de 43.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608130,
+     "name": "Más de 43"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532528,
+     "name": "Más de 42.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.45,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608128,
+     "name": "Más de 42"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532526,
+     "name": "Más de 41.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585978,
+     "name": "Más de 41"
+    }
+   },
+   "id": 4425608140,
+   "name": "Más de 48"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608149,
+     "name": "Menos de 52"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532547,
+     "name": "Menos de 52.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.508,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608151,
+     "name": "Menos de 53"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532549,
+     "name": "Menos de 53.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.459,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426074893,
+     "name": "Menos de 54"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425532551,
+     "name": "Menos de 54.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426063781,
+     "name": "Menos de 55"
+    }
+   },
+   "id": 4425608141,
+   "name": "Menos de 48"
+  },
+  {
+   "typeId": 3,
+   "price": 1.735,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50087,
+   "isDBB": true,
+   "id": 4005627165,
+   "name": "HOU Texans"
+  },
+  {
+   "typeId": 1,
+   "price": 2.19,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50085,
+   "isDBB": true,
+   "id": 4005627164,
+   "name": "IND Colts\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425548913,
+     "name": "IND Colts\t (+6.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425587616,
+     "name": "IND Colts\t (+7)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425548915,
+     "name": "IND Colts\t (+7.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425587618,
+     "name": "IND Colts\t (+8)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425548917,
+     "name": "IND Colts\t (+8.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.3,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425587620,
+     "name": "IND Colts\t (+9)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.286,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50085,
+     "id": 4425548311,
+     "name": "IND Colts\t (+9.5)"
+    }
+   },
+   "competitorId": 50085,
+   "isDBB": true,
+   "id": 4425548905,
+   "name": "IND Colts\t (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.629,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425549389,
+     "name": "HOU Texans (+1.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.588,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425587623,
+     "name": "HOU Texans (+2)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425548920,
+     "name": "HOU Texans (+2.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425608293,
+     "name": "HOU Texans (+3)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425549393,
+     "name": "HOU Texans (+3.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425608295,
+     "name": "HOU Texans (+4)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.32,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50087,
+     "id": 4425549396,
+     "name": "HOU Texans (+4.5)"
+    }
+   },
+   "competitorId": 50087,
+   "isDBB": true,
+   "id": 4425548906,
+   "name": "HOU Texans (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548323,
+     "name": "Más de 38.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608300,
+     "name": "Más de 38"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548321,
+     "name": "Más de 37.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.472,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426062947,
+     "name": "Más de 37"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548319,
+     "name": "Más de 36.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426074594,
+     "name": "Más de 36"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548317,
+     "name": "Más de 35.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425548925,
+   "name": "Más de 42.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548932,
+     "name": "Menos de 46.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425589986,
+     "name": "Menos de 47"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548934,
+     "name": "Menos de 47.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608313,
+     "name": "Menos de 48"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.45,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548936,
+     "name": "Menos de 48.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585915,
+     "name": "Menos de 49"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548938,
+     "name": "Menos de 49.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425548926,
+   "name": "Menos de 42.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50079,
+   "isDBB": true,
+   "id": 4005722819,
+   "name": "NE  Patriots"
+  },
+  {
+   "typeId": 1,
+   "price": 1.649,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50086,
+   "isDBB": true,
+   "id": 4005722818,
+   "name": "JAX Jaguars"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425608342,
+     "name": "JAX Jaguars (+1)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425549611,
+     "name": "JAX Jaguars (+1.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425587018,
+     "name": "JAX Jaguars (+2)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425549613,
+     "name": "JAX Jaguars (+2.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425608344,
+     "name": "JAX Jaguars (+3)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425549615,
+     "name": "JAX Jaguars (+3.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.25,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50086,
+     "id": 4425608346,
+     "name": "JAX Jaguars (+4)"
+    }
+   },
+   "competitorId": 50086,
+   "id": 4425587020,
+   "name": "JAX Jaguars (-3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425608363,
+     "name": "NE  Patriots (+7)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.38,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425550218,
+     "name": "NE  Patriots (+7.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.36,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425608365,
+     "name": "NE  Patriots (+8)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425550220,
+     "name": "NE  Patriots (+8.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425587025,
+     "name": "NE  Patriots (+9)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425550765,
+     "name": "NE  Patriots (+9.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.2942,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50079,
+     "id": 4425608355,
+     "name": "NE  Patriots (+10)"
+    }
+   },
+   "competitorId": 50079,
+   "id": 4425587021,
+   "name": "NE  Patriots (+3)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549625,
+     "name": "Más de 42.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608368,
+     "name": "Más de 42"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549095,
+     "name": "Más de 41.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584835,
+     "name": "Más de 41"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549093,
+     "name": "Más de 40.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584999,
+     "name": "Más de 40"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549091,
+     "name": "Más de 39.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4005726999,
+   "name": "Más de 46.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550222,
+     "name": "Menos de 50.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585348,
+     "name": "Menos de 51"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550224,
+     "name": "Menos de 51.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608385,
+     "name": "Menos de 52"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550226,
+     "name": "Menos de 52.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608387,
+     "name": "Menos de 53"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550228,
+     "name": "Menos de 53.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4005727000,
+   "name": "Menos de 46.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50090,
+   "isDBB": true,
+   "id": 4005646710,
+   "name": "KC Chiefs"
+  },
+  {
+   "typeId": 1,
+   "price": 6.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50076,
+   "isDBB": true,
+   "id": 4005646709,
+   "name": "MIA Dolphins"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.578,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425608160,
+     "name": "MIA Dolphins (+15)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425538917,
+     "name": "MIA Dolphins (+15.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.535,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425588010,
+     "name": "MIA Dolphins (+16)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.51,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425538919,
+     "name": "MIA Dolphins (+16.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425608162,
+     "name": "MIA Dolphins (+17)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4425538921,
+     "name": "MIA Dolphins (+17.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50076,
+     "id": 4426059922,
+     "name": "MIA Dolphins (+18)"
+    }
+   },
+   "competitorId": 50076,
+   "id": 4425608154,
+   "name": "MIA Dolphins (+11)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.524,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425608169,
+     "name": "KC Chiefs (-7)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425539734,
+     "name": "KC Chiefs (-6.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425590906,
+     "name": "KC Chiefs (-6)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.424,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425539732,
+     "name": "KC Chiefs (-5.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425608167,
+     "name": "KC Chiefs (-5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425539730,
+     "name": "KC Chiefs (-4.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50090,
+     "id": 4425588238,
+     "name": "KC Chiefs (-4)"
+    }
+   },
+   "competitorId": 50090,
+   "id": 4425608155,
+   "name": "KC Chiefs (-11)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608178,
+     "name": "Más de 42"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538937,
+     "name": "Más de 41.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608176,
+     "name": "Más de 41"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538935,
+     "name": "Más de 40.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.427,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585928,
+     "name": "Más de 40"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425538933,
+     "name": "Más de 39.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425590241,
+     "name": "Más de 39"
+    }
+   },
+   "id": 4425608182,
+   "name": "Más de 46"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586327,
+     "name": "Menos de 50"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.552,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539744,
+     "name": "Menos de 50.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587379,
+     "name": "Menos de 51"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425539746,
+     "name": "Menos de 51.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426063749,
+     "name": "Menos de 52"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.424,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425540947,
+     "name": "Menos de 52.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426074663,
+     "name": "Menos de 53"
+    }
+   },
+   "id": 4425608183,
+   "name": "Menos de 46"
+  },
+  {
+   "typeId": 3,
+   "price": 2.26,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50084,
+   "isDBB": true,
+   "id": 4005658613,
+   "name": "TEN Titans"
+  },
+  {
+   "typeId": 1,
+   "price": 1.694,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50093,
+   "isDBB": true,
+   "id": 4005658612,
+   "name": "NY Giants"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.581,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425545743,
+     "name": "NY Giants (+1.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425608238,
+     "name": "NY Giants (+2)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425545229,
+     "name": "NY Giants (+2.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425608240,
+     "name": "NY Giants (+3)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425545231,
+     "name": "NY Giants (+3.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4426075308,
+     "name": "NY Giants (+4)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.3,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50093,
+     "id": 4425545233,
+     "name": "NY Giants (+4.5)"
+    }
+   },
+   "competitorId": 50093,
+   "isDBB": true,
+   "id": 4425545747,
+   "name": "NY Giants (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425545754,
+     "name": "TEN Titans (+6.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425587669,
+     "name": "TEN Titans (+7)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425545756,
+     "name": "TEN Titans (+7.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425608255,
+     "name": "TEN Titans (+8)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.34,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425546448,
+     "name": "TEN Titans (+8.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425608257,
+     "name": "TEN Titans (+9)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50084,
+     "id": 4425546450,
+     "name": "TEN Titans (+9.5)"
+    }
+   },
+   "competitorId": 50084,
+   "isDBB": true,
+   "id": 4425545748,
+   "name": "TEN Titans (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956729,
+     "name": "Más de 35"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.51,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545249,
+     "name": "Más de 34.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426962207,
+     "name": "Más de 34"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545247,
+     "name": "Más de 33.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426962205,
+     "name": "Más de 33"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545245,
+     "name": "Más de 32.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.36,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4540800566,
+     "name": "Más de 32"
+    }
+   },
+   "id": 4425608258,
+   "name": "Más de 39"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608263,
+     "name": "Menos de 43"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545764,
+     "name": "Menos de 43.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587271,
+     "name": "Menos de 44"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4039588775,
+     "name": "Menos de 44.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608265,
+     "name": "Menos de 45"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4055040615,
+     "name": "Menos de 45.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608267,
+     "name": "Menos de 46"
+    }
+   },
+   "id": 4425608259,
+   "name": "Menos de 39"
+  },
+  {
+   "typeId": 3,
+   "price": 1.535,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50081,
+   "isDBB": true,
+   "id": 4005677247,
+   "name": "CIN Bengals"
+  },
+  {
+   "typeId": 1,
+   "price": 2.63,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50080,
+   "isDBB": true,
+   "id": 4005677246,
+   "name": "PIT Steelers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425550381,
+     "name": "PIT Steelers (+7.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425607989,
+     "name": "PIT Steelers (+8)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425550383,
+     "name": "PIT Steelers (+8.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425607991,
+     "name": "PIT Steelers (+9)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425550385,
+     "name": "PIT Steelers (+9.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4426027323,
+     "name": "PIT Steelers (+10)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50080,
+     "id": 4425549854,
+     "name": "PIT Steelers (+10.5)"
+    }
+   },
+   "competitorId": 50080,
+   "isDBB": true,
+   "id": 4425550373,
+   "name": "PIT Steelers (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425607994,
+     "name": "CIN Bengals (+1)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425550969,
+     "name": "CIN Bengals (+1.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425587151,
+     "name": "CIN Bengals (+2)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425550971,
+     "name": "CIN Bengals (+2.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.3,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425607996,
+     "name": "CIN Bengals (+3)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.27,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50081,
+     "id": 4425550973,
+     "name": "CIN Bengals (+3.5)"
+    }
+   },
+   "competitorId": 50081,
+   "isDBB": true,
+   "id": 4425550374,
+   "name": "CIN Bengals (-3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549852,
+     "name": "Más de 38.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027416,
+     "name": "Más de 38"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.524,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549850,
+     "name": "Más de 37.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.472,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956817,
+     "name": "Más de 37"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549848,
+     "name": "Más de 36.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956815,
+     "name": "Más de 36"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.38,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549846,
+     "name": "Más de 35.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425550393,
+   "name": "Más de 42.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4005677816,
+     "name": "Menos de 46.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425590688,
+     "name": "Menos de 47"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550402,
+     "name": "Menos de 47.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.459,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608010,
+     "name": "Menos de 48"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550404,
+     "name": "Menos de 48.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608012,
+     "name": "Menos de 49"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550983,
+     "name": "Menos de 49.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425550394,
+   "name": "Menos de 42.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.313,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50104,
+   "isDBB": true,
+   "id": 4005703013,
+   "name": "SEA Seahawks"
+  },
+  {
+   "typeId": 1,
+   "price": 3.7,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50094,
+   "isDBB": true,
+   "id": 4005703012,
+   "name": "WAS Commanders\t\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425608316,
+     "name": "WAS Commanders\t\t (+11)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425549705,
+     "name": "WAS Commanders\t\t (+11.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.529,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425590887,
+     "name": "WAS Commanders\t\t (+12)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425549707,
+     "name": "WAS Commanders\t\t (+12.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425590657,
+     "name": "WAS Commanders\t\t (+13)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4425549709,
+     "name": "WAS Commanders\t\t (+13.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50094,
+     "id": 4426060445,
+     "name": "WAS Commanders\t\t (+14)"
+    }
+   },
+   "competitorId": 50094,
+   "id": 4425588086,
+   "name": "WAS Commanders\t\t (+7)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50104,
+     "id": 4425608319,
+     "name": "SEA Seahawks (-3)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.36,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50104,
+     "id": 4425550280,
+     "name": "SEA Seahawks (-2.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50104,
+     "id": 4425588367,
+     "name": "SEA Seahawks (-2)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.32,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50104,
+     "id": 4425550278,
+     "name": "SEA Seahawks (-1.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50104,
+     "id": 4425588365,
+     "name": "SEA Seahawks (-1)"
+    }
+   },
+   "competitorId": 50104,
+   "id": 4425588087,
+   "name": "SEA Seahawks (-7)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956879,
+     "name": "Más de 36"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549211,
+     "name": "Más de 35.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426962157,
+     "name": "Más de 35"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549209,
+     "name": "Más de 34.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4510270927,
+     "name": "Más de 34"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548639,
+     "name": "Más de 33.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4510270925,
+     "name": "Más de 33"
+    }
+   },
+   "id": 4425584922,
+   "name": "Más de 40"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608331,
+     "name": "Menos de 44"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549726,
+     "name": "Menos de 44.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425589813,
+     "name": "Menos de 45"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549728,
+     "name": "Menos de 45.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584934,
+     "name": "Menos de 46"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4005704686,
+     "name": "Menos de 46.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584936,
+     "name": "Menos de 47"
+    }
+   },
+   "id": 4425584930,
+   "name": "Menos de 40"
+  },
+  {
+   "typeId": 3,
+   "price": 4.525,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50105,
+   "isDBB": true,
+   "id": 4005747431,
+   "name": "ARZ Cardinals"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50103,
+   "isDBB": true,
+   "id": 4005747430,
+   "name": "SF 49ers\t\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4425608406,
+     "name": "SF 49ers\t\t (-4)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4425545449,
+     "name": "SF 49ers\t\t (-3.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4463734721,
+     "name": "SF 49ers\t\t (-3)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.3031,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4425545447,
+     "name": "SF 49ers\t\t (-2.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.27,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4535731695,
+     "name": "SF 49ers\t\t (-2)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.26,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50103,
+     "id": 4425545445,
+     "name": "SF 49ers\t\t (-1.5)"
+    }
+   },
+   "competitorId": 50103,
+   "id": 4425608414,
+   "name": "SF 49ers\t\t (-8)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.617,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425608395,
+     "name": "ARZ Cardinals (+12)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.592,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425546040,
+     "name": "ARZ Cardinals (+12.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.5625,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425608397,
+     "name": "ARZ Cardinals (+13)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425546042,
+     "name": "ARZ Cardinals (+13.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425587853,
+     "name": "ARZ Cardinals (+14)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425546044,
+     "name": "ARZ Cardinals (+14.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50105,
+     "id": 4425608399,
+     "name": "ARZ Cardinals (+15)"
+    }
+   },
+   "competitorId": 50105,
+   "id": 4425608415,
+   "name": "ARZ Cardinals (+8)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608420,
+     "name": "Más de 44"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425545473,
+     "name": "Más de 43.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608418,
+     "name": "Más de 43"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546055,
+     "name": "Más de 42.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.446,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587136,
+     "name": "Más de 42"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546053,
+     "name": "Más de 41.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.3929,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608416,
+     "name": "Más de 41"
+    }
+   },
+   "id": 4425587354,
+   "name": "Más de 48"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608429,
+     "name": "Menos de 52"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.538,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546688,
+     "name": "Menos de 52.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608431,
+     "name": "Menos de 53"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546690,
+     "name": "Menos de 53.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608433,
+     "name": "Menos de 54"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425546692,
+     "name": "Menos de 54.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426060124,
+     "name": "Menos de 55"
+    }
+   },
+   "id": 4425587355,
+   "name": "Menos de 48"
+  },
+  {
+   "typeId": 3,
+   "price": 1.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50097,
+   "isDBB": true,
+   "id": 4005772099,
+   "name": "MIN Vikings\t"
+  },
+  {
+   "typeId": 1,
+   "price": 2.06,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 49364,
+   "isDBB": true,
+   "id": 4005772098,
+   "name": "TB Buccaneers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4425555633,
+     "name": "TB Buccaneers (+5.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4425608472,
+     "name": "TB Buccaneers (+6)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.35,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4425555544,
+     "name": "TB Buccaneers (+6.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.3,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4426064661,
+     "name": "TB Buccaneers (+7)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.278,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4425555546,
+     "name": "TB Buccaneers (+7.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.256,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4426027059,
+     "name": "TB Buccaneers (+8)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.244,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 49364,
+     "id": 4425555548,
+     "name": "TB Buccaneers (+8.5)"
+    }
+   },
+   "competitorId": 49364,
+   "isDBB": true,
+   "id": 4425555625,
+   "name": "TB Buccaneers (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.606,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425555636,
+     "name": "MIN Vikings\t (+2.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425587735,
+     "name": "MIN Vikings\t (+3)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.427,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425555638,
+     "name": "MIN Vikings\t (+3.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.38,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425608479,
+     "name": "MIN Vikings\t (+4)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425555700,
+     "name": "MIN Vikings\t (+4.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425608481,
+     "name": "MIN Vikings\t (+5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50097,
+     "id": 4425555702,
+     "name": "MIN Vikings\t (+5.5)"
+    }
+   },
+   "competitorId": 50097,
+   "isDBB": true,
+   "id": 4425555626,
+   "name": "MIN Vikings\t (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.581,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555560,
+     "name": "Más de 38.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584843,
+     "name": "Más de 38"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.535,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555558,
+     "name": "Más de 37.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608488,
+     "name": "Más de 37"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.446,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555556,
+     "name": "Más de 36.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.4075,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426027613,
+     "name": "Más de 36"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555639,
+     "name": "Más de 35.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425555645,
+   "name": "Más de 42.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555712,
+     "name": "Menos de 46.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.508,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584960,
+     "name": "Menos de 47"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555652,
+     "name": "Menos de 47.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608499,
+     "name": "Menos de 48"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555714,
+     "name": "Menos de 48.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584962,
+     "name": "Menos de 49"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425555716,
+     "name": "Menos de 49.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425555646,
+   "name": "Menos de 42.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.556,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50082,
+   "isDBB": true,
+   "id": 3973837793,
+   "name": "BAL Ravens"
+  },
+  {
+   "typeId": 1,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50092,
+   "isDBB": true,
+   "id": 3973837792,
+   "name": "DAL Cowboys"
+  },
+  {
+   "typeId": 1714,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425587864,
+     "name": "DAL Cowboys (+7)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425549459,
+     "name": "DAL Cowboys (+7.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425608618,
+     "name": "DAL Cowboys (+8)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425549461,
+     "name": "DAL Cowboys (+8.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425608620,
+     "name": "DAL Cowboys (+9)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425549463,
+     "name": "DAL Cowboys (+9.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.36,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50092,
+     "id": 4425587856,
+     "name": "DAL Cowboys (+10)"
+    }
+   },
+   "competitorId": 50092,
+   "id": 4425608614,
+   "name": "DAL Cowboys (+3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425608623,
+     "name": "BAL Ravens (+1)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425550124,
+     "name": "BAL Ravens (+1.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425608625,
+     "name": "BAL Ravens (+2)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425550126,
+     "name": "BAL Ravens (+2.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.28,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425588049,
+     "name": "BAL Ravens (+3)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.244,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425550128,
+     "name": "BAL Ravens (+3.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.204,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50082,
+     "id": 4425608627,
+     "name": "BAL Ravens (+4)"
+    }
+   },
+   "competitorId": 50082,
+   "id": 4425608615,
+   "name": "BAL Ravens (-3)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.571,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549467,
+     "name": "Más de 48.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608632,
+     "name": "Más de 48"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.524,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549465,
+     "name": "Más de 47.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.476,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608630,
+     "name": "Más de 47"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548992,
+     "name": "Más de 46.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425586118,
+     "name": "Más de 46"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425548988,
+     "name": "Más de 45.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425549469,
+   "name": "Más de 52.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.606,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549478,
+     "name": "Menos de 56.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.568,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587557,
+     "name": "Menos de 57"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.535,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550136,
+     "name": "Menos de 57.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.495,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608641,
+     "name": "Menos de 58"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.472,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550138,
+     "name": "Menos de 58.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608643,
+     "name": "Menos de 59"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550140,
+     "name": "Menos de 59.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425549470,
+   "name": "Menos de 52.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50088,
+   "isDBB": true,
+   "id": 4005808047,
+   "name": "LV Raiders"
+  },
+  {
+   "typeId": 1,
+   "price": 1.578,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50100,
+   "isDBB": true,
+   "id": 4005808046,
+   "name": "NO Saints\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.495,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425587252,
+     "name": "NO Saints\t (+1)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.472,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425550471,
+     "name": "NO Saints\t (+1.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425608434,
+     "name": "NO Saints\t (+2)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425550473,
+     "name": "NO Saints\t (+2.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.3,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425608436,
+     "name": "NO Saints\t (+3)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.278,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4425549912,
+     "name": "NO Saints\t (+3.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.25,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50100,
+     "id": 4471662186,
+     "name": "NO Saints\t (+4)"
+    }
+   },
+   "competitorId": 50100,
+   "id": 4425608446,
+   "name": "NO Saints\t (-3)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425587393,
+     "name": "LV Raiders (+7)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425551075,
+     "name": "LV Raiders (+7.5)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425608453,
+     "name": "LV Raiders (+8)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.3929,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425551077,
+     "name": "LV Raiders (+8.5)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425608455,
+     "name": "LV Raiders (+9)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425551079,
+     "name": "LV Raiders (+9.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50088,
+     "id": 4425608441,
+     "name": "LV Raiders (+10)"
+    }
+   },
+   "competitorId": 50088,
+   "id": 4425608447,
+   "name": "LV Raiders (+3)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.546,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550487,
+     "name": "Más de 39.5"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.508,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585215,
+     "name": "Más de 39"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.49,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425550485,
+     "name": "Más de 38.5"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.459,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584909,
+     "name": "Más de 38"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549940,
+     "name": "Más de 37.5"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425584907,
+     "name": "Más de 37"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425549938,
+     "name": "Más de 36.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425550491,
+   "name": "Más de 43.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.578,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425551083,
+     "name": "Menos de 47.5"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585462,
+     "name": "Menos de 48"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425551085,
+     "name": "Menos de 48.5"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.495,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585464,
+     "name": "Menos de 49"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425551087,
+     "name": "Menos de 49.5"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.439,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426062898,
+     "name": "Menos de 50"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425551089,
+     "name": "Menos de 50.5"
+    }
+   },
+   "isDBB": true,
+   "id": 4425550492,
+   "name": "Menos de 43.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.719,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50102,
+   "isDBB": true,
+   "id": 4005824954,
+   "name": "LA Rams"
+  },
+  {
+   "typeId": 1,
+   "price": 2.22,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50089,
+   "isDBB": true,
+   "id": 4005824953,
+   "name": "DEN Broncos\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.42,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425547612,
+     "name": "DEN Broncos\t (+6.5)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425608516,
+     "name": "DEN Broncos\t (+7)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.33,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425547614,
+     "name": "DEN Broncos\t (+7.5)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425588096,
+     "name": "DEN Broncos\t (+8)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.3031,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425547616,
+     "name": "DEN Broncos\t (+8.5)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.29,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425608518,
+     "name": "DEN Broncos\t (+9)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.286,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50089,
+     "id": 4425547618,
+     "name": "DEN Broncos\t (+9.5)"
+    }
+   },
+   "competitorId": 50089,
+   "isDBB": true,
+   "id": 4005825948,
+   "name": "DEN Broncos\t (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.592,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425547971,
+     "name": "LA Rams (+1.5)"
+    },
+    "4.5": {
+     "typeId": 1715,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425588101,
+     "name": "LA Rams (+2)"
+    },
+    "5.0": {
+     "typeId": 1715,
+     "price": 1.535,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425547973,
+     "name": "LA Rams (+2.5)"
+    },
+    "5.5": {
+     "typeId": 1715,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425608521,
+     "name": "LA Rams (+3)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.3572,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425547975,
+     "name": "LA Rams (+3.5)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.313,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425588103,
+     "name": "LA Rams (+4)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.2942,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50102,
+     "id": 4425548554,
+     "name": "LA Rams (+4.5)"
+    }
+   },
+   "competitorId": 50102,
+   "isDBB": true,
+   "id": 4005825949,
+   "name": "LA Rams (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.556,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608522,
+     "name": "Más de 41"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.526,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547052,
+     "name": "Más de 40.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.485,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587064,
+     "name": "Más de 40"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547620,
+     "name": "Más de 39.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587062,
+     "name": "Más de 39"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.424,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547050,
+     "name": "Más de 38.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426074783,
+     "name": "Más de 38"
+    }
+   },
+   "id": 4425608528,
+   "name": "Más de 45"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.578,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608533,
+     "name": "Menos de 49"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.559,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547633,
+     "name": "Menos de 49.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.518,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587461,
+     "name": "Menos de 50"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547635,
+     "name": "Menos de 50.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.455,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587463,
+     "name": "Menos de 51"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425547637,
+     "name": "Menos de 51.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.403,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425587465,
+     "name": "Menos de 52"
+    }
+   },
+   "id": 4425608529,
+   "name": "Menos de 45"
+  },
+  {
+   "typeId": 3,
+   "price": 1.442,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50095,
+   "isDBB": true,
+   "id": 4005837582,
+   "name": "PHI Eagles"
+  },
+  {
+   "typeId": 1,
+   "price": 2.95,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    }
+   ],
+   "competitorId": 50096,
+   "isDBB": true,
+   "id": 4005837581,
+   "name": "CHI Bears\t"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1714,
+     "price": 1.529,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4426060405,
+     "name": "CHI Bears\t (+9)"
+    },
+    "4.5": {
+     "typeId": 1714,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4425533920,
+     "name": "CHI Bears\t (+9.5)"
+    },
+    "5.0": {
+     "typeId": 1714,
+     "price": 1.463,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4471663522,
+     "name": "CHI Bears\t (+10)"
+    },
+    "5.5": {
+     "typeId": 1714,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4425533890,
+     "name": "CHI Bears\t (+10.5)"
+    },
+    "6.0": {
+     "typeId": 1714,
+     "price": 1.41,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4535310371,
+     "name": "CHI Bears\t (+11)"
+    },
+    "6.5": {
+     "typeId": 1714,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4425533892,
+     "name": "CHI Bears\t (+11.5)"
+    },
+    "7.0": {
+     "typeId": 1714,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50096,
+     "id": 4535310293,
+     "name": "CHI Bears\t (+12)"
+    }
+   },
+   "competitorId": 50096,
+   "id": 4425608578,
+   "name": "CHI Bears\t (+5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 1715,
+     "price": 1.431,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50095,
+     "id": 4425608573,
+     "name": "PHI Eagles (-1)"
+    },
+    "6.0": {
+     "typeId": 1715,
+     "price": 1.377,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50095,
+     "id": 4425587533,
+     "name": "PHI Eagles (+1)"
+    },
+    "6.5": {
+     "typeId": 1715,
+     "price": 1.36,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50095,
+     "id": 4005837595,
+     "name": "PHI Eagles (+1.5)"
+    },
+    "7.0": {
+     "typeId": 1715,
+     "price": 1.339,
+     "isMB": false,
+     "oddStatus": 0,
+     "competitorId": 50095,
+     "id": 4425587535,
+     "name": "PHI Eagles (+2)"
+    }
+   },
+   "competitorId": 50095,
+   "id": 4425608579,
+   "name": "PHI Eagles (-5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 12,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426956849,
+     "name": "Más de 37"
+    },
+    "4.5": {
+     "typeId": 12,
+     "price": 1.515,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425533968,
+     "name": "Más de 36.5"
+    },
+    "5.0": {
+     "typeId": 12,
+     "price": 1.467,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426962119,
+     "name": "Más de 36"
+    },
+    "5.5": {
+     "typeId": 12,
+     "price": 1.442,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425533966,
+     "name": "Más de 35.5"
+    },
+    "6.0": {
+     "typeId": 12,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4426961949,
+     "name": "Más de 35"
+    },
+    "6.5": {
+     "typeId": 12,
+     "price": 1.4,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425533964,
+     "name": "Más de 34.5"
+    },
+    "7.0": {
+     "typeId": 12,
+     "price": 1.37,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4535310343,
+     "name": "Más de 34"
+    }
+   },
+   "id": 4425585936,
+   "name": "Más de 41"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "teasers": {
+    "4.0": {
+     "typeId": 13,
+     "price": 1.543,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425585941,
+     "name": "Menos de 45"
+    },
+    "4.5": {
+     "typeId": 13,
+     "price": 1.524,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425533983,
+     "name": "Menos de 45.5"
+    },
+    "5.0": {
+     "typeId": 13,
+     "price": 1.5,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608599,
+     "name": "Menos de 46"
+    },
+    "5.5": {
+     "typeId": 13,
+     "price": 1.481,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4005838098,
+     "name": "Menos de 46.5"
+    },
+    "6.0": {
+     "typeId": 13,
+     "price": 1.435,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608601,
+     "name": "Menos de 47"
+    },
+    "6.5": {
+     "typeId": 13,
+     "price": 1.4138,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425533985,
+     "name": "Menos de 47.5"
+    },
+    "7.0": {
+     "typeId": 13,
+     "price": 1.385,
+     "isMB": false,
+     "oddStatus": 0,
+     "id": 4425608603,
+     "name": "Menos de 48"
+    }
+   },
+   "id": 4425585937,
+   "name": "Menos de 41"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1574972541,
+    1708549610,
+    1708578919
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 3655,
+   "hasStream": true,
+   "extId": "fp62_ls:match:19431694",
+   "sc": 5193,
+   "mc": 300,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    49365,
+    50098
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-25T00:15:00Z",
+   "id": 16551680,
+   "name": "ATL Falcons @ GB Packers\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1577207517,
+    1708579194,
+    1708555758
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1863,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431720",
+   "sc": 3930,
+   "mc": 267,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50091,
+    50078
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16564317,
+   "name": "LA Chargers\t @ BUF Bills"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574902029,
+    1597092066,
+    1708579035
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1459,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431705",
+   "sc": 3962,
+   "mc": 267,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50101,
+    50083
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551432,
+   "name": "CAR Panthers @ CLE Browns"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574905150,
+    1708545935,
+    1708578989
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1479,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19602254",
+   "sc": 3799,
+   "mc": 261,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50077,
+    50099
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551449,
+   "name": "NY Jets @ DET Lions"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574908672,
+    1708554200,
+    1708554210
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1508,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431714",
+   "sc": 3894,
+   "mc": 267,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50087,
+    50085
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551452,
+   "name": "HOU Texans @ IND Colts\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574930502,
+    1708570938,
+    1574931426
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 202,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19776743",
+   "sc": 4341,
+   "mc": 267,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50079,
+    50086
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551475,
+   "name": "NE  Patriots @ JAX Jaguars"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574913716,
+    1708578996,
+    1708579010
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1539,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431719",
+   "sc": 3683,
+   "mc": 264,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50090,
+    50076
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551466,
+   "name": "KC Chiefs @ MIA Dolphins"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574916661,
+    1708552627,
+    1708579048
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1551,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431721",
+   "sc": 3958,
+   "mc": 266,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50084,
+    50093
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551467,
+   "name": "TEN Titans @ NY Giants"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574920730,
+    1708554931,
+    1708554941
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1590,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431712",
+   "sc": 3572,
+   "mc": 266,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50081,
+    50080
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551472,
+   "name": "CIN Bengals @ PIT Steelers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574926191,
+    1708571471,
+    1708569926
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 1644,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431701",
+   "sc": 2952,
+   "mc": 239,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50104,
+    50094
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T17:00:00Z",
+   "id": 16551473,
+   "name": "SEA Seahawks @ WAS Commanders\t\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574935829,
+    1708579126,
+    1708571105
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 5650,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431733",
+   "sc": 3716,
+   "mc": 263,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50105,
+    50103
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T20:05:00Z",
+   "id": 16551478,
+   "name": "ARZ Cardinals @ SF 49ers\t\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574941190,
+    1708557545,
+    1708557555
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 5664,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431729",
+   "sc": 3815,
+   "mc": 278,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50097,
+    49364
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T20:05:00Z",
+   "id": 16551492,
+   "name": "MIN Vikings\t @ TB Buccaneers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1564865739,
+    1708579226,
+    1708554496
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 8330,
+   "hasStream": false,
+   "extId": "fp62_ls:match:18880613",
+   "sc": 4046,
+   "mc": 271,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50082,
+    50092
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T20:25:00Z",
+   "id": 16489271,
+   "name": "BAL Ravens @ DAL Cowboys"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574949142,
+    1708579142,
+    1708554990
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 8379,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431738",
+   "sc": 3324,
+   "mc": 259,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50088,
+    50100
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-27T20:25:00Z",
+   "id": 16551498,
+   "name": "LV Raiders @ NO Saints\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574953270,
+    1574953540,
+    1708579183
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 3631,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19431744",
+   "sc": 3368,
+   "mc": 261,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50102,
+    50089
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-28T00:20:00Z",
+   "id": 16551500,
+   "name": "LA Rams @ DEN Broncos\t"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1574956910,
+    1708579208,
+    1708570438
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "code": 25,
+   "hasStream": false,
+   "extId": "fp62_ls:match:19776747",
+   "sc": 2713,
+   "mc": 233,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50095,
+    50096
+   ],
+   "sportId": 75,
+   "catId": 666,
+   "champId": 3281,
+   "status": 0,
+   "startDate": "2026-09-29T00:15:00Z",
+   "id": 16551508,
+   "name": "PHI Eagles @ CHI Bears\t"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    666
+   ],
+   "typeId": 20,
+   "iconName": "american-football",
+   "hasLiveEvents": false,
+   "id": 75,
+   "name": "Fútbol americano"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    3281
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 666,
+   "name": "Estados Unidos"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 17
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 3281,
+   "name": "NFL"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 49365,
+   "name": "ATL Falcons"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "GBP",
+   "id": 50098,
+   "name": "GB Packers\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LAC",
+   "id": 50091,
+   "name": "LA Chargers\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BUF",
+   "id": 50078,
+   "name": "BUF Bills"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CAR",
+   "id": 50101,
+   "name": "CAR Panthers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CLE",
+   "id": 50083,
+   "name": "CLE Browns"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NYJ",
+   "id": 50077,
+   "name": "NY Jets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DET",
+   "id": 50099,
+   "name": "DET Lions"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "HOU",
+   "id": 50087,
+   "name": "HOU Texans"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "IND",
+   "id": 50085,
+   "name": "IND Colts\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NE",
+   "id": 50079,
+   "name": "NE  Patriots"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "JAX",
+   "id": 50086,
+   "name": "JAX Jaguars"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "KC",
+   "id": 50090,
+   "name": "KC Chiefs"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIA",
+   "id": 50076,
+   "name": "MIA Dolphins"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TEN",
+   "id": 50084,
+   "name": "TEN Titans"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NYG",
+   "id": 50093,
+   "name": "NY Giants"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CIN",
+   "id": 50081,
+   "name": "CIN Bengals"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PS",
+   "id": 50080,
+   "name": "PIT Steelers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SEA",
+   "id": 50104,
+   "name": "SEA Seahawks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "WAS",
+   "id": 50094,
+   "name": "WAS Commanders\t\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ARZ",
+   "id": 50105,
+   "name": "ARZ Cardinals"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SF",
+   "id": 50103,
+   "name": "SF 49ers\t\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIN",
+   "id": 50097,
+   "name": "MIN Vikings\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TB",
+   "id": 49364,
+   "name": "TB Buccaneers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BAL",
+   "id": 50082,
+   "name": "BAL Ravens"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DAL",
+   "id": 50092,
+   "name": "DAL Cowboys"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LVR",
+   "id": 50088,
+   "name": "LV Raiders"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NOS",
+   "id": 50100,
+   "name": "NO Saints\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LAR",
+   "id": 50102,
+   "name": "LA Rams"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DEN",
+   "id": 50089,
+   "name": "DEN Broncos\t"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PHI",
+   "id": 50095,
+   "name": "PHI Eagles"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHI",
+   "id": 50096,
+   "name": "CHI Bears\t"
+  }
+ ]
+}

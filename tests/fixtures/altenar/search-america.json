@@ -1,0 +1,557 @@
+{
+ "events": [
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    46434,
+    46417
+   ],
+   "sportId": 66,
+   "catId": 560,
+   "champId": 10009,
+   "status": 0,
+   "startDate": "2026-09-28T03:10:00Z",
+   "id": 17642052,
+   "name": "Necaxa vs. America"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    51707,
+    58763
+   ],
+   "sportId": 66,
+   "catId": 593,
+   "champId": 11005,
+   "status": 0,
+   "startDate": "2026-09-28T22:30:00Z",
+   "id": 17726915,
+   "name": "América-MG vs. EC Juventude"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    1778069,
+    1778072
+   ],
+   "sportId": 67,
+   "catId": 552,
+   "champId": 51774,
+   "status": 0,
+   "startDate": "2026-09-25T18:00:00Z",
+   "id": 17827439,
+   "name": "UANL (F) vs. Universidad Interamericana (F)"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": true,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    50507,
+    50934
+   ],
+   "sportId": 70,
+   "catId": 647,
+   "champId": 3248,
+   "status": 0,
+   "startDate": "2026-09-26T02:05:00Z",
+   "id": 17764341,
+   "name": "Tri-City Americans vs. Kamloops Blazers"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": false,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3688473,
+    3688474,
+    3688475,
+    3688476,
+    3688477,
+    3688478,
+    3688479,
+    3688480
+   ],
+   "sportId": 165,
+   "catId": 1992,
+   "champId": 44244,
+   "status": 0,
+   "startDate": "2026-09-26T23:30:00Z",
+   "id": 17824484,
+   "name": "Las Americas Race 6"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": true,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3677722,
+    3677723,
+    3677724,
+    3677725,
+    3677726,
+    3677727,
+    3677728,
+    3677729
+   ],
+   "sportId": 165,
+   "catId": 1988,
+   "champId": 46662,
+   "status": 0,
+   "startDate": "2026-09-24T19:35:00Z",
+   "id": 17805232,
+   "name": "Belterra Pk Race 7"
+  },
+  {
+   "score": [],
+   "marketIds": [],
+   "isBooked": false,
+   "isParlay": false,
+   "hasStream": true,
+   "sc": 0,
+   "mc": 0,
+   "rc": false,
+   "pId": 0,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3688713,
+    3688714,
+    3688715,
+    3688716,
+    3688717,
+    3688718
+   ],
+   "sportId": 165,
+   "catId": 1988,
+   "champId": 46662,
+   "status": 0,
+   "startDate": "2026-09-25T19:35:00Z",
+   "id": 17825084,
+   "name": "Belterra Pk Race 7"
+  }
+ ],
+ "sports": [
+  {
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  },
+  {
+   "typeId": 12,
+   "iconName": "basketball",
+   "hasLiveEvents": false,
+   "id": 67,
+   "name": "Baloncesto"
+  },
+  {
+   "typeId": 16,
+   "iconName": "ice-hockey",
+   "hasLiveEvents": false,
+   "id": 70,
+   "name": "Hockey"
+  },
+  {
+   "typeId": 2,
+   "iconName": "horse-racing",
+   "hasLiveEvents": false,
+   "id": 165,
+   "name": "Carreras de Caballos"
+  }
+ ],
+ "categories": [
+  {
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 560,
+   "name": "México"
+  },
+  {
+   "iso": "BRA",
+   "hasLiveEvents": false,
+   "id": 593,
+   "name": "Brasil"
+  },
+  {
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 552,
+   "name": "México"
+  },
+  {
+   "iso": "CAN",
+   "hasLiveEvents": false,
+   "id": 647,
+   "name": "Canadá"
+  },
+  {
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 1992,
+   "name": "MX"
+  },
+  {
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 1988,
+   "name": "US"
+  }
+ ],
+ "champs": [
+  {
+   "hasLiveEvents": false,
+   "id": 10009,
+   "name": "Liga MX"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 11005,
+   "name": "Brasileiro Serie B"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 51774,
+   "name": "México Liga ABE Femenino"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 3248,
+   "name": "WHL"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 44244,
+   "name": "Las Americas"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 46662,
+   "name": "Belterra Pk"
+  }
+ ],
+ "competitors": [
+  {
+   "id": 46434,
+   "name": "Necaxa"
+  },
+  {
+   "id": 46417,
+   "name": "America"
+  },
+  {
+   "id": 51707,
+   "name": "América-MG"
+  },
+  {
+   "id": 58763,
+   "name": "EC Juventude"
+  },
+  {
+   "id": 1778069,
+   "name": "UANL (F)"
+  },
+  {
+   "id": 1778072,
+   "name": "Universidad Interamericana (F)"
+  },
+  {
+   "id": 50507,
+   "name": "Kamloops Blazers"
+  },
+  {
+   "id": 50934,
+   "name": "Tri-City Americans"
+  },
+  {
+   "id": 3688473,
+   "name": "Seis Diamantes"
+  },
+  {
+   "id": 3688474,
+   "name": "La American Mighty"
+  },
+  {
+   "id": 3688475,
+   "name": "Lh Et Caudillo"
+  },
+  {
+   "id": 3688476,
+   "name": "Mc Cartel Power"
+  },
+  {
+   "id": 3688477,
+   "name": "Lady Michoacana Cf"
+  },
+  {
+   "id": 3688478,
+   "name": "Je Doctor Solo"
+  },
+  {
+   "id": 3688479,
+   "name": "La Chicura"
+  },
+  {
+   "id": 3688480,
+   "name": "Se Mountain Of Bliss"
+  },
+  {
+   "id": 3677722,
+   "name": "Raison Karter"
+  },
+  {
+   "id": 3677723,
+   "name": "American Bear"
+  },
+  {
+   "id": 3677724,
+   "name": "Casanova Kitten"
+  },
+  {
+   "id": 3677725,
+   "name": "Line To Gain"
+  },
+  {
+   "id": 3677726,
+   "name": "Iconic Rock"
+  },
+  {
+   "id": 3677727,
+   "name": "Jonny Quist"
+  },
+  {
+   "id": 3677728,
+   "name": "Tallis"
+  },
+  {
+   "id": 3677729,
+   "name": "Dontkissdaminister"
+  },
+  {
+   "id": 3688713,
+   "name": "Baladine"
+  },
+  {
+   "id": 3688714,
+   "name": "Leading"
+  },
+  {
+   "id": 3688715,
+   "name": "Free America"
+  },
+  {
+   "id": 3688716,
+   "name": "One For My Brother"
+  },
+  {
+   "id": 3688717,
+   "name": "My Dominator"
+  },
+  {
+   "id": 3688718,
+   "name": "Heavy Hitter"
+  }
+ ],
+ "foundSports": [
+  {
+   "catIds": [
+    1178
+   ],
+   "typeId": 1,
+   "iconName": "soccer",
+   "hasLiveEvents": false,
+   "id": 66,
+   "name": "Fútbol"
+  },
+  {
+   "catIds": [
+    1992
+   ],
+   "typeId": 2,
+   "iconName": "horse-racing",
+   "hasLiveEvents": false,
+   "id": 165,
+   "name": "Carreras de Caballos"
+  },
+  {
+   "catIds": [
+    1534,
+    1539
+   ],
+   "typeId": 317,
+   "iconName": "e-sports-+",
+   "hasLiveEvents": false,
+   "id": 145,
+   "name": "E-sports +"
+  },
+  {
+   "catIds": [
+    1016
+   ],
+   "typeId": 19,
+   "iconName": "volleyball",
+   "hasLiveEvents": false,
+   "id": 69,
+   "name": "Voleibol"
+  }
+ ],
+ "foundCategories": [
+  {
+   "champIds": [
+    3108
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1178,
+   "name": "Américas"
+  },
+  {
+   "champIds": [
+    44244
+   ],
+   "iso": "MEX",
+   "hasLiveEvents": false,
+   "id": 1992,
+   "name": "MX"
+  },
+  {
+   "champIds": [
+    63057,
+    63059,
+    63571,
+    63607
+   ],
+   "iso": "e03",
+   "hasLiveEvents": false,
+   "id": 1534,
+   "name": "Counter-Strike"
+  },
+  {
+   "champIds": [
+    63171,
+    63189
+   ],
+   "iso": "e24",
+   "hasLiveEvents": false,
+   "id": 1539,
+   "name": "Rainbow Six"
+  },
+  {
+   "champIds": [
+    32920,
+    42377
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1016,
+   "name": "Américas"
+  }
+ ],
+ "foundChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 3108,
+   "name": "Copa Sudamericana"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 44244,
+   "name": "Las Americas"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63057,
+   "name": "ESL Challenger League Season 52: South America - Cup"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63059,
+   "name": "ESL Challenger League Season 52: North America - Cup"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63571,
+   "name": "CCT South America 2026 Series 6"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63607,
+   "name": "ESEA Season 58: North American Finals"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63171,
+   "name": "North America League 2026 - Stage 2"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63189,
+   "name": "South America League 2026 - Stage 2"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 32920,
+   "name": "Pan American Cup, Women"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 42377,
+   "name": "Copa Panamericana Sub-23"
+  }
+ ]
+}

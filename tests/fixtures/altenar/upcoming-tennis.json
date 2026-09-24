@@ -1,0 +1,2823 @@
+{
+ "dates": [
+  {
+   "dateTime": "2026-09-24T06:00:00Z",
+   "eventIds": [
+    17820403,
+    17824280,
+    17806356,
+    17821187,
+    17821050,
+    17819141,
+    17819579,
+    17793981,
+    17821034,
+    17821347,
+    17823618,
+    17805021,
+    17806270,
+    17818730,
+    17801891,
+    17800434,
+    17821184,
+    17821546,
+    17821158,
+    17802807
+   ]
+  }
+ ],
+ "topSports": [
+  {
+   "id": 66,
+   "name": "Fútbol",
+   "iconName": "soccer",
+   "hasStream": false,
+   "count": 965
+  },
+  {
+   "id": 67,
+   "name": "Baloncesto",
+   "iconName": "basketball",
+   "hasStream": false,
+   "count": 220
+  },
+  {
+   "id": 76,
+   "name": "Béisbol",
+   "iconName": "baseball",
+   "hasStream": false,
+   "count": 28
+  },
+  {
+   "id": 75,
+   "name": "Fútbol americano",
+   "iconName": "american-football",
+   "hasStream": false,
+   "count": 91
+  },
+  {
+   "id": 68,
+   "name": "Tenis",
+   "iconName": "tennis",
+   "hasStream": false,
+   "count": 206
+  },
+  {
+   "id": 70,
+   "name": "Hockey",
+   "iconName": "ice-hockey",
+   "hasStream": false,
+   "count": 251
+  },
+  {
+   "id": 77,
+   "name": "Tenis de mesa",
+   "iconName": "table-tennis",
+   "hasStream": false,
+   "count": 385
+  },
+  {
+   "id": 69,
+   "name": "Voleibol",
+   "iconName": "volleyball",
+   "hasStream": false,
+   "count": 78
+  },
+  {
+   "id": -1,
+   "name": "Other",
+   "iconName": "Other",
+   "hasStream": false,
+   "count": 578
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 186,
+   "name": "Ganador",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  },
+  {
+   "typeId": 189,
+   "name": "Total juegos",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 12,
+     "name": "más de"
+    },
+    {
+     "id": 13,
+     "name": "menos de"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 34,
+    "name": "Juegos"
+   }
+  },
+  {
+   "typeId": 187,
+   "name": "Hándicap de juego",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1714,
+     "name": "1"
+    },
+    {
+     "id": 1715,
+     "name": "2"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 34,
+    "name": "Juegos"
+   }
+  },
+  {
+   "typeId": 202,
+   "name": "Set - ganador",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 3,
+    "name": "Set"
+   }
+  },
+  {
+   "typeId": 188,
+   "name": "Hándicap de Set",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1714,
+     "name": "1"
+    },
+    {
+     "id": 1715,
+     "name": "2"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 3,
+    "name": "Set"
+   }
+  }
+ ],
+ "pageCount": 10,
+ "page": 1,
+ "markets": [
+  {
+   "oddIds": [
+    4548013757,
+    4548013758
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747132677,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4548013759,
+    4548013760
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747132678,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547732323,
+    4547732324
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747042887,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547342473,
+    4547342474
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "+6.5",
+   "sn": "+6.5",
+   "id": 1746896113,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4547274549,
+    4547274550
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "17.5",
+   "sn": "17.5",
+   "id": 1746874464,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4547342477,
+    4547342478
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746896115,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4548972060,
+    4548972061
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747413161,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549353507,
+    4549353508
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-6.5",
+   "sn": "-6.5",
+   "id": 1747515146,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4549353463,
+    4549353464
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "17.5",
+   "sn": "17.5",
+   "id": 1747515124,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4548972062,
+    4548972063
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747413162,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4548344572,
+    4548344573
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747254381,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4548344620,
+    4548344621
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-3.5",
+   "sn": "-3.5",
+   "id": 1747254405,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4548344582,
+    4548344583
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "21.5",
+   "sn": "21.5",
+   "id": 1747254386,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4548344574,
+    4548344575
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747254382,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4549098965,
+    4549098966
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747458980,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549098967,
+    4549098968
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747458981,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4548713926,
+    4548713925
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747342828,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4548954844,
+    4548954845
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747406877,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4548954832,
+    4548954833
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747406872,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4548346800,
+    4548346799
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747255320,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549015461,
+    4549015460
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747429943,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547458036,
+    4547458037
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746945245,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547458038,
+    4547458039
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746945246,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4549894270,
+    4549894271
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747673415,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549894272,
+    4549894273
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747673416,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4548859721,
+    4548859722
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747382802,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549019921,
+    4549019922
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1747431733,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4549019885,
+    4549019886
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "21.5",
+   "sn": "21.5",
+   "id": 1747431715,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4548859723,
+    4548859724
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747382803,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547478571,
+    4547478572
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746953579,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547478573,
+    4547478574
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746953580,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547478647,
+    4547478648
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746953605,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547478649,
+    4547478650
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746953606,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547251726,
+    4547251727
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746864901,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4548350169,
+    4548350170
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-4.5",
+   "sn": "-4.5",
+   "id": 1747256680,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4548350129,
+    4548350130
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "20.5",
+   "sn": "20.5",
+   "id": 1747256660,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4547251728,
+    4547251729
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746864902,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4543278213,
+    4543278214
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1745740646,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4543300496,
+    4543300497
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-0.5",
+   "sn": "-0.5",
+   "id": 1745750503,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4543278239,
+    4543278240
+   ],
+   "typeId": 188,
+   "sportMarketId": 70761,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1745740653,
+   "name": "Hándicap de Set"
+  },
+  {
+   "oddIds": [
+    4543300470,
+    4543300471
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "21.5",
+   "sn": "21.5",
+   "id": 1745750490,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4543278215,
+    4543278216
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1745740647,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547971484,
+    4547971485
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747116579,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547971486,
+    4547971487
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747116580,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4542397521,
+    4542397522
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1745399855,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4542579284,
+    4542579285
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "+3.5",
+   "sn": "+3.5",
+   "id": 1745472476,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4542397549,
+    4542397550
+   ],
+   "typeId": 188,
+   "sportMarketId": 70761,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1745399863,
+   "name": "Hándicap de Set"
+  },
+  {
+   "oddIds": [
+    4542579244,
+    4542579245
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "21.5",
+   "sn": "21.5",
+   "id": 1745472456,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4542397523,
+    4542397524
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1745399856,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4549093384,
+    4549093385
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1747456867,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549093386,
+    4549093387
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1747456868,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547498047,
+    4547498048
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746960831,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4549098779,
+    4549098780
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1747458909,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4549098745,
+    4549098746
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "22.5",
+   "sn": "22.5",
+   "id": 1747458892,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4547498049,
+    4547498050
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746960832,
+   "name": "Primer set - ganador"
+  },
+  {
+   "oddIds": [
+    4547237717,
+    4547237718
+   ],
+   "typeId": 186,
+   "sportMarketId": 70755,
+   "id": 1746859038,
+   "name": "Ganador"
+  },
+  {
+   "oddIds": [
+    4547237767,
+    4547237768
+   ],
+   "typeId": 187,
+   "sportMarketId": 70760,
+   "sv": "-4.5",
+   "sn": "-4.5",
+   "id": 1746859063,
+   "name": "Hándicap de juego"
+  },
+  {
+   "oddIds": [
+    4547237727,
+    4547237728
+   ],
+   "typeId": 189,
+   "sportMarketId": 70762,
+   "sv": "20.5",
+   "sn": "20.5",
+   "id": 1746859043,
+   "name": "Total juegos"
+  },
+  {
+   "oddIds": [
+    4547237719,
+    4547237720
+   ],
+   "typeId": 202,
+   "sportMarketId": 70773,
+   "sv": "1",
+   "sn": "Primer Set",
+   "id": 1746859039,
+   "name": "Primer set - ganador"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 2.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3670894,
+   "id": 4548013757,
+   "name": "Brantmeier, R/Collins, K"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4286,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65833,
+   "id": 4548013758,
+   "name": "Jorge F / Jorge M"
+  },
+  {
+   "typeId": 1,
+   "price": 2.4286,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3670894,
+   "id": 4548013759,
+   "name": "Brantmeier, R/Collins, K"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65833,
+   "id": 4548013760,
+   "name": "Jorge F / Jorge M"
+  },
+  {
+   "typeId": 1,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 381745,
+   "id": 4547732323,
+   "name": "Claus Piening"
+  },
+  {
+   "typeId": 3,
+   "price": 1.01,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 74818,
+   "id": 4547732324,
+   "name": "Kalin Ivanovski"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.87,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 381745,
+   "id": 4547342473,
+   "name": "Claus Piening (+6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 74818,
+   "id": 4547342474,
+   "name": "Kalin Ivanovski (-6.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547274549,
+   "name": "Más de 17.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547274550,
+   "name": "Menos de 17.5"
+  },
+  {
+   "typeId": 1,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 7,
+   "competitorId": 381745,
+   "id": 4547342477,
+   "name": "Claus Piening"
+  },
+  {
+   "typeId": 3,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 7,
+   "competitorId": 74818,
+   "id": 4547342478,
+   "name": "Kalin Ivanovski"
+  },
+  {
+   "typeId": 1,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 235302,
+   "id": 4548972060,
+   "name": "John Hallquist Lithen"
+  },
+  {
+   "typeId": 3,
+   "price": 6.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 811812,
+   "id": 4548972061,
+   "name": "Charlie Swaine"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 235302,
+   "id": 4549353507,
+   "name": "John Hallquist Lithen (-6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 811812,
+   "id": 4549353508,
+   "name": "Charlie Swaine (+6.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549353463,
+   "name": "Más de 17.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.95,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549353464,
+   "name": "Menos de 17.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.125,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 235302,
+   "id": 4548972062,
+   "name": "John Hallquist Lithen"
+  },
+  {
+   "typeId": 3,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 811812,
+   "id": 4548972063,
+   "name": "Charlie Swaine"
+  },
+  {
+   "typeId": 1,
+   "price": 1.35,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 102203,
+   "id": 4548344572,
+   "name": "Juan Sebastian Osorio"
+  },
+  {
+   "typeId": 3,
+   "price": 2.8572,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 63061,
+   "id": 4548344573,
+   "name": "Mauricio Echazu"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 102203,
+   "id": 4548344620,
+   "name": "Juan Sebastian Osorio (-3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.95,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 63061,
+   "id": 4548344621,
+   "name": "Mauricio Echazu (+3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548344582,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548344583,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4167,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 102203,
+   "id": 4548344574,
+   "name": "Juan Sebastian Osorio"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 63061,
+   "id": 4548344575,
+   "name": "Mauricio Echazu"
+  },
+  {
+   "typeId": 1,
+   "price": 2.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673659,
+   "id": 4549098965,
+   "name": "Handel, Tim/Marmousez, Lilian"
+  },
+  {
+   "typeId": 3,
+   "price": 1.3847,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673654,
+   "id": 4549098966,
+   "name": "Garcia Carbajal, Alejandro/Vives Marcos, Pedro"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673659,
+   "id": 4549098967,
+   "name": "Handel, Tim/Marmousez, Lilian"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4286,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673654,
+   "id": 4549098968,
+   "name": "Garcia Carbajal, Alejandro/Vives Marcos, Pedro"
+  },
+  {
+   "typeId": 1,
+   "price": 0,
+   "isMB": false,
+   "oddStatus": 7,
+   "competitorId": 933462,
+   "id": 4548713926,
+   "name": "Marc van der Merwe"
+  },
+  {
+   "typeId": 3,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2187186,
+   "id": 4548713925,
+   "name": "William Landry"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5385,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2652034,
+   "id": 4548954844,
+   "name": "Olivier de Sardan, Jean Karim"
+  },
+  {
+   "typeId": 3,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 1126342,
+   "id": 4548954845,
+   "name": "Hedgecoe Drew"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5834,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2652034,
+   "id": 4548954832,
+   "name": "Olivier de Sardan, Jean Karim"
+  },
+  {
+   "typeId": 3,
+   "price": 2.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 1126342,
+   "id": 4548954833,
+   "name": "Hedgecoe Drew"
+  },
+  {
+   "typeId": 1,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 811811,
+   "id": 4548346800,
+   "name": "Zechariah Hamrouni"
+  },
+  {
+   "typeId": 3,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2203194,
+   "id": 4548346799,
+   "name": "Noble Renfrow"
+  },
+  {
+   "typeId": 1,
+   "price": 1.375,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 811811,
+   "id": 4549015461,
+   "name": "Zechariah Hamrouni"
+  },
+  {
+   "typeId": 3,
+   "price": 2.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2203194,
+   "id": 4549015460,
+   "name": "Noble Renfrow"
+  },
+  {
+   "typeId": 1,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676742,
+   "id": 4547458036,
+   "name": "Petrofsky, D/Vrtilka, J"
+  },
+  {
+   "typeId": 3,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676743,
+   "id": 4547458037,
+   "name": "Baum, S/Cerny, M"
+  },
+  {
+   "typeId": 1,
+   "price": 4.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676742,
+   "id": 4547458038,
+   "name": "Petrofsky, D/Vrtilka, J"
+  },
+  {
+   "typeId": 3,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676743,
+   "id": 4547458039,
+   "name": "Baum, S/Cerny, M"
+  },
+  {
+   "typeId": 1,
+   "price": 1.056,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676744,
+   "id": 4549894270,
+   "name": "Pokorny, L/Tsitsipas, P"
+  },
+  {
+   "typeId": 3,
+   "price": 7,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673663,
+   "id": 4549894271,
+   "name": "Bien, Daniel/Smejkal, Simon"
+  },
+  {
+   "typeId": 1,
+   "price": 1.0834,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3676744,
+   "id": 4549894272,
+   "name": "Pokorny, L/Tsitsipas, P"
+  },
+  {
+   "typeId": 3,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3673663,
+   "id": 4549894273,
+   "name": "Bien, Daniel/Smejkal, Simon"
+  },
+  {
+   "typeId": 1,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65546,
+   "id": 4548859721,
+   "name": "Justin Roberts"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 58289,
+   "id": 4548859722,
+   "name": "Jose Pereira"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.85,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 65546,
+   "id": 4549019921,
+   "name": "Justin Roberts (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 58289,
+   "id": 4549019922,
+   "name": "Jose Pereira (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549019885,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549019886,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65546,
+   "id": 4548859723,
+   "name": "Justin Roberts"
+  },
+  {
+   "typeId": 3,
+   "price": 1.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 58289,
+   "id": 4548859724,
+   "name": "Jose Pereira"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3288574,
+   "id": 4547478571,
+   "name": "Barroso Campos, Alberto/Izquierdo Luque, Rafael"
+  },
+  {
+   "typeId": 3,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 815318,
+   "id": 4547478572,
+   "name": "Agwi M / Mischker F"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3288574,
+   "id": 4547478573,
+   "name": "Barroso Campos, Alberto/Izquierdo Luque, Rafael"
+  },
+  {
+   "typeId": 3,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 815318,
+   "id": 4547478574,
+   "name": "Agwi M / Mischker F"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2262476,
+   "id": 4547478647,
+   "name": "Prata, Vasco/Morais, Diogo"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4286,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 118699,
+   "id": 4547478648,
+   "name": "Tabacco F / Tabacco G"
+  },
+  {
+   "typeId": 1,
+   "price": 2.4286,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2262476,
+   "id": 4547478649,
+   "name": "Prata, Vasco/Morais, Diogo"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4706,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 118699,
+   "id": 4547478650,
+   "name": "Tabacco F / Tabacco G"
+  },
+  {
+   "typeId": 1,
+   "price": 1.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 341499,
+   "id": 4547251726,
+   "name": "Charo Esquiva Banuls"
+  },
+  {
+   "typeId": 3,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 1368452,
+   "id": 4547251727,
+   "name": "Juliana Giaccio"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 341499,
+   "id": 4548350169,
+   "name": "Charo Esquiva Banuls (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 1368452,
+   "id": 4548350170,
+   "name": "Juliana Giaccio (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548350129,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4548350130,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.3847,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 341499,
+   "id": 4547251728,
+   "name": "Charo Esquiva Banuls"
+  },
+  {
+   "typeId": 3,
+   "price": 2.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 1368452,
+   "id": 4547251729,
+   "name": "Juliana Giaccio"
+  },
+  {
+   "typeId": 1,
+   "price": 1.7778,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 179479,
+   "id": 4543278213,
+   "name": "Samira de Stefano"
+  },
+  {
+   "typeId": 3,
+   "price": 1.96,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 71484,
+   "id": 4543278214,
+   "name": "Oksana Selekhmeteva"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 179479,
+   "id": 4543300496,
+   "name": "Samira de Stefano (-0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 71484,
+   "id": 4543300497,
+   "name": "Oksana Selekhmeteva (+0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.7143,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 179479,
+   "id": 4543278239,
+   "name": "Samira de Stefano (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3847,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 71484,
+   "id": 4543278240,
+   "name": "Oksana Selekhmeteva (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4543300470,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4543300471,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 179479,
+   "id": 4543278215,
+   "name": "Samira de Stefano"
+  },
+  {
+   "typeId": 3,
+   "price": 1.9412,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 71484,
+   "id": 4543278216,
+   "name": "Oksana Selekhmeteva"
+  },
+  {
+   "typeId": 1,
+   "price": 3.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2517485,
+   "id": 4547971484,
+   "name": "Crawley, Fiona/Daniel, Jaeda"
+  },
+  {
+   "typeId": 3,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 218236,
+   "id": 4547971485,
+   "name": "Haverlag I / Kubka M"
+  },
+  {
+   "typeId": 1,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2517485,
+   "id": 4547971486,
+   "name": "Crawley, Fiona/Daniel, Jaeda"
+  },
+  {
+   "typeId": 3,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 218236,
+   "id": 4547971487,
+   "name": "Haverlag I / Kubka M"
+  },
+  {
+   "typeId": 1,
+   "price": 2.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 62875,
+   "id": 4542397521,
+   "name": "Andrea Guerrieri"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 58780,
+   "id": 4542397522,
+   "name": "Jesper de Jong"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 62875,
+   "id": 4542579284,
+   "name": "Andrea Guerrieri (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 58780,
+   "id": 4542579285,
+   "name": "Jesper de Jong (-3.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.6924,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 62875,
+   "id": 4542397549,
+   "name": "Andrea Guerrieri (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 58780,
+   "id": 4542397550,
+   "name": "Jesper de Jong (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7693,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4542579244,
+   "name": "Más de 21.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4542579245,
+   "name": "Menos de 21.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 62875,
+   "id": 4542397523,
+   "name": "Andrea Guerrieri"
+  },
+  {
+   "typeId": 3,
+   "price": 1.4706,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 58780,
+   "id": 4542397524,
+   "name": "Jesper de Jong"
+  },
+  {
+   "typeId": 1,
+   "price": 1.056,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2208900,
+   "id": 4549093384,
+   "name": "Poulsen, Oskar Brostrom/Slavic, Nikola"
+  },
+  {
+   "typeId": 3,
+   "price": 7,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3670996,
+   "id": 4549093385,
+   "name": "Elfving, Romeo/Ryden, Victor"
+  },
+  {
+   "typeId": 1,
+   "price": 1.0834,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 2208900,
+   "id": 4549093386,
+   "name": "Poulsen, Oskar Brostrom/Slavic, Nikola"
+  },
+  {
+   "typeId": 3,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 3670996,
+   "id": 4549093387,
+   "name": "Elfving, Romeo/Ryden, Victor"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65567,
+   "id": 4547498047,
+   "name": "Niklas Schell"
+  },
+  {
+   "typeId": 3,
+   "price": 2.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 249818,
+   "id": 4547498048,
+   "name": "Theo Herrmann"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 65567,
+   "id": 4549098779,
+   "name": "Niklas Schell (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 249818,
+   "id": 4549098780,
+   "name": "Theo Herrmann (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.85,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549098745,
+   "name": "Más de 22.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4549098746,
+   "name": "Menos de 22.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6364,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 65567,
+   "id": 4547498049,
+   "name": "Niklas Schell"
+  },
+  {
+   "typeId": 3,
+   "price": 2.0834,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 249818,
+   "id": 4547498050,
+   "name": "Theo Herrmann"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 457498,
+   "id": 4547237717,
+   "name": "Tom Zeuch"
+  },
+  {
+   "typeId": 3,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 462595,
+   "id": 4547237718,
+   "name": "Noah Boutleux"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 457498,
+   "id": 4547237767,
+   "name": "Tom Zeuch (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.85,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 462595,
+   "id": 4547237768,
+   "name": "Noah Boutleux (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547237727,
+   "name": "Más de 20.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.8334,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4547237728,
+   "name": "Menos de 20.5"
+  },
+  {
+   "typeId": 1,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 457498,
+   "id": 4547237719,
+   "name": "Tom Zeuch"
+  },
+  {
+   "typeId": 3,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 462595,
+   "id": 4547237720,
+   "name": "Noah Boutleux"
+  }
+ ],
+ "events": [
+  {
+   "marketIds": [
+    1747132677,
+    1747132678
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 4513,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670827",
+   "sc": 36,
+   "mc": 12,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3670894,
+    65833
+   ],
+   "sportId": 68,
+   "catId": 839,
+   "champId": 55150,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17821050,
+   "name": "Brantmeier, R/Collins, K vs. Jorge F / Jorge M"
+  },
+  {
+   "marketIds": [
+    1747042887,
+    1746896113,
+    1746874464,
+    1746896115
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 1909,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670846",
+   "sc": 16,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    381745,
+    74818
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56881,
+   "status": 0,
+   "startDate": "2026-09-24T15:17:00Z",
+   "id": 17820403,
+   "name": "Claus Piening vs. Kalin Ivanovski"
+  },
+  {
+   "marketIds": [
+    1747413161,
+    1747515146,
+    1747515124,
+    1747413162
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 7864,
+   "hasStream": false,
+   "extId": "fp32_ar:match:671026",
+   "sc": 102,
+   "mc": 16,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    235302,
+    811812
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 63603,
+   "status": 0,
+   "startDate": "2026-09-24T15:17:00Z",
+   "id": 17824280,
+   "name": "John Hallquist Lithen vs. Charlie Swaine"
+  },
+  {
+   "marketIds": [
+    1747254381,
+    1747254405,
+    1747254386,
+    1747254382
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 7810,
+   "hasStream": false,
+   "extId": "fp32_ar:match:670995",
+   "sc": 114,
+   "mc": 18,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    102203,
+    63061
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 63598,
+   "status": 0,
+   "startDate": "2026-09-24T15:17:00Z",
+   "id": 17806356,
+   "name": "Juan Sebastian Osorio vs. Mauricio Echazu"
+  },
+  {
+   "marketIds": [
+    1747458980,
+    1747458981
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 5856,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670700",
+   "sc": 24,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3673659,
+    3673654
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 53496,
+   "status": 0,
+   "startDate": "2026-09-24T15:18:00Z",
+   "id": 17821187,
+   "name": "Handel, Tim/Marmousez, Lilian vs. Garcia Carbajal, Alejandro/Vives Marcos, Pedro"
+  },
+  {
+   "marketIds": [
+    1747342828
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 3087,
+   "hasStream": false,
+   "extId": "fp62_ls:match:20289293",
+   "sc": 2,
+   "mc": 1,
+   "rc": false,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    933462,
+    2187186
+   ],
+   "sportId": 68,
+   "catId": 1882,
+   "champId": 11052,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17819141,
+   "name": "Marc van der Merwe vs. William Landry"
+  },
+  {
+   "marketIds": [
+    1747406877,
+    1747406872
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 9691,
+   "hasStream": false,
+   "extId": "fp62_ls:match:20289782",
+   "sc": 25,
+   "mc": 4,
+   "rc": false,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    2652034,
+    1126342
+   ],
+   "sportId": 68,
+   "catId": 1882,
+   "champId": 11052,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17819579,
+   "name": "Olivier de Sardan, Jean Karim vs. Hedgecoe Drew"
+  },
+  {
+   "marketIds": [
+    1747255320,
+    1747429943
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 356,
+   "hasStream": false,
+   "extId": "fp62_ls:match:20270349",
+   "sc": 25,
+   "mc": 4,
+   "rc": false,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    811811,
+    2203194
+   ],
+   "sportId": 68,
+   "catId": 1882,
+   "champId": 11052,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17793981,
+   "name": "Zechariah Hamrouni vs. Noble Renfrow"
+  },
+  {
+   "marketIds": [
+    1746945245,
+    1746945246
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 4444,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670748",
+   "sc": 16,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3676742,
+    3676743
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56880,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17821034,
+   "name": "Petrofsky, D/Vrtilka, J vs. Baum, S/Cerny, M"
+  },
+  {
+   "marketIds": [
+    1747673415,
+    1747673416
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 5665,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670849",
+   "sc": 16,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3676744,
+    3673663
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56880,
+   "status": 0,
+   "startDate": "2026-09-24T15:20:00Z",
+   "id": 17821347,
+   "name": "Pokorny, L/Tsitsipas, P vs. Bien, Daniel/Smejkal, Simon"
+  },
+  {
+   "marketIds": [
+    1747382802,
+    1747431733,
+    1747431715,
+    1747382803
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 5765,
+   "hasStream": false,
+   "extId": "fp32_ar:match:670999",
+   "sc": 108,
+   "mc": 16,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": true,
+   "competitorIds": [
+    65546,
+    58289
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 63598,
+   "status": 0,
+   "startDate": "2026-09-24T15:22:00Z",
+   "id": 17823618,
+   "name": "Justin Roberts vs. Jose Pereira"
+  },
+  {
+   "marketIds": [
+    1746953579,
+    1746953580
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 7460,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670811",
+   "sc": 24,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    3288574,
+    815318
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56704,
+   "status": 0,
+   "startDate": "2026-09-24T15:23:00Z",
+   "id": 17805021,
+   "name": "Barroso Campos, Alberto/Izquierdo Luque, Rafael vs. Agwi M / Mischker F"
+  },
+  {
+   "marketIds": [
+    1746953605,
+    1746953606
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 6883,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670817",
+   "sc": 24,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    2262476,
+    118699
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56704,
+   "status": 0,
+   "startDate": "2026-09-24T15:30:00Z",
+   "id": 17806270,
+   "name": "Prata, Vasco/Morais, Diogo vs. Tabacco F / Tabacco G"
+  },
+  {
+   "marketIds": [
+    1746864901,
+    1747256680,
+    1747256660,
+    1746864902
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 4162,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670759",
+   "sc": 114,
+   "mc": 17,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    341499,
+    1368452
+   ],
+   "sportId": 68,
+   "catId": 607,
+   "champId": 53511,
+   "status": 0,
+   "startDate": "2026-09-24T15:30:00Z",
+   "id": 17818730,
+   "name": "Charo Esquiva Banuls vs. Juliana Giaccio"
+  },
+  {
+   "marketIds": [
+    1745740646,
+    1745750503,
+    1745740653,
+    1745750490,
+    1745740647
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 3823,
+   "hasStream": true,
+   "extId": "fp32_ar:match:669537",
+   "sc": 376,
+   "mc": 47,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    179479,
+    71484
+   ],
+   "sportId": 68,
+   "catId": 839,
+   "champId": 56549,
+   "status": 0,
+   "startDate": "2026-09-24T15:30:00Z",
+   "id": 17801891,
+   "name": "Samira de Stefano vs. Oksana Selekhmeteva"
+  },
+  {
+   "marketIds": [
+    1747116579,
+    1747116580
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 1857,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670933",
+   "sc": 40,
+   "mc": 12,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    2517485,
+    218236
+   ],
+   "sportId": 68,
+   "catId": 839,
+   "champId": 63561,
+   "status": 0,
+   "startDate": "2026-09-24T16:00:00Z",
+   "id": 17821546,
+   "name": "Crawley, Fiona/Daniel, Jaeda vs. Haverlag I / Kubka M"
+  },
+  {
+   "marketIds": [
+    1745399855,
+    1745472476,
+    1745399863,
+    1745472456,
+    1745399856
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 7677,
+   "hasStream": true,
+   "extId": "fp32_ar:match:669236",
+   "sc": 389,
+   "mc": 44,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    62875,
+    58780
+   ],
+   "sportId": 68,
+   "catId": 742,
+   "champId": 32665,
+   "status": 0,
+   "startDate": "2026-09-24T15:30:00Z",
+   "id": 17800434,
+   "name": "Andrea Guerrieri vs. Jesper de Jong"
+  },
+  {
+   "marketIds": [
+    1747456867,
+    1747456868
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 9315,
+   "hasStream": true,
+   "extId": "fp32_ar:match:670822",
+   "sc": 18,
+   "mc": 6,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    2208900,
+    3670996
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56842,
+   "status": 0,
+   "startDate": "2026-09-24T15:36:00Z",
+   "id": 17821184,
+   "name": "Poulsen, Oskar Brostrom/Slavic, Nikola vs. Elfving, Romeo/Ryden, Victor"
+  },
+  {
+   "marketIds": [
+    1746960831,
+    1747458909,
+    1747458892,
+    1746960832
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 6210,
+   "hasStream": false,
+   "extId": "fp32_ar:match:670739",
+   "sc": 108,
+   "mc": 17,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    65567,
+    249818
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56890,
+   "status": 0,
+   "startDate": "2026-09-24T16:00:00Z",
+   "id": 17821158,
+   "name": "Niklas Schell vs. Theo Herrmann"
+  },
+  {
+   "marketIds": [
+    1746859038,
+    1746859063,
+    1746859043,
+    1746859039
+   ],
+   "isBooked": true,
+   "isParlay": false,
+   "code": 6764,
+   "hasStream": false,
+   "extId": "fp32_ar:match:670734",
+   "sc": 110,
+   "mc": 17,
+   "rc": false,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    457498,
+    462595
+   ],
+   "sportId": 68,
+   "catId": 592,
+   "champId": 56890,
+   "status": 0,
+   "startDate": "2026-09-24T16:10:00Z",
+   "id": 17802807,
+   "name": "Tom Zeuch vs. Noah Boutleux"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    839,
+    592,
+    1882,
+    607,
+    742
+   ],
+   "typeId": 4,
+   "iconName": "tennis",
+   "hasLiveEvents": false,
+   "id": 68,
+   "name": "Tenis"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    55150,
+    56549,
+    63561
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 839,
+   "name": "Challenge Femenino"
+  },
+  {
+   "champIds": [
+    56881,
+    63603,
+    63598,
+    53496,
+    56880,
+    56704,
+    56842,
+    56890
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 592,
+   "name": "ITF Masculino"
+  },
+  {
+   "champIds": [
+    11052
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 1882,
+   "name": "UTR (M)"
+  },
+  {
+   "champIds": [
+    53511
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 607,
+   "name": "ITF Femenino"
+  },
+  {
+   "champIds": [
+    32665
+   ],
+   "iso": "",
+   "hasLiveEvents": false,
+   "id": 742,
+   "name": "Challenger"
+  }
+ ],
+ "champs": [
+  {
+   "hasLiveEvents": false,
+   "id": 55150,
+   "name": "WTA 125 Oporto, Portugal, Mujeres Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56881,
+   "name": "ITF M25 Pardubice"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63603,
+   "name": "ITF M15 Columbia, SC"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63598,
+   "name": "ITF M15 Curitiba"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 53496,
+   "name": "ITF M25 Sabadell Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 11052,
+   "name": "UTR Pro Match Series, Hombres Sencillos"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56880,
+   "name": "ITF M25 Pardubice Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56704,
+   "name": "ITF M25 Setubal Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 53511,
+   "name": "ITF W50 Yecla"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56549,
+   "name": "WTA 125 Tolentino, Italia, Mujeres Sencillos"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 63561,
+   "name": "WTA 125 Ankara, Turquía, Mujeres Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 32665,
+   "name": "ATP Challenger Saint Tropez, Francia, Hombres Sencillos"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56842,
+   "name": "ITF M25 Falun Dobles"
+  },
+  {
+   "hasLiveEvents": false,
+   "id": 56890,
+   "name": "ITF M15 Forbach"
+  }
+ ],
+ "competitors": [
+  {
+   "id": 3670894,
+   "name": "Brantmeier, R/Collins, K"
+  },
+  {
+   "abbreviation": "JJO",
+   "id": 65833,
+   "name": "Jorge F / Jorge M"
+  },
+  {
+   "abbreviation": "PIE",
+   "id": 381745,
+   "name": "Claus Piening"
+  },
+  {
+   "abbreviation": "IVA",
+   "id": 74818,
+   "name": "Kalin Ivanovski"
+  },
+  {
+   "abbreviation": "HAL",
+   "id": 235302,
+   "name": "John Hallquist Lithen"
+  },
+  {
+   "abbreviation": "SWA",
+   "id": 811812,
+   "name": "Charlie Swaine"
+  },
+  {
+   "abbreviation": "OSO",
+   "id": 102203,
+   "name": "Juan Sebastian Osorio"
+  },
+  {
+   "abbreviation": "ECH",
+   "id": 63061,
+   "name": "Mauricio Echazu"
+  },
+  {
+   "id": 3673659,
+   "name": "Handel, Tim/Marmousez, Lilian"
+  },
+  {
+   "id": 3673654,
+   "name": "Garcia Carbajal, Alejandro/Vives Marcos, Pedro"
+  },
+  {
+   "abbreviation": "VAN",
+   "id": 933462,
+   "name": "Marc van der Merwe"
+  },
+  {
+   "abbreviation": "LAN",
+   "id": 2187186,
+   "name": "William Landry"
+  },
+  {
+   "abbreviation": "OLI",
+   "id": 2652034,
+   "name": "Olivier de Sardan, Jean Karim"
+  },
+  {
+   "id": 1126342,
+   "name": "Hedgecoe Drew"
+  },
+  {
+   "abbreviation": "HAM",
+   "id": 811811,
+   "name": "Zechariah Hamrouni"
+  },
+  {
+   "abbreviation": "REN",
+   "id": 2203194,
+   "name": "Noble Renfrow"
+  },
+  {
+   "id": 3676742,
+   "name": "Petrofsky, D/Vrtilka, J"
+  },
+  {
+   "id": 3676743,
+   "name": "Baum, S/Cerny, M"
+  },
+  {
+   "id": 3676744,
+   "name": "Pokorny, L/Tsitsipas, P"
+  },
+  {
+   "id": 3673663,
+   "name": "Bien, Daniel/Smejkal, Simon"
+  },
+  {
+   "abbreviation": "ROB",
+   "id": 65546,
+   "name": "Justin Roberts"
+  },
+  {
+   "abbreviation": "PER",
+   "id": 58289,
+   "name": "Jose Pereira"
+  },
+  {
+   "id": 3288574,
+   "name": "Barroso Campos, Alberto/Izquierdo Luque, Rafael"
+  },
+  {
+   "abbreviation": "AGW",
+   "id": 815318,
+   "name": "Agwi M / Mischker F"
+  },
+  {
+   "id": 2262476,
+   "name": "Prata, Vasco/Morais, Diogo"
+  },
+  {
+   "id": 118699,
+   "name": "Tabacco F / Tabacco G"
+  },
+  {
+   "abbreviation": "ESQ",
+   "id": 341499,
+   "name": "Charo Esquiva Banuls"
+  },
+  {
+   "abbreviation": "GIA",
+   "id": 1368452,
+   "name": "Juliana Giaccio"
+  },
+  {
+   "abbreviation": "DE",
+   "id": 179479,
+   "name": "Samira de Stefano"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SEL",
+   "id": 71484,
+   "name": "Oksana Selekhmeteva"
+  },
+  {
+   "id": 2517485,
+   "name": "Crawley, Fiona/Daniel, Jaeda"
+  },
+  {
+   "abbreviation": "HKU",
+   "id": 218236,
+   "name": "Haverlag I / Kubka M"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "GUE",
+   "id": 62875,
+   "name": "Andrea Guerrieri"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DEJ",
+   "id": 58780,
+   "name": "Jesper de Jong"
+  },
+  {
+   "id": 2208900,
+   "name": "Poulsen, Oskar Brostrom/Slavic, Nikola"
+  },
+  {
+   "id": 3670996,
+   "name": "Elfving, Romeo/Ryden, Victor"
+  },
+  {
+   "abbreviation": "SCH",
+   "id": 65567,
+   "name": "Niklas Schell"
+  },
+  {
+   "id": 249818,
+   "name": "Theo Herrmann"
+  },
+  {
+   "abbreviation": "ZEU",
+   "id": 457498,
+   "name": "Tom Zeuch"
+  },
+  {
+   "abbreviation": "BOU",
+   "id": 462595,
+   "name": "Noah Boutleux"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+import { EngineError } from '../engine/errors.js';
+import type { AEventDetails, AListResponse, AOddState, ASportMenu, OddStateQuery } from './types.js';
+
+export interface AltenarClientOptions {
+  baseUrl?: string;
+  integration?: string;
+  culture?: string;
+  timezoneOffset?: number;
+  countryCode?: string;
+  timeoutMs?: number;
+  retries?: number;
+  /** Called after every request with its duration (used for metrics). */
+  onRequest?: (info: { endpoint: string; ms: number; ok: boolean; status?: number; bytes?: number }) => void;
+  fetchImpl?: typeof fetch;
+}
+
+/**
+ * Read-only client for the public Altenar feed used by the Playdoit sportsbook widget.
+ * Node's global fetch (undici) keeps connections alive, which matters: a cold TLS handshake
+ * costs +150–450 ms versus ~90 ms per warm request.
+ */
+export class AltenarClient {
+  readonly baseUrl: string;
+  private readonly common: Record<string, string>;
+  private readonly timeoutMs: number;
+  private readonly retries: number;
+  private readonly onRequest?: AltenarClientOptions['onRequest'];
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(opts: AltenarClientOptions = {}) {
+    this.baseUrl = opts.baseUrl ?? 'https://sb2frontend-altenar2.biahosted.com/api/';
+    this.common = {
+      culture: opts.culture ?? 'es-ES',
+      timezoneOffset: String(opts.timezoneOffset ?? 360),
+      integration: opts.integration ?? 'playdoit2',
+      deviceType: '1',
+      numFormat: 'en-GB',
+      countryCode: opts.countryCode ?? 'MX',
+    };
+    this.timeoutMs = opts.timeoutMs ?? 4000;
+    this.retries = opts.retries ?? 2;
+    this.onRequest = opts.onRequest;
+    this.fetchImpl = opts.fetchImpl ?? fetch;
+  }
+
+  searchEvents(searchString: string): Promise<AListResponse> {
+    return this.get('widget/SearchEvents', { searchString });
+  }
+
+  /** Note: the endpoint only honours the first champ id; call once per league. */
+  eventsByChamp(champId: number): Promise<AListResponse> {
+    return this.get('widget/GetEventsByChamp', { champIds: String(champId) });
+  }
+
+  upcoming(sportId: number, eventCount = 100): Promise<AListResponse> {
+    return this.get('widget/GetUpcoming', { sportId: String(sportId), eventCount: String(Math.min(eventCount, 100)) });
+  }
+
+  liveNow(sportId: number, eventCount = 100): Promise<AListResponse> {
+    return this.get('widget/GetLivenow', { sportId: String(sportId), eventCount: String(Math.min(eventCount, 100)) });
+  }
+
+  eventDetails(eventId: number): Promise<AEventDetails> {
+    return this.get('widget/GetEventDetails', { eventId: String(eventId), showNonBoosts: 'false' });
+  }
+
+  eventsByOdds(oddIds: number[]): Promise<AListResponse> {
+    return this.get('Widget/GetEventsByOdds', { oddIds: oddIds.join(',') });
+  }
+
+  sportMenu(): Promise<ASportMenu> {
+    return this.get('widget/GetSportMenu', { period: '0' });
+  }
+
+  async oddsStates(odds: OddStateQuery[]): Promise<AOddState[]> {
+    const body = {
+      culture: this.common.culture,
+      timezoneOffset: Number(this.common.timezoneOffset),
+      integration: this.common.integration,
+      deviceType: 1,
+      numFormat: 'en-GB',
+      countryCode: this.common.countryCode,
+      odds: odds.map((o) => ({ ...o, isBoost: false, marketSliceType: 0 })),
+    };
+    const r = await this.request<{ oddStates: AOddState[] }>('Widget/GetOddsStates', undefined, body);
+    return r.oddStates ?? [];
+  }
+
+  private get<T>(endpoint: string, params: Record<string, string>): Promise<T> {
+    return this.request<T>(endpoint, params);
+  }
+
+  private async request<T>(endpoint: string, params?: Record<string, string>, body?: unknown): Promise<T> {
+    const qs = new URLSearchParams(body ? {} : { ...this.common, ...params }).toString();
+    const url = `${this.baseUrl}${endpoint}${qs ? `?${qs}` : ''}`;
+    const attempts = body ? 1 + Math.min(this.retries, 1) : 1 + this.retries;
+    let lastErr: unknown;
+    for (let i = 0; i < attempts; i++) {
+      const s = performance.now();
+      try {
+        const res = await this.fetchImpl(url, {
+          method: body ? 'POST' : 'GET',
+          headers: body ? { 'content-type': 'application/json', accept: 'application/json' } : { accept: 'application/json' },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+        const text = await res.text();
+        this.onRequest?.({ endpoint, ms: performance.now() - s, ok: res.ok, status: res.status, bytes: text.length });
+        if (!res.ok) {
+          lastErr = new EngineError('NETWORK_ERROR', `${endpoint} → HTTP ${res.status}`, { details: { status: res.status, body: text.slice(0, 300) } });
+          if (res.status >= 400 && res.status < 500) break;
+        } else {
+          return JSON.parse(text) as T;
+        }
+      } catch (e) {
+        this.onRequest?.({ endpoint, ms: performance.now() - s, ok: false });
+        lastErr = e;
+      }
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, i === 0 ? 150 : 400));
+    }
+    if (lastErr instanceof EngineError) throw lastErr;
+    throw new EngineError('NETWORK_ERROR', `${endpoint} failed: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`, { cause: lastErr });
+  }
+}

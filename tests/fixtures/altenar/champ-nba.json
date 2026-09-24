@@ -1,0 +1,5876 @@
+{
+ "availableChamps": [
+  {
+   "hasLiveEvents": false,
+   "id": 2980,
+   "name": "NBA"
+  }
+ ],
+ "availableCategories": [
+  {
+   "champIds": [
+    2980
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 522,
+   "name": "Estados Unidos"
+  }
+ ],
+ "availableSports": [
+  {
+   "catIds": [
+    522
+   ],
+   "count": 39,
+   "typeId": 12,
+   "iconName": "basketball",
+   "hasLiveEvents": false,
+   "id": 67,
+   "name": "Baloncesto"
+  }
+ ],
+ "outrightGroups": [
+  {
+   "champId": 2980,
+   "groups": [
+    {
+     "id": 738,
+     "name": "Ganador"
+    },
+    {
+     "id": 757,
+     "name": "Premios"
+    },
+    {
+     "id": 737,
+     "name": "Conferencia"
+    },
+    {
+     "id": 1511,
+     "name": "Etapa de eliminación"
+    },
+    {
+     "id": 1487,
+     "name": "Cara a Cara (1x2)"
+    }
+   ]
+  }
+ ],
+ "headers": [
+  {
+   "typeId": 225,
+   "name": "Totales",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 12,
+     "name": "más de"
+    },
+    {
+     "id": 13,
+     "name": "menos de"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 223,
+   "name": "Hándicap",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1714,
+     "name": "1"
+    },
+    {
+     "id": 1715,
+     "name": "2"
+    }
+   ],
+   "specialOdd": {
+    "typeId": 2,
+    "name": "Puntos"
+   }
+  },
+  {
+   "typeId": 219,
+   "name": "Ganador",
+   "mst": 0,
+   "odds": [
+    {
+     "id": 1,
+     "name": "1"
+    },
+    {
+     "id": 3,
+     "name": "2"
+    }
+   ]
+  }
+ ],
+ "pageCount": 0,
+ "page": 0,
+ "markets": [
+  {
+   "oddIds": [
+    4332735564,
+    4332735565
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1678777575,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4332735581,
+    4332735582
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1678777581,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4333455662,
+    4333455661
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "221.5",
+   "sn": "221.5",
+   "id": 1679051121,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336234115,
+    4336234114
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679924423,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336234262,
+    4336234261
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-5.5",
+   "sn": "-5.5",
+   "id": 1679924496,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336234165,
+    4336234166
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "232.5",
+   "sn": "232.5",
+   "id": 1679924448,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4332735384,
+    4332735383
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1678777513,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4332735430,
+    4332735429
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1678777528,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4333411347,
+    4333411348
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "231.5",
+   "sn": "231.5",
+   "id": 1679033613,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536856013,
+    4536856012
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743668283,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536856017,
+    4536856016
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1743668285,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536856014,
+    4536856015
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "233.5",
+   "sn": "233.5",
+   "id": 1743668284,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536859907,
+    4536859906
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743669738,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536859911,
+    4536859910
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-6.5",
+   "sn": "-6.5",
+   "id": 1743669740,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536859908,
+    4536859909
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "238.5",
+   "sn": "238.5",
+   "id": 1743669739,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536862660,
+    4536862659
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743670625,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536862664,
+    4536862663
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+4.5",
+   "sn": "+4.5",
+   "id": 1743670627,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536862661,
+    4536862662
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "225.5",
+   "sn": "225.5",
+   "id": 1743670626,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336950708,
+    4336950707
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1680075343,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336950867,
+    4336950866
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1680075422,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336950730,
+    4336950731
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "243.5",
+   "sn": "243.5",
+   "id": 1680075354,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536872778,
+    4536872777
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743674626,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536872782,
+    4536872781
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1743674628,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536872779,
+    4536872780
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "241.5",
+   "sn": "241.5",
+   "id": 1743674627,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536871324,
+    4536871323
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743674003,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536871328,
+    4536871327
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+3.5",
+   "sn": "+3.5",
+   "id": 1743674005,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4542423623,
+    4542423624
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "242.5",
+   "sn": "242.5",
+   "id": 1745410577,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536971961,
+    4536971960
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743699919,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536971965,
+    4536971964
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-8.5",
+   "sn": "-8.5",
+   "id": 1743699921,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536971962,
+    4536971963
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "227.5",
+   "sn": "227.5",
+   "id": 1743699920,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336948797,
+    4336948796
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1680074611,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336948942,
+    4336948941
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-5.5",
+   "sn": "-5.5",
+   "id": 1680074683,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336948859,
+    4336948860
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "235.5",
+   "sn": "235.5",
+   "id": 1680074642,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536972317,
+    4536972316
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1743700059,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536972321,
+    4536972320
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-4.5",
+   "sn": "-4.5",
+   "id": 1743700061,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4536972318,
+    4536972319
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "235.5",
+   "sn": "235.5",
+   "id": 1743700060,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336952996,
+    4336952995
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1680076175,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336953000,
+    4336952999
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-4.5",
+   "sn": "-4.5",
+   "id": 1680076177,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336952997,
+    4336952998
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "233.5",
+   "sn": "233.5",
+   "id": 1680076176,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336953004,
+    4336953003
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1680076178,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336953177,
+    4336953176
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-7.5",
+   "sn": "-7.5",
+   "id": 1680076264,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336953054,
+    4336953055
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "232.5",
+   "sn": "232.5",
+   "id": 1680076203,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336233577,
+    4336233568
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679924253,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336233765,
+    4336233764
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1679924330,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336233601,
+    4336233603
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "223.5",
+   "sn": "223.5",
+   "id": 1679924260,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336235149,
+    4336235148
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679924775,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336235318,
+    4336235317
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-6.5",
+   "sn": "-6.5",
+   "id": 1679924859,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336235157,
+    4336235158
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "225.5",
+   "sn": "225.5",
+   "id": 1679924779,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371696,
+    4343371697
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682101323,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371690,
+    4343371691
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+1.5",
+   "sn": "+1.5",
+   "id": 1682101319,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371692,
+    4343371693
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "235.5",
+   "sn": "235.5",
+   "id": 1682101320,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343831672,
+    4343831673
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682267498,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343831676,
+    4343831677
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+7.5",
+   "sn": "+7.5",
+   "id": 1682267500,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343831678,
+    4343831679
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "225.5",
+   "sn": "225.5",
+   "id": 1682267501,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343218941,
+    4343218940
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682038517,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343218945,
+    4343218944
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-11.5",
+   "sn": "-11.5",
+   "id": 1682038519,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343218946,
+    4343218947
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "232.5",
+   "sn": "232.5",
+   "id": 1682038520,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343217978,
+    4343217977
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682038069,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4437394509,
+    4437394510
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-2.5",
+   "sn": "-2.5",
+   "id": 1712226365,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343217984,
+    4343217983
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "231.5",
+   "sn": "231.5",
+   "id": 1682038072,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371872,
+    4343371873
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682101405,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371721,
+    4343371720
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+4.5",
+   "sn": "+4.5",
+   "id": 1682101333,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371876,
+    4343371877
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "226.5",
+   "sn": "226.5",
+   "id": 1682101407,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371623,
+    4343371624
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682101287,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371629,
+    4343371630
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-3.5",
+   "sn": "-3.5",
+   "id": 1682101290,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343371628,
+    4343371627
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "241.5",
+   "sn": "241.5",
+   "id": 1682101289,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343219285,
+    4343219284
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682038658,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343219289,
+    4343219288
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1682038660,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343219282,
+    4343219283
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "235.5",
+   "sn": "235.5",
+   "id": 1682038657,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525937,
+    4343525938
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682164020,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525933,
+    4343525934
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1682164018,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525936,
+    4343525935
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "233.5",
+   "sn": "233.5",
+   "id": 1682164019,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525803,
+    4343525802
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682163962,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525806,
+    4343525807
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1682163964,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525808,
+    4343525809
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "233.5",
+   "sn": "233.5",
+   "id": 1682163965,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343796787,
+    4343796786
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682253802,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343796793,
+    4343796792
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-10.5",
+   "sn": "-10.5",
+   "id": 1682253805,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343796790,
+    4343796791
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "234.5",
+   "sn": "234.5",
+   "id": 1682253804,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343348321,
+    4343348322
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682091638,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343348325,
+    4343348326
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-3.5",
+   "sn": "-3.5",
+   "id": 1682091640,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343348328,
+    4343348327
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "227.5",
+   "sn": "227.5",
+   "id": 1682091641,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343889859,
+    4343889860
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682290831,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343889857,
+    4343889858
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+5.5",
+   "sn": "+5.5",
+   "id": 1682290830,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343889863,
+    4343889864
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "230.5",
+   "sn": "230.5",
+   "id": 1682290833,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343349126,
+    4343349127
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682091922,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343349124,
+    4343349125
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-8.5",
+   "sn": "-8.5",
+   "id": 1682091921,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343349122,
+    4343349123
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "237.5",
+   "sn": "237.5",
+   "id": 1682091920,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343799424,
+    4343799425
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682254971,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4365055695,
+    4365055692
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-3.5",
+   "sn": "-3.5",
+   "id": 1689311515,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343799428,
+    4343799429
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "239.5",
+   "sn": "239.5",
+   "id": 1682254973,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525772,
+    4343525773
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682163947,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525770,
+    4343525771
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-8.5",
+   "sn": "-8.5",
+   "id": 1682163946,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343525768,
+    4343525769
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "234.5",
+   "sn": "234.5",
+   "id": 1682163945,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343890325,
+    4343890326
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682291018,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343890323,
+    4343890324
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+4.5",
+   "sn": "+4.5",
+   "id": 1682291017,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343890330,
+    4343890329
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "237.5",
+   "sn": "237.5",
+   "id": 1682291020,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343799515,
+    4343799514
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682255013,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343799512,
+    4343799513
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-5.5",
+   "sn": "-5.5",
+   "id": 1682255012,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343799511,
+    4343799510
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "232.5",
+   "sn": "232.5",
+   "id": 1682255011,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343214249,
+    4343214248
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1682036625,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343214244,
+    4343214245
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-7.5",
+   "sn": "-7.5",
+   "id": 1682036623,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4343214246,
+    4343214247
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "232.5",
+   "sn": "232.5",
+   "id": 1682036624,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237429,
+    4336237428
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679925578,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237574,
+    4336237573
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1679925650,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237457,
+    4336237458
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "228.5",
+   "sn": "228.5",
+   "id": 1679925592,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336236409,
+    4336236408
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679925234,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336236552,
+    4336236551
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-5.5",
+   "sn": "-5.5",
+   "id": 1679925305,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336236449,
+    4336236450
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "230.5",
+   "sn": "230.5",
+   "id": 1679925254,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237934,
+    4336237933
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679925749,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336238079,
+    4336238078
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "-1.5",
+   "sn": "-1.5",
+   "id": 1679925821,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237996,
+    4336237997
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "235.5",
+   "sn": "235.5",
+   "id": 1679925780,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336236957,
+    4336236956
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679925424,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336236939,
+    4336236938
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+4.5",
+   "sn": "+4.5",
+   "id": 1679925415,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336237073,
+    4336237074
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "233.5",
+   "sn": "233.5",
+   "id": 1679925482,
+   "name": "Totales (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336238443,
+    4336238442
+   ],
+   "typeId": 219,
+   "sportMarketId": 70792,
+   "id": 1679925920,
+   "name": "Ganador (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336238620,
+    4336238619
+   ],
+   "typeId": 223,
+   "sportMarketId": 70798,
+   "sv": "+2.5",
+   "sn": "+2.5",
+   "id": 1679926008,
+   "name": "Hándicap (incl. prórroga)"
+  },
+  {
+   "oddIds": [
+    4336238481,
+    4336238482
+   ],
+   "typeId": 225,
+   "sportMarketId": 70802,
+   "sv": "238.5",
+   "sn": "238.5",
+   "id": 1679925939,
+   "name": "Totales (incl. prórroga)"
+  }
+ ],
+ "odds": [
+  {
+   "typeId": 3,
+   "price": 2.02,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4332735564,
+   "name": "BOS Celtics"
+  },
+  {
+   "typeId": 1,
+   "price": 1.769,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44351,
+   "isDBB": true,
+   "id": 4332735565,
+   "name": "DET Pistons"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44351,
+   "isDBB": true,
+   "id": 4332735582,
+   "name": "DET Pistons (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4332735581,
+   "name": "BOS Celtics (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4333455662,
+   "name": "Más de 221.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4333455661,
+   "name": "Menos de 221.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.66,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336234115,
+   "name": "PHI 76ers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.463,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336234114,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.935,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336234261,
+   "name": "NY Knicks (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.877,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336234262,
+   "name": "PHI 76ers (+5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336234165,
+   "name": "Más de 232.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336234166,
+   "name": "Menos de 232.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.971,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44370,
+   "id": 4332735384,
+   "name": "OKC Thunder"
+  },
+  {
+   "typeId": 1,
+   "price": 1.813,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "id": 4332735383,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "id": 4332735429,
+   "name": "SA Spurs (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44370,
+   "id": 4332735430,
+   "name": "OKC Thunder (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4333411347,
+   "name": "Más de 231.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4333411348,
+   "name": "Menos de 231.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.13,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44361,
+   "isDBB": true,
+   "id": 4536856013,
+   "name": "ATL Hawks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.694,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44360,
+   "isDBB": true,
+   "id": 4536856012,
+   "name": "ORL Magic"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44360,
+   "isDBB": true,
+   "id": 4536856016,
+   "name": "ORL Magic (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44361,
+   "isDBB": true,
+   "id": 4536856017,
+   "name": "ATL Hawks (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536856014,
+   "name": "Más de 233.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536856015,
+   "name": "Menos de 233.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.875,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44352,
+   "isDBB": true,
+   "id": 4536859907,
+   "name": "MIL Bucks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.403,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4536859906,
+   "name": "WAS Wizards"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4536859910,
+   "name": "WAS Wizards (-6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44352,
+   "isDBB": true,
+   "id": 4536859911,
+   "name": "MIL Bucks (+6.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536859908,
+   "name": "Más de 238.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536859909,
+   "name": "Menos de 238.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.526,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44363,
+   "isDBB": true,
+   "id": 4536862660,
+   "name": "CHA Hornets"
+  },
+  {
+   "typeId": 1,
+   "price": 2.47,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44356,
+   "isDBB": true,
+   "id": 4536862659,
+   "name": "BKN Nets"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44356,
+   "isDBB": true,
+   "id": 4536862663,
+   "name": "BKN Nets (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44363,
+   "isDBB": true,
+   "id": 4536862664,
+   "name": "CHA Hornets (-4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536862661,
+   "name": "Más de 225.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536862662,
+   "name": "Menos de 225.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.04,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44364,
+   "isDBB": true,
+   "id": 4336950708,
+   "name": "MIN Timberwolves"
+  },
+  {
+   "typeId": 1,
+   "price": 1.752,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4336950707,
+   "name": "MIA Heat"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.962,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4336950866,
+   "name": "MIA Heat (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.847,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44364,
+   "isDBB": true,
+   "id": 4336950867,
+   "name": "MIN Timberwolves (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336950730,
+   "name": "Más de 243.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336950731,
+   "name": "Menos de 243.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.658,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44369,
+   "isDBB": true,
+   "id": 4536872778,
+   "name": "UTA Jazz"
+  },
+  {
+   "typeId": 1,
+   "price": 2.19,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44378,
+   "isDBB": true,
+   "id": 4536872777,
+   "name": "MEM Grizzlies"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.962,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44378,
+   "isDBB": true,
+   "id": 4536872781,
+   "name": "MEM Grizzlies (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.847,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44369,
+   "isDBB": true,
+   "id": 4536872782,
+   "name": "UTA Jazz (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536872779,
+   "name": "Más de 241.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536872780,
+   "name": "Menos de 241.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.606,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44353,
+   "isDBB": true,
+   "id": 4536871324,
+   "name": "IND Pacers"
+  },
+  {
+   "typeId": 1,
+   "price": 2.29,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44375,
+   "isDBB": true,
+   "id": 4536871323,
+   "name": "NO Pelicans"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44375,
+   "isDBB": true,
+   "id": 4536871327,
+   "name": "NO Pelicans (+3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44353,
+   "isDBB": true,
+   "id": 4536871328,
+   "name": "IND Pacers (-3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4542423623,
+   "name": "Más de 242.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4542423624,
+   "name": "Menos de 242.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.55,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44366,
+   "id": 4536971961,
+   "name": "DAL Mavericks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.286,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44368,
+   "id": 4536971960,
+   "name": "HOU Rockets"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.935,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44368,
+   "id": 4536971964,
+   "name": "HOU Rockets (-8.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.877,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44366,
+   "id": 4536971965,
+   "name": "DAL Mavericks (+8.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4536971962,
+   "name": "Más de 227.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4536971963,
+   "name": "Menos de 227.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4336948797,
+   "name": "GS Warriors"
+  },
+  {
+   "typeId": 1,
+   "price": 1.49,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4336948796,
+   "name": "LA Lakers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4336948941,
+   "name": "LA Lakers (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4336948942,
+   "name": "GS Warriors (+5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336948859,
+   "name": "Más de 235.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336948860,
+   "name": "Menos de 235.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.47,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44374,
+   "isDBB": true,
+   "id": 4536972317,
+   "name": "PHX Suns"
+  },
+  {
+   "typeId": 1,
+   "price": 1.526,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44371,
+   "isDBB": true,
+   "id": 4536972316,
+   "name": "POR Trail Blazers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44371,
+   "isDBB": true,
+   "id": 4536972320,
+   "name": "POR Trail Blazers (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44374,
+   "isDBB": true,
+   "id": 4536972321,
+   "name": "PHX Suns (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536972318,
+   "name": "Más de 235.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4536972319,
+   "name": "Menos de 235.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.44,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44350,
+   "isDBB": true,
+   "id": 4336952996,
+   "name": "CLE Cavaliers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.538,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336952995,
+   "name": "PHI 76ers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.935,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336952999,
+   "name": "PHI 76ers (-4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.877,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44350,
+   "isDBB": true,
+   "id": 4336953000,
+   "name": "CLE Cavaliers (+4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336952997,
+   "name": "Más de 233.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336952998,
+   "name": "Menos de 233.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4336953004,
+   "name": "DEN Nuggets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.339,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44370,
+   "isDBB": true,
+   "id": 4336953003,
+   "name": "OKC Thunder"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.935,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44370,
+   "isDBB": true,
+   "id": 4336953176,
+   "name": "OKC Thunder (-7.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.877,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4336953177,
+   "name": "DEN Nuggets (+7.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336953054,
+   "name": "Más de 232.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336953055,
+   "name": "Menos de 232.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.14,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336233577,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.685,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4336233568,
+   "name": "BOS Celtics"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4336233764,
+   "name": "BOS Celtics (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336233765,
+   "name": "NY Knicks (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336233601,
+   "name": "Más de 223.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336233603,
+   "name": "Menos de 223.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.025,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44368,
+   "isDBB": true,
+   "id": 4336235149,
+   "name": "HOU Rockets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.37,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4336235148,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4336235317,
+   "name": "SA Spurs (-6.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44368,
+   "isDBB": true,
+   "id": 4336235318,
+   "name": "HOU Rockets (+6.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336235157,
+   "name": "Más de 225.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336235158,
+   "name": "Menos de 225.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.847,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44363,
+   "isDBB": true,
+   "id": 4343371696,
+   "name": "CHA Hornets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.926,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4343371697,
+   "name": "WAS Wizards"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4343371691,
+   "name": "WAS Wizards (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44363,
+   "isDBB": true,
+   "id": 4343371690,
+   "name": "CHA Hornets (-1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343371692,
+   "name": "Más de 235.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343371693,
+   "name": "Menos de 235.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.3031,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44351,
+   "isDBB": true,
+   "id": 4343831672,
+   "name": "DET Pistons"
+  },
+  {
+   "typeId": 1,
+   "price": 3.425,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44356,
+   "isDBB": true,
+   "id": 4343831673,
+   "name": "BKN Nets"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44356,
+   "isDBB": true,
+   "id": 4343831677,
+   "name": "BKN Nets (+7.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44351,
+   "isDBB": true,
+   "id": 4343831676,
+   "name": "DET Pistons (-7.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343831678,
+   "name": "Más de 225.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343831679,
+   "name": "Menos de 225.5"
+  },
+  {
+   "typeId": 3,
+   "price": 5.06,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44354,
+   "isDBB": true,
+   "id": 4343218941,
+   "name": "CHI Bulls"
+  },
+  {
+   "typeId": 1,
+   "price": 1.16,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4343218940,
+   "name": "BOS Celtics"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4343218944,
+   "name": "BOS Celtics (-11.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44354,
+   "isDBB": true,
+   "id": 4343218945,
+   "name": "CHI Bulls (+11.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343218946,
+   "name": "Más de 232.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343218947,
+   "name": "Menos de 232.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.03,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4343217978,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.763,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4343217977,
+   "name": "PHI 76ers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4437394510,
+   "name": "PHI 76ers (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4437394509,
+   "name": "NY Knicks (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343217984,
+   "name": "Más de 231.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343217983,
+   "name": "Menos de 231.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.556,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44368,
+   "id": 4343371872,
+   "name": "HOU Rockets"
+  },
+  {
+   "typeId": 1,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44366,
+   "id": 4343371873,
+   "name": "DAL Mavericks"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44366,
+   "id": 4343371720,
+   "name": "DAL Mavericks (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44368,
+   "id": 4343371721,
+   "name": "HOU Rockets (-4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343371876,
+   "name": "Más de 226.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343371877,
+   "name": "Menos de 226.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.28,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44353,
+   "id": 4343371623,
+   "name": "IND Pacers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.61,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44362,
+   "id": 4343371624,
+   "name": "MIA Heat"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44362,
+   "id": 4343371630,
+   "name": "MIA Heat (-3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44353,
+   "id": 4343371629,
+   "name": "IND Pacers (+3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343371628,
+   "name": "Más de 241.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343371627,
+   "name": "Menos de 241.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.885,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4343219285,
+   "name": "LA Lakers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.885,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4343219284,
+   "name": "GS Warriors"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.962,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4343219288,
+   "name": "GS Warriors (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.847,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4343219289,
+   "name": "LA Lakers (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343219282,
+   "name": "Más de 235.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343219283,
+   "name": "Menos de 235.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.714,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4343525937,
+   "name": "DEN Nuggets"
+  },
+  {
+   "typeId": 1,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44374,
+   "isDBB": true,
+   "id": 4343525938,
+   "name": "PHX Suns"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44374,
+   "isDBB": true,
+   "id": 4343525934,
+   "name": "PHX Suns (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4343525933,
+   "name": "DEN Nuggets (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343525936,
+   "name": "Más de 233.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343525935,
+   "name": "Menos de 233.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.763,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4343525803,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1,
+   "price": 2.03,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44353,
+   "isDBB": true,
+   "id": 4343525802,
+   "name": "IND Pacers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44353,
+   "isDBB": true,
+   "id": 4343525807,
+   "name": "IND Pacers (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4343525806,
+   "name": "NY Knicks (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343525808,
+   "name": "Más de 233.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343525809,
+   "name": "Menos de 233.5"
+  },
+  {
+   "typeId": 3,
+   "price": 4.81,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4343796787,
+   "name": "GS Warriors"
+  },
+  {
+   "typeId": 1,
+   "price": 1.174,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4343796786,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4343796792,
+   "name": "SA Spurs (-10.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4343796793,
+   "name": "GS Warriors (+10.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343796790,
+   "name": "Más de 234.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343796791,
+   "name": "Menos de 234.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.23,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44368,
+   "id": 4343348321,
+   "name": "HOU Rockets"
+  },
+  {
+   "typeId": 1,
+   "price": 1.6334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44365,
+   "id": 4343348322,
+   "name": "DEN Nuggets"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44365,
+   "id": 4343348326,
+   "name": "DEN Nuggets (-3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44368,
+   "id": 4343348325,
+   "name": "HOU Rockets (+3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343348328,
+   "name": "Más de 227.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343348327,
+   "name": "Menos de 227.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.49,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4343889859,
+   "name": "BOS Celtics"
+  },
+  {
+   "typeId": 1,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4343889860,
+   "name": "WAS Wizards"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44359,
+   "isDBB": true,
+   "id": 4343889858,
+   "name": "WAS Wizards (+5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4343889857,
+   "name": "BOS Celtics (-5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343889863,
+   "name": "Más de 230.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343889864,
+   "name": "Menos de 230.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.7,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44366,
+   "id": 4343349126,
+   "name": "DAL Mavericks"
+  },
+  {
+   "typeId": 1,
+   "price": 1.267,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44365,
+   "id": 4343349127,
+   "name": "DEN Nuggets"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44365,
+   "id": 4343349125,
+   "name": "DEN Nuggets (-8.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44366,
+   "id": 4343349124,
+   "name": "DAL Mavericks (+8.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343349122,
+   "name": "Más de 237.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343349123,
+   "name": "Menos de 237.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.32,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4343799424,
+   "name": "MIA Heat"
+  },
+  {
+   "typeId": 1,
+   "price": 1.588,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4343799425,
+   "name": "PHI 76ers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4365055692,
+   "name": "PHI 76ers (-3.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4365055695,
+   "name": "MIA Heat (+3.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343799428,
+   "name": "Más de 239.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343799429,
+   "name": "Menos de 239.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44364,
+   "id": 4343525772,
+   "name": "MIN Timberwolves"
+  },
+  {
+   "typeId": 1,
+   "price": 1.244,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44370,
+   "id": 4343525773,
+   "name": "OKC Thunder"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44370,
+   "id": 4343525771,
+   "name": "OKC Thunder (-8.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44364,
+   "id": 4343525770,
+   "name": "MIN Timberwolves (+8.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343525768,
+   "name": "Más de 234.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343525769,
+   "name": "Menos de 234.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.5625,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4343890325,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1,
+   "price": 2.38,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44371,
+   "isDBB": true,
+   "id": 4343890326,
+   "name": "POR Trail Blazers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44371,
+   "isDBB": true,
+   "id": 4343890324,
+   "name": "POR Trail Blazers (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4343890323,
+   "name": "SA Spurs (-4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343890330,
+   "name": "Más de 237.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343890329,
+   "name": "Menos de 237.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.57,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4343799515,
+   "name": "MIA Heat"
+  },
+  {
+   "typeId": 1,
+   "price": 1.49,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4343799514,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4343799513,
+   "name": "NY Knicks (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4343799512,
+   "name": "MIA Heat (+5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.885,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343799511,
+   "name": "Más de 232.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.926,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4343799510,
+   "name": "Menos de 232.5"
+  },
+  {
+   "typeId": 3,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44372,
+   "id": 4343214249,
+   "name": "LA Lakers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.339,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "id": 4343214248,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "id": 4343214245,
+   "name": "SA Spurs (-7.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44372,
+   "id": 4343214244,
+   "name": "LA Lakers (+7.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343214246,
+   "name": "Más de 232.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9091,
+   "isMB": true,
+   "oddStatus": 0,
+   "id": 4343214247,
+   "name": "Menos de 232.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.943,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4336237429,
+   "name": "SA Spurs"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336237428,
+   "name": "NY Knicks"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44355,
+   "isDBB": true,
+   "id": 4336237573,
+   "name": "NY Knicks (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44367,
+   "isDBB": true,
+   "id": 4336237574,
+   "name": "SA Spurs (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237457,
+   "name": "Más de 228.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237458,
+   "name": "Menos de 228.5"
+  },
+  {
+   "typeId": 3,
+   "price": 2.67,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4336236409,
+   "name": "MIA Heat"
+  },
+  {
+   "typeId": 1,
+   "price": 1.459,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4336236408,
+   "name": "BOS Celtics"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.943,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44358,
+   "isDBB": true,
+   "id": 4336236551,
+   "name": "BOS Celtics (-5.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44362,
+   "isDBB": true,
+   "id": 4336236552,
+   "name": "MIA Heat (+5.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336236449,
+   "name": "Más de 230.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336236450,
+   "name": "Menos de 230.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.943,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336237934,
+   "name": "PHI 76ers"
+  },
+  {
+   "typeId": 1,
+   "price": 1.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4336237933,
+   "name": "LA Lakers"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.935,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44372,
+   "isDBB": true,
+   "id": 4336238078,
+   "name": "LA Lakers (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.877,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44357,
+   "isDBB": true,
+   "id": 4336238079,
+   "name": "PHI 76ers (+1.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237996,
+   "name": "Más de 235.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237997,
+   "name": "Menos de 235.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44370,
+   "isDBB": true,
+   "id": 4336236957,
+   "name": "OKC Thunder"
+  },
+  {
+   "typeId": 1,
+   "price": 2.51,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44364,
+   "isDBB": true,
+   "id": 4336236956,
+   "name": "MIN Timberwolves"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44364,
+   "isDBB": true,
+   "id": 4336236938,
+   "name": "MIN Timberwolves (+4.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44370,
+   "isDBB": true,
+   "id": 4336236939,
+   "name": "OKC Thunder (-4.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237073,
+   "name": "Más de 233.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336237074,
+   "name": "Menos de 233.5"
+  },
+  {
+   "typeId": 3,
+   "price": 1.694,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4336238443,
+   "name": "DEN Nuggets"
+  },
+  {
+   "typeId": 1,
+   "price": 2.13,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4336238442,
+   "name": "GS Warriors"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44376,
+   "isDBB": true,
+   "id": 4336238619,
+   "name": "GS Warriors (+2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "competitorId": 44365,
+   "isDBB": true,
+   "id": 4336238620,
+   "name": "DEN Nuggets (-2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.917,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336238481,
+   "name": "Más de 238.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.893,
+   "isMB": true,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4336238482,
+   "name": "Menos de 238.5"
+  }
+ ],
+ "events": [
+  {
+   "score": [],
+   "marketIds": [
+    1678777575,
+    1678777581,
+    1679051121
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19766758",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44358,
+    44351
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-20T19:00:00Z",
+   "id": 17357716,
+   "name": "BOS Celtics @ DET Pistons"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679924423,
+    1679924496,
+    1679924448
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620430",
+   "sc": 14,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44357,
+    44355
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-20T23:00:00Z",
+   "id": 17357714,
+   "name": "PHI 76ers @ NY Knicks"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1678777513,
+    1678777528,
+    1679033613
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19766755",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44370,
+    44367
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-21T01:30:00Z",
+   "id": 17357715,
+   "name": "OKC Thunder @ SA Spurs"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743668283,
+    1743668285,
+    1743668284
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667059",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44361,
+    44360
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-21T23:00:00Z",
+   "id": 17446939,
+   "name": "ATL Hawks @ ORL Magic"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743669738,
+    1743669740,
+    1743669739
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667061",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44352,
+    44359
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-21T23:00:00Z",
+   "id": 17446941,
+   "name": "MIL Bucks @ WAS Wizards"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743670625,
+    1743670627,
+    1743670626
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667062",
+   "sc": 14,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44363,
+    44356
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-21T23:30:00Z",
+   "id": 17445601,
+   "name": "CHA Hornets @ BKN Nets"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1680075343,
+    1680075422,
+    1680075354
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620516",
+   "sc": 14,
+   "mc": 4,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44364,
+    44362
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-21T23:30:00Z",
+   "id": 17365545,
+   "name": "MIN Timberwolves @ MIA Heat"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743674626,
+    1743674628,
+    1743674627
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667078",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44369,
+    44378
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T00:00:00Z",
+   "id": 17445584,
+   "name": "UTA Jazz @ MEM Grizzlies"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743674003,
+    1743674005,
+    1745410577
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667064",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44353,
+    44375
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T00:00:00Z",
+   "id": 17445600,
+   "name": "IND Pacers @ NO Pelicans"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743699919,
+    1743699921,
+    1743699920
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667091",
+   "sc": 16,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44366,
+    44368
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T00:30:00Z",
+   "id": 17445583,
+   "name": "DAL Mavericks @ HOU Rockets"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1680074611,
+    1680074683,
+    1680074642
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620515",
+   "sc": 16,
+   "mc": 4,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44376,
+    44372
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T02:00:00Z",
+   "id": 17365719,
+   "name": "GS Warriors @ LA Lakers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1743700059,
+    1743700061,
+    1743700060
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:667092",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44374,
+    44371
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T02:00:00Z",
+   "id": 17446940,
+   "name": "PHX Suns @ POR Trail Blazers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1680076175,
+    1680076177,
+    1680076176
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620517",
+   "sc": 14,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44350,
+    44357
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-22T23:00:00Z",
+   "id": 17365668,
+   "name": "CLE Cavaliers @ PHI 76ers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1680076178,
+    1680076264,
+    1680076203
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620518",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44365,
+    44370
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-23T01:30:00Z",
+   "id": 17365659,
+   "name": "DEN Nuggets @ OKC Thunder"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679924253,
+    1679924330,
+    1679924260
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620432",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44355,
+    44358
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-23T23:00:00Z",
+   "id": 17365567,
+   "name": "NY Knicks @ BOS Celtics"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679924775,
+    1679924859,
+    1679924779
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620433",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44368,
+    44367
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-24T01:30:00Z",
+   "id": 17365251,
+   "name": "HOU Rockets @ SA Spurs"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682101323,
+    1682101319,
+    1682101320
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790103",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44363,
+    44359
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-30T23:00:00Z",
+   "id": 17381791,
+   "name": "CHA Hornets @ WAS Wizards"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682267498,
+    1682267500,
+    1682267501
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791522",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44351,
+    44356
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-30T23:30:00Z",
+   "id": 17382270,
+   "name": "DET Pistons @ BKN Nets"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682038517,
+    1682038519,
+    1682038520
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19789676",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44354,
+    44358
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-30T23:30:00Z",
+   "id": 17381219,
+   "name": "CHI Bulls @ BOS Celtics"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682038069,
+    1712226365,
+    1682038072
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19789675",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44355,
+    44357
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-30T23:30:00Z",
+   "id": 17381216,
+   "name": "NY Knicks @ PHI 76ers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682101405,
+    1682101333,
+    1682101407
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790106",
+   "sc": 10,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44368,
+    44366
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-31T00:00:00Z",
+   "id": 17381792,
+   "name": "HOU Rockets @ DAL Mavericks"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682101287,
+    1682101290,
+    1682101289
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790098",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44353,
+    44362
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-31T00:00:00Z",
+   "id": 17381790,
+   "name": "IND Pacers @ MIA Heat"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682038658,
+    1682038660,
+    1682038657
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19789680",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44372,
+    44376
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-31T02:00:00Z",
+   "id": 17381224,
+   "name": "LA Lakers @ GS Warriors"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682164020,
+    1682164018,
+    1682164019
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790641",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44365,
+    44374
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-10-31T02:00:00Z",
+   "id": 17381923,
+   "name": "DEN Nuggets @ PHX Suns"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682163962,
+    1682163964,
+    1682163965
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790640",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44355,
+    44353
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-14T00:00:00Z",
+   "id": 17381922,
+   "name": "NY Knicks @ IND Pacers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682253802,
+    1682253805,
+    1682253804
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791405",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44376,
+    44367
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-14T02:30:00Z",
+   "id": 17382216,
+   "name": "GS Warriors @ SA Spurs"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682091638,
+    1682091640,
+    1682091641
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790028",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44368,
+    44365
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-21T03:00:00Z",
+   "id": 17381731,
+   "name": "HOU Rockets @ DEN Nuggets"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682290831,
+    1682290830,
+    1682290833
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791873",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44358,
+    44359
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-25T01:00:00Z",
+   "id": 17382400,
+   "name": "BOS Celtics @ WAS Wizards"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682091922,
+    1682091921,
+    1682091920
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790032",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44366,
+    44365
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-25T03:00:00Z",
+   "id": 17381733,
+   "name": "DAL Mavericks @ DEN Nuggets"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682254971,
+    1689311515,
+    1682254973
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791411",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44362,
+    44357
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-25T22:00:00Z",
+   "id": 17382223,
+   "name": "MIA Heat @ PHI 76ers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682163947,
+    1682163946,
+    1682163945
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19790639",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44364,
+    44370
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-26T00:30:00Z",
+   "id": 17381921,
+   "name": "MIN Timberwolves @ OKC Thunder"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682291018,
+    1682291017,
+    1682291020
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791875",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44367,
+    44371
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-26T03:00:00Z",
+   "id": 17382401,
+   "name": "SA Spurs @ POR Trail Blazers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682255013,
+    1682255012,
+    1682255011
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19791413",
+   "sc": 6,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44362,
+    44355
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-28T00:00:00Z",
+   "id": 17382224,
+   "name": "MIA Heat @ NY Knicks"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1682036625,
+    1682036623,
+    1682036624
+   ],
+   "isBooked": false,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp62_ls:match:19789668",
+   "sc": 8,
+   "mc": 3,
+   "rc": true,
+   "pId": 62,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44372,
+    44367
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-11-28T02:30:00Z",
+   "id": 17381193,
+   "name": "LA Lakers @ SA Spurs"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679925578,
+    1679925650,
+    1679925592
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620434",
+   "sc": 16,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44367,
+    44355
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-12-25T17:00:00Z",
+   "id": 17358219,
+   "name": "SA Spurs @ NY Knicks"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679925234,
+    1679925305,
+    1679925254
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620435",
+   "sc": 16,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44362,
+    44358
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-12-25T19:30:00Z",
+   "id": 17358154,
+   "name": "MIA Heat @ BOS Celtics"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679925749,
+    1679925821,
+    1679925780
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620436",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44357,
+    44372
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-12-25T22:00:00Z",
+   "id": 17358153,
+   "name": "PHI 76ers @ LA Lakers"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679925424,
+    1679925415,
+    1679925482
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620437",
+   "sc": 12,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44370,
+    44364
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-12-26T01:00:00Z",
+   "id": 17358156,
+   "name": "OKC Thunder @ MIN Timberwolves"
+  },
+  {
+   "score": [],
+   "marketIds": [
+    1679925920,
+    1679926008,
+    1679925939
+   ],
+   "isBooked": true,
+   "isParlay": true,
+   "variant": 2,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasStream": false,
+   "extId": "fp32_ar:match:620438",
+   "sc": 14,
+   "mc": 3,
+   "rc": true,
+   "pId": 32,
+   "et": 0,
+   "hasStats": false,
+   "competitorIds": [
+    44365,
+    44376
+   ],
+   "sportId": 67,
+   "catId": 522,
+   "champId": 2980,
+   "status": 0,
+   "startDate": "2026-12-26T03:30:00Z",
+   "id": 17358152,
+   "name": "DEN Nuggets @ GS Warriors"
+  }
+ ],
+ "sports": [
+  {
+   "catIds": [
+    522
+   ],
+   "typeId": 12,
+   "iconName": "basketball",
+   "hasLiveEvents": false,
+   "id": 67,
+   "name": "Baloncesto"
+  }
+ ],
+ "categories": [
+  {
+   "champIds": [
+    2980
+   ],
+   "iso": "USA",
+   "hasLiveEvents": false,
+   "id": 522,
+   "name": "Estados Unidos"
+  }
+ ],
+ "champs": [
+  {
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 20
+    },
+    {
+     "type": 6
+    }
+   ],
+   "hasLiveEvents": false,
+   "id": 2980,
+   "name": "NBA"
+  }
+ ],
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BOS",
+   "id": 44358,
+   "name": "BOS Celtics"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DET",
+   "id": 44351,
+   "name": "DET Pistons"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PHI",
+   "id": 44357,
+   "name": "PHI 76ers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NYK",
+   "id": 44355,
+   "name": "NY Knicks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "OKC",
+   "id": 44370,
+   "name": "OKC Thunder"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "SAS",
+   "id": 44367,
+   "name": "SA Spurs"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 44361,
+   "name": "ATL Hawks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ORL",
+   "id": 44360,
+   "name": "ORL Magic"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIL",
+   "id": 44352,
+   "name": "MIL Bucks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "WAS",
+   "id": 44359,
+   "name": "WAS Wizards"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHA",
+   "id": 44363,
+   "name": "CHA Hornets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "BKN",
+   "id": 44356,
+   "name": "BKN Nets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIN",
+   "id": 44364,
+   "name": "MIN Timberwolves"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MIA",
+   "id": 44362,
+   "name": "MIA Heat"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "UTA",
+   "id": 44369,
+   "name": "UTA Jazz"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "MEM",
+   "id": 44378,
+   "name": "MEM Grizzlies"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "IND",
+   "id": 44353,
+   "name": "IND Pacers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "NOP",
+   "id": 44375,
+   "name": "NO Pelicans"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DAL",
+   "id": 44366,
+   "name": "DAL Mavericks"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "HOU",
+   "id": 44368,
+   "name": "HOU Rockets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "GSW",
+   "id": 44376,
+   "name": "GS Warriors"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "LAL",
+   "id": 44372,
+   "name": "LA Lakers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "PHX",
+   "id": 44374,
+   "name": "PHX Suns"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "POR",
+   "id": 44371,
+   "name": "POR Trail Blazers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CLE",
+   "id": 44350,
+   "name": "CLE Cavaliers"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "DEN",
+   "id": 44365,
+   "name": "DEN Nuggets"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "CHI",
+   "id": 44354,
+   "name": "CHI Bulls"
+  }
+ ]
+}

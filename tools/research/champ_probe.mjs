@@ -1,0 +1,11 @@
+const API='https://sb2frontend-altenar2.biahosted.com/api/';
+const Q='culture=es-ES&timezoneOffset=360&integration=playdoit2&deviceType=1&numFormat=en-GB&countryCode=MX';
+const menu=await (await fetch(`${API}widget/GetSportMenu?${Q}&period=0`)).json();
+const byName=(n)=>menu.champs.find(c=>c.name===n);
+const want=['Liga MX','Premier League','NFL','MLB','NBA','LaLiga','UEFA Champions League'].map(n=>byName(n)).filter(Boolean);
+console.log(want.map(c=>`${c.id}:${c.name}`).join(', '));
+const f=async(l,qs)=>{const s=performance.now(); const r=await fetch(`${API}widget/GetEventsByChamp?${Q}&${qs}`); const j=await r.json().catch(()=>null); const byC={}; (j?.events||[]).forEach(e=>byC[e.champId]=(byC[e.champId]||0)+1); console.log(l.padEnd(30), r.status, ((performance.now()-s)|0)+'ms', 'events', j?.events?.length, JSON.stringify(byC), 'markets', j?.markets?.length, 'odds', j?.odds?.length);};
+for (const c of want) await f(c.name, `champIds=${c.id}`);
+await f('7 champs comma', `champIds=${want.map(c=>c.id).join(',')}`);
+await f('7 champs repeated', want.map(c=>`champIds=${c.id}`).join('&'));
+await f('Liga MX + dateFrom?', `champIds=10009&eventCount=100`);

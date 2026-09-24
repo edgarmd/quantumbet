@@ -1,0 +1,4897 @@
+{
+ "id": 17641971,
+ "feedEventId": 23628964,
+ "name": "Xolos de Tijuana vs. Atlas",
+ "et": 0,
+ "sport": {
+  "typeId": 1,
+  "iconName": "soccer",
+  "hasLiveEvents": false,
+  "id": 66,
+  "name": "Fútbol"
+ },
+ "champ": {
+  "hasLiveEvents": false,
+  "id": 10009,
+  "name": "Liga MX"
+ },
+ "category": {
+  "iso": "MEX",
+  "hasLiveEvents": false,
+  "id": 560,
+  "name": "México"
+ },
+ "competitors": [
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "TIJ",
+   "id": 47211,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "hasConfigLogo": true,
+   "hasConfigJersey": true,
+   "abbreviation": "ATL",
+   "id": 46433,
+   "name": "Atlas"
+  }
+ ],
+ "marketGroups": [
+  {
+   "type": 0,
+   "marketIds": [
+    1743292598,
+    1743292508,
+    1743292548,
+    1745243372,
+    1743292557,
+    1743292472,
+    1743292568,
+    1743292495,
+    1743292498,
+    1747168408,
+    1743292607,
+    1743292551
+   ],
+   "isBundle": false,
+   "sortOrder": 0,
+   "id": 1,
+   "name": "Principal"
+  },
+  {
+   "type": 6,
+   "marketIds": [
+    1743292508,
+    1743292498,
+    1743292598,
+    1743292548,
+    1743292599
+   ],
+   "isBundle": false,
+   "sortOrder": 1,
+   "id": 1629,
+   "name": "Insights"
+  },
+  {
+   "type": 3,
+   "marketIds": [
+    1743292598,
+    1743292557,
+    1743292472,
+    1743292508,
+    1743292548,
+    1743292495,
+    1743292498,
+    1747168408,
+    1745243372,
+    1743292599,
+    1743292558,
+    1743292515,
+    1743292549,
+    1743292551,
+    1743292519
+   ],
+   "isBundle": false,
+   "sortOrder": 2,
+   "id": 23,
+   "name": "Crear Apuesta"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "childMarketGroupIds": [
+    34863,
+    34864,
+    34865,
+    34867,
+    65096
+   ],
+   "isBundle": false,
+   "sortOrder": 3,
+   "optaMarketIds": [
+    17752,
+    17754,
+    31155,
+    15735,
+    15736,
+    15734,
+    21001,
+    31705,
+    18608,
+    31640
+   ],
+   "id": 17,
+   "name": "Especiales por jugador"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1745243372
+   ],
+   "isBundle": false,
+   "sortOrder": 4,
+   "id": 5,
+   "name": "Tiros esquina"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 9,
+   "id": 1589,
+   "name": "Equipo H2H"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 10,
+   "id": 1050,
+   "name": "Extra"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1743292599,
+    1743292558,
+    1743292515,
+    1743292549,
+    1743292477,
+    1743292569
+   ],
+   "isBundle": false,
+   "sortOrder": 11,
+   "id": 2,
+   "name": "1ª mitad"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1743292600,
+    1743292519
+   ],
+   "isBundle": false,
+   "sortOrder": 12,
+   "id": 3,
+   "name": "2ª mitad"
+  },
+  {
+   "type": 0,
+   "marketIds": [
+    1747168408
+   ],
+   "isBundle": false,
+   "sortOrder": 13,
+   "id": 6,
+   "name": "Tarjetas"
+  },
+  {
+   "type": 0,
+   "marketIds": [],
+   "isBundle": false,
+   "sortOrder": 14,
+   "id": 4,
+   "name": "Combinación"
+  }
+ ],
+ "childMarketGroups": [],
+ "markets": [
+  {
+   "shortName": "Resultado Final (Tiempo Regular)",
+   "desktopOddIds": [
+    [
+     4535606620
+    ],
+    [
+     4535606621
+    ],
+    [
+     4535606622
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606620
+    ],
+    [
+     4535606621
+    ],
+    [
+     4535606622
+    ]
+   ],
+   "isBB": false,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "so": 3,
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "hint": "Xolos de Tijuana ha ganado 6 de sus últimos 7 partidos como local",
+   "id": 1743292598,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "shortName": "Total",
+   "desktopOddIds": [
+    [
+     4535606284,
+     4535606312,
+     4535606328,
+     4535606286,
+     4535606352,
+     4535606314,
+     4535606330,
+     4535606288,
+     4535606354,
+     4535606316,
+     4535606332,
+     4535606290,
+     4535606356,
+     4535606318,
+     4535606334,
+     4535606292,
+     4535606358,
+     4535606320,
+     4535606294
+    ],
+    [
+     4535606285,
+     4535606313,
+     4535606329,
+     4535606287,
+     4535606353,
+     4535606315,
+     4535606331,
+     4535606289,
+     4535606355,
+     4535606317,
+     4535606333,
+     4535606291,
+     4535606357,
+     4535606319,
+     4535606335,
+     4535606293,
+     4535606359,
+     4535606321,
+     4535606295
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606284,
+     4535606312,
+     4535606328,
+     4535606286,
+     4535606352,
+     4535606314,
+     4535606330,
+     4535606288,
+     4535606354,
+     4535606316,
+     4535606332,
+     4535606290,
+     4535606356,
+     4535606318,
+     4535606334,
+     4535606292,
+     4535606358,
+     4535606320,
+     4535606294
+    ],
+    [
+     4535606285,
+     4535606313,
+     4535606329,
+     4535606287,
+     4535606353,
+     4535606315,
+     4535606331,
+     4535606289,
+     4535606355,
+     4535606317,
+     4535606333,
+     4535606291,
+     4535606357,
+     4535606319,
+     4535606335,
+     4535606293,
+     4535606359,
+     4535606321,
+     4535606295
+    ]
+   ],
+   "isBB": false,
+   "variant": 8,
+   "so": 10,
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "0.5",
+   "hint": "Se han convertido menos de 5 goles en el total de los últimos 19 partidos de Xolos de Tijuana como local",
+   "hintSpov": "4.5",
+   "id": 1743292508,
+   "name": "Total"
+  },
+  {
+   "shortName": "Ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4535606364
+    ],
+    [
+     4535606365
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606364
+    ],
+    [
+     4535606365
+    ]
+   ],
+   "isBB": false,
+   "so": 11,
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "hint": "Ambos equipos han marcado en 6 de los últimos 7 partidos de Atlas",
+   "id": 1743292548,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "shortName": "Total Tiros De Esquina",
+   "desktopOddIds": [
+    [
+     4547547631,
+     4541986845,
+     4541986847,
+     4541986849,
+     4541986851
+    ],
+    [
+     4547547632,
+     4541986846,
+     4541986848,
+     4541986850,
+     4541986852
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4547547631,
+     4541986845,
+     4541986847,
+     4541986849,
+     4541986851
+    ],
+    [
+     4547547632,
+     4541986846,
+     4541986848,
+     4541986850,
+     4541986852
+    ]
+   ],
+   "isBB": false,
+   "so": 17,
+   "typeId": 166,
+   "sportMarketId": 70739,
+   "sv": "10.5",
+   "id": 1745243372,
+   "name": "Total Tiros De Esquina"
+  },
+  {
+   "shortName": "Doble oportunidad",
+   "desktopOddIds": [
+    [
+     4535606434
+    ],
+    [
+     4535606432
+    ],
+    [
+     4535606433
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606434,
+     4535606432,
+     4535606433
+    ]
+   ],
+   "isBB": false,
+   "so": 18,
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743292557,
+   "name": "Doble oportunidad"
+  },
+  {
+   "shortName": "Hándicap Asiatico",
+   "desktopOddIds": [
+    [
+     4535606344,
+     4535606218,
+     4535606248,
+     4535606234,
+     4535606246,
+     4535606216,
+     4535606342,
+     4535606232,
+     4535606244,
+     4535606214,
+     4535606340,
+     4535606230,
+     4535606212
+    ],
+    [
+     4535606345,
+     4535606219,
+     4535606249,
+     4535606235,
+     4535606247,
+     4535606217,
+     4535606343,
+     4535606233,
+     4535606245,
+     4535606215,
+     4535606341,
+     4535606231,
+     4535606213
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606344,
+     4535606218,
+     4535606248,
+     4535606234,
+     4535606246,
+     4535606216,
+     4535606342,
+     4535606232,
+     4535606244,
+     4535606214,
+     4535606340,
+     4535606230,
+     4535606212
+    ],
+    [
+     4535606345,
+     4535606219,
+     4535606249,
+     4535606235,
+     4535606247,
+     4535606217,
+     4535606343,
+     4535606233,
+     4535606245,
+     4535606215,
+     4535606341,
+     4535606231,
+     4535606213
+    ]
+   ],
+   "isBB": false,
+   "so": 19,
+   "typeId": 16,
+   "sportMarketId": 70515,
+   "sv": "-2.5",
+   "id": 1743292472,
+   "name": "Hándicap Asiatico"
+  },
+  {
+   "shortName": "Empate No Accion",
+   "desktopOddIds": [
+    [
+     4535606489
+    ],
+    [
+     4535606490
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606489
+    ],
+    [
+     4535606490
+    ]
+   ],
+   "isBB": false,
+   "so": 20,
+   "typeId": 11,
+   "sportMarketId": 70500,
+   "id": 1743292568,
+   "name": "Empate No Accion"
+  },
+  {
+   "shortName": "Xolos de Tijuana total de goles",
+   "desktopOddIds": [
+    [
+     4535606256,
+     4535606258,
+     4535606260,
+     4535606262
+    ],
+    [
+     4535606257,
+     4535606259,
+     4535606261,
+     4535606263
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606256,
+     4535606258,
+     4535606260,
+     4535606262
+    ],
+    [
+     4535606257,
+     4535606259,
+     4535606261,
+     4535606263
+    ]
+   ],
+   "isBB": false,
+   "so": 21,
+   "typeId": 19,
+   "sportMarketId": 70525,
+   "sv": "1.5",
+   "id": 1743292495,
+   "name": "Xolos de Tijuana total de goles"
+  },
+  {
+   "shortName": "Atlas total de goles",
+   "desktopOddIds": [
+    [
+     4535606264,
+     4535606266,
+     4535606268
+    ],
+    [
+     4535606265,
+     4535606267,
+     4535606269
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606264,
+     4535606266,
+     4535606268
+    ],
+    [
+     4535606265,
+     4535606267,
+     4535606269
+    ]
+   ],
+   "isBB": false,
+   "so": 22,
+   "typeId": 20,
+   "sportMarketId": 70530,
+   "sv": "0.5",
+   "hint": "Xolos de Tijuana ha concedido menos de 3 goles en el total de sus últimos 21 partidos como local",
+   "hintSpov": "2.5",
+   "id": 1743292498,
+   "name": "Atlas total de goles"
+  },
+  {
+   "shortName": "Total de tarjetas",
+   "desktopOddIds": [
+    [
+     4548099513,
+     4548099515,
+     4548099517
+    ],
+    [
+     4548099514,
+     4548099516,
+     4548099518
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548099513,
+     4548099515,
+     4548099517
+    ],
+    [
+     4548099514,
+     4548099516,
+     4548099518
+    ]
+   ],
+   "isBB": false,
+   "so": 23,
+   "typeId": 139,
+   "sportMarketId": 70714,
+   "sv": "3.5",
+   "id": 1747168408,
+   "name": "Total de tarjetas"
+  },
+  {
+   "shortName": "Hándicap 1x2",
+   "desktopOddIds": [
+    [
+     4535606663,
+     4535606660,
+     4535606657,
+     4535606654,
+     4535606651
+    ],
+    [
+     4535606664,
+     4535606661,
+     4535606658,
+     4535606655,
+     4535606652
+    ],
+    [
+     4535606665,
+     4535606662,
+     4535606659,
+     4535606656,
+     4535606653
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606663,
+     4535606660,
+     4535606657,
+     4535606654,
+     4535606651,
+     4535606664,
+     4535606661,
+     4535606658,
+     4535606655,
+     4535606652,
+     4535606665,
+     4535606662,
+     4535606659,
+     4535606656,
+     4535606653
+    ]
+   ],
+   "isBB": false,
+   "so": 25,
+   "typeId": 14,
+   "sportMarketId": 70510,
+   "sv": "0:3",
+   "id": 1743292607,
+   "name": "Hándicap 1x2"
+  },
+  {
+   "shortName": "Marcador exacto",
+   "desktopOddIds": [
+    [
+     4535606371,
+     4535606372,
+     4535606377,
+     4535606373,
+     4535606378,
+     4535606383,
+     4535606374,
+     4535606379,
+     4535606384,
+     4535606392
+    ],
+    [
+     4535606370,
+     4535606376,
+     4535606382,
+     4535606388,
+     4535606394,
+     4535606395
+    ],
+    [
+     4535606375,
+     4535606380,
+     4535606381,
+     4535606385,
+     4535606386,
+     4535606387,
+     4535606389,
+     4535606390,
+     4535606391,
+     4535606393
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606371,
+     4535606372,
+     4535606377,
+     4535606373,
+     4535606378,
+     4535606383,
+     4535606374,
+     4535606379,
+     4535606384,
+     4535606392
+    ],
+    [
+     4535606370,
+     4535606376,
+     4535606382,
+     4535606388,
+     4535606394,
+     4535606395
+    ],
+    [
+     4535606375,
+     4535606380,
+     4535606381,
+     4535606385,
+     4535606386,
+     4535606387,
+     4535606389,
+     4535606390,
+     4535606391,
+     4535606393
+    ]
+   ],
+   "isBB": false,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "variant": 3,
+   "so": 41,
+   "typeId": 45,
+   "sportMarketId": 70566,
+   "id": 1743292551,
+   "name": "Marcador exacto"
+  },
+  {
+   "shortName": "1ª Mitad - 1x2",
+   "desktopOddIds": [
+    [
+     4535606623
+    ],
+    [
+     4535606624
+    ],
+    [
+     4535606625
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606623,
+     4535606624,
+     4535606625
+    ]
+   ],
+   "isBB": false,
+   "so": 10,
+   "typeId": 60,
+   "sportMarketId": 70591,
+   "hint": "Atlas ha empatado el 1er tiempo en 10 de sus últimos 18 partidos de la Liga MX, Apertura",
+   "id": 1743292599,
+   "name": "1ª Mitad - 1x2"
+  },
+  {
+   "shortName": "Resultado Final (Tiempo Regular)",
+   "desktopOddIds": [
+    [
+     4535606620
+    ],
+    [
+     4535606621
+    ],
+    [
+     4535606622
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606620
+    ],
+    [
+     4535606621
+    ],
+    [
+     4535606622
+    ]
+   ],
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "so": 0,
+   "typeId": 1,
+   "sportMarketId": 70472,
+   "hint": "Xolos de Tijuana ha ganado 6 de sus últimos 7 partidos como local",
+   "id": 1743292598,
+   "name": "Resultado Final (Tiempo Regular)"
+  },
+  {
+   "shortName": "Doble oportunidad",
+   "desktopOddIds": [
+    [
+     4535606434
+    ],
+    [
+     4535606432
+    ],
+    [
+     4535606433
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606434,
+     4535606432,
+     4535606433
+    ]
+   ],
+   "isBB": true,
+   "so": 1,
+   "typeId": 10,
+   "sportMarketId": 70495,
+   "id": 1743292557,
+   "name": "Doble oportunidad"
+  },
+  {
+   "shortName": "Hándicap Asiatico",
+   "desktopOddIds": [
+    [
+     4535606218,
+     4535606216,
+     4535606214,
+     4535606212
+    ],
+    [
+     4535606219,
+     4535606217,
+     4535606215,
+     4535606213
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606218,
+     4535606216,
+     4535606214,
+     4535606212
+    ],
+    [
+     4535606219,
+     4535606217,
+     4535606215,
+     4535606213
+    ]
+   ],
+   "isBB": true,
+   "so": 2,
+   "typeId": 16,
+   "sportMarketId": 70515,
+   "sv": "-2.5",
+   "id": 1743292472,
+   "name": "Hándicap Asiatico"
+  },
+  {
+   "shortName": "Total",
+   "desktopOddIds": [
+    [
+     4535606284,
+     4535606286,
+     4535606288,
+     4535606290,
+     4535606292,
+     4535606294
+    ],
+    [
+     4535606285,
+     4535606287,
+     4535606289,
+     4535606291,
+     4535606293,
+     4535606295
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606284,
+     4535606286,
+     4535606288,
+     4535606290,
+     4535606292,
+     4535606294
+    ],
+    [
+     4535606285,
+     4535606287,
+     4535606289,
+     4535606291,
+     4535606293,
+     4535606295
+    ]
+   ],
+   "isBB": true,
+   "variant": 8,
+   "so": 3,
+   "typeId": 18,
+   "sportMarketId": 70520,
+   "sv": "0.5",
+   "hint": "Se han convertido menos de 5 goles en el total de los últimos 19 partidos de Xolos de Tijuana como local",
+   "hintSpov": "4.5",
+   "id": 1743292508,
+   "name": "Total"
+  },
+  {
+   "shortName": "Ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4535606364
+    ],
+    [
+     4535606365
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606364
+    ],
+    [
+     4535606365
+    ]
+   ],
+   "isBB": true,
+   "so": 4,
+   "typeId": 29,
+   "sportMarketId": 70545,
+   "hint": "Ambos equipos han marcado en 6 de los últimos 7 partidos de Atlas",
+   "id": 1743292548,
+   "name": "Ambos equipos marcan"
+  },
+  {
+   "shortName": "Xolos de Tijuana total de goles",
+   "desktopOddIds": [
+    [
+     4535606256,
+     4535606258,
+     4535606260,
+     4535606262
+    ],
+    [
+     4535606257,
+     4535606259,
+     4535606261,
+     4535606263
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606256,
+     4535606258,
+     4535606260,
+     4535606262
+    ],
+    [
+     4535606257,
+     4535606259,
+     4535606261,
+     4535606263
+    ]
+   ],
+   "isBB": true,
+   "so": 25,
+   "typeId": 19,
+   "sportMarketId": 70525,
+   "sv": "1.5",
+   "id": 1743292495,
+   "name": "Xolos de Tijuana total de goles"
+  },
+  {
+   "shortName": "Atlas total de goles",
+   "desktopOddIds": [
+    [
+     4535606264,
+     4535606266,
+     4535606268
+    ],
+    [
+     4535606265,
+     4535606267,
+     4535606269
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606264,
+     4535606266,
+     4535606268
+    ],
+    [
+     4535606265,
+     4535606267,
+     4535606269
+    ]
+   ],
+   "isBB": true,
+   "so": 26,
+   "typeId": 20,
+   "sportMarketId": 70530,
+   "sv": "0.5",
+   "hint": "Xolos de Tijuana ha concedido menos de 3 goles en el total de sus últimos 21 partidos como local",
+   "hintSpov": "2.5",
+   "id": 1743292498,
+   "name": "Atlas total de goles"
+  },
+  {
+   "shortName": "Total de tarjetas",
+   "desktopOddIds": [
+    [
+     4548099513,
+     4548099515,
+     4548099517
+    ],
+    [
+     4548099514,
+     4548099516,
+     4548099518
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4548099513,
+     4548099515,
+     4548099517
+    ],
+    [
+     4548099514,
+     4548099516,
+     4548099518
+    ]
+   ],
+   "isBB": true,
+   "so": 28,
+   "typeId": 139,
+   "sportMarketId": 70714,
+   "sv": "3.5",
+   "id": 1747168408,
+   "name": "Total de tarjetas"
+  },
+  {
+   "shortName": "Total Tiros De Esquina",
+   "desktopOddIds": [
+    [
+     4547547631,
+     4541986845,
+     4541986847,
+     4541986849,
+     4541986851
+    ],
+    [
+     4547547632,
+     4541986846,
+     4541986848,
+     4541986850,
+     4541986852
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4547547631,
+     4541986845,
+     4541986847,
+     4541986849,
+     4541986851
+    ],
+    [
+     4547547632,
+     4541986846,
+     4541986848,
+     4541986850,
+     4541986852
+    ]
+   ],
+   "isBB": true,
+   "so": 29,
+   "typeId": 166,
+   "sportMarketId": 70739,
+   "sv": "10.5",
+   "id": 1745243372,
+   "name": "Total Tiros De Esquina"
+  },
+  {
+   "shortName": "1ª Mitad - 1x2",
+   "desktopOddIds": [
+    [
+     4535606623
+    ],
+    [
+     4535606624
+    ],
+    [
+     4535606625
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606623,
+     4535606624,
+     4535606625
+    ]
+   ],
+   "isBB": true,
+   "so": 44,
+   "typeId": 60,
+   "sportMarketId": 70591,
+   "hint": "Atlas ha empatado el 1er tiempo en 10 de sus últimos 18 partidos de la Liga MX, Apertura",
+   "id": 1743292599,
+   "name": "1ª Mitad - 1x2"
+  },
+  {
+   "shortName": "1ª Mitad - doble oportunidad",
+   "desktopOddIds": [
+    [
+     4535606437
+    ],
+    [
+     4535606435
+    ],
+    [
+     4535606436
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606437,
+     4535606435,
+     4535606436
+    ]
+   ],
+   "isBB": true,
+   "so": 45,
+   "typeId": 63,
+   "sportMarketId": 70599,
+   "id": 1743292558,
+   "name": "1ª Mitad - doble oportunidad"
+  },
+  {
+   "shortName": "1ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4535606296,
+     4535606298,
+     4535606300
+    ],
+    [
+     4535606297,
+     4535606299,
+     4535606301
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606296,
+     4535606298,
+     4535606300
+    ],
+    [
+     4535606297,
+     4535606299,
+     4535606301
+    ]
+   ],
+   "isBB": true,
+   "variant": 8,
+   "so": 46,
+   "typeId": 68,
+   "sportMarketId": 70615,
+   "sv": "1.5",
+   "id": 1743292515,
+   "name": "1ª Mitad - total"
+  },
+  {
+   "shortName": "1ª Mitad - ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4535606366
+    ],
+    [
+     4535606367
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606366
+    ],
+    [
+     4535606367
+    ]
+   ],
+   "isBB": true,
+   "so": 49,
+   "typeId": 75,
+   "sportMarketId": 70635,
+   "id": 1743292549,
+   "name": "1ª Mitad - ambos equipos marcan"
+  },
+  {
+   "shortName": "Marcador exacto",
+   "desktopOddIds": [
+    [
+     4535606371,
+     4535606372,
+     4535606377,
+     4535606373,
+     4535606378,
+     4535606383,
+     4535606374,
+     4535606379,
+     4535606384,
+     4535606392
+    ],
+    [
+     4535606370,
+     4535606376,
+     4535606382,
+     4535606388,
+     4535606394,
+     4535606395
+    ],
+    [
+     4535606375,
+     4535606380,
+     4535606381,
+     4535606385,
+     4535606386,
+     4535606387,
+     4535606389,
+     4535606390,
+     4535606391,
+     4535606393
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606371,
+     4535606372,
+     4535606377,
+     4535606373,
+     4535606378,
+     4535606383,
+     4535606374,
+     4535606379,
+     4535606384,
+     4535606392
+    ],
+    [
+     4535606370,
+     4535606376,
+     4535606382,
+     4535606388,
+     4535606394,
+     4535606395
+    ],
+    [
+     4535606375,
+     4535606380,
+     4535606381,
+     4535606385,
+     4535606386,
+     4535606387,
+     4535606389,
+     4535606390,
+     4535606391,
+     4535606393
+    ]
+   ],
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "variant": 3,
+   "so": 51,
+   "typeId": 45,
+   "sportMarketId": 70566,
+   "id": 1743292551,
+   "name": "Marcador exacto"
+  },
+  {
+   "shortName": "2ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4535606304,
+     4535606306,
+     4535606308
+    ],
+    [
+     4535606305,
+     4535606307,
+     4535606309
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606304,
+     4535606306,
+     4535606308
+    ],
+    [
+     4535606305,
+     4535606307,
+     4535606309
+    ]
+   ],
+   "isBB": true,
+   "so": 53,
+   "typeId": 90,
+   "sportMarketId": 70657,
+   "sv": "1.5",
+   "id": 1743292519,
+   "name": "2ª Mitad - total"
+  },
+  {
+   "shortName": "1ª Mitad - doble oportunidad",
+   "desktopOddIds": [
+    [
+     4535606437
+    ],
+    [
+     4535606435
+    ],
+    [
+     4535606436
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606437,
+     4535606435,
+     4535606436
+    ]
+   ],
+   "isBB": false,
+   "so": 45,
+   "typeId": 63,
+   "sportMarketId": 70599,
+   "id": 1743292558,
+   "name": "1ª Mitad - doble oportunidad"
+  },
+  {
+   "shortName": "1ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4535606296,
+     4535606360,
+     4535606322,
+     4535606336,
+     4535606298,
+     4535606362,
+     4535606324,
+     4535606338,
+     4535606300
+    ],
+    [
+     4535606297,
+     4535606361,
+     4535606323,
+     4535606337,
+     4535606299,
+     4535606363,
+     4535606325,
+     4535606339,
+     4535606301
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606296,
+     4535606360,
+     4535606322,
+     4535606336,
+     4535606298,
+     4535606362,
+     4535606324,
+     4535606338,
+     4535606300
+    ],
+    [
+     4535606297,
+     4535606361,
+     4535606323,
+     4535606337,
+     4535606299,
+     4535606363,
+     4535606325,
+     4535606339,
+     4535606301
+    ]
+   ],
+   "isBB": false,
+   "variant": 8,
+   "so": 46,
+   "typeId": 68,
+   "sportMarketId": 70615,
+   "sv": "1.5",
+   "id": 1743292515,
+   "name": "1ª Mitad - total"
+  },
+  {
+   "shortName": "1ª Mitad - ambos equipos marcan",
+   "desktopOddIds": [
+    [
+     4535606366
+    ],
+    [
+     4535606367
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606366
+    ],
+    [
+     4535606367
+    ]
+   ],
+   "isBB": false,
+   "so": 49,
+   "typeId": 75,
+   "sportMarketId": 70635,
+   "id": 1743292549,
+   "name": "1ª Mitad - ambos equipos marcan"
+  },
+  {
+   "shortName": "1ª Mitad - Hándicap",
+   "desktopOddIds": [
+    [
+     4535606252,
+     4535606238,
+     4535606250,
+     4535606224,
+     4535606346,
+     4535606236,
+     4535606222
+    ],
+    [
+     4535606253,
+     4535606239,
+     4535606251,
+     4535606225,
+     4535606347,
+     4535606237,
+     4535606223
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606252,
+     4535606238,
+     4535606250,
+     4535606224,
+     4535606346,
+     4535606236,
+     4535606222
+    ],
+    [
+     4535606253,
+     4535606239,
+     4535606251,
+     4535606225,
+     4535606347,
+     4535606237,
+     4535606223
+    ]
+   ],
+   "isBB": false,
+   "so": 7,
+   "typeId": 66,
+   "sportMarketId": 70610,
+   "sv": "-1.5",
+   "id": 1743292477,
+   "name": "1ª Mitad - Hándicap"
+  },
+  {
+   "shortName": "1ª Mitad - Apuesta sin empate",
+   "desktopOddIds": [
+    [
+     4535606491
+    ],
+    [
+     4535606492
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606491
+    ],
+    [
+     4535606492
+    ]
+   ],
+   "isBB": false,
+   "so": 11,
+   "typeId": 64,
+   "sportMarketId": 70602,
+   "id": 1743292569,
+   "name": "1ª Mitad - Apuesta sin empate"
+  },
+  {
+   "shortName": "2ª Mitad - 1x2",
+   "desktopOddIds": [
+    [
+     4535606626
+    ],
+    [
+     4535606627
+    ],
+    [
+     4535606628
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606626,
+     4535606627,
+     4535606628
+    ]
+   ],
+   "isBB": false,
+   "so": 0,
+   "typeId": 83,
+   "sportMarketId": 70643,
+   "id": 1743292600,
+   "name": "2ª Mitad - 1x2"
+  },
+  {
+   "shortName": "2ª Mitad - total",
+   "desktopOddIds": [
+    [
+     4535606304,
+     4535606306,
+     4535606308
+    ],
+    [
+     4535606305,
+     4535606307,
+     4535606309
+    ]
+   ],
+   "mobileOddIds": [
+    [
+     4535606304,
+     4535606306,
+     4535606308
+    ],
+    [
+     4535606305,
+     4535606307,
+     4535606309
+    ]
+   ],
+   "isBB": false,
+   "so": 53,
+   "typeId": 90,
+   "sportMarketId": 70657,
+   "sv": "1.5",
+   "id": 1743292519,
+   "name": "2ª Mitad - total"
+  }
+ ],
+ "childMarkets": [],
+ "odds": [
+  {
+   "typeId": 1,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606620,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606621,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606622,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.04,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606284,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "id": 4535606312,
+   "name": "Más de 1"
+  },
+  {
+   "typeId": 12,
+   "price": 1.1539,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.25",
+   "id": 4535606328,
+   "name": "Más de 1.25"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606286,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3226,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.75",
+   "id": 4535606352,
+   "name": "Más de 1.75"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "id": 4535606314,
+   "name": "Más de 2"
+  },
+  {
+   "typeId": 12,
+   "price": 1.6471,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.25",
+   "id": 4535606330,
+   "name": "Más de 2.25"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606288,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.75",
+   "id": 4535606354,
+   "name": "Más de 2.75"
+  },
+  {
+   "typeId": 12,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3",
+   "id": 4535606316,
+   "name": "Más de 3"
+  },
+  {
+   "typeId": 12,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.25",
+   "id": 4535606332,
+   "name": "Más de 3.25"
+  },
+  {
+   "typeId": 12,
+   "price": 3.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4535606290,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.75",
+   "id": 4535606356,
+   "name": "Más de 3.75"
+  },
+  {
+   "typeId": 12,
+   "price": 5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4",
+   "id": 4535606318,
+   "name": "Más de 4"
+  },
+  {
+   "typeId": 12,
+   "price": 5.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.25",
+   "id": 4535606334,
+   "name": "Más de 4.25"
+  },
+  {
+   "typeId": 12,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4535606292,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.75",
+   "id": 4535606358,
+   "name": "Más de 4.75"
+  },
+  {
+   "typeId": 12,
+   "price": 9.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5",
+   "id": 4535606320,
+   "name": "Más de 5"
+  },
+  {
+   "typeId": 12,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4535606294,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606285,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1",
+   "id": 4535606313,
+   "name": "Menos de 1"
+  },
+  {
+   "typeId": 13,
+   "price": 4.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.25",
+   "id": 4535606329,
+   "name": "Menos de 1.25"
+  },
+  {
+   "typeId": 13,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606287,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.15,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.75",
+   "id": 4535606353,
+   "name": "Menos de 1.75"
+  },
+  {
+   "typeId": 13,
+   "price": 2.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "id": 4535606315,
+   "name": "Menos de 2"
+  },
+  {
+   "typeId": 13,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.25",
+   "id": 4535606331,
+   "name": "Menos de 2.25"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606289,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.75",
+   "id": 4535606355,
+   "name": "Menos de 2.75"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3",
+   "id": 4535606317,
+   "name": "Menos de 3"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.25",
+   "id": 4535606333,
+   "name": "Menos de 3.25"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4535606291,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2414,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.75",
+   "id": 4535606357,
+   "name": "Menos de 3.75"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1429,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4",
+   "id": 4535606319,
+   "name": "Menos de 4"
+  },
+  {
+   "typeId": 13,
+   "price": 1.125,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.25",
+   "id": 4535606335,
+   "name": "Menos de 4.25"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4535606293,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.75",
+   "id": 4535606359,
+   "name": "Menos de 4.75"
+  },
+  {
+   "typeId": 13,
+   "price": 1.0304,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5",
+   "id": 4535606321,
+   "name": "Menos de 5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.02,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4535606295,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606364,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606365,
+   "name": "No"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4547547631,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4541986845,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isDBB": true,
+   "id": 4541986847,
+   "name": "Más de 9.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "isDBB": true,
+   "id": 4541986849,
+   "name": "Más de 10.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "11.5",
+   "isDBB": true,
+   "id": 4541986851,
+   "name": "Más de 11.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isDBB": true,
+   "id": 4547547632,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isDBB": true,
+   "id": 4541986846,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.95,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isDBB": true,
+   "id": 4541986848,
+   "name": "Menos de 9.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "isDBB": true,
+   "id": 4541986850,
+   "name": "Menos de 10.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "11.5",
+   "isDBB": true,
+   "id": 4541986852,
+   "name": "Menos de 11.5"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606434,
+   "name": "Xolos de Tijuana o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606432,
+   "name": "Xolos de Tijuana o  Atlas"
+  },
+  {
+   "typeId": 11,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606433,
+   "name": "Empate o Atlas"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.75",
+   "competitorId": 47211,
+   "id": 4535606344,
+   "name": "Xolos de Tijuana (+0.75)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.5",
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606218,
+   "name": "Xolos de Tijuana (+0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.25",
+   "competitorId": 47211,
+   "id": 4535606248,
+   "name": "Xolos de Tijuana (+0.25)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0",
+   "competitorId": 47211,
+   "id": 4535606234,
+   "name": "Xolos de Tijuana (+0)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.25",
+   "competitorId": 47211,
+   "id": 4535606246,
+   "name": "Xolos de Tijuana (-0.25)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606216,
+   "name": "Xolos de Tijuana (-0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.75",
+   "competitorId": 47211,
+   "id": 4535606342,
+   "name": "Xolos de Tijuana (-0.75)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.85,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 47211,
+   "id": 4535606232,
+   "name": "Xolos de Tijuana (-1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.25",
+   "competitorId": 47211,
+   "id": 4535606244,
+   "name": "Xolos de Tijuana (-1.25)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606214,
+   "name": "Xolos de Tijuana (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 4.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.75",
+   "competitorId": 47211,
+   "id": 4535606340,
+   "name": "Xolos de Tijuana (-1.75)"
+  },
+  {
+   "typeId": 1714,
+   "price": 6.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 47211,
+   "id": 4535606230,
+   "name": "Xolos de Tijuana (-2)"
+  },
+  {
+   "typeId": 1714,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606212,
+   "name": "Xolos de Tijuana (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 4.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.75",
+   "competitorId": 46433,
+   "id": 4535606345,
+   "name": "Atlas (-0.75)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.5",
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606219,
+   "name": "Atlas (-0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.25",
+   "competitorId": 46433,
+   "id": 4535606249,
+   "name": "Atlas (-0.25)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0",
+   "competitorId": 46433,
+   "id": 4535606235,
+   "name": "Atlas (-0)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.25",
+   "competitorId": 46433,
+   "id": 4535606247,
+   "name": "Atlas (+0.25)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606217,
+   "name": "Atlas (+0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.75",
+   "competitorId": 46433,
+   "id": 4535606343,
+   "name": "Atlas (+0.75)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3847,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 46433,
+   "id": 4535606233,
+   "name": "Atlas (+1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3125,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.25",
+   "competitorId": 46433,
+   "id": 4535606245,
+   "name": "Atlas (+1.25)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606215,
+   "name": "Atlas (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.75",
+   "competitorId": 46433,
+   "id": 4535606341,
+   "name": "Atlas (+1.75)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2",
+   "competitorId": 46433,
+   "id": 4535606231,
+   "name": "Atlas (+2)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606213,
+   "name": "Atlas (+2.5)"
+  },
+  {
+   "typeId": 1,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "id": 4535606489,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 3,
+   "price": 2.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "id": 4535606490,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606256,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606258,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606260,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4535606262,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606257,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7408,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606259,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606261,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.04,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4535606263,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606264,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606266,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606268,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606265,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606267,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606269,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548099513,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548099515,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548099517,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isDBB": true,
+   "id": 4548099514,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isDBB": true,
+   "id": 4548099516,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isDBB": true,
+   "id": 4548099518,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 1711,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2:0",
+   "competitorId": 47211,
+   "id": 4535606663,
+   "name": "Xolos de Tijuana (2:0)"
+  },
+  {
+   "typeId": 1711,
+   "price": 1.2728,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1:0",
+   "competitorId": 47211,
+   "id": 4535606660,
+   "name": "Xolos de Tijuana (1:0)"
+  },
+  {
+   "typeId": 1711,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:1",
+   "competitorId": 47211,
+   "id": 4535606657,
+   "name": "Xolos de Tijuana (0:1)"
+  },
+  {
+   "typeId": 1711,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:2",
+   "competitorId": 47211,
+   "id": 4535606654,
+   "name": "Xolos de Tijuana (0:2)"
+  },
+  {
+   "typeId": 1711,
+   "price": 18,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:3",
+   "competitorId": 47211,
+   "id": 4535606651,
+   "name": "Xolos de Tijuana (0:3)"
+  },
+  {
+   "typeId": 1712,
+   "price": 9.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2:0",
+   "id": 4535606664,
+   "name": "Empate (2:0)"
+  },
+  {
+   "typeId": 1712,
+   "price": 5.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1:0",
+   "id": 4535606661,
+   "name": "Empate (1:0)"
+  },
+  {
+   "typeId": 1712,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:1",
+   "id": 4535606658,
+   "name": "Empate (0:1)"
+  },
+  {
+   "typeId": 1712,
+   "price": 5.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:2",
+   "id": 4535606655,
+   "name": "Empate (0:2)"
+  },
+  {
+   "typeId": 1712,
+   "price": 9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:3",
+   "id": 4535606652,
+   "name": "Empate (0:3)"
+  },
+  {
+   "typeId": 1713,
+   "price": 19,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2:0",
+   "competitorId": 46433,
+   "id": 4535606665,
+   "name": "Atlas (2:0)"
+  },
+  {
+   "typeId": 1713,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1:0",
+   "competitorId": 46433,
+   "id": 4535606662,
+   "name": "Atlas (1:0)"
+  },
+  {
+   "typeId": 1713,
+   "price": 1.7778,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:1",
+   "competitorId": 46433,
+   "id": 4535606659,
+   "name": "Atlas (0:1)"
+  },
+  {
+   "typeId": 1713,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:2",
+   "competitorId": 46433,
+   "id": 4535606656,
+   "name": "Atlas (0:2)"
+  },
+  {
+   "typeId": 1713,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0:3",
+   "competitorId": 46433,
+   "id": 4535606653,
+   "name": "Atlas (0:3)"
+  },
+  {
+   "typeId": 114,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606371,
+   "name": "1:0"
+  },
+  {
+   "typeId": 116,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606372,
+   "name": "2:0"
+  },
+  {
+   "typeId": 130,
+   "price": 8.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606377,
+   "name": "2:1"
+  },
+  {
+   "typeId": 118,
+   "price": 18,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606373,
+   "name": "3:0"
+  },
+  {
+   "typeId": 132,
+   "price": 16,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606378,
+   "name": "3:1"
+  },
+  {
+   "typeId": 144,
+   "price": 31,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606383,
+   "name": "3:2"
+  },
+  {
+   "typeId": 120,
+   "price": 46,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606374,
+   "name": "4:0"
+  },
+  {
+   "typeId": 134,
+   "price": 41,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606379,
+   "name": "4:1"
+  },
+  {
+   "typeId": 146,
+   "price": 71,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606384,
+   "name": "4:2"
+  },
+  {
+   "typeId": 312,
+   "price": 201,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606392,
+   "name": "4:3"
+  },
+  {
+   "typeId": 110,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606370,
+   "name": "0:0"
+  },
+  {
+   "typeId": 128,
+   "price": 6.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606376,
+   "name": "1:1"
+  },
+  {
+   "typeId": 142,
+   "price": 14,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606382,
+   "name": "2:2"
+  },
+  {
+   "typeId": 154,
+   "price": 71,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606388,
+   "name": "3:3"
+  },
+  {
+   "typeId": 322,
+   "price": 251,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606394,
+   "name": "4:4"
+  },
+  {
+   "typeId": 324,
+   "price": 26,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606395,
+   "name": "Otro"
+  },
+  {
+   "typeId": 126,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606375,
+   "name": "0:1"
+  },
+  {
+   "typeId": 138,
+   "price": 20,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606380,
+   "name": "0:2"
+  },
+  {
+   "typeId": 140,
+   "price": 12,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606381,
+   "name": "1:2"
+  },
+  {
+   "typeId": 148,
+   "price": 51,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606385,
+   "name": "0:3"
+  },
+  {
+   "typeId": 150,
+   "price": 31,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606386,
+   "name": "1:3"
+  },
+  {
+   "typeId": 152,
+   "price": 41,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606387,
+   "name": "2:3"
+  },
+  {
+   "typeId": 156,
+   "price": 201,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606389,
+   "name": "0:4"
+  },
+  {
+   "typeId": 158,
+   "price": 101,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606390,
+   "name": "1:4"
+  },
+  {
+   "typeId": 160,
+   "price": 151,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606391,
+   "name": "2:4"
+  },
+  {
+   "typeId": 320,
+   "price": 251,
+   "isMB": false,
+   "oddStatus": 0,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606393,
+   "name": "3:4"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606623,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 2.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606624,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606625,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 1,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606620,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606621,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.75,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 0,
+     "parameter": 2
+    }
+   ],
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606622,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606434,
+   "name": "Xolos de Tijuana o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606432,
+   "name": "Xolos de Tijuana o  Atlas"
+  },
+  {
+   "typeId": 11,
+   "price": 1.7143,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606433,
+   "name": "Empate o Atlas"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.5",
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606218,
+   "name": "Xolos de Tijuana (+0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606216,
+   "name": "Xolos de Tijuana (-0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606214,
+   "name": "Xolos de Tijuana (-1.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606212,
+   "name": "Xolos de Tijuana (-2.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.5",
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606219,
+   "name": "Atlas (-0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.8,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606217,
+   "name": "Atlas (+0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606215,
+   "name": "Atlas (+1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-2.5",
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606213,
+   "name": "Atlas (+2.5)"
+  },
+  {
+   "typeId": 12,
+   "price": 1.04,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606284,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606286,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.8696,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606288,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606290,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606292,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606294,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606285,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606287,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606289,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606291,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606293,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.02,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606295,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 74,
+   "price": 1.7408,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606364,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 2.05,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606365,
+   "name": "No"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606256,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606258,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606260,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606262,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606257,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.7408,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606259,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606261,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.04,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606263,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606264,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.9,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606266,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 7.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606268,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.75,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606265,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3637,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606267,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.0715,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606269,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099513,
+   "name": "Más de 3.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099515,
+   "name": "Más de 4.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099517,
+   "name": "Más de 5.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "3.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099514,
+   "name": "Menos de 3.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "4.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099516,
+   "name": "Menos de 4.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "5.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4548099518,
+   "name": "Menos de 5.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4547547631,
+   "name": "Más de 7.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986845,
+   "name": "Más de 8.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986847,
+   "name": "Más de 9.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986849,
+   "name": "Más de 10.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.8334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "11.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986851,
+   "name": "Más de 11.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.6667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "7.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4547547632,
+   "name": "Menos de 7.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "8.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986846,
+   "name": "Menos de 8.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.95,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "9.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986848,
+   "name": "Menos de 9.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.5556,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "10.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986850,
+   "name": "Menos de 10.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "11.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4541986852,
+   "name": "Menos de 11.5"
+  },
+  {
+   "typeId": 1,
+   "price": 2.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606623,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 2.2223,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606624,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606625,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606437,
+   "name": "Xolos de Tijuana o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606435,
+   "name": "Xolos de Tijuana o  Atlas"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606436,
+   "name": "Empate o Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606296,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.65,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606298,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 6.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606300,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606297,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4348,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606299,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606301,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606366,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606367,
+   "name": "No"
+  },
+  {
+   "typeId": 114,
+   "price": 8,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606371,
+   "name": "1:0"
+  },
+  {
+   "typeId": 116,
+   "price": 10,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606372,
+   "name": "2:0"
+  },
+  {
+   "typeId": 130,
+   "price": 8.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606377,
+   "name": "2:1"
+  },
+  {
+   "typeId": 118,
+   "price": 18,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606373,
+   "name": "3:0"
+  },
+  {
+   "typeId": 132,
+   "price": 16,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606378,
+   "name": "3:1"
+  },
+  {
+   "typeId": 144,
+   "price": 31,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606383,
+   "name": "3:2"
+  },
+  {
+   "typeId": 120,
+   "price": 46,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606374,
+   "name": "4:0"
+  },
+  {
+   "typeId": 134,
+   "price": 41,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606379,
+   "name": "4:1"
+  },
+  {
+   "typeId": 146,
+   "price": 71,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606384,
+   "name": "4:2"
+  },
+  {
+   "typeId": 312,
+   "price": 201,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606392,
+   "name": "4:3"
+  },
+  {
+   "typeId": 110,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606370,
+   "name": "0:0"
+  },
+  {
+   "typeId": 128,
+   "price": 6.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606376,
+   "name": "1:1"
+  },
+  {
+   "typeId": 142,
+   "price": 14,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606382,
+   "name": "2:2"
+  },
+  {
+   "typeId": 154,
+   "price": 71,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606388,
+   "name": "3:3"
+  },
+  {
+   "typeId": 322,
+   "price": 251,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606394,
+   "name": "4:4"
+  },
+  {
+   "typeId": 324,
+   "price": 26,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606395,
+   "name": "Otro"
+  },
+  {
+   "typeId": 126,
+   "price": 11,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606375,
+   "name": "0:1"
+  },
+  {
+   "typeId": 138,
+   "price": 20,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606380,
+   "name": "0:2"
+  },
+  {
+   "typeId": 140,
+   "price": 12,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606381,
+   "name": "1:2"
+  },
+  {
+   "typeId": 148,
+   "price": 51,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606385,
+   "name": "0:3"
+  },
+  {
+   "typeId": 150,
+   "price": 31,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606386,
+   "name": "1:3"
+  },
+  {
+   "typeId": 152,
+   "price": 41,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606387,
+   "name": "2:3"
+  },
+  {
+   "typeId": 156,
+   "price": 201,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606389,
+   "name": "0:4"
+  },
+  {
+   "typeId": 158,
+   "price": 101,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606390,
+   "name": "1:4"
+  },
+  {
+   "typeId": 160,
+   "price": 151,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606391,
+   "name": "2:4"
+  },
+  {
+   "typeId": 320,
+   "price": 251,
+   "isMB": false,
+   "oddStatus": 0,
+   "isBB": true,
+   "offers": [
+    {
+     "type": 2
+    }
+   ],
+   "isDBB": true,
+   "id": 4535606393,
+   "name": "3:4"
+  },
+  {
+   "typeId": 12,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606304,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606306,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606308,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606305,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606307,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isBB": true,
+   "isDBB": true,
+   "id": 4535606309,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 9,
+   "price": 1.2308,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "isDBB": true,
+   "id": 4535606437,
+   "name": "Xolos de Tijuana o empate"
+  },
+  {
+   "typeId": 10,
+   "price": 1.5715,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606435,
+   "name": "Xolos de Tijuana o  Atlas"
+  },
+  {
+   "typeId": 11,
+   "price": 1.4445,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "isDBB": true,
+   "id": 4535606436,
+   "name": "Empate o Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.3572,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606296,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.75",
+   "id": 4535606360,
+   "name": "Más de 0.75"
+  },
+  {
+   "typeId": 12,
+   "price": 1.7408,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1",
+   "id": 4535606322,
+   "name": "Más de 1"
+  },
+  {
+   "typeId": 12,
+   "price": 2.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.25",
+   "id": 4535606336,
+   "name": "Más de 1.25"
+  },
+  {
+   "typeId": 12,
+   "price": 2.65,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606298,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 3.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.75",
+   "id": 4535606362,
+   "name": "Más de 1.75"
+  },
+  {
+   "typeId": 12,
+   "price": 5.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "id": 4535606324,
+   "name": "Más de 2"
+  },
+  {
+   "typeId": 12,
+   "price": 6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.25",
+   "id": 4535606338,
+   "name": "Más de 2.25"
+  },
+  {
+   "typeId": 12,
+   "price": 6.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606300,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606297,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 2.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.75",
+   "id": 4535606361,
+   "name": "Menos de 0.75"
+  },
+  {
+   "typeId": 13,
+   "price": 1.9524,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1",
+   "id": 4535606323,
+   "name": "Menos de 1"
+  },
+  {
+   "typeId": 13,
+   "price": 1.625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.25",
+   "id": 4535606337,
+   "name": "Menos de 1.25"
+  },
+  {
+   "typeId": 13,
+   "price": 1.4348,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606299,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.2858,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "1.75",
+   "id": 4535606363,
+   "name": "Menos de 1.75"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2",
+   "id": 4535606325,
+   "name": "Menos de 2"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.25",
+   "id": 4535606339,
+   "name": "Menos de 2.25"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606301,
+   "name": "Menos de 2.5"
+  },
+  {
+   "typeId": 74,
+   "price": 4.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606366,
+   "name": "Sí"
+  },
+  {
+   "typeId": 76,
+   "price": 1.1819,
+   "isMB": false,
+   "oddStatus": 0,
+   "isDBB": true,
+   "id": 4535606367,
+   "name": "No"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.25",
+   "competitorId": 47211,
+   "id": 4535606252,
+   "name": "Xolos de Tijuana (+0.25)"
+  },
+  {
+   "typeId": 1714,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0",
+   "competitorId": 47211,
+   "id": 4535606238,
+   "name": "Xolos de Tijuana (+0)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.05,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.25",
+   "competitorId": 47211,
+   "id": 4535606250,
+   "name": "Xolos de Tijuana (-0.25)"
+  },
+  {
+   "typeId": 1714,
+   "price": 2.5455,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 47211,
+   "id": 4535606224,
+   "name": "Xolos de Tijuana (-0.5)"
+  },
+  {
+   "typeId": 1714,
+   "price": 3.2,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.75",
+   "competitorId": 47211,
+   "id": 4535606346,
+   "name": "Xolos de Tijuana (-0.75)"
+  },
+  {
+   "typeId": 1714,
+   "price": 5.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 47211,
+   "id": 4535606236,
+   "name": "Xolos de Tijuana (-1)"
+  },
+  {
+   "typeId": 1714,
+   "price": 7,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 47211,
+   "id": 4535606222,
+   "name": "Xolos de Tijuana (-1.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0.25",
+   "competitorId": 46433,
+   "id": 4535606253,
+   "name": "Atlas (-0.25)"
+  },
+  {
+   "typeId": 1715,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "+0",
+   "competitorId": 46433,
+   "id": 4535606239,
+   "name": "Atlas (-0)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.7,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "-0.25",
+   "competitorId": 46433,
+   "id": 4535606251,
+   "name": "Atlas (+0.25)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.5",
+   "competitorId": 46433,
+   "id": 4535606225,
+   "name": "Atlas (+0.5)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.3,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-0.75",
+   "competitorId": 46433,
+   "id": 4535606347,
+   "name": "Atlas (+0.75)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.1112,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1",
+   "competitorId": 46433,
+   "id": 4535606237,
+   "name": "Atlas (+1)"
+  },
+  {
+   "typeId": 1715,
+   "price": 1.0625,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "-1.5",
+   "competitorId": 46433,
+   "id": 4535606223,
+   "name": "Atlas (+1.5)"
+  },
+  {
+   "typeId": 1,
+   "price": 1.5,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "id": 4535606491,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 3,
+   "price": 2.4,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "id": 4535606492,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 1,
+   "price": 2.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 47211,
+   "id": 4535606626,
+   "name": "Xolos de Tijuana"
+  },
+  {
+   "typeId": 2,
+   "price": 2.4546,
+   "isMB": false,
+   "oddStatus": 0,
+   "id": 4535606627,
+   "name": "Empate"
+  },
+  {
+   "typeId": 3,
+   "price": 3.8,
+   "isMB": false,
+   "oddStatus": 0,
+   "competitorId": 46433,
+   "id": 4535606628,
+   "name": "Atlas"
+  },
+  {
+   "typeId": 12,
+   "price": 1.25,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606304,
+   "name": "Más de 0.5"
+  },
+  {
+   "typeId": 12,
+   "price": 2.1,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606306,
+   "name": "Más de 1.5"
+  },
+  {
+   "typeId": 12,
+   "price": 4.3334,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606308,
+   "name": "Más de 2.5"
+  },
+  {
+   "typeId": 13,
+   "price": 3.6,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "0.5",
+   "isDBB": true,
+   "id": 4535606305,
+   "name": "Menos de 0.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.6667,
+   "isMB": true,
+   "oddStatus": 0,
+   "sv": "1.5",
+   "isDBB": true,
+   "id": 4535606307,
+   "name": "Menos de 1.5"
+  },
+  {
+   "typeId": 13,
+   "price": 1.1667,
+   "isMB": false,
+   "oddStatus": 0,
+   "sv": "2.5",
+   "isDBB": true,
+   "id": 4535606309,
+   "name": "Menos de 2.5"
+  }
+ ],
+ "boosts": [],
+ "nonBoosts": [],
+ "isParlay": false,
+ "eventCode": 2929,
+ "rc": false,
+ "startDate": "2026-09-26T03:00:00Z",
+ "showAll": true
+}

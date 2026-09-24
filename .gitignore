@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+logs/*
+!logs/.gitkeep
+.profile/
+*.local.json
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.DS_Store
