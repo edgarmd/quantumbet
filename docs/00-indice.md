@@ -9,6 +9,12 @@
 5. [Cupón y API del SDK](investigacion/05-cupon-betslip-y-wsdk.md) — `set`, `toggleSelections`, eventos, `localStorage`, mensajes, tiempos
 6. [Rendimiento y mediciones](investigacion/06-rendimiento-y-mediciones.md) — latencias, presupuesto, resultados del motor
 7. [Comparativa de estrategias](investigacion/07-comparativa-de-estrategias.md) — A (UI) … E (SDK-first híbrido), decisión
+8. [Parlays en Playdoit](investigacion/08-parlays-en-playdoit.md) — `betType`, monto múltiple, cuota combinada, incompatibilidad mismo-evento
+9. [Catálogo real de mercados](investigacion/09-catalogo-de-mercados.md) — fútbol, tenis, básquet con prioridades (datos en `investigacion/data/`)
+
+## Plan
+
+- [Plan de integración betbot + QuantumBet](plan/00-plan-de-integracion.md) — análisis, decisiones, arquitectura unificada, hitos
 
 ## Diseño (fases 4–5, 7–9)
 

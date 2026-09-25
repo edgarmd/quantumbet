@@ -1,0 +1,136 @@
+# typeId	apariciones/eventos	nombre(s)	odd.typeIds	C=mercado por competidor	{grupo}	ejemplo — capturado 2026-09-24 con tools/research/market_catalog_live.mjs
+upcoming events: 100 picked mc: 209,207,194,194,191,185,178,168,128,127
+1	20/10	Resultado Final (Tiempo Regular)	odd:1,2,3		{Crear Apuesta}	India | Empate | Panamá
+8	8/10	Primer Gol	odd:1,7,3		{Insights,Principal}	Sudan | Ninguno | Etiopía
+9	5/10	Último gol	odd:1,7,3		{Principal}	Sudan | Ninguno | Etiopía
+10	20/10	Doble oportunidad	odd:9,10,11		{Crear Apuesta}	India o empate | India o Panamá | Empate o Panamá
+11	8/10	Empate No Accion	odd:1,3		{Principal}	Sudan | Etiopía
+12	2/10	Sudan sin apuesta ~ Australia sin apuesta	odd:2,3		{Principal}	Empate | Etiopía
+13	2/10	Etiopía sin apuesta ~ Brasil sin apuesta	odd:1,2		{Principal}	Sudan | Empate
+14	6/10	Hándicap 1x2	odd:1711,1712,1713		{Principal}	Sudan (2:0) | Sudan (1:0) | Sudan (0:1)
+15	5/10	Margen de victoria	odd:630,632,634,2,636,638		{Principal}	Sudan por 1 | Sudan por 2 | Sudan de 3+
+16	18/10	Hándicap Asiatico	odd:1714,1715		{Crear Apuesta}	India (+3.5) | India (+3) | India (+2.5)
+18	20/10	Total	odd:12,13		{Crear Apuesta}	Más de 1.5 | Más de 2.5 | Más de 3.5
+19	12/10	Sudan total de goles ~ Azerbaiyán Sub-21 total de goles	odd:12,13		{Crear Apuesta}	Más de 0.5 | Más de 1.5 | Más de 2.5
+20	12/10	Etiopía total de goles ~ República Checa Sub-21 total de goles	odd:12,13		{Crear Apuesta}	Más de 0.5 | Más de 1.5 | Menos de 0.5
+21	6/10	Goles exactos	odd:54,56,58,734,712,966		{Principal}	0 | 1 | 2
+23	6/10	Sudan N° de Goles exactos ~ Azerbaiyán Sub-21 N° de Goles exactos	odd:54,56,58,60		{Principal}	0 | 1 | 2
+24	6/10	Etiopía N° de Goles exactos ~ República Checa Sub-21 N° de Goles exact	odd:54,56,58,60		{Principal}	0 | 1 | 2
+25	7/10	Escala de goles	odd:730,1735,1743,885		{Extra}	0-1 | 2-3 | 4-6
+26	16/10	Par/Impar	odd:70,72		{Crear Apuesta}	Impar | Par
+27	6/10	Sudan par/impar ~ Azerbaiyán Sub-21 par/impar	odd:70,72		{Principal}	Impar | Par
+28	6/10	Etiopía par/impar ~ República Checa Sub-21 par/impar	odd:70,72		{Principal}	Impar | Par
+29	18/10	Ambos equipos marcan	odd:74,76		{Crear Apuesta}	Sí | No
+30	6/10	Qué equipo marca	odd:788,792,790,7		{Principal}	Solo Sudan | Ambos equipos | Solo Etiopía
+31	6/10	Sudan Portería a cero ~ Azerbaiyán Sub-21 Portería a cero	odd:74,76		{Extra}	Sí | No
+32	6/10	Etiopía Portería a cero ~ República Checa Sub-21 Portería a cero	odd:74,76		{Extra}	Sí | No
+33	2/10	Sudan gana a cero ~ Wuxi Wuguo gana a cero	odd:74,76		{Extra}	Sí | No
+34	5/10	Etiopía gana a cero ~ República Checa Sub-21 gana a cero	odd:74,76		{Extra}	Sí | No
+35	5/10	1x2 y ambos equipos marcan	odd:78,80,82,84,86,88		{Combinación}	Sudan y sí | Sudan y no | Empate y sí
+36	7/10	Total y ambos equipos marcan	odd:90,94,92,96		{Combinación}	Más de 2.5 y sí | Más de 2.5 y no | Menos de 2.5 y sí
+37	3/10	1x2 y total	odd:660,656,800,798,662,658		{Combinación}	Sudan y más de 2.5 | Sudan y menos de 2.5 | Empate y más de 2.5
+45	20/10	Marcador exacto	odd:114,116,130,118,132,144		{Crear Apuesta}	1:0 | 2:0 | 2:1
+46	5/10	Primera mitad/final del partido y marcador exacto	odd:374,376,380,382,384,378		{Principal}	1:0 1:0 | 1:0 1:1 | 1:0 2:0
+47	8/10	Primera mitad/final del partido	odd:418,424,430,420,426,432		{Principal}	Sudan/Sudan | Empate/Sudan | Etiopía/Sudan
+48	4/10	Sudan gana ambas mitades ~ Wuxi Wuguo gana ambas mitades	odd:74,76		{Extra}	Sí | No
+49	8/10	República Checa Sub-21 gana ambas mitades ~ Francia Sub-21 gana ambas 	odd:74,76		{Extra}	Sí | No
+50	10/10	Sudan gana cualquier mitad ~ Azerbaiyán Sub-21 gana cualquier mitad	odd:74,76		{Extra}	Sí | No
+51	10/10	Etiopía gana cualquier mitad ~ República Checa Sub-21 gana cualquier m	odd:74,76		{Extra}	Sí | No
+52	6/10	Intervalo con mas goles	odd:436,438,440		{Extra}	1.ª mitad | 2.ª mitad | Igual
+53	6/10	India mitad de mayor marcador ~ Sudan mitad de mayor marcador	odd:436,440,438		{Extra}	1.ª mitad | Igual | 2.ª mitad
+54	6/10	Panamá mitad de mayor marcador ~ Etiopía mitad de mayor marcador	odd:436,440,438		{Extra}	1.ª mitad | Igual | 2.ª mitad
+55	6/10	1ª/2ª mitad ambos equipos marcan	odd:806,812,808,810		{Combinación}	No/no | No/sí | Yes/no
+56	10/10	Sudan marca en ambos tiempos ~ Iceland Sub-21 marca en ambos tiempos	odd:74,76		{Extra}	Sí | No
+57	12/10	Etiopía Marca en ambos tiempos ~ República Checa Sub-21 Marca en ambos	odd:74,76		{Extra}	Sí | No
+58	7/10	Ambas mitades más de 0.5	odd:74,76		{Extra}	Sí | No
+59	7/10	Ambas mitades menos de 1.5 ~ Ambas mitades menos de 2.5	odd:74,76		{Extra}	Sí | No
+60	16/10	1ª Mitad - 1x2	odd:1,2,3		{1ª mitad}	Sudan | Empate | Etiopía
+62	8/10	1ª Mitad - primer gol	odd:1,7,3		{1ª mitad}	India | Ninguno | Panamá
+63	18/10	1ª Mitad - doble oportunidad	odd:9,10,11		{1ª mitad}	India o empate | India o Panamá | Empate o Panamá
+64	5/10	1ª Mitad - Apuesta sin empate	odd:1,3		{1ª mitad}	Sudan | Etiopía
+65	5/10	1ª Mitad - hándicap 1X2	odd:1711,1712,1713		{1ª mitad}	Sudan (1:0) | Sudan (0:1) | Sudan (0:2)
+66	6/10	1ª Mitad - Hándicap	odd:1714,1715		{1ª mitad}	Sudan (-0.5) | Etiopía (+0.5)
+68	20/10	1ª Mitad - total	odd:12,13		{1ª mitad}	Más de 1.5 | Menos de 1.5
+69	12/10	1ª Mitad - Sudan total ~ 1ª Mitad - Azerbaiyán Sub-21 total	odd:12,13		{1ª mitad}	Más de 0.5 | Menos de 0.5
+70	12/10	1ª Mitad - Etiopía total ~ 1ª Mitad - República Checa Sub-21 total	odd:12,13		{1ª mitad}	Más de 0.5 | Menos de 0.5
+71	5/10	1ª mitad - Goles exacto	odd:54,56,58,734,712,966		{1ª mitad}	0 | 1 | 2
+74	14/10	1ª Mitad - Par/Impar	odd:70,72		{1ª mitad}	Impar | Par
+75	16/10	1ª Mitad - ambos equipos marcan	odd:74,76		{1ª mitad}	Sí | No
+76	5/10	1ª Mitad - Sudan Portería a cero ~ 1ª Mitad - Azerbaiyán Sub-21 Porter	odd:74,76		{1ª mitad}	Sí | No
+77	5/10	1ª Mitad - Etiopía Portería a cero ~ 1ª Mitad - República Checa Sub-21	odd:74,76		{1ª mitad}	Sí | No
+78	6/10	1ª Mitad - 1x2 y ambos equipos marcan	odd:78,80,82,84,86,88		{1ª mitad}	India y sí | India y no | Empate y sí
+81	16/10	1ª mitad - marcador exacto	odd:114,116,130,110,128,142		{1ª mitad}	1:0 | 2:0 | 2:1
+83	7/10	2ª Mitad - 1x2	odd:1,2,3		{2ª mitad}	Sudan | Empate | Etiopía
+84	6/10	2ª Mitad - primer gol	odd:1,7,3		{2ª mitad}	India | Ninguno | Panamá
+85	8/10	2ª Mitad - doble oportunidad	odd:9,10,11		{2ª mitad}	India o empate | India o Panamá | Empate o Panamá
+86	5/10	2ª Mitad - Apuesta sin empate	odd:1,3		{2ª mitad}	Sudan | Etiopía
+87	6/10	2ª Mitad - hándicap 1X2	odd:1711,1712,1713		{2ª mitad}	India (1:0) | Empate (1:0) | Panamá (1:0)
+90	10/10	2ª Mitad - total	odd:12,13		{2ª mitad}	Más de 0.5 | Más de 1.5 | Más de 2.5
+91	10/10	2ª Mitad - Sudan total ~ 2ª Mitad - Azerbaiyán Sub-21 total	odd:12,13		{2ª mitad}	Más de 0.5 | Menos de 0.5
+92	10/10	2ª Mitad - Etiopía total ~ 2ª Mitad - República Checa Sub-21 total	odd:12,13		{2ª mitad}	Más de 0.5 | Menos de 0.5
+93	5/10	2ª mitad - Goles exactos	odd:54,56,58,734,712,966		{2ª mitad}	0 | 1 | 2
+94	8/10	2ª Mitad - par/impar	odd:70,72		{2ª mitad}	Impar | Par
+95	14/10	2ª Mitad - ambos equipos marcan	odd:74,76		{2ª mitad}	Sí | No
+96	2/10	2ª Mitad - Sudan Portería a cero ~ 2ª Mitad - Australia Portería a cer	odd:74,76		{2ª mitad}	Sí | No
+97	2/10	2ª Mitad - Etiopía Portería a cero ~ 2ª Mitad - Brasil Portería a cero	odd:74,76		{2ª mitad}	Sí | No
+98	2/10	2ª Mitad - marcador exacto	odd:114,116,130,110,128,142		{2ª mitad}	1:0 | 2:0 | 2:1
+136	2/10	Tarjetas 1x2	odd:1,2,3		{Tarjetas}	Australia | Empate | Brasil
+139	2/10	Total de tarjetas	odd:12,13		{Tarjetas}	Más de 1.5 | Más de 2.5 | Más de 3.5
+142	1/10	Tarjetas exactas	odd:710,718,726,712,720,728		{Tarjetas}	0-3 | 7 | 11
+143	1/10	Tarjetas exactas Australia	odd:730,58,734,736		{Tarjetas}	0-1 | 2 | 3
+144	1/10	Tarjetas exactas Brasil	odd:730,58,734,736		{Tarjetas}	0-1 | 2 | 3
+152	1/10	1ª Mitad - Total de tarjetas	odd:12,13		{Tarjetas}	Más de 0.5 | Más de 1.5 | Menos de 0.5
+166	4/10	Total Tiros De Esquina	odd:12,13		{Tiros esquina}	Más de 6.5 | Más de 7.5 | Más de 8.5
+172	2/10	Tiros de esquina Par/Impar	odd:70,72		{Tiros esquina}	Impar | Par
+177	2/10	1ª mitad - Total Tiros de Esquina	odd:12,13		{Tiros esquina}	Más de 3.5 | Menos de 3.5
+183	2/10	1ª mitad - Tiros de Esquina Par/Impar	odd:70,72		{Tiros esquina}	Impar | Par
+184	7/10	Primero gol y 1x2	odd:814,816,818,826,820,822		{Combinación}	India gol y India | India gol y empate | India gol y Panamá
+540	6/10	Doble oportunidad (partido) y ambos equipos marcan 1ª mitad	odd:1718,1719,1720,1721,1722,1723		{Combinación}	India/empate y sí | India/empate y no | India/Panamá y sí
+541	3/10	Doble oportunidad (partido) y ambos equipos marcan 2ª mitad	odd:1718,1719,1720,1721,1722,1723		{Combinación}	India/empate y sí | India/empate y no | India/Panamá y sí
+542	6/10	1ª mitad - Doble oportunidad y ambos equipos marcan	odd:1718,1719,1720,1721,1722,1723		{1ª mitad}	India/empate y sí | India/empate y no | India/Panamá y sí
+543	3/10	2ª Mitad - 1x2 y ambos equipos marcan	odd:78,80,82,84,86,88		{2ª mitad}	India y sí | India y no | Empate y sí
+545	2/10	2ª Mitad - Doble oportunidad y ambos equipos marcan	odd:1718,1719,1720,1721,1722,1723		{2ª mitad}	Sudan/empate y sí | Sudan/empate y no | Sudan/Etiopía y sí
+546	7/10	Doble oportunidad y ambos equipos marcan	odd:1718,1719,1720,1721,1722,1723		{Combinación}	India/empate y sí | India/empate y no | India/Panamá y sí
+547	26/10	Doble oportunidad y total 1.5 de goles ~ Doble oportunidad y total 2.5	odd:1727,1724,1729,1726,1728,1725		{Combinación}	India/empate y más de 1.5 | India/empate y menos de 1.5 | Empate/Panam
+548	2/10	Multigoles	odd:730,710,2359,5247,1731,1733		{Principal}	0-1 | 0-3 | 0-5
+549	2/10	Sudan multigoles ~ Australia multigoles	odd:730,1988,1733,710,2048,1730		{Principal}	0-1 | 0-4 | 1-5
+550	2/10	Etiopía multigoles ~ Brasil multigoles	odd:710,1733,730,1988,2359,5247		{Principal}	0-3 | 1-5 | 0-1
+551	4/10	Multimarcadores	odd:1750,1754,1756,1752,1758,2		{Extra}	1:0, 2:0 o 3:0 | 2:1, 3:1 o 4:1 | 3:2, 4:2, 4:3 o 5:1
+552	2/10	1ª mitad - multigoles	odd:730,710,2359,5247,1731,1733		{1ª mitad}	0-1 | 0-3 | 0-5
+553	2/10	2ª Mitad - multigoles	odd:710,2048,1733,1734,885,1743		{2ª mitad}	0-3 | 0-6 | 1-5
+618	6/10	1ª mitad - Sudan par/impar ~ 1ª mitad - Azerbaiyán Sub-21 par/impar	odd:70,72		{1ª mitad}	Impar | Par
+619	6/10	1ª mitad - Etiopía par/impar ~ 1ª mitad - República Checa Sub-21 par/i	odd:70,72		{1ª mitad}	Impar | Par
+818	15/10	Primera mitad/final del partido y total 2.5 ~ Primera mitad/final del 	odd:1845,1727,1728,1848,1729,1849		{Combinación}	India/India & más de 2.5 | India/empate y más de 2.5 | India/Panamá y 
+819	9/10	Primera mitad/final del partido y 1ª mitad total 1.5 ~ Primera mitad/f	odd:1845,1727,1728,1848,1729,1849		{Combinación}	India/India & más de 1.5 | India/empate y más de 1.5 | India/Panamá y 
+820	6/10	Primera mitad/final del partido y exacto goles	odd:1855,1859,1860,1866,1867,1872		{Combinación}	India/India & 1 | India/India & 2 | India/empate & 2
+854	6/10	India o más de 2.5 ~ Sudan o más de 2.5	odd:74		{Combinación}	Sí
+855	6/10	India o menos de 2.5 ~ Sudan o menos de 2.5	odd:74		{Combinación}	Sí
+856	6/10	Empate o más de 2.5 ~ Empate o más de 3.5	odd:74		{Combinación}	Sí
+857	6/10	Empate o menos de 2.5 ~ Empate o menos de 3.5	odd:74		{Combinación}	Sí
+858	6/10	Panamá o más de 2.5 ~ Etiopía o más de 2.5	odd:74		{Combinación}	Sí
+859	4/10	Panamá o menos de 2.5 ~ Etiopía o menos de 2.5	odd:74		{Combinación}	Sí
+860	7/10	India o ambos equipos marcan ~ Sudan o ambos equipos marcan	odd:74		{Combinación}	Sí
+861	7/10	Empate o ambos equipos marcan	odd:74		{Combinación}	Sí
+862	7/10	Panamá o ambos equipos marcan ~ Etiopía o ambos equipos marcan	odd:74		{Combinación}	Sí
+863	6/10	India o cualquier portería a cero ~ Sudan o cualquier portería a cero	odd:74		{Combinación}	Sí
+864	6/10	Empate o en blanco	odd:74		{Combinación}	Sí
+865	6/10	Panamá o cualquier portería a cero ~ Etiopía o cualquier portería a ce	odd:74		{Combinación}	Sí
+879	5/10	Etiopía gana ~ República Checa Sub-21 gana	odd:74,76		{Extra}	Sí | No
+880	5/10	Sudan gana ~ Azerbaiyán Sub-21 gana	odd:74,76		{Extra}	Sí | No
+881	5/10	Cualquier equipo gana	odd:74,76		{Extra}	Sí | No
+1179	1/10	1ª Mitad resultado o resultado Final	odd:1,2,3		{Combinación}	India | Empate | Panamá
+3253	1/10	Último gol de la 1a Mitad	odd:1,7,3		{1ª mitad}	India | Ninguno | Panamá
+3254	1/10	Último gol de la 2a Mitad	odd:7,1,3		{2ª mitad}	Ninguno | India | Panamá
+17625	1/10	Doble oportunidad 1º mitad / Doble oportunidad (partido)	odd:3000,3001,3002,3003,3004,3005		{Principal}	12/12 | 12/1X | 12/X2
+17711	1/10	1X2 1ª mitad / Doble oportunidad (partido)	odd:3021,3022,3023,3024,3025,3026		{Principal}	1/1X | 1/12 | 1/X2
+17712	1/10	Doble oportunidad 1º mitad / 1X2 (partido)	odd:3012,3013,3014,3015,3016,3017		{Principal}	1X/1 | 1X/X | 1X/2
+17779	1/10	Marcador exacto XL	odd:122,1160,1162,162,1103,1143		{Principal}	5:0 | 5:2 | 5:4
+21001	82/10	Goleador ~ Goleador - Raphinha (BRA)	odd:2090,2091,2092	C	{Crear Apuesta}	Primero | Último | Cualq. Momen
+31046	10/10	Boosted Odds	odd:		{Principal}	
+31065	6/10	1x2 (partido) & 1º tiempo ambos equipos marcan	odd:78,80,82,84,86,88		{1ª mitad}	India y sí | India y no | Empate y sí
+31066	6/10	1x2 (partido) & 2ª mitad ambos equipos marcan	odd:78,82,80,88,84,86		{2ª mitad}	India y sí | Empate y sí | India y no
+31130	2/10	Sudan marcará 2 goles consecutivos ~ Australia marcará 2 goles consecu	odd:74,76		{Extra}	Sí | No
+31131	2/10	Etiopía marcará 2 goles consecutivos ~ Brasil marcará 3 goles consecut	odd:74,76		{Extra}	Sí | No
+31132	2/10	Al menos un equipo marcará 2 goles consecutivos ~ Al menos un equipo m	odd:74,76		{Extra}	Sí | No
+31133	2/10	Ambos los equipos marcarán 2 goles consecutivos	odd:74,76		{Extra}	Sí | No
+31140	2/10	Ambos los equipos liderarán durante el partido	odd:74,76		{Extra}	Sí | No

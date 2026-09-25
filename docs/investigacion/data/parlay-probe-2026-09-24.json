@@ -1,0 +1,1193 @@
+{
+ "picked": {
+  "events": [
+   "17766681 Nantong Zhiyun F.C U20 vs. Qingdao Red Lions U20",
+   "17766680 Wenzhou Yincai U20 vs. Shijiazhuang U20",
+   "17777223 Sporting Club Bengaluru vs. Technico FF"
+  ],
+  "legs": [
+   4549464793,
+   4549487511,
+   4549002685
+  ],
+  "sameEvent": [
+   4549464793,
+   4549640222
+  ],
+  "sameMarket": [
+   4549464793,
+   4549464794
+  ]
+ },
+ "1_three_legs_ls": {
+  "betStakes.system": {
+   "stakes": [],
+   "adjustment": {
+    "showBetOnEveryone": false,
+    "showSplitStake": false,
+    "selectAllFoldsOnAdjustment": true,
+    "value": null,
+    "type": 0
+   }
+  },
+  "betStakes.multiple": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false,
+    "useEachWay": false
+   }
+  },
+  "betStakes.teaser": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false
+   }
+  },
+  "selections": [
+   {
+    "odd": 4549464793,
+    "name": "Nantong Zhiyun F.C U20",
+    "price": 2.3637,
+    "ev": 17766681,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   },
+   {
+    "odd": 4549487511,
+    "name": "Wenzhou Yincai U20",
+    "price": 8,
+    "ev": 17766680,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   },
+   {
+    "odd": 4549002685,
+    "name": "Sporting Club Bengaluru",
+    "price": 1.0715,
+    "ev": 17777223,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   }
+  ],
+  "selectionView": "sport",
+  "betBuilderExplode": false,
+  "betStakes.single": {
+   "stakes": []
+  },
+  "betSlip": {
+   "betType": 1,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "betSlipOptions": {
+   "firstOddsChangeActionUpdated": false
+  }
+ },
+ "1_three_legs_dom": {
+  "header": [
+   "BOLETO3"
+  ],
+  "tabs": [
+   "BOLETO3",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios",
+   "+1925",
+   "Apuesta total",
+   "10.00",
+   "Ganancia Total",
+   "202.61"
+  ],
+  "alerts": [],
+  "boxes": [
+   "Nantong Zhiyun F.C U20vsQingdao Red Lions U20Resultado Final (Tiempo Regular)Nantong Zhiyun F.C U20+136",
+   "Wenzhou Yincai U20vsShijiazhuang U20Resultado Final (Tiempo Regular)Wenzhou Yincai U20+700",
+   "Sporting Club BengaluruvsTechnico FFResultado Final (Tiempo Regular)Sporting Club Bengaluru-1400"
+  ],
+  "inputs": [
+   "Coloca apuesta=10"
+  ],
+  "classes": [
+   "BetSlipHeaderContainer",
+   "BetSlipViewTabsContainer",
+   "BetSlipViewTab",
+   "BetSlipViewTabLabel",
+   "BetSlipSelectionCount",
+   "BetSlipViewTabCount",
+   "BetSlipHeaderButtonsContainer",
+   "BetSlipOpenIndicator",
+   "BetSlipTabsWrapper",
+   "TabsWrapper",
+   "BetSlipTabsContainer",
+   "TabsContainer",
+   "TabWrapper",
+   "BetSlipTab",
+   "BetSlipContainerBase",
+   "BetSlipBetTypeContainer",
+   "BetSlipSelectionContentContainer",
+   "BetSlipSelectionBoxContainer",
+   "BetSlipSelectionBoxHeader",
+   "EventNameContainer",
+   "EventName",
+   "BetSlipCompetitorWrapper",
+   "BetSlipCompetitorName",
+   "CompetitorImageContainer",
+   "BetSlipSelectionCompetitorImageContainer",
+   "CompetitorImagePlaceholderContainer",
+   "BetSlipSelectionCompetitorImagePlaceholder",
+   "CompetitorImagePlaceholderComponent",
+   "Score",
+   "BetSlipSelectionButtonsContainer",
+   "RemoveSelectionButton",
+   "RemoveSelectionIcon",
+   "MarketNameWrapper",
+   "MarketNameBase",
+   "MarketName",
+   "OddNameWrapper",
+   "OddNameContainer",
+   "OddName",
+   "OddValue",
+   "BetSlipMultipleBonusMessageWrapper",
+   "BetSlipMultipleBonusMessageContainer",
+   "BonusIcon",
+   "MultipleBonusMessage",
+   "ClearAllButtonWrapper",
+   "DefaultButtonStyles",
+   "ClearAllButton",
+   "DeleteIcon",
+   "BetSlipStakesContainer",
+   "BonusWrapper",
+   "LinesCount",
+   "StakeInput",
+   "VirtualKeyboardContainer",
+   "PredefinedStakesContainer",
+   "VirtualKeyboardButton",
+   "PredefinedStakeButton",
+   "BetSlipTotalsWrapper",
+   "TotalsContainerBase",
+   "TotalsContainer",
+   "TotalsLabel",
+   "TotalsValue",
+   "TotalsDivider",
+   "TotalWinLabel",
+   "TotalWinValue",
+   "BetSlipButtonsWrapper",
+   "BetSlipButtonsContainer",
+   "ButtonBase",
+   "ReservationButton",
+   "BookIcon",
+   "PlaceBetButton"
+  ]
+ },
+ "2_betSlipType_1": {
+  "betSlip": {
+   "betType": 1,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "tabs": [
+   "BOLETO3",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios",
+   "+1925",
+   "Apuesta total",
+   "10.00",
+   "Ganancia Total",
+   "202.61"
+  ]
+ },
+ "2_betSlipType_2": {
+  "betSlip": {
+   "betType": 2,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "tabs": [
+   "BOLETO3",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas",
+   "0",
+   "Apuesta total",
+   "0.00"
+  ]
+ },
+ "2_betSlipType_0": {
+  "betSlip": {
+   "betType": 0,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "tabs": [
+   "BOLETO3",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Apuesta total30.00Ganancia Total114.34Inicia sesión para realizar apuestas",
+   "Apuesta total30.00Ganancia Total114.34Inicia sesión para realizar apuestas",
+   "Apuesta total",
+   "30.00",
+   "Ganancia Total",
+   "114.34"
+  ]
+ },
+ "2_stake_betType_1": {
+  "multiple": {
+   "stake": {
+    "value": 37,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 37,
+    "isHighlighted": false,
+    "useEachWay": false
+   }
+  },
+  "single": {
+   "stakes": [
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    },
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    },
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    }
+   ]
+  },
+  "system": {
+   "stakes": [
+    {
+     "type": 0,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    },
+    {
+     "type": 1,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    },
+    {
+     "type": 2,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    }
+   ],
+   "adjustment": {
+    "showBetOnEveryone": false,
+    "showSplitStake": false,
+    "selectAllFoldsOnAdjustment": true,
+    "value": null,
+    "type": 0
+   }
+  },
+  "inputs": [
+   "Coloca apuesta=37"
+  ],
+  "totals": [
+   "Momios+1925Apuesta total37.00Ganancia Total749.68Inicia sesión para realizar apuestas",
+   "Momios+1925Apuesta total37.00Ganancia Total749.68Inicia sesión para realizar apuestas",
+   "Momios",
+   "+1925",
+   "Apuesta total",
+   "37.00",
+   "Ganancia Total",
+   "749.68"
+  ]
+ },
+ "2_stake_betType_2": {
+  "multiple": {
+   "stake": {
+    "value": 37,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 37,
+    "isHighlighted": false,
+    "useEachWay": false
+   }
+  },
+  "single": {
+   "stakes": [
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    },
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    },
+    {
+     "value": 10,
+     "preciseValue": 10,
+     "type": 3,
+     "isEnabled": true,
+     "isHighlighted": false
+    }
+   ]
+  },
+  "system": {
+   "stakes": [
+    {
+     "type": 0,
+     "value": 41,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true,
+     "preciseValue": 41
+    },
+    {
+     "type": 1,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    },
+    {
+     "type": 2,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    }
+   ],
+   "adjustment": {
+    "showBetOnEveryone": false,
+    "showSplitStake": false,
+    "selectAllFoldsOnAdjustment": true,
+    "value": null,
+    "type": 0
+   }
+  },
+  "inputs": [
+   "Coloca apuesta=37"
+  ],
+  "totals": [
+   "Momios+1925Apuesta total37.00Ganancia Total749.68Inicia sesión para realizar apuestas",
+   "Momios+1925Apuesta total37.00Ganancia Total749.68Inicia sesión para realizar apuestas",
+   "Momios",
+   "+1925",
+   "Apuesta total",
+   "37.00",
+   "Ganancia Total",
+   "749.68"
+  ]
+ },
+ "3_same_event_ls": {
+  "betStakes.system": {
+   "stakes": [
+    {
+     "type": 0,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    }
+   ],
+   "adjustment": {
+    "showBetOnEveryone": false,
+    "showSplitStake": false,
+    "selectAllFoldsOnAdjustment": true,
+    "value": null,
+    "type": 0
+   }
+  },
+  "betStakes.multiple": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false,
+    "useEachWay": false
+   }
+  },
+  "betStakes.teaser": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false
+   }
+  },
+  "selections": [
+   {
+    "odd": 4549464793,
+    "name": "Nantong Zhiyun F.C U20",
+    "price": 2.3637,
+    "ev": 17766681,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   },
+   {
+    "odd": 4549640222,
+    "name": "Más de 3.5",
+    "price": 1.95,
+    "ev": 17766681,
+    "mkt": 18,
+    "status": 0,
+    "en": true,
+    "banker": false
+   }
+  ],
+  "selectionView": "sport",
+  "betBuilderExplode": false,
+  "betStakes.common": {
+   "foldsLinesCount": [
+    2
+   ]
+  },
+  "betStakes.single": {
+   "stakes": []
+  },
+  "betSlip": {
+   "betType": 2,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "betSlipOptions": {
+   "firstOddsChangeActionUpdated": false
+  }
+ },
+ "3_same_event_dom": {
+  "header": [
+   "BOLETO2"
+  ],
+  "tabs": [
+   "BOLETO2",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas",
+   "0",
+   "Apuesta total",
+   "0.00"
+  ],
+  "alerts": [],
+  "boxes": [
+   "Nantong Zhiyun F.C U20vsQingdao Red Lions U20Resultado Final (Tiempo Regular)Nantong Zhiyun F.C U20+136",
+   "Nantong Zhiyun F.C U20vsQingdao Red Lions U20TotalMás de 3.5-106"
+  ],
+  "inputs": [
+   "Coloca apuesta="
+  ],
+  "classes": [
+   "BetSlipHeaderContainer",
+   "BetSlipViewTabsContainer",
+   "BetSlipViewTab",
+   "BetSlipViewTabLabel",
+   "BetSlipSelectionCount",
+   "BetSlipViewTabCount",
+   "BetSlipHeaderButtonsContainer",
+   "BetSlipOpenIndicator",
+   "BetSlipTabsWrapper",
+   "TabsWrapper",
+   "BetSlipTabsContainer",
+   "TabsContainer",
+   "TabWrapper",
+   "BetSlipTab",
+   "BetSlipContainerBase",
+   "BetSlipBetTypeContainer",
+   "BetSlipSelectionContentContainer",
+   "BetSlipSelectionBoxContainer",
+   "BetSlipSelectionBoxHeader",
+   "EventNameContainer",
+   "EventName",
+   "BetSlipCompetitorWrapper",
+   "BetSlipCompetitorName",
+   "CompetitorImageContainer",
+   "BetSlipSelectionCompetitorImageContainer",
+   "CompetitorImagePlaceholderContainer",
+   "BetSlipSelectionCompetitorImagePlaceholder",
+   "CompetitorImagePlaceholderComponent",
+   "Score",
+   "BetSlipSelectionButtonsContainer",
+   "CheckboxContainer",
+   "SelectionCheckbox",
+   "CheckboxIcon",
+   "BankerIcon",
+   "RemoveSelectionButton",
+   "RemoveSelectionIcon",
+   "MarketNameWrapper",
+   "MarketNameBase",
+   "MarketName",
+   "OddNameWrapper",
+   "OddNameContainer",
+   "OddName",
+   "OddValue",
+   "ClearAllButtonWrapper",
+   "DefaultButtonStyles",
+   "ClearAllButton",
+   "DeleteIcon",
+   "BetSlipStakesContainer",
+   "StakeLabel",
+   "BonusWrapper",
+   "LinesCount",
+   "StakeInput",
+   "VirtualKeyboardContainer",
+   "PredefinedStakesContainer",
+   "VirtualKeyboardButton",
+   "PredefinedStakeButton",
+   "BetSlipTotalsWrapper",
+   "TotalsContainerBase",
+   "TotalsContainer",
+   "TotalsLabel",
+   "TotalsValue",
+   "BetSlipButtonsWrapper",
+   "BetSlipButtonsContainer",
+   "ButtonBase",
+   "ReservationButton",
+   "BookIcon",
+   "PlaceBetButton"
+  ]
+ },
+ "4_same_market_ls": {
+  "betStakes.system": {
+   "stakes": [
+    {
+     "type": 0,
+     "value": null,
+     "isEnabled": true,
+     "isHighlighted": false,
+     "isComputable": true
+    }
+   ],
+   "adjustment": {
+    "showBetOnEveryone": false,
+    "showSplitStake": false,
+    "selectAllFoldsOnAdjustment": true,
+    "value": null,
+    "type": 0
+   }
+  },
+  "betStakes.multiple": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false,
+    "useEachWay": false
+   }
+  },
+  "betStakes.teaser": {
+   "stake": {
+    "value": 10,
+    "type": 3,
+    "isEnabled": true,
+    "preciseValue": 10,
+    "isHighlighted": false
+   }
+  },
+  "selections": [
+   {
+    "odd": 4549464793,
+    "name": "Nantong Zhiyun F.C U20",
+    "price": 2.3637,
+    "ev": 17766681,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   },
+   {
+    "odd": 4549464794,
+    "name": "Empate",
+    "price": 4,
+    "ev": 17766681,
+    "mkt": 1,
+    "status": 0,
+    "en": true,
+    "banker": false
+   }
+  ],
+  "selectionView": "sport",
+  "betBuilderExplode": false,
+  "betStakes.common": {
+   "foldsLinesCount": [
+    2
+   ]
+  },
+  "betStakes.single": {
+   "stakes": []
+  },
+  "betSlip": {
+   "betType": 2,
+   "enabledBetTypes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "showEmpty": false
+  },
+  "betSlipOptions": {
+   "firstOddsChangeActionUpdated": false
+  }
+ },
+ "4_same_market_dom": {
+  "header": [
+   "BOLETO2"
+  ],
+  "tabs": [
+   "BOLETO2",
+   "Derecha",
+   "Parlay",
+   "Sistema"
+  ],
+  "totals": [
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas0Apuesta total0.00Inicia sesión para realizar apuestas",
+   "Número de apuestas",
+   "0",
+   "Apuesta total",
+   "0.00"
+  ],
+  "alerts": [],
+  "boxes": [
+   "Nantong Zhiyun F.C U20vsQingdao Red Lions U20Resultado Final (Tiempo Regular)Nantong Zhiyun F.C U20+136",
+   "Nantong Zhiyun F.C U20vsQingdao Red Lions U20Resultado Final (Tiempo Regular)Empate+300"
+  ],
+  "inputs": [
+   "Coloca apuesta="
+  ],
+  "classes": [
+   "BetSlipHeaderContainer",
+   "BetSlipViewTabsContainer",
+   "BetSlipViewTab",
+   "BetSlipViewTabLabel",
+   "BetSlipSelectionCount",
+   "BetSlipViewTabCount",
+   "BetSlipHeaderButtonsContainer",
+   "BetSlipOpenIndicator",
+   "BetSlipTabsWrapper",
+   "TabsWrapper",
+   "BetSlipTabsContainer",
+   "TabsContainer",
+   "TabWrapper",
+   "BetSlipTab",
+   "BetSlipContainerBase",
+   "BetSlipBetTypeContainer",
+   "BetSlipSelectionContentContainer",
+   "BetSlipSelectionBoxContainer",
+   "BetSlipSelectionBoxHeader",
+   "EventNameContainer",
+   "EventName",
+   "BetSlipCompetitorWrapper",
+   "BetSlipCompetitorName",
+   "CompetitorImageContainer",
+   "BetSlipSelectionCompetitorImageContainer",
+   "CompetitorImagePlaceholderContainer",
+   "BetSlipSelectionCompetitorImagePlaceholder",
+   "CompetitorImagePlaceholderComponent",
+   "Score",
+   "BetSlipSelectionButtonsContainer",
+   "CheckboxContainer",
+   "SelectionCheckbox",
+   "CheckboxIcon",
+   "BankerIcon",
+   "RemoveSelectionButton",
+   "RemoveSelectionIcon",
+   "MarketNameWrapper",
+   "MarketNameBase",
+   "MarketName",
+   "OddNameWrapper",
+   "OddNameContainer",
+   "OddName",
+   "OddValue",
+   "ClearAllButtonWrapper",
+   "DefaultButtonStyles",
+   "ClearAllButton",
+   "DeleteIcon",
+   "BetSlipStakesContainer",
+   "StakeLabel",
+   "BonusWrapper",
+   "LinesCount",
+   "StakeInput",
+   "VirtualKeyboardContainer",
+   "PredefinedStakesContainer",
+   "VirtualKeyboardButton",
+   "PredefinedStakeButton",
+   "BetSlipTotalsWrapper",
+   "TotalsContainerBase",
+   "TotalsContainer",
+   "TotalsLabel",
+   "TotalsValue",
+   "BetSlipButtonsWrapper",
+   "BetSlipButtonsContainer",
+   "ButtonBase",
+   "ReservationButton",
+   "BookIcon",
+   "PlaceBetButton"
+  ]
+ },
+ "5_after_removing_one_leg": {
+  "ls": {
+   "betStakes.system": {
+    "stakes": [
+     {
+      "type": 0,
+      "value": null,
+      "isEnabled": true,
+      "isHighlighted": false,
+      "isComputable": true
+     },
+     {
+      "type": 1,
+      "value": 0,
+      "isEnabled": false,
+      "isHighlighted": false,
+      "isComputable": true
+     },
+     {
+      "type": 2,
+      "value": 0,
+      "isEnabled": false,
+      "isHighlighted": false,
+      "isComputable": true
+     }
+    ],
+    "adjustment": {
+     "showBetOnEveryone": false,
+     "showSplitStake": false,
+     "selectAllFoldsOnAdjustment": true,
+     "value": null,
+     "type": 0
+    }
+   },
+   "betStakes.multiple": {
+    "stake": {
+     "value": 25,
+     "type": 3,
+     "isEnabled": true,
+     "preciseValue": 25,
+     "isHighlighted": false,
+     "useEachWay": false
+    }
+   },
+   "betStakes.teaser": {
+    "stake": {
+     "value": 10,
+     "type": 3,
+     "isEnabled": true,
+     "preciseValue": 10,
+     "isHighlighted": false
+    }
+   },
+   "selections": [
+    {
+     "odd": 4549464793,
+     "name": "Nantong Zhiyun F.C U20",
+     "price": 2.3637,
+     "ev": 17766681,
+     "mkt": 1,
+     "status": 0,
+     "en": true,
+     "banker": false
+    },
+    {
+     "odd": 4549002685,
+     "name": "Sporting Club Bengaluru",
+     "price": 1.0715,
+     "ev": 17777223,
+     "mkt": 1,
+     "status": 0,
+     "en": true,
+     "banker": false
+    }
+   ],
+   "selectionView": "sport",
+   "betBuilderExplode": false,
+   "betStakes.common": {
+    "foldsLinesCount": [
+     2
+    ]
+   },
+   "betStakes.single": {
+    "stakes": []
+   },
+   "betSlip": {
+    "betType": 1,
+    "enabledBetTypes": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "showEmpty": false
+   },
+   "betSlipOptions": {
+    "firstOddsChangeActionUpdated": false
+   }
+  },
+  "dom": [
+   "Momios+153Apuesta total25.00Ganancia Total63.31Inicia sesión para realizar apuestas",
+   "Momios+153Apuesta total25.00Ganancia Total63.31Inicia sesión para realizar apuestas",
+   "Momios",
+   "+153",
+   "Apuesta total",
+   "25.00",
+   "Ganancia Total",
+   "63.31"
+  ]
+ },
+ "6_set_oddIds_multi": {
+  "ls": {
+   "betStakes.system": {
+    "stakes": [],
+    "adjustment": {
+     "showBetOnEveryone": false,
+     "showSplitStake": false,
+     "selectAllFoldsOnAdjustment": true,
+     "value": null,
+     "type": 0
+    }
+   },
+   "betStakes.multiple": {
+    "stake": {
+     "value": 10,
+     "type": 3,
+     "isEnabled": true,
+     "preciseValue": 10,
+     "isHighlighted": false,
+     "useEachWay": false
+    }
+   },
+   "betStakes.teaser": {
+    "stake": {
+     "value": 10,
+     "type": 3,
+     "isEnabled": true,
+     "preciseValue": 10,
+     "isHighlighted": false
+    }
+   },
+   "selections": [
+    {
+     "odd": 4549487511,
+     "name": "Wenzhou Yincai U20",
+     "price": 8,
+     "ev": 17766680,
+     "mkt": 1,
+     "status": 0,
+     "en": true,
+     "banker": false
+    },
+    {
+     "odd": 4549464793,
+     "name": "Nantong Zhiyun F.C U20",
+     "price": 2.3637,
+     "ev": 17766681,
+     "mkt": 1,
+     "status": 0,
+     "en": true,
+     "banker": false
+    },
+    {
+     "odd": 4549002685,
+     "name": "Sporting Club Bengaluru",
+     "price": 1.0715,
+     "ev": 17777223,
+     "mkt": 1,
+     "status": 0,
+     "en": true,
+     "banker": false
+    }
+   ],
+   "selectionView": "sport",
+   "betBuilderExplode": false,
+   "betStakes.common": {
+    "foldsLinesCount": [
+     2
+    ]
+   },
+   "betStakes.single": {
+    "stakes": []
+   },
+   "betSlip": {
+    "betType": 1,
+    "enabledBetTypes": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "showEmpty": false
+   },
+   "betSlipOptions": {
+    "firstOddsChangeActionUpdated": false
+   }
+  },
+  "dom": [
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios+1925Apuesta total10.00Ganancia Total202.61Inicia sesión para realizar apuestas",
+   "Momios",
+   "+1925",
+   "Apuesta total",
+   "10.00",
+   "Ganancia Total",
+   "202.61"
+  ]
+ },
+ "events": [
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312465454,
+   "d": "3"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312465454,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\",\"lineDir\":1,\"priceDir\":1},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"h"
+  },
+  {
+   "ev": "onOddsChangeDataReceived",
+   "t": 1790312465455,
+   "d": "{\"labels\":{\"0\":\"Always ask on odds change\",\"1\":\"Accept higher odds\",\"2\":\"Accept any odds change\"},\"key\":0}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312466091,
+   "d": "3"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312466091,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\",\"lineDir\":1,\"priceDir\":1},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"h"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312467891,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312467891,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312468401,
+   "d": "3"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312468401,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\"},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"hasStats\":false,\"competito"
+  },
+  {
+   "ev": "onBetTypeChange",
+   "t": 1790312472448,
+   "d": "{\"betType\":2}"
+  },
+  {
+   "ev": "onBetTypeChange",
+   "t": 1790312473095,
+   "d": "{\"betType\":0}"
+  },
+  {
+   "ev": "onBetTypeChange",
+   "t": 1790312473741,
+   "d": "{\"betType\":1}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312475741,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312475741,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onBetTypeChange",
+   "t": 1790312476269,
+   "d": "{\"betType\":2}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312476273,
+   "d": "2"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312476273,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\"},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"hasStats\":false,\"competito"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312477927,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312477927,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312478461,
+   "d": "2"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312478462,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\"},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"hasStats\":false,\"competito"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312480102,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312480103,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onBetTypeChange",
+   "t": 1790312480634,
+   "d": "{\"betType\":1}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312480638,
+   "d": "3"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312480639,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\"},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\"fp32_ar:match:670363\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"hasStats\":false,\"competito"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312482020,
+   "d": "2"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312482020,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":2.3637,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3119550,\"isDBB\":true,\"id\":4549464793,\"name\":\"Nantong Zhiyun F.C U20\",\"lineDir\":1,\"priceDir\":1,\"intSelectionId\":3179,\"intEventId\":17766681,\"shouldUpdate\":false},\"event\":{\"score\":[],\"marketIds\":[1747556308,1747609611],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":429,\"hasStream\":false,\"extId\":\""
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312482861,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312482861,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312483470,
+   "d": "0"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312483471,
+   "d": "{\"selections\":[]}"
+  },
+  {
+   "ev": "onSelectionCountChange",
+   "t": 1790312483479,
+   "d": "3"
+  },
+  {
+   "ev": "onSelectionToggle",
+   "t": 1790312483480,
+   "d": "{\"selections\":[{\"odd\":{\"typeId\":1,\"price\":8,\"isMB\":false,\"oddStatus\":0,\"competitorId\":3151359,\"isDBB\":true,\"id\":4549487511,\"name\":\"Wenzhou Yincai U20\"},\"event\":{\"score\":[],\"marketIds\":[1747562544],\"isBooked\":true,\"isParlay\":false,\"offers\":[{\"type\":6}],\"code\":5934,\"hasStream\":false,\"extId\":\"fp32_ar:match:665948\",\"sc\":0,\"mc\":0,\"rc\":false,\"pId\":32,\"et\":0,\"hasStats\":false,\"competitorIds\":[3151359,3119"
+  }
+ ],
+ "placementBlocked": {
+  "blocked": 0,
+  "urls": []
+ }
+}

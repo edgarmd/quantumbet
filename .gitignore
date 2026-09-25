@@ -11,3 +11,6 @@ logs/*
 test-results/
 playwright-report/
 .DS_Store
+out/
+data/*.sqlite3*
+data/*.session

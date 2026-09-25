@@ -1,0 +1,41 @@
+# typeId	apariciones/eventos	nombre(s)	odd.typeIds	C=mercado por competidor	{grupo}	ejemplo — capturado 2026-09-24 con tools/research/market_catalog_live.mjs
+upcoming events: 100 picked mc: 54,54,53,52,52,52,51,51,51,51,48,45
+186	12/12	Ganador	odd:1,3		{Principal}	Elise Mertens | Maja Chwalinska
+187	12/12	Hándicap de juego	odd:1714,1715		{Principal}	Elise Mertens (-3.5) | Maja Chwalinska (+3.5)
+188	12/12	Hándicap de Set	odd:1714,1715		{Principal}	Elise Mertens (-1.5) | Maja Chwalinska (+1.5)
+189	12/12	Total juegos	odd:12,13		{Principal}	Más de 19.5 | Más de 20.5 | Más de 21.5
+190	10/12	Elise Mertens Total juegos ~ Lanlana Tararudee Total juegos	odd:12,13		{Mercados de Jugador}	Más de 12.5 | Menos de 12.5
+191	10/12	Total juegos Maja Chwalinska ~ Total juegos Maya Joint	odd:12,13		{Mercados de Jugador}	Más de 11.5 | Menos de 11.5
+192	12/12	Gana un set Elise Mertens ~ Gana un set Lanlana Tararudee	odd:74,76		{Mercados de Jugador}	Sí | No
+193	12/12	Gana un set Maja Chwalinska ~ Gana un set Maya Joint	odd:74,76		{Mercados de Jugador}	Sí | No
+194	3/12	Cualquier set a cero	odd:74,76		{Principal}	Sí | No
+198	12/12	Juegos par/impar	odd:70,72		{Principal}	Impar | Par
+199	12/12	Marcador exacto	odd:116,130,138,140		{Principal}	2:0 | 2:1 | 0:2
+201	12/12	Doble resultado (1º st/partido)	odd:418,422,430,434		{Principal}	Elise Mertens/Elise Mertens | Elise Mertens/Maja Chwalinska | Maja Chw
+202	14/12	Primer set - ganador ~ Segundo set - ganador	odd:1,3		{Set 1,Set 2}	Elise Mertens | Maja Chwalinska
+203	12/12	Primer set - hándicap de juego	odd:1714,1715		{Set 1}	Elise Mertens (-1.5) | Maja Chwalinska (+1.5)
+204	14/12	Primer set - total juegos ~ Segundo set - total juegos	odd:12,13		{Set 1,Set 2}	Más de 6.5 | Más de 7.5 | Más de 8.5
+207	14/12	Primer set - marcador exacto ~ Segundo set - marcador exacto	odd:870,124,869,867,871,866		{Set 1,Set 2}	7:5 | 6:0 | 6:4
+850	12/12	Elise Mertens gana exactamente 1 set ~ Lanlana Tararudee gana exactame	odd:74,76		{Mercados de Jugador}	Sí | No
+851	10/12	Maja Chwalinska gana exactamente 1 set ~ Maya Joint gana exactamente 1	odd:74,76		{Mercados de Jugador}	Sí | No
+1055	12/12	Ganador y total	odd:660,656,662,658		{Principal}	Elise Mertens y más de 21.5 | Elise Mertens y menos de 21.5 | Maja Chw
+1056	14/12	Primero set – ganador y total ~ Segundo set – ganador y total	odd:656,660,658,662		{Set 1,Set 2}	Elise Mertens y menos de 9.5 | Elise Mertens y más de 9.5 | Maja Chwal
+1209	14/12	Primero set – grupo de marcador exacto ~ Segundo set – grupo de marcad	odd:500,501,502,503,504,505		{Set 1,Set 2}	Elise Mertens 6-0, 6-1, 6-2 | Elise Mertens 6-3, 6-4 | Elise Mertens 7
+1278	10/12	Ambos jugadores ganan un set	odd:74,76		{Principal}	Sí | No
+1279	12/12	Primero set - resultado correcto después de 4 juegos ~ Segundo set - r	odd:132,120,142,150,156		{Set 1,Set 2}	3:1 | 4:0 | 2:2
+1280	12/12	Primero set - resultado correcto después de 6 juegos ~ Segundo set - r	odd:146,136,124,154,160,164		{Set 1,Set 2}	4:2 | 5:1 | 6:0
+3340	2/12	Total de ases	odd:12,13		{Aces}	Más de 3.5 | Menos de 3.5
+3346	10/12	Breaks totales	odd:12,13		{Breaks}	Más de 7.5 | Menos de 7.5
+3347	7/12	Elise Mertens Total de Breaks ~ Lanlana Tararudee Total de Breaks	odd:12,13		{Breaks}	Más de 4.5 | Menos de 4.5
+3348	7/12	Maja Chwalinska Total de Breaks ~ Maya Joint Total de Breaks	odd:12,13		{Breaks}	Más de 3.5 | Menos de 3.5
+4241	10/12	Tie Breaks totales	odd:12,13		{Breaks}	Más de 0.5 | Menos de 0.5
+4244	8/12	Apuesta de Doble Falta	odd:1,2,3		{Doble Faltas}	Elise Mertens | Empate | Maja Chwalinska
+4245	4/12	Apuesta de Aces	odd:1,2,3		{Aces}	Elise Mertens | Empate | Maja Chwalinska
+17200	12/12	Elise Mertens - Primer juego con servicio - Ganador ~ Lanlana Tararude	odd:1,3		{Mercados de Jugador}	Elise Mertens | Maja Chwalinska
+17201	12/12	Maja Chwalinska - Primer juego con servicio - Ganador ~ Maya Joint - P	odd:1,3		{Mercados de Jugador}	Elise Mertens | Maja Chwalinska
+17210	12/12	Elise Mertens - Primer juego con servicio - Ganador del primer punto ~	odd:1,3		{Mercados de Jugador}	Elise Mertens | Maja Chwalinska
+17211	12/12	Maja Chwalinska - Primer juego con servicio - Ganador del primer punto	odd:1,3		{Mercados de Jugador}	Elise Mertens | Maja Chwalinska
+17220	12/12	Elise Mertens - Primer juego con servicio - Resultado exacto ~ Lanlana	odd:886,887,888,889,890,891		{Mercados de Jugador}	Elise Mertens a 0 | Elise Mertens a 15 | Elise Mertens a 30
+17221	12/12	Maja Chwalinska - Primer juego con servicio - Resultado exacto ~ Maya 	odd:886,887,888,889,890,891		{Mercados de Jugador}	Elise Mertens a 0 | Elise Mertens a 15 | Elise Mertens a 30
+17926	8/12	Hitos de Aces Totales	odd:2410,2415,2420,2403,2405,2401		{Mercados de Jugador}	10+ | 15+ | 20+
+17929	8/12	Hitos de Dobles Faltas Totales	odd:2410,2412,2415,2420,2403,2405		{Mercados de Jugador}	10+ | 12+ | 15+

@@ -1,0 +1,80 @@
+# typeId	apariciones/eventos	nombre(s)	odd.typeIds	C=mercado por competidor	{grupo}	ejemplo — capturado 2026-09-24 con tools/research/market_catalog_live.mjs
+upcoming events: 100 picked mc: 119,117,117,76,74,73,73,73,66,66
+48	4/10	Besiktas gana ambas mitades ~ Fenerbahce gana ambas mitades	odd:74,76		{Especialidades de equipo}	Sí | No
+49	3/10	Valencia gana ambas mitades ~ Olimpia Milano gana ambas mitades	odd:74,76		{Especialidades de equipo}	Sí | No
+52	10/10	Mitad con más puntos	odd:436,438,440		{Principal}	1.ª mitad | 2.ª mitad | Igual
+64	10/10	1ª Mitad - Apuesta sin empate	odd:1,3		{1ª mitad}	Besiktas | Valencia
+66	20/10	1ª Mitad - Hándicap	odd:1714,1715		{1ª mitad}	Besiktas (+3.5) | Besiktas (+2.5) | Besiktas (+1.5)
+68	20/10	1ª Mitad - total	odd:12,13		{1ª mitad}	Más de 81.5 | Más de 82.5 | Más de 83.5
+69	20/10	1ª Mitad - Besiktas total ~ 1ª Mitad - Fenerbahce total	odd:12,13		{1ª mitad}	Más de 41.5 | Más de 42.5 | Más de 43.5
+70	20/10	1ª Mitad - Valencia total ~ 1ª Mitad - Virtus total	odd:12,13		{1ª mitad}	Más de 40.5 | Más de 41.5 | Más de 42.5
+74	10/10	1ª Mitad - Par/Impar	odd:70,72		{1ª mitad}	Impar | Par
+86	7/10	2ª Mitad - Apuesta sin empate	odd:1,3		{2ª mitad}	Besiktas | Valencia
+88	3/10	2ª Mitad - hándicap	odd:1714,1715		{2ª mitad}	Besiktas (-1.5) | Valencia (+1.5)
+90	6/10	2ª Mitad - total	odd:12,13		{2ª mitad}	Más de 83.5 | Menos de 83.5
+94	3/10	2ª Mitad - par/impar	odd:70,72		{2ª mitad}	Impar | Par
+219	20/10	Ganador (incl. prórroga)	odd:1,3		{Crear Apuesta}	Besiktas | Valencia
+220	10/10	¿Habrá prórroga?	odd:74,76		{Principal}	Sí | No
+223	20/10	Hándicap (incl. prórroga)	odd:1714,1715		{Crear Apuesta}	Besiktas (+3.5) | Besiktas (+3) | Besiktas (+2.5)
+225	20/10	Totales (incl. prórroga)	odd:12,13		{Crear Apuesta}	Más de 164 | Más de 164.5 | Más de 165
+227	20/10	Besiktas Totales (incl. prórroga) ~ Fenerbahce Totales (incl. prórroga	odd:12,13		{Crear Apuesta}	Más de 80.5 | Más de 81.5 | Más de 82.5
+228	20/10	Valencia Totales (incl. prórroga) ~ Virtus Totales (incl. prórroga)	odd:12,13		{Crear Apuesta}	Más de 79.5 | Más de 80.5 | Más de 81.5
+229	10/10	Par/impar (incl. prórroga)	odd:70,72		{Principal}	Impar | Par
+230	28/10	Carrera a 10 puntos (incl. prórroga) ~ Carrera a 20 puntos (incl. prór	odd:1,3		{Principal}	Besiktas | Valencia
+234	20/10	Cuarto de mayor puntuación	odd:920,921,922,923,440		{Crear Apuesta}	1.º cuarto | 2.º cuarto | 3.º cuarto
+235	11/10	Primer cuarto - 1x2 ~ Segundo cuarto - 1x2	odd:1,2,3		{1er Cuarto,2do Cuarto}	Besiktas | Empate | Valencia
+236	21/10	Primer Cuarto - Totales ~ Segundo Cuarto - Totales	odd:12,13		{1er Cuarto,2do Cuarto}	Más de 40.5 | Más de 41.5 | Más de 42.5
+290	9/10	Margen de victoria (incl. prórroga)	odd:2009,324,2010		{Principal}	Besiktas de 6+ | Otro | Valencia de 6+
+297	10/10	Total (más de-exacto-menos de)	odd:12,940,13		{Principal}	Más de 168 | Exacto 168 | Menos de 168
+301	9/10	Primer cuarto - margen de victoria	odd:634,640,324,1940,1939,3303		{1er Cuarto}	Besiktas de 3+ | Valencia de 3+ | Otro
+302	11/10	Primer cuarto - apuesta sin empate ~ Segundo cuarto - apuesta sin empa	odd:1,3		{1er Cuarto,2do Cuarto}	Besiktas | Valencia
+303	21/10	Primer cuarto - hándicap ~ Segundo cuarto - hándicap	odd:1714,1715		{1er Cuarto,2do Cuarto}	Besiktas (+2.5) | Besiktas (+1.5) | Besiktas (-1.5)
+304	11/10	Primer cuarto - par/impar ~ Segundo cuarto - par/impar	odd:70,72		{1er Cuarto,2do Cuarto}	Impar | Par
+616	7/10	Par/impar Besiktas - (incl. prórroga) ~ Par/impar Fenerbahce - (incl. 	odd:70,72		{Principal}	Impar | Par
+617	7/10	Par/impar Valencia - (incl. prórroga) ~ Par/impar Virtus - (incl. prór	odd:70,72		{Principal}	Impar | Par
+756	21/10	Primer cuarto - Besiktas total ~ Primer cuarto - Fenerbahce total	odd:12,13		{1er Cuarto,2do Cuarto}	Más de 19.5 | Más de 20.5 | Más de 21.5
+757	21/10	Primer cuarto - Valencia total ~ Primer cuarto - Virtus total	odd:12,13		{1er Cuarto,2do Cuarto}	Más de 18.5 | Más de 19.5 | Más de 20.5
+768	85/10	Puntos de Jugador Más de/Menos de (incl. prórroga)	odd:2501,2502	C	{Crear Apuesta}	TJ Shorts (VAL) Más De 15.5 | TJ Shorts (VAL) Menos de 15.5
+770	51/10	Asistencias de jugador Más de/Menos de (incl. prórroga)	odd:2501,2502	C	{Crear Apuesta}	TJ Shorts (VAL) Más De 5.5 | TJ Shorts (VAL) Menos de 5.5
+772	54/10	Rebotes de jugador Más de/Menos de (incl. prórroga)	odd:2501,2502	C	{Crear Apuesta}	Ante Zizic (BJK) Más De 5.5 | Ante Zizic (BJK) Menos de 5.5
+774	59/10	Triples anotados de jugador Mas de / Menos de (incl. prorroga)	odd:2501,2502	C	{Crear Apuesta}	Armoni Brooks (VAL) Más De 2.5 | Armoni Brooks (VAL) Menos de 2.5
+849	9/10	Cualquier equipo margen victoria (incl. prórroga)	odd:1733,1980,1981,1982,1983,1984		{Principal}	1-5 | 6-10 | 11-15
+1057	9/10	Primer cuarto - carrera a décimo quinto puntos ~ Primer cuarto - carre	odd:1,3,7		{1er Cuarto}	Besiktas | Valencia | Ninguno
+2105	48/10	Puntos totales del jugador (incl. prórroga) ~ Puntos totales del jugad	odd:2406,2408,2410,2412,2414,2416	C	{}	6+ | 8+ | 10+
+2107	32/10	Rebotes totales del jugador (incl. prórroga) ~ Rebotes totales del jug	odd:2403,2404,2405,2406,2407,2408	C	{}	3+ | 4+ | 5+
+2110	24/10	Pts-reb-ast totales del jugador (incl. prórroga) ~ Pts-reb-ast totales	odd:2416,2418,2420,2422,2424,2426	C	{}	16+ | 18+ | 20+
+2111	34/10	Triples anotados totales por el jugador (incl. prorroga) ~ Triples ano	odd:2402,2403,2404,2405,2406,2407	C	{}	2+ | 3+ | 4+
+2207	30/10	Puntos de los jugadores H2H (incl. prórroga) ~ Puntos de los jugadores	odd:1818,1820		{Jugador VS Jugador}	TJ Shorts | Scottie Wilbekin
+2208	15/10	Rebotes de los jugadores H2H (incl. prórroga) ~ Rebotes de los jugador	odd:1818,1820		{Jugador VS Jugador}	Kameron Taylor | Eugene Omoruyi
+2256	3/10	Total de Tiros de tres puntos anotados en el partido (incl. prórroga)	odd:12,13		{Proposiciones  del Partido}	Más de 18.5 | Menos de 18.5
+2257	3/10	Tiros de tres puntos anotados por el equipo - Besiktas (incl. prórroga	odd:12,13		{Especialidades de equipo}	Más de 9.5 | Menos de 9.5
+2258	3/10	Tiros de tres puntos anotados por el equipo - Valencia (incl. prórroga	odd:12,13		{Especialidades de equipo}	Más de 9.5 | Menos de 9.5
+2260	3/10	Total de rebotes en el partido (incl. prórroga)	odd:12,13		{Proposiciones  del Partido}	Más de 72.5 | Menos de 72.5
+2261	3/10	Total de rebotes del equipo - Besiktas (incl. prórroga) ~ Total de reb	odd:12,13		{Especialidades de equipo}	Más de 36.5 | Menos de 36.5
+2262	3/10	Total de rebotes del equipo - Valencia (incl. prórroga) ~ Total de reb	odd:12,13		{Especialidades de equipo}	Más de 36.5 | Menos de 36.5
+2264	3/10	Total de asistencias (incl. prórroga)	odd:12,13		{Proposiciones  del Partido}	Más de 37.5 | Menos de 37.5
+2265	3/10	Total de asistencias del equipo - Besiktas (incl. prórroga) ~ Total de	odd:12,13		{Especialidades de equipo}	Más de 18.5 | Menos de 18.5
+2266	3/10	Total de asistencias del equipo - Valencia (incl. prórroga) ~ Total de	odd:12,13		{Especialidades de equipo}	Más de 19.5 | Menos de 19.5
+2284	3/10	Total de tiros libres anotados en el partido (incl. prórroga)	odd:12,13		{Proposiciones  del Partido}	Más de 33.5 | Menos de 33.5
+2285	3/10	Total de Tiros Libres Anotados en el Partido - Besiktas (incl. prórrog	odd:12,13		{Especialidades de equipo}	Más de 16.5 | Menos de 16.5
+2286	3/10	Total de Tiros Libres Anotados en el Partido - Valencia (incl. prórrog	odd:12,13		{Especialidades de equipo}	Más de 17.5 | Menos de 17.5
+2288	3/10	Total de Tiros de 2 puntos anotados en el partido (incl. prórroga)	odd:12,13		{Proposiciones  del Partido}	Más de 39.5 | Menos de 39.5
+2289	3/10	Total de Tiros de 2 puntos anotados por el equipo - Besiktas (incl. pr	odd:12,13		{Especialidades de equipo}	Más de 20.5 | Menos de 20.5
+2290	3/10	Total de Tiros de 2 puntos anotados por el equipo - Valencia (incl. pr	odd:12,13		{Especialidades de equipo}	Más de 19.5 | Menos de 19.5
+11175	2/10	Fenerbahce ganar todos los cuartos ~ Zenit ganar todos los cuartos	odd:74,76		{Especialidades de equipo}	Sí | No
+15266	3/10	Primero cuarto Zenit anotará 15 puntos ~ Primero cuarto Zenit anotará 	odd:74,76		{1er Cuarto}	Sí | No
+15267	3/10	Primero cuarto BK Uralmash Yekaterinburg anotará 15 puntos ~ Primero c	odd:74,76		{1er Cuarto}	Sí | No
+17907	20/10	Ganador (incl. prórroga) y ambos equipos marcar 80 puntos ~ Ganador (i	odd:4772,4773,4774,4775		{Combinación}	Besiktas & Sí 80 | Besiktas & No 80 | Valencia & Sí 80
+17908	9/10	Primero cuarto ambos equipos marcar puntos	odd:4776,4777		{1er Cuarto}	15 & Sí | 18 & Sí | 22 & Sí
+31042	30/10	Asistencias (incl. prórroga) ~ Asistencias - Devon Dotson (BJK) (incl.	odd:2402,2403,2404,2405,2406,2407	C	{}	2+ | 3+ | 4+
+31046	10/10	Boosted Odds	odd:		{Principal}	
+31124	10/10	Medio Tiempo/ Resultado Final	odd:418,422,424,428,430,434		{Principal}	Besiktas/Besiktas | Besiktas/Valencia | Empate/Besiktas
+31165	4/10	Cualquier equipo que gane ambas mitades	odd:74,76		{Especialidades de equipo}	Sí | No
+31166	4/10	Equipo que gane ambas mitades	odd:1,7,3		{Especialidades de equipo}	Besiktas | Ninguno | Valencia
+31167	3/10	Cualquier equipo que gane todos los cuartos	odd:74,76		{Especialidades de equipo}	Sí | No
+31168	4/10	Equipo que gane todos los cuartos	odd:1,7,3		{Especialidades de equipo}	Besiktas | Ninguno | Valencia
+31169	3/10	Total del cuarto con mayor puntuación	odd:12,13		{Principal}	Más de 49.5 | Menos de 49.5
+31170	3/10	Total del cuarto con menor puntuación	odd:12,13		{Principal}	Más de 34.5 | Menos de 34.5
+31174	8/10	Margen de victoria 12 opciones (incl. prórroga)	odd:1951,1952,1972,1973,1974,1975		{Principal}	Besiktas de 6-10 | Besiktas de 1-5 | Besiktas de 11-15
+31175	9/10	Margen de victoria 14 opciones (incl. prórroga)	odd:1940,4804,4805,4806,4807,4808		{Principal}	Besiktas de 1-2 | Besiktas de 3-6 | Besiktas de 7-9
+31197	10/10	Rango de puntos 10 opciones	odd:2025,2026,2027,2028,2029,2030		{Principal}	0-100 | 101-110 | 111-120
