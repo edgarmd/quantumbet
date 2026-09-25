@@ -130,7 +130,7 @@ d('Playdoit e2e (real site, no login, no placement)', () => {
     expect(r.failedLegs).toEqual([0, 1]);
   }, 30_000);
 
-  it('the real SDK refuses to combine same-event selections (safety net validated on the site)', async () => {
+  it('same-event legs given as oddId hints are refused after the snapshot, before touching the slip', async () => {
     const [ev] = soccerWith(1);
     const ml = ev!.markets.find((m) => m.typeId === 1)!;
     const [a, b] = ml.oddIds;
@@ -141,9 +141,10 @@ d('Playdoit e2e (real site, no login, no placement)', () => {
         { sport: 'soccer', event: {}, market: { kind: 'match_result' }, selection: { side: 'draw' }, hints: { oddId: b! } },
       ],
     });
-    // hints skip the pre-check (no event resolution) → the betslip validation must catch it
-    expect(r.error?.code).toBe('PARLAY_INCOMPATIBLE');
-    expect(r.error?.stage).toMatch(/parlay.check|betslip.validate/);
+    // hint legs learn their event from the snapshot; the parlay rules run again at that point
+    // (the SDK's own refusal — it stays in "System" — was verified in docs/investigacion/08 and is
+    // covered by the validator; this path never reaches it)
+    expect(r.error).toMatchObject({ code: 'PARLAY_INCOMPATIBLE', stage: 'parlay.check' });
   }, 30_000);
 
   it('never requested a placement endpoint', () => {

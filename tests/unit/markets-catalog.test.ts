@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, marketSpec, specsFor } from '../../src/markets/catalog/index.js';
 import { playerSimilarity, playerFromOddName } from '../../src/markets/player.js';
 import { MARKET_KINDS, SPORTS } from '../../src/model/market.js';
-import { LegSchema, type LegInput } from '../../src/model/bet.js';
+import { LegSchema, legIssues, type LegInput } from '../../src/model/bet.js';
 import { MarketResolver } from '../../src/resolver/market-resolver.js';
 import { FixtureClient, LISTINGS, DETAILS, MARKET_DETAILS, MARKET_LISTINGS, buildIndex } from '../helpers/fixtures.js';
 
@@ -94,6 +94,33 @@ describe('fútbol — full catalog on a big match (Italia vs. Bélgica)', () => 
       code: 'SELECTION_NOT_FOUND',
       details: { availability: { reason: 'PLAYER_NOT_FOUND' } },
     });
+  });
+});
+
+describe('review regressions — never a different selection', () => {
+  const ev = () => index.get(ITA_BEL)!;
+  it('value markets follow the tip frame when the tip lists the teams swapped', async () => {
+    const q = (market: object, selection: object) => leg({ sport: 'soccer', event: { home: 'Bélgica', away: 'Italia' }, market, selection } as never);
+    const htft = await resolver.resolve(q({ kind: 'ht_ft' }, { value: 'home/draw' }), ev(), 'swapped');
+    expect(htft.odd.name).toBe('Bélgica/empate');
+    const rb = await resolver.resolve(q({ kind: 'result_btts' }, { value: 'home&yes' }), ev(), 'swapped');
+    expect(rb.odd.name).toBe('Bélgica y sí');
+    const cs = await resolver.resolve(q({ kind: 'correct_score' }, { value: '2-1' }), ev(), 'swapped');
+    expect(cs.odd.name).toBe('1:2');
+  });
+
+  it('european handicap pair is matched literally with the named team, whatever the slot', async () => {
+    const q = leg({ sport: 'soccer', event: { participants: ['Italia', 'Bélgica'] }, market: { kind: 'euro_handicap' }, selection: { side: 'home', team: 'Bélgica', value: '0:1' } });
+    const r = await resolver.resolve(q, ev(), 'single');
+    expect(r.odd.name).toBe('Bélgica (0:1)');
+  });
+
+  it('a contradicting first name or initial never selects another player; O/U without a line is refused', async () => {
+    await expect(resolve(BJK_VAL, { sport: 'basketball', market: { kind: 'player_points' }, selection: { player: 'Jaylen Brown', side: 'over', line: 13.5 } })).rejects.toMatchObject({ code: 'SELECTION_NOT_FOUND' });
+    await expect(resolve(BJK_VAL, { sport: 'basketball', market: { kind: 'player_points' }, selection: { player: 'X. Nowell', side: 'over', line: 13.5 } })).rejects.toMatchObject({ code: 'SELECTION_NOT_FOUND' });
+    const noLine = leg({ sport: 'basketball', market: { kind: 'player_points' }, selection: { player: 'TJ Shorts', side: 'over' } });
+    expect(legIssues(noLine).map(([, m]) => m).join(' ')).toMatch(/needs a line/);
+    await expect(resolver.resolve(noLine, index.get(BJK_VAL)!, 'direct')).rejects.toMatchObject({ code: 'SELECTION_NOT_FOUND' });
   });
 });
 

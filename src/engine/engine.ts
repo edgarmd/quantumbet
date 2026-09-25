@@ -12,7 +12,8 @@ import { EventIndex, homeAwayIds, type IndexedEvent } from '../catalog/event-ind
 import { IndexRefresher } from '../catalog/index-refresher.js';
 import { loadConfig, type EngineConfig } from '../config/config.js';
 import { marketSpec, type MarketSpec } from '../markets/catalog/index.js';
-import { parseAnyBet, type Bet, type Leg } from '../model/bet.js';
+import { legTeams, parseAnyBet, type Bet, type Leg } from '../model/bet.js';
+import { teamSimilarity } from '../catalog/normalize.js';
 import { PLAYER_KINDS, TEAM_SCOPED_KINDS, type Side } from '../model/market.js';
 import type {
   AvailabilityReport, BetResult, BetslipMethod, BetslipView, BetStatus, ErrorView, LegOutcome, LegStatus, PrepareResult, ResolvedBet, ResolvedEvent, Warning,
@@ -127,6 +128,10 @@ export class PlaydoitEngine {
   private pending = 0;
   private started = false;
   private held?: { requestId: string; since: number; until: number; release: (r: SlipReleaseReason, clear?: boolean) => void };
+  /** SDK placement counter observed in the validated slip of each READY bet (hold compares against it). */
+  private placedAtReady = new Map<string, number>();
+  /** Last bet that left selections in the slip (to empty it safely when no hold is active). */
+  private lastInSlip?: string;
 
   constructor(cfg: EngineConfig = loadConfig(), deps: EngineDeps = {}) {
     this.cfg = cfg;
@@ -201,6 +206,23 @@ export class PlaydoitEngine {
     if (!this.held || (opts.requestId && this.held.requestId !== opts.requestId)) return false;
     this.held.release(reason, opts.clear);
     return true;
+  }
+
+  /**
+   * Empty the betslip ONLY if it still holds this bet's selections: released with `clear` while it is
+   * held, or queued when it was the last bet in the slip and nothing else is waiting.
+   */
+  clearSlipFor(requestId: string): Promise<boolean> {
+    if (this.releaseSlip('RELEASED', { clear: true, requestId })) return Promise.resolve(true);
+    if (this.lastInSlip !== requestId || !this.driver) return Promise.resolve(false);
+    const job = this.queue.then(async () => {
+      if (this.lastInSlip !== requestId) return false;
+      await this.driver!.clear();
+      this.lastInSlip = undefined;
+      return true;
+    });
+    this.queue = job.catch(() => {});
+    return job.catch(() => false);
   }
 
   /** v1-compatible entry point: returns the single-selection PrepareResult shape. */
@@ -357,11 +379,15 @@ export class PlaydoitEngine {
       const fetchSnap = () =>
         trace.stage('snapshot', 'network', () => this.client.eventsByOdds(oddIds), (p) =>
           oddIds.map((id) => { const o = p.odds?.find((x) => x.id === id); return o ? `${o.price} (${decimalToAmericanDisplay(o.price)}) st${o.oddStatus}` : `${id} missing`; }).join(' · '));
-      const optimistic = this.cfg.optimisticAdd && works.every((w) => w.match?.source === 'index' && w.indexed && !w.indexed.partial);
+      // optimistic only when every odd is still in the CURRENT index (it may have refreshed while the bet waited)
+      const optimistic = this.cfg.optimisticAdd && works.every((w) => {
+        const cur = w.indexed && this.index.get(w.indexed.id);
+        return w.match?.source === 'index' && !!cur && !cur.partial && cur.odds.has(w.match.oddId);
+      });
       let payload: AListResponse;
       if (optimistic) {
         // add from index data while the fresh snapshot is in flight; READY only after verification
-        const local = works.map((w) => buildSnapshot(indexPayload(this.index.get(w.indexed!.id) ?? w.indexed!), w.match!.oddId).selection);
+        const local = works.map((w) => buildSnapshot(indexPayload(this.index.get(w.indexed!.id)!), w.match!.oddId).selection);
         touchedSlip = true;
         const [snapR, addR] = await Promise.allSettled([fetchSnap(), this.addToBetslip(trace, local, oddIds, works, bet.stake?.amount, parlay)]);
         // attribute snapshot problems to the snapshot even though the add ran concurrently
@@ -375,6 +401,12 @@ export class PlaydoitEngine {
       } else {
         payload = await fetchSnap();
         this.applySnapshot(bet, works, payload, parlay);
+        this.failIfLegErrors(works);
+      }
+      if (parlay && works.some((w) => w.hint)) {
+        // oddId-hint legs only know their event after the snapshot: check the parlay rules again
+        const all = works.map((w) => ({ index: w.index, eventId: w.ev!.id, eventName: w.ev!.name, oddId: w.match!.oddId }));
+        for (const c of parlayConflicts(all)) this.legError(works[c.leg!]!, c, true);
         this.failIfLegErrors(works);
       }
       this.observe(payload, 'bet');
@@ -439,11 +471,15 @@ export class PlaydoitEngine {
       );
       warnings.push(...v.warnings);
       if (!v.ok) {
-        const first = v.errors[0]!;
+        // an error about the whole slip (stake, extra selection, session) outranks a leg error
+        const first = v.errors.find((e) => e.leg === undefined && BET_LEVEL_CODES.has(e.code)) ?? v.errors[0]!;
         for (const e of v.errors) if (e.leg !== undefined && works[e.leg] && !works[e.leg]!.error) this.legError(works[e.leg]!, e, parlay);
         throw new EngineError(first.code, first.message, { stage: 'betslip.validate', retryable: first.retryable, leg: first.leg, details: { all: v.errors.map((e) => e.toJSON()), state: added.state } });
       }
       this.checkpoint(trace);
+      this.placedAtReady.set(bet.requestId, added.state.placed ?? 0);
+      if (this.placedAtReady.size > 200) this.placedAtReady.delete(this.placedAtReady.keys().next().value!);
+      this.lastInSlip = bet.requestId;
       return this.finish(trace, bet, works, undefined, warnings, betslip, combined);
     } catch (e) {
       const err = e instanceof LegsFailed ? e.first : toEngineError(e, trace.current);
@@ -453,6 +489,7 @@ export class PlaydoitEngine {
         this.log.warn(`run ${trace.id} stopped after timeout at ${err.stage}${touchedSlip ? ' (betslip cleared)' : ''}`);
         return { requestId: trace.id, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: errorView(err), warnings, timings: trace.timings(), attempts: { retries: trace.retries, fallbacks: [...trace.fallbacks] }, finishedAt: new Date().toISOString() };
       }
+      if (touchedSlip) this.lastInSlip = undefined;
       if (touchedSlip && this.cfg.clearOnFailure && this.driver) {
         // never leave an unverified / rejected selection visible in the betslip
         await this.driver.clear().then(() => warnings.push({ code: 'BETSLIP_CLEARED', message: 'betslip cleared after failure' })).catch(() => undefined);
@@ -576,6 +613,12 @@ export class PlaydoitEngine {
     if (snap.event.sportId !== SPORT_IDS[leg.sport]) {
       throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} belongs to sportId ${snap.event.sportId}, not ${leg.sport}`, { stage: 'snapshot', retryable: false });
     }
+    const names = legTeams(leg);
+    if (names.length) {
+      const comps = (snap.selection.competitors as Array<{ name?: string }>).map((c) => String(c?.name ?? ''));
+      const ok = names.every((n) => comps.some((c) => teamSimilarity(n, c) >= this.cfg.resolver.minTeamScore));
+      if (!ok) throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} is on "${snap.event.name.trim()}", not ${names.join(' / ')}`, { stage: 'snapshot', retryable: false });
+    }
     const k = leg.market.kind;
     const specs = TEAM_SCOPED_KINDS.has(k) && !leg.market.team
       ? [marketSpec(leg.sport, k, leg.market.period, 'home'), marketSpec(leg.sport, k, leg.market.period, 'away')]
@@ -682,8 +725,7 @@ export class PlaydoitEngine {
     let clearOnRelease = false;
     let wake: () => void = () => {};
     this.held = { requestId: result.requestId, since: start, until, release: (r, clear) => { released ??= r; clearOnRelease ||= !!clear; wake(); } };
-    const initial = await d.read().catch(() => undefined);
-    const placedAtStart = initial?.placed ?? 0;
+    const placedAtStart = this.placedAtReady.get(result.requestId) ?? (await d.read().catch(() => undefined))?.placed ?? 0;
     this.emitSlip({ type: 'held', requestId: result.requestId, oddIds: [...ids], until: new Date(until).toISOString() });
     try {
       while (!released) {
@@ -750,8 +792,12 @@ function legStatus(code: ErrorCode): LegStatus {
   return 'ERROR';
 }
 
+/** Errors about the betslip / session / system as a whole: never "unavailable", whatever the legs say. */
+const BET_LEVEL_CODES = new Set<ErrorCode>(['WRONG_SELECTION', 'STAKE_NOT_SET', 'NOT_LOGGED_IN', 'BETSLIP_ADD_FAILED', 'BETSLIP_EMPTY', 'BETSLIP_MESSAGE', 'BETSLIP_NOT_VISIBLE', 'TIMEOUT', 'INTERNAL', 'ACCESS_BLOCKED', 'CAPTCHA_OR_CHALLENGE', 'PAGE_NOT_READY', 'ENGINE_NOT_READY', 'STRUCTURE_CHANGED', 'NETWORK_ERROR']);
+
 function betStatus(err: EngineError | undefined, legs: LegOutcome[], failed: number[]): BetStatus {
   if (!err) return 'READY';
+  if (err.leg === undefined && BET_LEVEL_CODES.has(err.code)) return 'FAILED';
   if (err.code === 'ODDS_CHANGED') return 'REJECTED';
   if (failed.length && failed.every((i) => ['UNAVAILABLE', 'SUSPENDED', 'INCOMPATIBLE', 'REJECTED'].includes(legs[i]!.status))) {
     return failed.every((i) => legs[i]!.status === 'REJECTED') ? 'REJECTED' : 'UNAVAILABLE';

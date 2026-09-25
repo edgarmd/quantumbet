@@ -69,7 +69,9 @@ export function legIssues(l: Leg): Array<[Array<string | number>, string]> {
   const hasTeams = !!(l.event.home || l.event.away || l.event.participants?.length || l.selection.team);
   if (!hasTeams && !l.hints?.eventId && !l.hints?.oddId) out.push([['event'], 'need event.home/away, event.participants, selection.team or hints']);
   const k = l.market.kind;
-  if (LINE_KINDS.has(k) && l.selection.line === undefined && !l.hints?.oddId) out.push([['selection', 'line'], `line is required for ${k}`]);
+  const pair = k === 'euro_handicap' && !!l.selection.value && /^\d+:\d+$/.test(l.selection.value);
+  if (LINE_KINDS.has(k) && l.selection.line === undefined && !pair && !l.hints?.oddId) out.push([['selection', 'line'], `line is required for ${k}`]);
+  if (PLAYER_KINDS.has(k) && k !== 'goalscorer' && l.selection.line === undefined && !l.selection.value && !l.hints?.oddId) out.push([['selection', 'line'], `${k} needs a line (or a "N+" value)`]);
   if (OU_KINDS.has(k) && !l.selection.value && l.selection.side !== 'over' && l.selection.side !== 'under') out.push([['selection', 'side'], `${k} needs side over/under`]);
   if (PLAYER_KINDS.has(k) && !(l.selection.player || l.market.player) && !l.hints?.oddId) out.push([['selection', 'player'], `${k} needs a player`]);
   if (VALUE_KINDS.has(k) && !l.selection.value && !l.hints?.oddId) out.push([['selection', 'value'], `${k} needs selection.value`]);

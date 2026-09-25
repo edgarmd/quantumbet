@@ -32,6 +32,8 @@ export interface Wanted {
   values?: string[];
   /** "20+" milestone value for player stats. */
   milestone?: string;
+  /** European handicap as Playdoit labels it ("0:1"): matched literally with the side. */
+  pair?: string;
 }
 
 const EPS = 1e-6;
@@ -51,7 +53,8 @@ export function selectExact(options: FamilyOption[], spec: MarketSpec, w: Wanted
       return cands.find((o) => vals.includes(normValue(o.label)));
     }
     if (w.side) cands = cands.filter((o) => o.side === w.side);
-    if (spec.line && w.line !== undefined) cands = cands.filter((o) => o.line !== undefined && Math.abs(o.line - w.line!) < EPS);
+    if (w.pair) cands = cands.filter((o) => o.label.replace(/\s+/g, '').endsWith(`(${w.pair})`));
+    else if (spec.line && w.line !== undefined) cands = cands.filter((o) => o.line !== undefined && Math.abs(o.line - w.line!) < EPS);
     else if (!spec.line && w.line !== undefined && spec.player) cands = cands.filter((o) => o.line !== undefined && Math.abs(o.line - w.line!) < EPS);
   }
   if (spec.player) {
@@ -60,7 +63,9 @@ export function selectExact(options: FamilyOption[], spec: MarketSpec, w: Wanted
     if (!scored.length) return undefined;
     scored.sort((a, b) => b.s - a.s);
     const best = scored[0]!;
-    const rival = scored.find((x) => x.o.player !== best.o.player && best.s - x.s < PLAYER_MARGIN);
+    // O/U props need the line the tip gave: never pick one on its behalf
+    if (!w.milestone && w.line === undefined && spec.sides.over) return undefined;
+    const rival = scored.find((x) => x.o.player !== best.o.player && best.s - x.s < PLAYER_MARGIN - 1e-9);
     if (rival) {
       throw new EngineError('EVENT_AMBIGUOUS', `player "${w.player}" is ambiguous: "${best.o.player}" vs "${rival.o.player}"`, {
         retryable: false,

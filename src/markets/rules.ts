@@ -20,6 +20,8 @@ export interface RuleContext {
 
 export interface RuleResult {
   period?: Period;
+  /** A period-like phrase the system does not support ("2do periodo", "F5", "4 entradas"): must not become full game. */
+  unsupportedPeriod?: string;
   kind?: MarketKind;
   /** Name of the rule that decided the kind (traceability). */
   rule?: string;
@@ -48,6 +50,11 @@ const PERIOD_RULES: Array<[RegExp, Period]> = [
   [/\b(1er set|primer set|1st set|first set|set 1|s1)\b/, 'set_1'],
   [/\b(2do set|segundo set|2nd set|second set|set 2|s2)\b/, 'set_2'],
   [/\b(3er set|tercer set|3rd set|third set|set 3|s3)\b/, 'set_3'],
+  [/\b(4to set|cuarto set|4th set|fourth set|set 4)\b/, 'set_4'],
+  [/\b(5to set|quinto set|5th set|fifth set|set 5)\b/, 'set_5'],
+  [/\b1\s+set\b/, 'set_1'],
+  [/\b2\s+set\b/, 'set_2'],
+  [/\b3\s+set\b/, 'set_3'],
   [/\b(tiempo regular|tiempo reglamentario|90 minutos|90 min|regulation|reg time|60 min)\b/, 'regulation'],
 ];
 
@@ -94,6 +101,11 @@ const W = {
 
 const STOP = new Set(['primer', 'primero', 'ultimo', 'cualquier', 'momento', 'goleador', 'anotador', 'anytime', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'a', 'al', 'y', 'o', 'vs', 'v', 'to', 'the', 'por', 'para', 'con', 'que', 'mas', 'menos', 'total', 'over', 'under', 'jugador', 'player', 'goles', 'gol', 'goals', 'puntos', 'pts', 'points', 'juegos', 'games', 'linea', 'line']);
 
+/** Betting vocabulary that must never fuzzy-match a team name ("Altas" ≈ "Atlas", "Over" ≈ "Rover"). */
+const MARKET_WORDS = new Set(['altas', 'alta', 'bajas', 'baja', 'over', 'under', 'mas', 'menos', 'total', 'totales', 'gana', 'ganador', 'ganar', 'empate', 'empata',
+  'goles', 'gol', 'puntos', 'juegos', 'sets', 'set', 'handicap', 'linea', 'cuota', 'momio', 'ambos', 'marcan', 'anotan', 'corners', 'tarjetas', 'primer', 'segundo',
+  'tiempo', 'mitad', 'cuarto', 'partido', 'parlay', 'stake', 'pick', 'directo', 'apuesta', 'local', 'visita', 'visitante', 'rebotes', 'asistencias', 'triples']);
+
 /** Does `text` (normalized) mention `name`? Every significant token of the name (or of an alias) present. */
 export function mentions(text: string, name: string | undefined): boolean {
   if (!name) return false;
@@ -105,7 +117,9 @@ export function mentions(text: string, name: string | undefined): boolean {
   const words = [...toks];
   for (let i = 0; i < words.length; i++) {
     for (let k = 1; k <= 3 && i + k <= words.length; k++) {
-      const gram = words.slice(i, i + k).join(' ');
+      const parts = words.slice(i, i + k);
+      if (parts.some((w) => MARKET_WORDS.has(w) || /^\d/.test(w))) continue;
+      const gram = parts.join(' ');
       if (gram.length >= 4 && teamSimilarity(gram, n) >= 0.9) return true;
     }
   }
@@ -200,6 +214,11 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
       break;
     }
   }
+  const unsupported = t.match(/\b((?:2do|segundo|3er|tercer|2nd|3rd|second|third)\s+(?:periodo|period|tiempo extra)|periodo\s*[23]|p[23]|f5|first\s+5|primeras?\s+\d+\s+entradas|\d+(?:er|do|ro|ta|to|st|nd|rd|th)?\s*(?:inning|entrada)s?|innings?|entradas?|(?:[4-9]|\d{2})\s*(?:set|cuarto)|mitad\s*[3-9]|\d+\s*min(?:utos)?)\b/);
+  if (unsupported && !r.period) {
+    r.unsupportedPeriod = unsupported[1];
+    r.notes.push(`period "${unsupported[1]}" not supported`);
+  }
   if (ctx.sport === 'tennis' && !r.period && /\bset\b/.test(t) && /\bganador|gana\b/.test(t) && !W.winsSet.test(t)) r.notes.push('set winner without set number');
 
   const teams = findTeams(t, ctx);
@@ -264,7 +283,9 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     return r;
   }
   if (ctx.sport === 'basketball') {
-    const stat: MarketKind | undefined = W.pra.test(t) ? 'player_pra' : W.rebounds.test(t) ? 'player_rebounds' : W.assists.test(t) ? 'player_assists' : W.threes.test(t) ? 'player_threes' : W.points.test(t) ? 'player_points' : undefined;
+    const stats = W.pra.test(t) ? ['player_pra'] : ([['player_rebounds', W.rebounds], ['player_assists', W.assists], ['player_threes', W.threes], ['player_points', W.points]] as const).filter(([, re]) => re.test(t)).map(([k]) => k);
+    if (stats.length > 1) r.notes.push(`several player stats in one selection (${stats.join(', ')}) — combined props are not supported`);
+    const stat: MarketKind | undefined = stats.length === 1 ? (stats[0] as MarketKind) : undefined;
     const name = stat ? leftover(original, t, teamNames) : undefined;
     const isTeam = name && teamNames.some((n) => teamSimilarity(name, n) >= 0.8);
     if (stat && name && !isTeam) {
@@ -298,7 +319,8 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     r.marketTeam = team?.slot;
     return r;
   }
-  if (W.dc.test(t) || /\bo empate\b|\bempate o\b|\bor draw\b|\bdraw or\b/.test(t)) {
+  const dcPhrase = /\bo empate\b|\bo empata\b|\bempate o\b|\bor draw\b|\bdraw or\b|\bno pierde\b|\bno perdera\b/;
+  if (W.dc.test(t) || dcPhrase.test(t)) {
     kind('double_chance', 'double_chance');
     if (/\b1x\b/.test(t)) r.side = 'home_or_draw';
     else if (/\bx2\b/.test(t)) r.side = 'draw_or_away';
@@ -323,13 +345,19 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     const pair = t.match(/\((\d):(\d)\)/);
     const signed = t.replace(W.euroHcp, ' ').match(SIGNED_RE);
     r.side = W.draw.test(t.replace(W.euroHcp, ' ')) && !team ? 'draw' : team?.slot ?? (team ? 'home' : undefined);
-    if (pair) r.line = (Number(pair[1]) - Number(pair[2])) * (r.side === 'away' ? -1 : 1);
+    // Playdoit labels every side of a line with the same "(home:away)" start: keep the pair literally
+    // (the sign of a derived line would depend on a home/away slot that may be unknown)
+    if (pair) r.value = `${pair[1]}:${pair[2]}`;
     else if (signed) r.line = Number(signed[1]!.replace(/\s/g, ''));
+    if (!team?.slot && team) r.notes.push('european handicap side taken from the named team');
     return r;
   }
 
   // ── lines ──────────────────────────────────────────────────────────────────
-  const signed = t.match(SIGNED_RE);
+  // a signed number of 100 or more is American odds ("ML +150"), never a handicap line
+  const signedAll = [...t.matchAll(new RegExp(SIGNED_RE.source, 'g'))].map((m) => m[1]!.replace(/\s/g, ''));
+  const signedLine = signedAll.find((x) => Math.abs(Number(x)) < 100);
+  const signed = signedLine ? ([signedLine, signedLine] as unknown as RegExpMatchArray) : null;
   const hcpWord = W.hcp.test(t);
   if (ctx.sport === 'tennis' && W.sets.test(t) && (hcpWord || signed) && !W.total.test(t)) {
     kind('set_handicap', 'set_handicap');
@@ -346,7 +374,7 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
       if (name) r.team = name;
     }
     r.side = team?.slot ?? (r.team ? 'home' : undefined);
-    const num = t.replace(W.hcp, ' ').match(SIGNED_RE) ?? t.match(/\(\s*([+-]?\d+(?:\.\d+)?)\s*\)/) ?? (hcpWord ? t.match(/(?:^|\s)(0(?:\.\d+)?)(?=\s|$)/) : null);
+    const num = signed ?? t.match(/\(\s*([+-]?\d{1,2}(?:\.\d+)?)\s*\)/) ?? (hcpWord ? t.match(/(?:^|\s)(0(?:\.\d+)?)(?=\s|$)/) : null);
     if (num) r.line = Number(num[1]!.replace(/\s/g, ''));
     if (!team && !r.team) r.notes.push('handicap without team');
     return r;
@@ -386,6 +414,17 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
   }
 
   // ── result ─────────────────────────────────────────────────────────────────
+  const score = t.match(SCORE_RE);
+  if (score && !oux.side) {
+    // "Atlas gana 2-0" is a correct score, not a moneyline
+    kind('correct_score', 'correct_score_in_text', 0.8);
+    setTeam(team);
+    const [a, b] = [Number(score[1]), Number(score[2])];
+    const winnerAway = team?.slot === 'away';
+    r.value = winnerAway ? `${Math.min(a, b)}:${Math.max(a, b)}` : team?.slot === 'home' ? `${Math.max(a, b)}:${Math.min(a, b)}` : `${a}:${b}`;
+    if (!team?.slot) r.notes.push('score read without knowing which side it refers to');
+    return r;
+  }
   const drawOnly = W.draw.test(t) && !team;
   if (W.result.test(t) || drawOnly) {
     kind('match_result', 'match_result');

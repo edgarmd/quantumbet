@@ -183,7 +183,8 @@ export const PAGE_HELPER = String.raw`
       s = performance.now();
       // the SDK switches to Parlay on its own when the selections combine; if they do not (same event)
       // it stays on System (2) — the engine's validator reports that, it is never forced here
-      if (betTypeNow() !== 1) { W.set({ betSlipType: 1 }); await waitUntil(() => betTypeNow() === 1, 600); }
+      // only from singles (0): when the SDK chose System (2) it means "cannot combine" and must stay visible
+      if (betTypeNow() === 0) { W.set({ betSlipType: 1 }); await waitUntil(() => betTypeNow() === 1, 600); }
       t('betType', s);
     }
     let stakeFailed = false;

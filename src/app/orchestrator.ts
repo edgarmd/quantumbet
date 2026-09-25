@@ -142,6 +142,8 @@ export class Orchestrator {
     const bet = ib.bet;
     try {
       this.d.staking.checkGates();
+      // no stake from the tip → flat stake; a stake that cannot be computed blocks the bet
+      if (!bet.stake) bet.stake = { amount: this.d.staking.stake() };
     } catch (e) {
       if (!(e instanceof RiskBlocked)) throw e;
       this.d.bets.upsert(bet, 'RISK_BLOCKED', { error_code: 'RISK_BLOCKED', error_message: e.reason });
@@ -179,7 +181,7 @@ export class Orchestrator {
     const [result, ver] = await Promise.all([this.d.engine.prepareBet(bet, { hold: true }), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
     this.timing(bet.requestId, 'prepare', result.timings.totalMs);
     if (ver && !ver.ok) {
-      if (result.status === 'READY') this.d.engine.releaseSlip('RELEASED', { clear: true, requestId: bet.requestId });
+      if (result.status === 'READY') await this.d.engine.clearSlipFor(bet.requestId);
       await this.verificationFailed(bet, ver.discrepancies, result);
       return result;
     }

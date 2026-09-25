@@ -175,9 +175,14 @@ export class BetStore {
     this.store.defer(() => this.store.run('INSERT INTO actions_log (bet_id, ts, stage, detail_json) VALUES (?, ?, ?, ?)', betId, nowIso(), stage, JSON.stringify(detail ?? null)));
   }
 
-  get(id: string): { bet: BetRow; legs: LegRow[]; actions: Array<{ ts: string; stage: string; detail_json: string }> } | undefined {
+  /** Exact id; `allowPrefix` (CLI convenience) accepts an unambiguous id prefix. */
+  get(id: string, opts: { allowPrefix?: boolean } = {}): { bet: BetRow; legs: LegRow[]; actions: Array<{ ts: string; stage: string; detail_json: string }> } | undefined {
     this.store.flush();
-    const bet = this.store.get<BetRow>('SELECT * FROM bets WHERE id = ?', id) ?? this.store.get<BetRow>('SELECT * FROM bets WHERE id LIKE ? ORDER BY created_at DESC LIMIT 1', `${id}%`);
+    let bet = this.store.get<BetRow>('SELECT * FROM bets WHERE id = ?', id);
+    if (!bet && opts.allowPrefix) {
+      const rows = this.store.all<BetRow>('SELECT * FROM bets WHERE id LIKE ? ORDER BY created_at DESC LIMIT 2', `${id.replace(/[%_]/g, '')}%`);
+      if (rows.length === 1) bet = rows[0];
+    }
     if (!bet) return undefined;
     return {
       bet,

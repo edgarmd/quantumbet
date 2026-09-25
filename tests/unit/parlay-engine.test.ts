@@ -246,3 +246,65 @@ describe('PlaydoitEngine — slip hold (human confirmation)', () => {
     expect(engine.releaseSlip()).toBe(true);
   });
 });
+
+describe('PlaydoitEngine — review regressions', () => {
+  it('a named team that is neither side is an error, never the default side', async () => {
+    const { engine } = makeEngine();
+    const r = await engine.prepareBet({ version: 2, requestId: 'x1', type: 'single', legs: [{ ...monterrey, selection: { side: 'home', team: 'Diablos Azules' } }] });
+    expect(r.status).toBe('FAILED');
+    expect(r.error?.message).toMatch(/matches neither/);
+  });
+
+  it('optimistic mode falls back to the standard path when the odd left the index', async () => {
+    const { engine, driver } = makeEngine({}, { optimisticAdd: true });
+    const index = engine.index;
+    const ev = index.get(17641964)!;
+    const orig = index.get.bind(index);
+    // the index refreshed and the Monterrey odd is gone from it (still valid in the fresh snapshot)
+    index.get = (id: number) => (id === ev.id ? { ...ev, odds: new Map([...ev.odds].filter(([k]) => k !== 4531684144)) } : orig(id));
+    const r = await engine.prepareBet(parlay([monterrey, xolosOver]));
+    expect(r.status).toBe('READY');
+    expect(driver.calls).toEqual(['toggle']);
+  });
+
+  it('bet-level betslip errors are FAILED even when a leg also failed', async () => {
+    const { engine, driver } = makeEngine({ stakeFails: true });
+    const probe = await makeEngine().engine.prepareBet(parlay([monterrey, xolosOver]));
+    driver.behavior.perOdd = { [probe.legs[1]!.resolved!.selection.oddId]: { status: 1 } };
+    const r = await engine.prepareBet(parlay([monterrey, xolosOver]));
+    expect(r.status).toBe('FAILED');
+    expect(r.error?.code).toBe('STAKE_NOT_SET');
+  });
+
+  it('oddId-hint legs on the same event are caught by the parlay rules; hints on other teams are refused', async () => {
+    const { engine, driver } = makeEngine();
+    const r = await engine.prepareBet(parlay([
+      { sport: 'soccer', event: {}, market: { kind: 'match_result' }, selection: { side: 'home' }, hints: { oddId: 4531684142 } },
+      { sport: 'soccer', event: {}, market: { kind: 'match_result' }, selection: { side: 'draw' }, hints: { oddId: 4531684143 } },
+    ]));
+    expect(r.error).toMatchObject({ code: 'PARLAY_INCOMPATIBLE', stage: 'parlay.check' });
+    expect(r.failedLegs).toEqual([0, 1]);
+    expect(driver.calls).toEqual([]);
+    const wrong = await engine.prepareBet({ version: 2, requestId: 'h', type: 'single', legs: [{ sport: 'soccer', event: { home: 'Xolos', away: 'Atlas' }, market: { kind: 'match_result' }, selection: { side: 'home' }, hints: { oddId: 4531684142 } }] });
+    expect(wrong.error?.code).toBe('WRONG_SELECTION');
+  });
+
+  it('clearSlipFor empties the slip of that bet even without a hold, and never another bet\'s', async () => {
+    const { engine, driver } = makeEngine();
+    const a = await engine.prepareBet(parlay([monterrey, xolosOver]));
+    expect(driver.state.selections).toHaveLength(2);
+    expect(await engine.clearSlipFor('someone-else')).toBe(false);
+    expect(await engine.clearSlipFor(a.requestId)).toBe(true);
+    expect(driver.state.selections).toEqual([]);
+  });
+
+  it('a placement right after READY (before the hold polls) is still PLACED', async () => {
+    const { engine, driver } = makeEngine({}, { slipHoldMs: 5000 });
+    const events: SlipEvent[] = [];
+    engine.events.on('slip', (e: SlipEvent) => events.push(e));
+    await engine.prepareBet(parlay([monterrey, xolosOver]), { hold: true });
+    driver.userPlaces();
+    await new Promise((r) => setTimeout(r, 60));
+    expect(events.find((e) => e.type === 'released')).toMatchObject({ reason: 'PLACED' });
+  });
+});

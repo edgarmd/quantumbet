@@ -109,9 +109,9 @@ export function validateSlip(state: SlipState, exp: ExpectedSlip): SlipValidatio
       const byEvent = new Map<number, number[]>();
       for (const l of legs) if (l.eventId !== undefined) byEvent.set(l.eventId, [...(byEvent.get(l.eventId) ?? []), l.index ?? 0]);
       const culprits = [...byEvent.values()].filter((g) => g.length > 1).flat();
-      errors.push(new EngineError('PARLAY_INCOMPATIBLE', `betslip is not in parlay mode (betType ${state.betType})${culprits.length ? `: legs ${culprits.map((i) => i + 1).join(', ')} cannot be combined` : ': the selections cannot be combined'}`, {
-        stage, retryable: false, leg: culprits[0], details: { betType: state.betType, legs: culprits, totals: state.totals },
-      }));
+      const msg = `betslip is not in parlay mode (betType ${state.betType})${culprits.length ? `: legs ${culprits.map((i) => i + 1).join(', ')} cannot be combined` : ': the selections cannot be combined'}`;
+      if (!culprits.length) errors.push(new EngineError('PARLAY_INCOMPATIBLE', msg, { stage, retryable: false, details: { betType: state.betType, totals: state.totals } }));
+      for (const leg of culprits) errors.push(new EngineError('PARLAY_INCOMPATIBLE', msg, { stage, retryable: false, leg, details: { betType: state.betType, legs: culprits, totals: state.totals } }));
     }
     if (state.betType === 1 && state.totals?.odds) {
       const shown = americanTextToDecimal(state.totals.odds);

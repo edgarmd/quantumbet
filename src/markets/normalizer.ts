@@ -11,7 +11,7 @@
  */
 import { jaroWinkler } from '../catalog/normalize.js';
 import { legIssues, LegSchema, type Leg, type NormalizationSource } from '../model/bet.js';
-import { normalizePeriod, type MarketKind, type Period, type Side, type SportKey } from '../model/market.js';
+import { normalizePeriod, TEAM_SCOPED_KINDS, type MarketKind, type Period, type Side, type SportKey } from '../model/market.js';
 import type { AliasStore } from '../store/aliases.js';
 import { marketSeed, type MarketTarget } from './dictionary.js';
 import { parseMarketText, type RuleResult } from './rules.js';
@@ -125,7 +125,13 @@ export class MarketNormalizer {
     let source: NormalizationSource | undefined = alias ? 'alias' : r.kind ? 'rule' : undefined;
     let confidence = alias ? 1 : r.confidence;
     let review = false;
-    if (alias && r.kind && !sameMarket(alias.target.kind, r.kind, r.side)) notes.push(`alias "${raw.marketText}" → ${alias.target.kind} (grammar read ${r.kind})`);
+    if (alias && r.kind && !sameMarket(alias.target.kind, r.kind, r.side)) {
+      // a validated alias says one market, the wording of the selection another: a human decides
+      review = true;
+      notes.push(`alias "${raw.marketText}" → ${alias.target.kind} but the selection reads as ${r.kind}`);
+    }
+    if (r.unsupportedPeriod) review = true;
+    if (r.notes.some((n) => n.startsWith('several player stats'))) review = true;
 
     // 2) structured suggestion (LLM): must agree with the deterministic reading
     if (sug.kind) {
@@ -148,7 +154,7 @@ export class MarketNormalizer {
         warnings.push(`market "${raw.marketText ?? text}" understood only by the AI as ${sug.kind}${period && period !== 'full_game' ? '/' + period : ''} — verify`);
         this.aliases?.record({ scope: 'market', sport: raw.sport, phrase: raw.marketText || text, target: { kind: sug.kind, ...(period && period !== 'full_game' ? { period } : {}) }, status: 'suggested', source: 'llm', betId: ctx.betId });
       }
-    } else if (kind && confidence < 0.9) {
+    } else if (kind && confidence <= 0.9) {
       review = true;
       notes.push(`inferred ${kind} (rule ${r.rule}) without confirmation`);
     }
@@ -174,7 +180,7 @@ export class MarketNormalizer {
       return { status: 'UNRECOGNIZED', confidence: 0, notes: [...notes, `market not recognized: "${text}"`], warnings, rules: r };
     }
 
-    const marketTeam = alias?.target.team ?? r.marketTeam ?? sug.marketTeam;
+    const marketTeam = alias?.target.team ?? (TEAM_SCOPED_KINDS.has(kind) ? r.marketTeam ?? sug.marketTeam : undefined);
     const leg = {
       ...base,
       market: { kind, period: period ?? 'full_game', team: marketTeam, player: undefined as string | undefined },

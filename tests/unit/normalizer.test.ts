@@ -59,7 +59,7 @@ const OK_ROWS: Row[] = [
   ['soccer', XOL, undefined, 'Handicap Atlas (+1.5)', { kind: 'handicap', side: 'away', line: 1.5 }],
   ['soccer', XOL, 'Hándicap asiático', 'Xolos 0', { kind: 'handicap', side: 'home', line: 0 }],
   ['soccer', XOL, 'Hándicap europeo', 'Xolos -1', { kind: 'euro_handicap', side: 'home', line: -1 }],
-  ['soccer', XOL, 'Hándicap 1x2', 'Atlas (0:1)', { kind: 'euro_handicap', side: 'away', line: 1 }],
+  ['soccer', XOL, 'Hándicap 1x2', 'Atlas (0:1)', { kind: 'euro_handicap', side: 'away', value: '0:1' }],
   ['soccer', XOL, undefined, '1T Hándicap Xolos -0.5', { kind: 'handicap', side: 'home', line: -0.5, period: 'first_half' }],
   // ── fútbol: especiales ──────────────────────────────────────────────────
   ['soccer', XOL, 'Ambos equipos marcan', 'Sí', { kind: 'btts', side: 'yes' }],
@@ -165,6 +165,51 @@ describe('MarketNormalizer — tipster phrases → canonical markets', () => {
 
   it('has at least 120 phrases in the reference table', () => {
     expect(OK_ROWS.length).toBeGreaterThanOrEqual(120);
+  });
+});
+
+describe('MarketNormalizer — review regressions (no false positives)', () => {
+  const HOCKEY = { home: 'Panthers', away: 'Rangers' };
+  const BB = { home: 'Yankees', away: 'Red Sox' };
+  it('unsupported periods never become the full game', () => {
+    expect(norm.normalize({ sport: 'ice_hockey', event: HOCKEY, selectionText: 'Over 1.5 2do periodo', suggested: { kind: 'total' } }).status).toBe('REVIEW');
+    expect(norm.normalize({ sport: 'baseball', event: BB, marketText: 'F5 ML', selectionText: 'Yankees', suggested: { kind: 'moneyline' } }).status).toBe('REVIEW');
+    expect(norm.normalize({ sport: 'baseball', event: BB, selectionText: 'Yankees primeras 5 entradas', suggested: { kind: 'moneyline' } }).status).toBe('REVIEW');
+    const s4 = norm.normalize({ sport: 'tennis', event: TEN, marketText: 'Ganador 4to set', selectionText: 'Sinner', suggested: { kind: 'moneyline' } });
+    expect(s4.leg?.market.period).toBe('set_4');
+    const s2 = norm.normalize({ sport: 'tennis', event: TEN, selectionText: 'Ganador 2 set Sinner', suggested: { kind: 'moneyline' } });
+    expect(s2.leg?.market.period).toBe('set_2');
+  });
+
+  it('"o empata" / "no pierde" are double chance; a score in the text is not a moneyline', () => {
+    expect(norm.normalize({ sport: 'soccer', event: MTY, selectionText: 'Gana Monterrey o empata', suggested: { kind: 'double_chance' } }).leg).toMatchObject({ market: { kind: 'double_chance' }, selection: { side: 'draw_or_away' } });
+    expect(norm.normalize({ sport: 'soccer', event: MTY, selectionText: 'Atlante no pierde', suggested: { kind: 'double_chance' } }).leg?.selection.side).toBe('home_or_draw');
+    const cs = norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Atlas gana 2-0' });
+    expect(cs.status).toBe('REVIEW');
+    expect(cs.leg?.market.kind ?? cs.rules?.kind).toBe('correct_score');
+    expect(cs.rules?.value).toBe('0:2');
+  });
+
+  it('American odds next to a team are odds, never a handicap line', () => {
+    const r = norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Atlas ML +150', suggested: { kind: 'moneyline' } });
+    expect(r.leg).toMatchObject({ market: { kind: 'moneyline' }, selection: { side: 'away' } });
+    expect(r.leg?.selection.line).toBeUndefined();
+    const h = norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Atlas +150' });
+    expect(h.leg?.market.kind).not.toBe('handicap');
+  });
+
+  it('a validated alias that contradicts the selection wording goes to review; team does not leak into non-team markets', () => {
+    const r = norm.normalize({ sport: 'soccer', event: { home: 'Chivas', away: 'Queretaro' }, marketText: 'Total', selectionText: 'Chivas más de 1.5', suggested: { kind: 'total' } });
+    expect(r.status).toBe('REVIEW');
+    expect(r.leg?.market.team).toBeUndefined();
+  });
+
+  it('two player stats in one selection are not collapsed into one prop', () => {
+    expect(norm.normalize({ sport: 'basketball', event: BOS, selectionText: 'Tatum 25+ pts y 10+ reb', suggested: { kind: 'player_points' } }).status).not.toBe('OK');
+  });
+
+  it('"Altas 2.5" is a total, not the team Atlas', () => {
+    expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Altas 2.5' }).leg).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
   });
 });
 

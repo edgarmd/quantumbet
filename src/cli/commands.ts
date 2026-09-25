@@ -103,7 +103,7 @@ export const commands: Record<string, Cmd> = {
 
   async bet(a) {
     if (!a[0]) throw new Error('uso: qb bet <id>');
-    const g = db().bets.get(a[0]);
+    const g = db().bets.get(a[0], { allowPrefix: true });
     if (!g) throw new Error(`no existe la apuesta ${a[0]}`);
     const data = JSON.parse(g.bet.data_json) as { bet?: Parameters<typeof resultLines>[0]; result?: BetResult };
     const out = [c.bold(`${g.bet.id} · ${g.bet.summary}`), `${localTime(g.bet.created_at)} · ${g.bet.status} · canal ${g.bet.source_channel ?? '—'}${g.bet.stake ? ` · monto $${g.bet.stake}` : ''}`];

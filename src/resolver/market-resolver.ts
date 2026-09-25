@@ -106,6 +106,11 @@ export class MarketResolver {
       const sa = teamSimilarity(named, ev.away.norm);
       which = sh - sa > 0.15 ? 'home' : sa - sh > 0.15 ? 'away' : undefined;
     }
+    const teamSide = side === 'home' || side === 'away' || side === 'home_or_draw' || side === 'draw_or_away' || TEAM_SCOPED_KINDS.has(q.market.kind);
+    if (named && teamSide && !which) {
+      // the selection names a team that is clearly neither side: never fall back to a default side
+      throw new EngineError('TEAM_NOT_IN_EVENT', `team "${named}" matches neither "${ev.home.name}" nor "${ev.away.name}"`, { retryable: false, details: { team: named } });
+    }
     if (which) {
       let want = side;
       if (side === 'home' || side === 'away') want = which;
@@ -145,7 +150,8 @@ export class MarketResolver {
     if (!spec.value && !milestone && !effSide) throw new EngineError('SELECTION_NOT_FOUND', `selection side missing for ${q.market.kind}`, { retryable: false });
     if (effSide && !spec.value && !milestone && !spec.sides[effSide]) throw new EngineError('SELECTION_NOT_FOUND', `side "${effSide}" not valid for ${q.market.kind}`, { retryable: false });
 
-    const want: Wanted = { side: effSide, line: q.selection.line, player, milestone, values: spec.value ? valueCandidates(spec, q, ev) : undefined };
+    const euroPair = spec.line === 'euro_handicap' && q.selection.value && /^\d+:\d+$/.test(q.selection.value) ? q.selection.value : undefined;
+    const want: Wanted = { side: effSide, line: euroPair ? undefined : q.selection.line, player, milestone, pair: euroPair, values: spec.value ? valueCandidates(spec, q, ev, orientation === 'swapped') : undefined };
     const period = normalizePeriod(q.market.period);
 
     // 1) index — header markets with their main line (not for player/value markets: never listed)
@@ -272,17 +278,22 @@ const YES = ['sí', 'si', 'yes'];
  *   total_btts "over&yes" + line 2.5 → "Más de 2.5 y sí" · result_total "home&under" + 21.5 → "Mertens y menos de 21.5"
  * The raw value is always accepted too (tips sometimes copy Playdoit's wording).
  */
-export function valueCandidates(spec: MarketSpec, q: MarketQuery, ev: Pick<IndexedEvent, 'home' | 'away'>): string[] {
+export function valueCandidates(spec: MarketSpec, q: MarketQuery, ev: Pick<IndexedEvent, 'home' | 'away'>, swapped = false): string[] {
   const v = (q.selection.value ?? '').trim();
-  const out = new Set<string>([v]);
-  const team = (t: string) => (t === 'home' || t === '1' ? ev.home.name : t === 'away' || t === '2' ? ev.away.name : t === 'draw' || t === 'x' ? 'Empate' : t);
+  // slots ("home", "away") and scores are in the TIP's frame: when the tip lists the teams the other
+  // way round than the feed, home↔away swap and "2-1" becomes "1:2"
+  const slot = (t: string) => (!swapped ? t : t === 'home' ? 'away' : t === 'away' ? 'home' : t === '1' ? '2' : t === '2' ? '1' : t);
+  const hasSlots = /\b(home|away|draw|1|2|x)\b/i.test(v);
+  // the raw text is accepted only when it cannot be a slot/score in the wrong frame
+  const out = new Set<string>(spec.value === 'score' || hasSlots ? [] : [v]);
+  const team = (t0: string) => { const t = slot(t0); return t === 'home' || t === '1' ? ev.home.name : t === 'away' || t === '2' ? ev.away.name : t === 'draw' || t === 'x' ? 'Empate' : t; };
   const ou = (t: string, line?: number) => (t === 'over' ? `Más de ${line}` : t === 'under' ? `Menos de ${line}` : t);
   const yn = (t: string) => (t === 'yes' ? 'sí' : t === 'no' ? 'no' : t);
   const parts = v.toLowerCase().split(/\s*[&/]\s*|\s+y\s+/);
   switch (spec.value) {
     case 'score': {
       const m = v.match(/^(\d+)\s*[-:]\s*(\d+)$/);
-      if (m) out.add(`${m[1]}:${m[2]}`);
+      if (m) out.add(swapped ? `${m[2]}:${m[1]}` : `${m[1]}:${m[2]}`);
       break;
     }
     case 'ht_ft':
