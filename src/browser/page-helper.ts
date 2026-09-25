@@ -17,7 +17,7 @@ export const PAGE_HELPER = String.raw`
   const qb = {
     v: 1,
     hooked: false,
-    counters: { selectionCount: null, lastCountAt: 0, sportsbookReady: false, signIn: 0, signOut: 0, tokenExpired: 0, connectionError: 0, activity: 'active', oddsChanged: 0 },
+    counters: { placed: 0, selectionCount: null, lastCountAt: 0, sportsbookReady: false, signIn: 0, signOut: 0, tokenExpired: 0, connectionError: 0, activity: 'active', oddsChanged: 0 },
     events: [],
   };
   const summarize = (d) => { try { const s = JSON.stringify(d); return s && s.length > 300 ? s.slice(0, 300) : s; } catch (e) { return null; } };
@@ -35,7 +35,8 @@ export const PAGE_HELPER = String.raw`
     on('onConnectionError', () => { qb.counters.connectionError++; });
     on('onUserActivityChange', (d) => { qb.counters.activity = (d && d.status) || 'active'; });
     on('onOddsChangeDataReceived', () => { qb.counters.oddsChanged++; });
-    on('onBetPlacement', () => {});
+    on('onBetPlacement', () => { qb.counters.placed++; });
+    on('onBetAccepted', () => { qb.counters.placed++; });
     on('onBetPlacementError', () => {});
     return true;
   };
@@ -48,7 +49,11 @@ export const PAGE_HELPER = String.raw`
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const selectionsRaw = () => { const j = readJSON(storageKey('betSelections')); return (j && j.state && j.state.selections) || []; };
   const ids = () => selectionsRaw().map((s) => s && s.odd && s.odd.id);
-  const stakeValue = () => { const j = readJSON(storageKey('betStakes.single')); const s = j && j.state && j.state.stakes && j.state.stakes[0]; return s ? s.value : null; };
+  const stakeValue = (bt) => {
+    if (bt === 1) { const m = readJSON(storageKey('betStakes.multiple')); const st = m && m.state && m.state.stake; return st ? st.value : null; }
+    const j = readJSON(storageKey('betStakes.single')); const s = j && j.state && j.state.stakes && j.state.stakes[0]; return s ? s.value : null;
+  };
+  const betTypeNow = () => { const b = (readJSON(storageKey('betSlip')) || {}).state || {}; return typeof b.betType === 'number' ? b.betType : null; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const waitUntil = async (pred, ms) => { const s = performance.now(); while (performance.now() - s < ms) { try { if (pred()) return true; } catch (e) {} await sleep(4); } try { return !!pred(); } catch (e) { return false; } };
 
@@ -93,7 +98,19 @@ export const PAGE_HELPER = String.raw`
     const txt = (el) => (el && el.textContent ? el.textContent.trim() : undefined);
     const input = sr ? (sr.querySelector('input[placeholder="Coloca apuesta"]') || sr.querySelector('[class*="StakeInput-"]')) : null;
     const place = sr ? sr.querySelector('[class*="PlaceBetButton"]') : null;
+    const totals = {};
+    if (sr) {
+      const labels = [...sr.querySelectorAll('[class*="TotalsLabel"]')];
+      const values = [...sr.querySelectorAll('[class*="TotalsValue"]')];
+      labels.forEach((l, i) => { const t = txt(l) || ''; const v = values[i] ? txt(values[i]) : undefined; if (/momio|odds/i.test(t)) totals.odds = v; else if (/apuesta total|total stake/i.test(t)) totals.stake = v; });
+      const win = sr.querySelector('[class*="TotalWinValue"]');
+      if (win) totals.win = txt(win);
+    }
+    const mult = stakeValue(1);
     return {
+      multipleStake: typeof mult === 'number' ? mult : null,
+      totals,
+      placed: qb.counters.placed,
       selections: selectionsRaw().map((s) => ({
         oddId: s.odd && s.odd.id, name: s.odd && s.odd.name, price: s.odd && s.odd.price, oddStatus: s.odd && s.odd.oddStatus,
         status: s.status, isEnabled: s.isEnabled !== false,
@@ -158,11 +175,19 @@ export const PAGE_HELPER = String.raw`
       t(o.selections ? 'add.toggle' : 'add.setOddIds', s);
       if (!added) return fail('ADD_TIMEOUT');
     }
+    const bt = o.betType === 1 ? 1 : 0;
+    if (bt === 1) {
+      s = performance.now();
+      // the SDK switches to Parlay on its own when the selections combine; if they do not (same event)
+      // it stays on System (2) — the engine's validator reports that, it is never forced here
+      if (betTypeNow() !== 1) { W.set({ betSlipType: 1 }); await waitUntil(() => betTypeNow() === 1, 600); }
+      t('betType', s);
+    }
     let stakeFailed = false;
     if (typeof o.stake === 'number') {
       s = performance.now();
-      W.set({ betSlipStake: { value: o.stake, betType: 0, index: 0 } });
-      const ok = await waitUntil(() => { const v = stakeValue(); return typeof v === 'number' && Math.abs(v - o.stake) < 1e-6; }, 1500);
+      W.set({ betSlipStake: { value: o.stake, betType: bt, index: 0 } });
+      const ok = await waitUntil(() => { const v = stakeValue(bt); return typeof v === 'number' && Math.abs(v - o.stake) < 1e-6; }, 1500);
       t('stake', s);
       // keep going: the panel must still open so the caller can see messages and retry the stake
       if (!ok) stakeFailed = true;

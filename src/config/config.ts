@@ -25,6 +25,12 @@ export interface EngineConfig {
   resolver: { minTeamScore: number; minSingleTeamScore: number; ambiguityMargin: number };
   pricePolicy: PricePolicy;
   betslipStepTimeoutMs: number;
+  /** A READY bet keeps the betslip until the human places/dismisses it, or this long (0 = no hold). */
+  slipHoldMs: number;
+  slipPollMs: number;
+  /** Event-details cache TTL for resolution (prematch / live). */
+  detailsTtlMs: number;
+  liveDetailsTtlMs: number;
   prepareTimeoutMs: number;
   readyTimeoutMs: number;
   healthIntervalMs: number;
@@ -101,6 +107,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     },
     pricePolicy: policyMode === 'any' ? { mode: 'any' } : { mode: policyMode, value: num(env.QB_PRICE_POLICY_VALUE, 0) },
     betslipStepTimeoutMs: num(env.QB_BETSLIP_TIMEOUT_MS, 3000),
+    slipHoldMs: num(env.QB_SLIP_HOLD_MS, 120_000),
+    slipPollMs: num(env.QB_SLIP_POLL_MS, 500),
+    detailsTtlMs: num(env.QB_DETAILS_TTL_MS, 3000),
+    liveDetailsTtlMs: num(env.QB_LIVE_DETAILS_TTL_MS, 1000),
     prepareTimeoutMs: num(env.QB_PREPARE_TIMEOUT_MS, 10_000),
     readyTimeoutMs: num(env.QB_READY_TIMEOUT_MS, 45_000),
     healthIntervalMs: num(env.QB_HEALTH_INTERVAL_MS, 30_000),

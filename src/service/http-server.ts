@@ -1,11 +1,15 @@
 import http from 'node:http';
 import { zodToJsonSchemaLite } from './json-schema.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
+import type { BetResult } from '../model/result.js';
 
 export interface HttpServerOptions {
   host: string;
   port: number;
   token?: string;
+  /** Override for /v2/bets/prepare (the app wires recording/notifications around the engine). */
+  prepare?: (body: unknown, opts: { hold: boolean }) => Promise<BetResult>;
+  status?: () => Promise<unknown>;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -37,6 +41,8 @@ function readBody(req: http.IncomingMessage): Promise<string> {
  *   POST /v1/betslip/clear  empty the betslip
  *   GET  /v1/metrics        latency summary for this session
  *   GET  /v1/schema         JSON Schema of BetRequest
+ *   POST /v2/bets/prepare   Bet v2 (single | parlay) or BetRequest v1 → BetResult
+ *   POST /v2/betslip/release  release the betslip held by a READY bet
  */
 export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
@@ -53,6 +59,19 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         const result = await engine.prepare(body);
         return send(res, result.error?.code === 'INVALID_REQUEST' ? 400 : 200, result);
       }
+      if (req.method === 'POST' && url.pathname === '/v2/bets/prepare') {
+        let body: unknown;
+        try {
+          body = JSON.parse(await readBody(req));
+        } catch (e) {
+          return send(res, 400, { error: 'invalid JSON', message: e instanceof Error ? e.message : String(e) });
+        }
+        const hold = url.searchParams.get('hold') === '1';
+        const result = await (opts.prepare ? opts.prepare(body, { hold }) : engine.prepareBet(body, { hold }));
+        return send(res, result.error?.code === 'INVALID_REQUEST' ? 400 : 200, result);
+      }
+      if (req.method === 'POST' && url.pathname === '/v2/betslip/release') return send(res, 200, { released: engine.releaseSlip('RELEASED') });
+      if (req.method === 'GET' && url.pathname === '/v2/status' && opts.status) return send(res, 200, await opts.status());
       if (req.method === 'GET' && url.pathname === '/v1/health') return send(res, 200, await engine.health());
       if (req.method === 'POST' && url.pathname === '/v1/betslip/clear') return send(res, 200, await engine.clearBetslip());
       if (req.method === 'GET' && url.pathname === '/v1/metrics') return send(res, 200, engine.metrics.summary());

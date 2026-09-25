@@ -22,9 +22,15 @@ export interface FakeBehavior {
   expandFailsOnlyInPage?: boolean;
   /** Put a different odd in the slip than requested. */
   wrongOddId?: number;
+  /** Per-odd overrides of the slip (price / oddStatus / status) — parlay leg problems. */
+  perOdd?: Record<number, { price?: number; oddStatus?: number; status?: number }>;
+  /** Force the betType the SDK settles on (e.g. 2 = cannot combine). */
+  forceBetType?: number;
+  /** Combined odds text shown by the panel (default: computed). */
+  totalsOdds?: string;
 }
 
-const emptyState = (): SlipState => ({ selections: [], stakes: [], betType: null, expanded: false, headerText: null, messages: [], placeButtonText: null, inputValue: null, count: 0, shown: [] });
+const emptyState = (): SlipState => ({ selections: [], stakes: [], multipleStake: null, placed: 0, betType: null, expanded: false, headerText: null, messages: [], placeButtonText: null, inputValue: null, count: 0, shown: [] });
 
 /** Simulates the Playdoit betslip (WSDK + localStorage) without a browser. */
 export class FakeDriver implements BetslipDriver {
@@ -39,12 +45,13 @@ export class FakeDriver implements BetslipDriver {
 
   private toSlip(sel: WsdkSelection): SlipSelection {
     const id = this.behavior.wrongOddId ?? sel.odd.id;
+    const po = this.behavior.perOdd?.[sel.odd.id] ?? {};
     return {
       oddId: id,
       name: sel.odd.name,
-      price: this.behavior.slipPrice ?? sel.odd.price,
-      oddStatus: sel.odd.oddStatus,
-      status: this.behavior.slipStatus ?? 0,
+      price: po.price ?? this.behavior.slipPrice ?? sel.odd.price,
+      oddStatus: po.oddStatus ?? sel.odd.oddStatus,
+      status: po.status ?? this.behavior.slipStatus ?? 0,
       isEnabled: true,
       marketId: sel.market.id,
       marketTypeId: sel.market.typeId,
@@ -56,6 +63,12 @@ export class FakeDriver implements BetslipDriver {
   }
 
   private finish(o: InPagePrepareOptions, steps: InPagePrepareResult['steps']): InPagePrepareResult {
+    // SDK: 1 selection → singles; several → Parlay, unless two share an event (→ System, 0 bets)
+    const n = this.state.selections.length;
+    const events = new Set(this.state.selections.map((x) => x.eventId));
+    const auto = n <= 1 ? 0 : events.size < n ? 2 : 1;
+    this.state.betType = this.behavior.forceBetType ?? (o.betType === 1 && auto === 1 ? 1 : n > 1 ? auto : 0);
+    if (o.betType === 1) steps.push({ name: 'betType', ms: 0.5 });
     let stakeFailed = false;
     if (typeof o.stake === 'number') {
       steps.push({ name: 'stake', ms: 1 });
@@ -63,7 +76,13 @@ export class FakeDriver implements BetslipDriver {
       else if (this.behavior.stakeFailsTimes && this.behavior.stakeFailsTimes > 0) {
         this.behavior.stakeFailsTimes--;
         stakeFailed = true;
-      } else this.state.stakes = [o.stake];
+      } else if (o.betType === 1) this.state.multipleStake = o.stake;
+      else this.state.stakes = [o.stake];
+    }
+    if (this.state.betType === 1) {
+      const prod = this.state.selections.reduce((a, x) => a * x.price, 1);
+      const am = prod >= 2 ? Math.trunc((prod - 1) * 100) : Math.trunc(-100 / (prod - 1));
+      this.state.totals = { odds: this.behavior.totalsOdds ?? (am > 0 ? `+${am}` : String(am)), stake: String(this.state.multipleStake ?? '') };
     }
     if (o.expand && !this.behavior.expandFails) {
       this.state.expanded = true;
@@ -71,7 +90,8 @@ export class FakeDriver implements BetslipDriver {
     }
     this.state.messages = this.behavior.messages ?? [];
     this.state.placeButtonText = this.behavior.loggedIn ? 'Realizar apuesta' : 'Inicia sesión para realizar apuestas';
-    this.state.inputValue = this.state.stakes[0] != null ? String(this.state.stakes[0]) : null;
+    const shownStake = this.state.betType === 1 ? this.state.multipleStake : this.state.stakes[0];
+    this.state.inputValue = shownStake != null ? String(shownStake) : null;
     steps.push({ name: 'read', ms: 0.5 });
     return stakeFailed ? { ok: false, error: 'STAKE_TIMEOUT', steps, state: this.read_() } : { ok: true, steps, state: this.read_() };
   }
@@ -115,7 +135,6 @@ export class FakeDriver implements BetslipDriver {
       });
     }
     this.state.count = this.state.selections.length;
-    this.state.betType = 0;
     return this.finish(o, steps);
   }
 
@@ -123,8 +142,13 @@ export class FakeDriver implements BetslipDriver {
     return this.read_();
   }
 
+  /** Simulate the human placing the bet in the browser window. */
+  userPlaces(): void {
+    this.state = { ...emptyState(), placed: (this.state.placed ?? 0) + 1 };
+  }
+
   async clear(): Promise<SlipState> {
-    this.state = emptyState();
+    this.state = { ...emptyState(), placed: this.state.placed ?? 0 };
     return this.read_();
   }
 

@@ -17,8 +17,16 @@ export interface SlipSelection {
 
 export interface SlipState {
   selections: SlipSelection[];
+  /** Singles stakes (betStakes.single), one per selection. */
   stakes: Array<number | null>;
+  /** Parlay stake (betStakes.multiple). */
+  multipleStake?: number | null;
+  /** 0 singles · 1 parlay · 2 system (WSDK betSlip.betType). */
   betType: number | null;
+  /** Totals of the open panel: combined odds (American text), total stake, potential win. */
+  totals?: { odds?: string; stake?: string; win?: string };
+  /** Placement events observed from the SDK (the human placed a bet in this window). */
+  placed?: number;
   expanded: boolean;
   headerText: string | null;
   messages: string[];
@@ -39,6 +47,8 @@ export interface InPagePrepareOptions {
   /** Odd ids → set({ oddIds }) (one network call in page). */
   oddIds?: number[];
   stake?: number;
+  /** 0 singles (default) · 1 parlay: switches the slip tab and writes the stake in the right store. */
+  betType?: 0 | 1;
   expand: boolean;
   clear: boolean;
   timeoutMs: number;

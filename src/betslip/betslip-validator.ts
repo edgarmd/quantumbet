@@ -3,14 +3,29 @@ import { EngineError } from '../engine/errors.js';
 import { evaluatePrice, type PricePolicy } from '../engine/price-policy.js';
 import type { Warning } from '../model/result.js';
 import type { SlipState } from './driver.js';
+import { americanTextToDecimal, combinedPrice } from '../engine/parlay.js';
 
-export interface ExpectedSlip {
+export interface ExpectedLeg {
   oddId: number;
   marketTypeId: number;
   /** Expected market "sv" when the snapshot provided one (totals/handicaps). */
   sv?: string;
-  stake?: number;
   tipPrice?: number;
+  eventId?: number;
+  /** Leg index in the bet (0-based). */
+  index?: number;
+}
+
+export interface ExpectedSlip {
+  /** Single-selection shorthand (v1). Ignored when `legs` is given. */
+  oddId?: number;
+  marketTypeId?: number;
+  sv?: string;
+  tipPrice?: number;
+  legs?: ExpectedLeg[];
+  /** 0 singles · 1 parlay. Default: 1 when several legs, else 0. */
+  betType?: 0 | 1;
+  stake?: number;
   pricePolicy: PricePolicy;
   requireLogin?: boolean;
   requireExpanded?: boolean;
@@ -52,39 +67,63 @@ export function validateSlip(state: SlipState, exp: ExpectedSlip): SlipValidatio
   const errors: EngineError[] = [];
   const warnings: Warning[] = [];
   const stage = 'betslip.validate';
+  const legs: ExpectedLeg[] = exp.legs ?? [{ oddId: exp.oddId!, marketTypeId: exp.marketTypeId!, sv: exp.sv, tipPrice: exp.tipPrice, index: 0 }];
+  const parlay = (exp.betType ?? (legs.length > 1 ? 1 : 0)) === 1;
+  const tag = (l: ExpectedLeg) => (legs.length > 1 ? `leg ${(l.index ?? 0) + 1}: ` : '');
 
   if (!state.selections.length) {
     errors.push(new EngineError('BETSLIP_EMPTY', 'betslip has no selections after preparing', { stage }));
     return { ok: false, errors, warnings };
   }
-  const sel = state.selections.find((s) => s.oddId === exp.oddId);
-  if (!sel) {
-    errors.push(new EngineError('WRONG_SELECTION', `expected odd ${exp.oddId}, betslip has ${state.selections.map((s) => s.oddId).join(',')}`, { stage, details: state.selections }));
+  const want = new Set(legs.map((l) => l.oddId));
+  const missing = legs.filter((l) => !state.selections.some((s) => s.oddId === l.oddId));
+  const extra = state.selections.filter((s) => !want.has(s.oddId));
+  if (missing.length) {
+    for (const l of missing) errors.push(new EngineError('WRONG_SELECTION', `${tag(l)}expected odd ${l.oddId}, betslip has ${state.selections.map((s) => s.oddId).join(',')}`, { stage, leg: legs.length > 1 ? l.index : undefined, details: state.selections }));
     return { ok: false, errors, warnings };
   }
-  if (state.selections.length > 1) {
-    errors.push(new EngineError('WRONG_SELECTION', `betslip has ${state.selections.length} selections, expected 1`, { stage, details: state.selections.map((s) => s.oddId) }));
-  }
-  if (sel.marketTypeId !== exp.marketTypeId) {
-    errors.push(new EngineError('WRONG_SELECTION', `market type ${sel.marketTypeId} ≠ expected ${exp.marketTypeId}`, { stage }));
-  }
-  if (exp.sv !== undefined && sel.sv !== null && !sameSv(sel.sv, exp.sv)) {
-    errors.push(new EngineError('WRONG_SELECTION', `line ${sel.sv} ≠ expected ${exp.sv}`, { stage }));
-  }
-  if (sel.status === SelectionStatus.Suspended || sel.oddStatus === OddStatus.Suspended || sel.oddStatus === OddStatus.Disabled) {
-    errors.push(new EngineError('SELECTION_SUSPENDED', `selection ${sel.name} is suspended`, { stage, retryable: true }));
-  } else if (sel.oddStatus === OddStatus.Deleted || sel.oddStatus === OddStatus.Win || sel.oddStatus === OddStatus.Lost) {
-    errors.push(new EngineError('EVENT_NOT_OPEN', `selection ${sel.name} no longer open (status ${sel.oddStatus})`, { stage }));
-  } else if (sel.status === SelectionStatus.Incompatible) {
-    errors.push(new EngineError('BETSLIP_MESSAGE', `selection ${sel.name} incompatible`, { stage }));
+  if (extra.length) {
+    errors.push(new EngineError('WRONG_SELECTION', `betslip has ${state.selections.length} selections, expected ${legs.length}`, { stage, details: state.selections.map((s) => s.oddId) }));
   }
 
-  const price = evaluatePrice(sel.price, exp.tipPrice, exp.pricePolicy);
-  if (!price.accept) errors.push(new EngineError('ODDS_CHANGED', price.reason, { stage, retryable: true, details: { current: sel.price, tip: exp.tipPrice, deltaPct: price.deltaPct } }));
-  else if (price.changed) warnings.push({ code: 'ODDS_CHANGED', message: price.reason });
+  for (const l of legs) {
+    const sel = state.selections.find((s) => s.oddId === l.oddId)!;
+    const leg = legs.length > 1 ? l.index : undefined;
+    if (sel.marketTypeId !== l.marketTypeId) errors.push(new EngineError('WRONG_SELECTION', `${tag(l)}market type ${sel.marketTypeId} ≠ expected ${l.marketTypeId}`, { stage, leg }));
+    if (l.sv !== undefined && sel.sv !== null && !sameSv(sel.sv, l.sv)) errors.push(new EngineError('WRONG_SELECTION', `${tag(l)}line ${sel.sv} ≠ expected ${l.sv}`, { stage, leg }));
+    if (sel.status === SelectionStatus.Suspended || sel.oddStatus === OddStatus.Suspended || sel.oddStatus === OddStatus.Disabled) {
+      errors.push(new EngineError('SELECTION_SUSPENDED', `${tag(l)}selection ${sel.name} is suspended`, { stage, retryable: true, leg }));
+    } else if (sel.oddStatus === OddStatus.Deleted || sel.oddStatus === OddStatus.Win || sel.oddStatus === OddStatus.Lost) {
+      errors.push(new EngineError('EVENT_NOT_OPEN', `${tag(l)}selection ${sel.name} no longer open (status ${sel.oddStatus})`, { stage, leg }));
+    } else if (sel.status === SelectionStatus.Incompatible) {
+      errors.push(new EngineError(parlay ? 'PARLAY_INCOMPATIBLE' : 'BETSLIP_MESSAGE', `${tag(l)}selection ${sel.name} incompatible`, { stage, leg }));
+    }
+    const price = evaluatePrice(sel.price, l.tipPrice, exp.pricePolicy);
+    if (!price.accept) errors.push(new EngineError('ODDS_CHANGED', `${tag(l)}${price.reason}`, { stage, retryable: true, leg, details: { current: sel.price, tip: l.tipPrice, deltaPct: price.deltaPct } }));
+    else if (price.changed) warnings.push({ code: 'ODDS_CHANGED', message: `${tag(l)}${price.reason}`, ...(leg !== undefined ? { leg } : {}) });
+  }
+
+  if (parlay) {
+    // the SDK only offers the Parlay tab when every selection combines; otherwise it silently stays on System
+    if (state.betType !== 1) {
+      const byEvent = new Map<number, number[]>();
+      for (const l of legs) if (l.eventId !== undefined) byEvent.set(l.eventId, [...(byEvent.get(l.eventId) ?? []), l.index ?? 0]);
+      const culprits = [...byEvent.values()].filter((g) => g.length > 1).flat();
+      errors.push(new EngineError('PARLAY_INCOMPATIBLE', `betslip is not in parlay mode (betType ${state.betType})${culprits.length ? `: legs ${culprits.map((i) => i + 1).join(', ')} cannot be combined` : ': the selections cannot be combined'}`, {
+        stage, retryable: false, leg: culprits[0], details: { betType: state.betType, legs: culprits, totals: state.totals },
+      }));
+    }
+    if (state.betType === 1 && state.totals?.odds) {
+      const shown = americanTextToDecimal(state.totals.odds);
+      const expected = combinedPrice(state.selections.map((s) => s.price));
+      if (shown !== undefined && Math.abs(shown - expected) / expected > 0.01) {
+        warnings.push({ code: 'COMBINED_ODDS_MISMATCH', message: `betslip shows ${state.totals.odds}, product of prices is ${expected.toFixed(3)}` });
+      }
+    }
+  }
 
   if (exp.stake !== undefined) {
-    const v = state.stakes[0];
+    const v = parlay ? state.multipleStake : state.stakes[0];
     if (v === null || v === undefined || Math.abs(v - exp.stake) > 1e-6) {
       errors.push(new EngineError('STAKE_NOT_SET', `stake is ${v ?? 'empty'}, expected ${exp.stake}`, { stage }));
     } else if (state.expanded && state.inputValue !== null && Math.abs(Number(state.inputValue.replace(/[^0-9.]/g, '')) - exp.stake) > 1e-6) {
@@ -105,7 +144,8 @@ export function validateSlip(state: SlipState, exp: ExpectedSlip): SlipValidatio
     if (c === 'not_logged_in') continue;
     if (c === 'odds_changed') warnings.push({ code: 'ODDS_CHANGED', message: m });
     else if (c === 'suspended') errors.push(new EngineError('SELECTION_SUSPENDED', m, { stage, retryable: true }));
-    else if (c === 'min_stake' || c === 'max_stake' || c === 'not_combinable' || c === 'unavailable' || c === 'balance') errors.push(new EngineError('BETSLIP_MESSAGE', m, { stage, details: { class: c } }));
+    else if (c === 'not_combinable') errors.push(new EngineError(parlay ? 'PARLAY_INCOMPATIBLE' : 'BETSLIP_MESSAGE', m, { stage, retryable: false, details: { class: c } }));
+    else if (c === 'min_stake' || c === 'max_stake' || c === 'unavailable' || c === 'balance') errors.push(new EngineError('BETSLIP_MESSAGE', m, { stage, details: { class: c } }));
     else warnings.push({ code: 'BETSLIP_MESSAGE', message: m });
   }
 

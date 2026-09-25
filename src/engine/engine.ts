@@ -1,25 +1,37 @@
+import { EventEmitter } from 'node:events';
 import { AltenarClient } from '../altenar/client.js';
 import { OddStatus, SPORT_IDS } from '../altenar/enums.js';
 import { decimalToAmericanDisplay, toDecimal } from '../altenar/odds.js';
-import { validateSlip } from '../betslip/betslip-validator.js';
+import type { AEventDetails, AListResponse } from '../altenar/types.js';
+import { validateSlip, type ExpectedLeg } from '../betslip/betslip-validator.js';
 import type { BetslipDriver, InPagePrepareResult, SlipState } from '../betslip/driver.js';
-import type { AListResponse } from '../altenar/types.js';
-import { buildSnapshot, type Snapshot } from '../betslip/selection-builder.js';
+import { buildSnapshot, type Snapshot, type WsdkSelection } from '../betslip/selection-builder.js';
 import { BrowserSession } from '../browser/session.js';
 import { PlaywrightBetslipDriver } from '../browser/playwright-driver.js';
 import { EventIndex, homeAwayIds, type IndexedEvent } from '../catalog/event-index.js';
 import { IndexRefresher } from '../catalog/index-refresher.js';
 import { loadConfig, type EngineConfig } from '../config/config.js';
-import { parseBetRequest, type BetRequest } from '../model/bet.js';
-import type { BetslipMethod, BetslipView, PrepareResult, ResolvedBet, Warning } from '../model/result.js';
+import { marketSpec, type MarketSpec } from '../markets/catalog/index.js';
+import { parseAnyBet, type Bet, type Leg } from '../model/bet.js';
+import { PLAYER_KINDS, TEAM_SCOPED_KINDS, type Side } from '../model/market.js';
+import type {
+  AvailabilityReport, BetResult, BetslipMethod, BetslipView, BetStatus, ErrorView, LegOutcome, LegStatus, PrepareResult, ResolvedBet, ResolvedEvent, Warning,
+} from '../model/result.js';
 import { createLogger, type Logger } from '../observability/logger.js';
 import { MetricsSink } from '../observability/metrics.js';
 import { Trace } from '../observability/trace.js';
+import { buildAvailability, type LastKnownLookup } from '../resolver/availability.js';
 import { EventResolver, type Orientation } from '../resolver/event-resolver.js';
 import { MarketResolver, parseLine, type SelectionMatch } from '../resolver/market-resolver.js';
-import { marketSpec } from '../resolver/market-catalog.js';
-import { EngineError, toEngineError } from './errors.js';
-import { evaluatePrice } from './price-policy.js';
+import { EngineError, toEngineError, type ErrorCode } from './errors.js';
+import { combinedView, parlayConflicts } from './parlay.js';
+import { evaluatePrice, type PricePolicy } from './price-policy.js';
+
+/** Receives every payload the engine sees (odds memory). Must be cheap: it runs on the hot path. */
+export interface PayloadObserver {
+  list?(payload: AListResponse, source: string): void;
+  details?(d: AEventDetails): void;
+}
 
 export interface EngineDeps {
   client?: AltenarClient;
@@ -31,7 +43,20 @@ export interface EngineDeps {
   metrics?: MetricsSink;
   /** Clock override (tests with recorded fixtures). */
   now?: () => number;
+  observer?: PayloadObserver;
+  lastKnown?: LastKnownLookup;
 }
+
+export interface PrepareOptions {
+  /** Keep the betslip for this bet after READY until the human places/dismisses it (or slipHoldMs). */
+  hold?: boolean;
+}
+
+export type SlipReleaseReason = 'PLACED' | 'DISMISSED' | 'CHANGED' | 'EXPIRED' | 'RELEASED';
+export type SlipEvent =
+  | { type: 'held'; requestId: string; oddIds: number[]; until: string }
+  | { type: 'released'; requestId: string; reason: SlipReleaseReason }
+  | { type: 'odds_changed'; requestId: string; changes: Array<{ oddId: number; name: string; from: number; to: number; leg?: number }> };
 
 interface EventInfo {
   id: number;
@@ -46,11 +71,42 @@ interface EventInfo {
   confidence: number;
 }
 
+/** Everything known about one leg while the bet is processed. */
+interface LegWork {
+  index: number;
+  leg: Leg;
+  stages: { event: string; market: string };
+  warnings: Warning[];
+  error?: EngineError;
+  availability?: AvailabilityReport;
+  /** oddId hint: event/market come from the snapshot. */
+  hint?: number;
+  ev?: EventInfo;
+  indexed?: IndexedEvent;
+  eventSource?: ResolvedBet['source']['event'];
+  match?: SelectionMatch;
+  snap?: Snapshot;
+  tipPrice?: number;
+  resolved?: ResolvedBet;
+}
+
 const BROWSER_STAGES = /^(preflight|betslip)/;
+const UNAVAILABLE_CODES = new Set<ErrorCode>(['MARKET_NOT_FOUND', 'LINE_NOT_FOUND', 'SELECTION_NOT_FOUND', 'SELECTION_SUSPENDED', 'MARKET_SUSPENDED', 'EVENT_SUSPENDED', 'EVENT_NOT_OPEN', 'PARLAY_INCOMPATIBLE']);
+
+/** Raised to stop a run because one or more legs failed; the per-leg errors live in the works. */
+class LegsFailed extends Error {
+  constructor(readonly first: EngineError) {
+    super(first.message);
+  }
+}
 
 /**
- * Playdoit Automation Engine: BetRequest → resolved selection → prepared (never confirmed) betslip.
- * One bet at a time (FIFO), because the betslip is a single shared resource.
+ * Playdoit Automation Engine: Bet (one or more legs) → resolved selections → prepared (never
+ * confirmed) betslip.
+ *
+ * Resolution (event → market family → exact selection) starts as soon as a bet arrives and runs
+ * concurrently for every leg, outside the betslip queue. The betslip is a single shared resource, so
+ * the slip phase (fresh snapshot → add → stake → validate) runs one bet at a time (FIFO).
  */
 export class PlaydoitEngine {
   readonly cfg: EngineConfig;
@@ -61,24 +117,35 @@ export class PlaydoitEngine {
   readonly eventResolver: EventResolver;
   readonly marketResolver: MarketResolver;
   readonly metrics: MetricsSink;
+  /** 'result' (BetResult) · 'slip' (SlipEvent) */
+  readonly events = new EventEmitter();
   session?: BrowserSession;
   private driver?: BetslipDriver;
+  private readonly observer?: PayloadObserver;
+  private readonly lastKnown?: LastKnownLookup;
   private queue: Promise<unknown> = Promise.resolve();
   private pending = 0;
   private started = false;
+  private held?: { requestId: string; since: number; until: number; release: (r: SlipReleaseReason) => void };
 
   constructor(cfg: EngineConfig = loadConfig(), deps: EngineDeps = {}) {
     this.cfg = cfg;
     this.log = deps.logger ?? createLogger({ level: cfg.logLevel, dir: cfg.logDir });
     this.client = deps.client ?? new AltenarClient({ ...cfg.api });
     this.index = deps.index ?? new EventIndex();
-    this.refresher =
-      deps.refresher ??
-      new IndexRefresher(this.client, this.index, { ...cfg.index }, this.log);
+    this.observer = deps.observer;
+    this.lastKnown = deps.lastKnown;
+    this.refresher = deps.refresher ?? new IndexRefresher(this.client, this.index, { ...cfg.index, onPayload: deps.observer?.list }, this.log);
     this.eventResolver = new EventResolver(this.index, this.client, this.refresher, { ...cfg.resolver, now: deps.now });
-    this.marketResolver = new MarketResolver(this.client);
+    this.marketResolver = new MarketResolver(this.client, {
+      detailsTtlMs: cfg.detailsTtlMs,
+      liveDetailsTtlMs: cfg.liveDetailsTtlMs,
+      onDetails: deps.observer?.details ? (d) => deps.observer!.details!(d) : undefined,
+      lastKnown: deps.lastKnown,
+    });
     this.metrics = deps.metrics ?? new MetricsSink(cfg.logDir);
     this.driver = deps.driver;
+    this.events.on('error', () => {});
   }
 
   /** Warm the index and open the browser in parallel. */
@@ -96,6 +163,7 @@ export class PlaydoitEngine {
   }
 
   async stop(): Promise<void> {
+    this.held?.release('RELEASED');
     this.refresher.stop();
     await this.session?.close();
     this.started = false;
@@ -121,19 +189,52 @@ export class PlaydoitEngine {
     return this.pending;
   }
 
+  get heldBet(): { requestId: string; since: string; until: string } | undefined {
+    return this.held ? { requestId: this.held.requestId, since: new Date(this.held.since).toISOString(), until: new Date(this.held.until).toISOString() } : undefined;
+  }
+
+  /** Release the betslip held by a READY bet so the next bet can be prepared. */
+  releaseSlip(reason: SlipReleaseReason = 'RELEASED'): boolean {
+    if (!this.held) return false;
+    this.held.release(reason);
+    return true;
+  }
+
+  /** v1-compatible entry point: returns the single-selection PrepareResult shape. */
+  async prepare(input: unknown, opts: PrepareOptions = {}): Promise<PrepareResult> {
+    return toV1Result(await this.prepareBet(input, opts));
+  }
+
   /**
-   * Enqueue a bet. The caller receives the result as soon as it is final (READY/FAILED/REJECTED or
-   * TIMEOUT), but the queue only moves on once the run has really stopped touching the betslip.
+   * Prepare a bet (v1 or v2 input). Resolution starts immediately and concurrently for every leg;
+   * the betslip phase waits for its turn in the FIFO queue (one betslip).
    */
-  prepare(input: unknown): Promise<PrepareResult> {
+  prepareBet(input: unknown, opts: PrepareOptions = {}): Promise<BetResult> {
+    const requestId = (input as { requestId?: string } | null)?.requestId ?? `anon-${Date.now()}`;
+    const trace = new Trace(requestId, this.log);
+    trace.current = 'validate';
+    const v0 = performance.now();
+    let bet: Bet;
+    try {
+      bet = parseAnyBet(input);
+    } catch (e) {
+      trace.mark(`▶ bet ${trace.id} received`);
+      trace.record({ name: 'validate', kind: 'compute', ms: performance.now() - v0, ok: false, note: 'invalid bet' });
+      return Promise.resolve(this.finish(trace, undefined, [], toEngineError(e, 'validate'), [], undefined, undefined));
+    }
+    trace.mark(`▶ bet ${bet.requestId} · ${bet.type === 'parlay' ? `PARLAY ${bet.legs.length}` : 'single'} · ${bet.legs.map(describeLeg).join(' | ')}${bet.stake ? ' · $' + bet.stake.amount : ''}`);
+    trace.record({ name: 'validate', kind: 'compute', ms: performance.now() - v0, ok: true });
+
+    const resolving = this.resolveLegs(bet, trace);
     this.pending++;
-    const job = this.queue.then(() => this.runWithTimeout(input));
+    const job = this.queue.then(() => this.runWithTimeout(bet, resolving, trace, opts));
     this.queue = job.then((j) => j.settled).catch(() => {});
     return job.then((j) => j.result).finally(() => { this.pending--; });
   }
 
   /** Goes through the queue, so it never empties the slip in the middle of a preparation. */
   clearBetslip(): Promise<SlipState> {
+    this.held?.release('RELEASED');
     const job = this.queue.then(() => this.requireDriver().clear());
     this.queue = job.catch(() => {});
     return job;
@@ -141,7 +242,14 @@ export class PlaydoitEngine {
 
   async health() {
     const page = this.driver ? await this.driver.health().catch((e) => ({ error: String(e) })) : null;
-    return { started: this.started, queue: this.pending, index: { events: this.index.size, lastRefreshAt: this.index.lastRefreshAt ? new Date(this.index.lastRefreshAt).toISOString() : null }, page, blockPlacement: this.cfg.blockPlacement };
+    return {
+      started: this.started,
+      queue: this.pending,
+      held: this.heldBet ?? null,
+      index: { events: this.index.size, lastRefreshAt: this.index.lastRefreshAt ? new Date(this.index.lastRefreshAt).toISOString() : null },
+      page,
+      blockPlacement: this.cfg.blockPlacement,
+    };
   }
 
   private requireDriver(): BetslipDriver {
@@ -149,21 +257,65 @@ export class PlaydoitEngine {
     return this.driver;
   }
 
-  private async runWithTimeout(input: unknown): Promise<{ result: PrepareResult; settled: Promise<unknown> }> {
+  // ── resolution (outside the queue) ───────────────────────────────────────────
+
+  private resolveLegs(bet: Bet, trace: Trace): Promise<LegWork[]> {
+    const parlay = bet.legs.length > 1;
+    return Promise.all(
+      bet.legs.map(async (leg, index): Promise<LegWork> => {
+        const sfx = parlay ? `#${index + 1}` : '';
+        const w: LegWork = { index, leg, stages: { event: `resolveEvent${sfx}`, market: `resolveMarket${sfx}` }, warnings: [] };
+        const tipOdds = leg.odds ?? (!parlay ? bet.odds : undefined);
+        w.tipPrice = tipOdds ? toDecimal(tipOdds) : undefined;
+        if (leg.hints?.oddId) {
+          w.hint = leg.hints.oddId;
+          return w;
+        }
+        try {
+          const m = await trace.stage(w.stages.event, (r) => (r.source === 'index' ? 'compute' : 'network'), () => this.eventResolver.resolve(leg), (r) => `[${r.source}] ${r.event.name} (${r.event.id}) score=${r.score.toFixed(2)}${r.runnerUp ? ` · 2º ${r.runnerUp.score.toFixed(2)}` : ''}`);
+          w.indexed = m.event;
+          w.eventSource = m.source;
+          w.ev = eventInfo(m.event, m.score);
+          w.warnings.push(...m.warnings.map((message) => legWarning('EVENT_NOTE', message, index, parlay)));
+          try {
+            w.match = await trace.stage(w.stages.market, (r) => (r.source === 'details' ? 'network' : 'compute'), () => this.marketResolver.resolve(leg, m.event, m.orientation as Orientation), (r) => `[${r.source}] ${r.market.name.replace(/\s+/g, ' ')} → ${r.odd.name.replace(/\s+/g, ' ')} odd=${r.oddId}`);
+            w.warnings.push(...w.match.warnings.map((message) => legWarning('SIDE_NOTE', message, index, parlay)));
+          } catch (e) {
+            this.legError(w, toEngineError(e, w.stages.market), parlay);
+          }
+        } catch (e) {
+          this.legError(w, toEngineError(e, w.stages.event), parlay);
+        }
+        return w;
+      }),
+    );
+  }
+
+  private legError(w: LegWork, err: EngineError, parlay: boolean): void {
+    if (parlay) err.leg = w.index;
+    w.error = err;
+    const av = (err.details as { availability?: AvailabilityReport } | undefined)?.availability;
+    if (av) w.availability = av;
+  }
+
+  // ── slip phase (inside the queue) ────────────────────────────────────────────
+
+  private async runWithTimeout(bet: Bet, resolving: Promise<LegWork[]>, trace: Trace, opts: PrepareOptions): Promise<{ result: BetResult; settled: Promise<unknown> }> {
     let timer: NodeJS.Timeout | undefined;
-    const requestId = (input as { requestId?: string } | null)?.requestId ?? `anon-${Date.now()}`;
-    const trace = new Trace(requestId, this.log);
-    const runP = this.run(input, trace);
-    const timeoutP = new Promise<PrepareResult>((resolve) => {
+    let works: LegWork[] = [];
+    const runP = resolving.then((ws) => { works = ws; return this.run(bet, ws, trace); });
+    const timeoutP = new Promise<BetResult>((resolve) => {
       timer = setTimeout(() => {
         // the run stops at its next checkpoint and clears anything it put in the slip
         trace.cancelled = true;
-        resolve(this.finish(trace, undefined, new EngineError('TIMEOUT', `prepare exceeded ${this.cfg.prepareTimeoutMs} ms`, { stage: trace.current }), [], undefined, undefined));
+        resolve(this.finish(trace, bet, works, new EngineError('TIMEOUT', `prepare exceeded ${this.cfg.prepareTimeoutMs} ms`, { stage: trace.current }), [], undefined, undefined));
       }, this.cfg.prepareTimeoutMs);
     });
     const result = await Promise.race([runP, timeoutP]);
     clearTimeout(timer);
-    return { result, settled: runP.catch(() => undefined) };
+    let settled: Promise<unknown> = runP.catch(() => undefined);
+    if (result.status === 'READY' && opts.hold && this.cfg.slipHoldMs > 0 && this.driver) settled = settled.then(() => this.hold(result));
+    return { result, settled };
   }
 
   /** Safe point: abort a run whose caller was already answered with TIMEOUT. */
@@ -171,93 +323,86 @@ export class PlaydoitEngine {
     if (trace.cancelled) throw new EngineError('TIMEOUT', 'run cancelled after timeout', { stage: trace.current });
   }
 
-  private async run(input: unknown, trace: Trace): Promise<PrepareResult> {
+  private failIfLegErrors(works: LegWork[]): void {
+    const failed = works.filter((w) => w.error);
+    if (failed.length) throw new LegsFailed(failed[0]!.error!);
+  }
+
+  private async run(bet: Bet, works: LegWork[], trace: Trace): Promise<BetResult> {
     const warnings: Warning[] = [];
-    let bet: BetRequest | undefined;
-    let resolved: ResolvedBet | undefined;
+    const parlay = works.length > 1;
     let betslip: BetslipView | undefined;
     let touchedSlip = false;
     let optimisticAdded: { state: SlipState; method: BetslipMethod } | undefined;
+    let combined: BetResult['combined'];
     try {
-      trace.current = 'validate';
-      const v0 = performance.now();
-      try {
-        bet = parseBetRequest(input);
-      } catch (e) {
-        trace.mark(`▶ bet ${trace.id} received`);
-        trace.record({ name: 'validate', kind: 'compute', ms: performance.now() - v0, ok: false, note: 'invalid BetRequest' });
-        throw e;
-      }
-      trace.mark(`▶ bet ${bet.requestId} (${bet.sport} · ${bet.market.kind}${bet.market.period !== 'full_game' ? '/' + bet.market.period : ''} · ${bet.selection.side}${bet.selection.line !== undefined ? ' ' + bet.selection.line : ''}${bet.stake ? ' · $' + bet.stake.amount : ''})`);
-      trace.record({ name: 'validate', kind: 'compute', ms: performance.now() - v0, ok: true });
+      for (const w of works) warnings.push(...w.warnings);
+      this.failIfLegErrors(works);
       await trace.stage('preflight', 'wait', () => this.preflight(warnings));
       this.checkpoint(trace);
 
-      // ── resolution ──────────────────────────────────────────────────────────
-      let ev: EventInfo;
-      let sel: SelectionMatch;
-      let snap: Snapshot;
-      let indexed: IndexedEvent | undefined;
-      let eventSource: ResolvedBet['source']['event'];
-      if (bet.hints?.oddId) {
-        const payload = await trace.stage('snapshot', 'network', () => this.client.eventsByOdds([bet!.hints!.oddId!]));
-        snap = inStage('snapshot', () => buildSnapshot(payload, bet!.hints!.oddId!));
-        this.assertHintConsistent(bet, snap);
-        ev = this.eventInfoFromSnapshot(snap, payload);
-        sel = { oddId: snap.odd.id, odd: snap.odd, market: { id: snap.market.id, typeId: snap.market.typeId, name: snap.market.name, sv: snap.market.sv }, side: bet.selection.side, line: bet.selection.line, source: 'hint', warnings: [] };
-        eventSource = 'hint';
-      } else {
-        const match = await trace.stage('resolveEvent', (m) => (m.source === 'index' ? 'compute' : 'network'), () => this.eventResolver.resolve(bet!), (m) => `[${m.source}] ${m.event.name} (${m.event.id}) score=${m.score.toFixed(2)}${m.runnerUp ? ` · 2º ${m.runnerUp.score.toFixed(2)}` : ''}`);
-        warnings.push(...match.warnings.map((message) => ({ code: 'EVENT_NOTE', message })));
-        this.checkpoint(trace);
-        indexed = match.event;
-        eventSource = match.source;
-        ev = this.eventInfo(match.event, match.score);
-        sel = await trace.stage('resolveMarket', (r) => (r.source === 'details' ? 'network' : 'compute'), () => this.marketResolver.resolve(bet!, match.event, match.orientation as Orientation), (r) => `[${r.source}] ${r.market.name} → ${r.odd.name.replace(/\s+/g, ' ')} odd=${r.oddId}`);
-        warnings.push(...sel.warnings.map((message) => ({ code: 'SIDE_NOTE', message })));
-        this.checkpoint(trace);
-        const fetchSnap = () =>
-          trace.stage('snapshot', 'network', () => this.client.eventsByOdds([sel.oddId]), (p) => {
-            const o = p.odds?.find((x) => x.id === sel.oddId);
-            return o ? `price ${o.price} (${decimalToAmericanDisplay(o.price)}) status ${o.oddStatus}` : 'odd missing';
-          });
-        if (this.cfg.optimisticAdd && sel.source === 'index' && !match.event.partial) {
-          // Optimistic: add from index data while the fresh snapshot is in flight; READY only after verification.
-          const local = buildSnapshot(indexPayload(match.event), sel.oddId);
-          touchedSlip = true;
-          const [snapR, addR] = await Promise.allSettled([fetchSnap(), this.addToBetslip(trace, local, ev, bet.stake?.amount, isLineMarket(bet))]);
-          // attribute snapshot problems to the snapshot even though the add ran concurrently
-          trace.current = 'snapshot';
-          if (snapR.status === 'rejected') throw toEngineError(snapR.reason, 'snapshot');
-          snap = inStage('snapshot', () => buildSnapshot(snapR.value, sel.oddId));
-          this.checkSnapshot(bet, snap); // a suspended odd is SELECTION_SUSPENDED, not an add failure
-          if (addR.status === 'rejected') throw addR.reason;
-          optimisticAdded = addR.value;
-        } else {
-          const payload = await fetchSnap();
-          snap = inStage('snapshot', () => buildSnapshot(payload, sel.oddId));
-        }
+      // ── parlay rules that do not need the betslip ───────────────────────────
+      if (parlay) {
+        const known = works.filter((w) => w.match && w.ev).map((w) => ({ index: w.index, eventId: w.ev!.id, eventName: w.ev!.name, oddId: w.match!.oddId }));
+        const conflicts = await trace.stage('parlay.check', 'compute', () => parlayConflicts(known), (r) => (r.length ? `${r.length} incompatible legs` : 'OK'));
+        for (const c of conflicts) this.legError(works[c.leg!]!, c, true);
+        this.failIfLegErrors(works);
       }
 
-      // ── snapshot checks ─────────────────────────────────────────────────────
+      // ── fresh snapshot (one request for every leg) ‖ optimistic add ─────────
+      const oddIds = works.map((w) => w.match?.oddId ?? w.hint!);
+      const fetchSnap = () =>
+        trace.stage('snapshot', 'network', () => this.client.eventsByOdds(oddIds), (p) =>
+          oddIds.map((id) => { const o = p.odds?.find((x) => x.id === id); return o ? `${o.price} (${decimalToAmericanDisplay(o.price)}) st${o.oddStatus}` : `${id} missing`; }).join(' · '));
+      const optimistic = this.cfg.optimisticAdd && works.every((w) => w.match?.source === 'index' && w.indexed && !w.indexed.partial);
+      let payload: AListResponse;
+      if (optimistic) {
+        // add from index data while the fresh snapshot is in flight; READY only after verification
+        const local = works.map((w) => buildSnapshot(indexPayload(this.index.get(w.indexed!.id) ?? w.indexed!), w.match!.oddId).selection);
+        touchedSlip = true;
+        const [snapR, addR] = await Promise.allSettled([fetchSnap(), this.addToBetslip(trace, local, oddIds, works, bet.stake?.amount, parlay)]);
+        // attribute snapshot problems to the snapshot even though the add ran concurrently
+        trace.current = 'snapshot';
+        if (snapR.status === 'rejected') throw toEngineError(snapR.reason, 'snapshot');
+        payload = snapR.value;
+        this.applySnapshot(bet, works, payload, parlay);
+        this.failIfLegErrors(works);
+        if (addR.status === 'rejected') throw addR.reason;
+        optimisticAdded = addR.value;
+      } else {
+        payload = await fetchSnap();
+        this.applySnapshot(bet, works, payload, parlay);
+        this.failIfLegErrors(works);
+      }
+      this.observe(payload, 'bet');
       this.checkpoint(trace);
-      this.checkSnapshot(bet, snap);
-      const tipPrice = bet.odds ? toDecimal(bet.odds) : undefined;
-      const policy = bet.pricePolicy ?? this.cfg.pricePolicy;
-      const decision = await trace.stage('priceCheck', 'compute', () => evaluatePrice(snap.odd.price, tipPrice, policy), (d) => d.reason);
-      resolved = {
-        event: { id: ev.id, name: ev.name, league: ev.league, category: ev.category, sportId: ev.sportId, startTime: new Date(ev.startMs).toISOString(), isLive: ev.isLive, home: ev.home, away: ev.away, confidence: +ev.confidence.toFixed(3) },
-        market: { id: snap.market.id, typeId: snap.market.typeId, name: snap.market.name, period: bet.market.period, line: sel.line },
-        selection: { oddId: snap.odd.id, name: snap.odd.name.replace(/\s+/g, ' ').trim(), side: sel.side, priceDecimal: snap.odd.price, priceAmerican: decimalToAmericanDisplay(snap.odd.price), oddStatus: snap.odd.oddStatus },
-        tip: tipPrice !== undefined ? { priceDecimal: +tipPrice.toFixed(4), deltaPct: +(decision.deltaPct ?? 0).toFixed(2) } : undefined,
-        source: { event: eventSource, market: sel.source },
-      };
-      if (!decision.accept) throw new EngineError('ODDS_CHANGED', decision.reason, { stage: 'priceCheck', retryable: true, details: { current: snap.odd.price, tip: tipPrice, policy } });
-      if (decision.changed) warnings.push({ code: 'ODDS_CHANGED', message: decision.reason });
+
+      // ── prices (per leg and combined) ───────────────────────────────────────
+      const policy: PricePolicy = bet.pricePolicy ?? this.cfg.pricePolicy;
+      await trace.stage('priceCheck', 'compute', () => {
+        for (const w of works) {
+          const d = evaluatePrice(w.snap!.odd.price, w.tipPrice, policy);
+          if (w.resolved && w.tipPrice !== undefined) w.resolved.tip = { priceDecimal: +w.tipPrice.toFixed(4), deltaPct: +(d.deltaPct ?? 0).toFixed(2) };
+          if (!d.accept) this.legError(w, new EngineError('ODDS_CHANGED', `${parlay ? `leg ${w.index + 1}: ` : ''}${d.reason}`, { stage: 'priceCheck', retryable: true, details: { current: w.snap!.odd.price, tip: w.tipPrice, policy } }), parlay);
+          else if (d.changed) warnings.push(legWarning('ODDS_CHANGED', d.reason, w.index, parlay));
+        }
+        if (parlay) {
+          const tip = bet.odds ? toDecimal(bet.odds) : undefined;
+          combined = combinedView(works.map((w) => w.snap!.odd.price), tip);
+          if (tip !== undefined) {
+            const d = evaluatePrice(combined.priceDecimal, tip, policy);
+            if (!d.accept) throw new EngineError('ODDS_CHANGED', `combined odds: ${d.reason}`, { stage: 'priceCheck', retryable: true, details: { combined, policy } });
+            if (d.changed) warnings.push({ code: 'ODDS_CHANGED', message: `combined odds: ${d.reason}` });
+          }
+        }
+        return works;
+      }, () => (works.some((w) => w.error) ? 'REJECTED' : 'OK'));
+      this.failIfLegErrors(works);
 
       // ── betslip ─────────────────────────────────────────────────────────────
       touchedSlip = true;
-      const added = optimisticAdded ?? (await this.addToBetslip(trace, snap, ev, bet.stake?.amount, isLineMarket(bet)));
+      const selections = works.map((w) => w.snap!.selection);
+      const added = optimisticAdded ?? (await this.addToBetslip(trace, selections, oddIds, works, bet.stake?.amount, parlay));
       this.checkpoint(trace);
       if (this.cfg.expandBetslip && !added.state.expanded) {
         // messages (min stake, balance, unavailable…) and the final button only render in the open panel
@@ -268,17 +413,20 @@ export class PlaydoitEngine {
       }
       if (!this.cfg.expandBetslip) warnings.push({ code: 'MESSAGES_NOT_OBSERVABLE', message: 'betslip kept collapsed (QB_EXPAND_BETSLIP=0): betslip messages are not verified' });
       betslip = this.view(added.state, added.method);
-      const inSlip = added.state.selections.find((x) => x.oddId === snap.odd.id);
-      if (optimisticAdded && inSlip && Math.abs(inSlip.price - snap.odd.price) > 1e-9) {
-        warnings.push({ code: 'BETSLIP_PRICE_REFRESHING', message: `slip shows ${inSlip.price} (index), fresh price ${snap.odd.price}; the SDK refreshes it via GetOddsStates` });
+      if (optimisticAdded) {
+        for (const w of works) {
+          const inSlip = added.state.selections.find((x) => x.oddId === w.snap!.odd.id);
+          if (inSlip && Math.abs(inSlip.price - w.snap!.odd.price) > 1e-9) {
+            warnings.push(legWarning('BETSLIP_PRICE_REFRESHING', `slip shows ${inSlip.price} (index), fresh price ${w.snap!.odd.price}; the SDK refreshes it via GetOddsStates`, w.index, parlay));
+          }
+        }
       }
+      const expected: ExpectedLeg[] = works.map((w) => ({ index: w.index, oddId: w.snap!.odd.id, marketTypeId: w.snap!.market.typeId, sv: w.snap!.market.sv, tipPrice: w.tipPrice, eventId: w.snap!.event.id }));
       const v = await trace.stage('betslip.validate', 'compute', () =>
         validateSlip(added.state, {
-          oddId: snap.odd.id,
-          marketTypeId: snap.market.typeId,
-          sv: snap.market.sv,
-          stake: bet!.stake?.amount,
-          tipPrice,
+          legs: expected,
+          betType: parlay ? 1 : 0,
+          stake: bet.stake?.amount,
           // in optimistic mode the price decision was already taken on the fresh snapshot
           pricePolicy: optimisticAdded ? { mode: 'any' } : policy,
           requireLogin: this.cfg.requireLogin,
@@ -289,17 +437,18 @@ export class PlaydoitEngine {
       warnings.push(...v.warnings);
       if (!v.ok) {
         const first = v.errors[0]!;
-        throw new EngineError(first.code, first.message, { stage: 'betslip.validate', retryable: first.retryable, details: { all: v.errors.map((e) => e.toJSON()), state: added.state } });
+        for (const e of v.errors) if (e.leg !== undefined && works[e.leg] && !works[e.leg]!.error) this.legError(works[e.leg]!, e, parlay);
+        throw new EngineError(first.code, first.message, { stage: 'betslip.validate', retryable: first.retryable, leg: first.leg, details: { all: v.errors.map((e) => e.toJSON()), state: added.state } });
       }
       this.checkpoint(trace);
-      return this.finish(trace, bet, undefined, warnings, resolved, betslip);
+      return this.finish(trace, bet, works, undefined, warnings, betslip, combined);
     } catch (e) {
-      const err = toEngineError(e, trace.current);
+      const err = e instanceof LegsFailed ? e.first : toEngineError(e, trace.current);
       if (trace.cancelled) {
         // the caller already got TIMEOUT: undo whatever this run put in the slip, record nothing else
         if (touchedSlip && this.driver) await this.driver.clear().catch(() => undefined);
         this.log.warn(`run ${trace.id} stopped after timeout at ${err.stage}${touchedSlip ? ' (betslip cleared)' : ''}`);
-        return { requestId: trace.id, status: 'FAILED', error: err.toJSON(), warnings, timings: trace.timings(), attempts: { retries: trace.retries, fallbacks: [...trace.fallbacks] }, finishedAt: new Date().toISOString() };
+        return { requestId: trace.id, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: errorView(err), warnings, timings: trace.timings(), attempts: { retries: trace.retries, fallbacks: [...trace.fallbacks] }, finishedAt: new Date().toISOString() };
       }
       if (touchedSlip && this.cfg.clearOnFailure && this.driver) {
         // never leave an unverified / rejected selection visible in the betslip
@@ -309,32 +458,90 @@ export class PlaydoitEngine {
         const shot = await this.driver.screenshot(`${trace.id}_${err.code}`).catch(() => undefined);
         if (shot) warnings.push({ code: 'SCREENSHOT', message: shot });
       }
-      return this.finish(trace, bet, err, warnings, resolved, betslip);
+      return this.finish(trace, bet, works, err, warnings, betslip, combined);
     }
   }
 
-  private finish(trace: Trace, bet: BetRequest | undefined, err: EngineError | undefined, warnings: Warning[], resolved?: ResolvedBet, betslip?: BetslipView): PrepareResult {
-    // eslint-disable-next-line no-param-reassign
-    const status = !err ? 'READY' : err.code === 'ODDS_CHANGED' ? 'REJECTED' : 'FAILED';
+  /** Per-leg snapshot checks: hint consistency, status, exact line; builds the resolved view. */
+  private applySnapshot(bet: Bet, works: LegWork[], payload: AListResponse, parlay: boolean): void {
+    for (const w of works) {
+      if (w.error) continue;
+      const oddId = w.match?.oddId ?? w.hint!;
+      try {
+        const snap = inStage('snapshot', () => buildSnapshot(payload, oddId));
+        if (w.hint) {
+          const spec = this.assertHintConsistent(w.leg, snap);
+          w.ev = eventInfoFromSnapshot(snap, payload);
+          w.eventSource = 'hint';
+          w.match = { oddId: snap.odd.id, odd: snap.odd, market: { id: snap.market.id, typeId: snap.market.typeId, name: snap.market.name, sv: snap.market.sv }, side: (w.leg.selection.side ?? 'yes') as Side, line: w.leg.selection.line, player: w.leg.selection.player, source: 'hint', warnings: [], spec, family: [] };
+        }
+        w.snap = snap;
+        w.resolved = resolvedView(w);
+        this.checkSnapshot(w, snap);
+      } catch (e) {
+        const err = toEngineError(e, 'snapshot');
+        this.legError(w, err, parlay);
+        if (w.match && w.ev && !w.availability && (err.code === 'SELECTION_SUSPENDED' || err.code === 'EVENT_NOT_OPEN')) {
+          w.availability = buildAvailability({
+            event: { id: w.ev.id, name: w.ev.name },
+            requested: { kind: w.leg.market.kind, period: w.leg.market.period, side: w.match.side, line: w.match.line, player: w.match.player, value: w.leg.selection.value, team: w.leg.selection.team },
+            reason: err.code === 'SELECTION_SUSPENDED' ? 'SUSPENDED' : 'EVENT_CLOSED',
+            options: w.match.family,
+            typeIds: w.match.spec.typeIds,
+            lastKnown: this.lastKnown,
+          });
+        }
+      }
+    }
+    void bet;
+  }
+
+  private observe(payload: AListResponse, source: string): void {
+    try { this.observer?.list?.(payload, source); } catch { /* observers never break a bet */ }
+  }
+
+  private finish(trace: Trace, bet: Bet | undefined, works: LegWork[], err: EngineError | undefined, warnings: Warning[], betslip?: BetslipView, combined?: BetResult['combined']): BetResult {
+    const legs: LegOutcome[] = works.map((w) => {
+      // a leg identified before the bet stopped (another leg failed) is RESOLVED with the price seen while resolving
+      if (!w.resolved && w.match && w.ev) w.resolved = resolvedView(w);
+      const o: LegOutcome = { index: w.index, status: w.error ? legStatus(w.error.code) : w.resolved ? 'RESOLVED' : 'ERROR' };
+      if (w.ev) o.event = resolvedEvent(w.ev);
+      if (w.resolved) o.resolved = w.resolved;
+      if (w.error) o.error = errorView(w.error);
+      if (w.availability) o.availability = w.availability;
+      return o;
+    });
+    const failedLegs = works.filter((w) => w.error).map((w) => w.index);
+    const status = betStatus(err, legs, failedLegs);
     const seen = new Set<string>();
-    warnings = warnings.filter((w) => (w.code === 'SCREENSHOT' || !seen.has(w.code) ? (seen.add(w.code), true) : false));
+    warnings = warnings.filter((w) => {
+      if (w.code === 'SCREENSHOT') return true;
+      const k = `${w.code}|${w.leg ?? ''}`;
+      return seen.has(k) ? false : (seen.add(k), true);
+    });
     const timings = trace.timings(bet?.receivedAt);
-    const result: PrepareResult = {
+    const result: BetResult = {
       requestId: bet?.requestId ?? trace.id,
+      type: bet?.type ?? 'single',
       status,
-      error: err ? err.toJSON() : undefined,
-      warnings,
-      resolved,
+      legs,
+      failedLegs,
+      error: err ? errorView(err) : undefined,
+      combined,
+      stake: bet?.stake?.amount,
       betslip,
+      warnings,
       timings,
       attempts: { retries: trace.retries, fallbacks: [...trace.fallbacks] },
       finishedAt: new Date().toISOString(),
     };
     const b = timings.breakdown;
     const tail = `total=${timings.totalMs} ms (network ${b.networkMs} · wait ${b.waitMs} · interaction ${b.interactionMs} · compute ${b.computeMs})${timings.receivedToReadyMs !== undefined ? ` e2e=${timings.receivedToReadyMs} ms` : ''} fallbacks=${trace.fallbacks.length}`;
-    trace.mark(status === 'READY' ? `✔ READY ${result.requestId} ${tail}` : `✖ ${status} ${result.requestId} [${err?.code} @ ${err?.stage}] ${err?.message} · ${tail}`);
+    const legNote = failedLegs.length && works.length > 1 ? ` legs ${failedLegs.map((i) => i + 1).join(',')}` : '';
+    trace.mark(status === 'READY' ? `✔ READY ${result.requestId} ${tail}` : `✖ ${status} ${result.requestId} [${err?.code} @ ${err?.stage}${legNote}] ${err?.message} · ${tail}`);
     for (const w of warnings) if (w.code !== 'SCREENSHOT') this.log.warn(`  ⚠ ${w.code}: ${w.message}`);
-    this.metrics.record(result);
+    this.metrics.record({ ...toV1Result(result), type: result.type, legsCount: legs.length } as PrepareResult);
+    try { this.events.emit('result', result, bet); } catch { /* listeners never break a bet */ }
     return result;
   }
 
@@ -354,54 +561,63 @@ export class PlaydoitEngine {
       warnings.push({ code: 'SDK_RESUMED', message: 'SDK was inactive; resumeActivity() called' });
     }
     if (h.loggedIn === false) {
-      if (this.cfg.requireLogin) throw new EngineError('NOT_LOGGED_IN', 'Playdoit session not active — run `npm run login`', { retryable: false });
+      if (this.cfg.requireLogin) throw new EngineError('NOT_LOGGED_IN', 'Playdoit session not active — run `qb login`', { retryable: false });
       warnings.push({ code: 'NOT_LOGGED_IN', message: 'Playdoit session not active (betslip can be prepared, not placed)' });
     }
     if (h.modals.length) warnings.push({ code: 'UNEXPECTED_MODAL', message: h.modals.map((m) => m.text).join(' | ').slice(0, 300) });
   }
 
-  /** An oddId hint must agree with the rest of the request (sport, market kind/period, side). */
-  private assertHintConsistent(bet: BetRequest, snap: Snapshot): void {
-    if (snap.event.sportId !== SPORT_IDS[bet.sport]) {
-      throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} belongs to sportId ${snap.event.sportId}, not ${bet.sport}`, { stage: 'snapshot', retryable: false });
+  /** An oddId hint must agree with the rest of the leg (sport, market kind/period, side). Returns the matching spec. */
+  private assertHintConsistent(leg: Leg, snap: Snapshot): MarketSpec {
+    if (snap.event.sportId !== SPORT_IDS[leg.sport]) {
+      throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} belongs to sportId ${snap.event.sportId}, not ${leg.sport}`, { stage: 'snapshot', retryable: false });
     }
-    const specs =
-      bet.market.kind === 'team_total' && !bet.market.team
-        ? [marketSpec(bet.sport, 'team_total', bet.market.period, 'home'), marketSpec(bet.sport, 'team_total', bet.market.period, 'away')]
-        : [marketSpec(bet.sport, bet.market.kind, bet.market.period, bet.market.team)];
-    const ok = specs.some((sp) => !!sp && sp.typeIds.includes(snap.market.typeId) && (!sp.namePattern || sp.namePattern.test(snap.market.name)) && (sp.sides[bet.selection.side] ?? []).includes(snap.odd.typeId));
+    const k = leg.market.kind;
+    const specs = TEAM_SCOPED_KINDS.has(k) && !leg.market.team
+      ? [marketSpec(leg.sport, k, leg.market.period, 'home'), marketSpec(leg.sport, k, leg.market.period, 'away')]
+      : [marketSpec(leg.sport, k, leg.market.period, TEAM_SCOPED_KINDS.has(k) ? leg.market.team : undefined)];
+    const side = leg.selection.side;
+    const ok = specs.find((sp) => !!sp && [...sp.typeIds, ...(sp.milestoneTypeIds ?? [])].includes(snap.market.typeId) && (!sp.namePattern || sp.namePattern.test(snap.market.name)) && (sp.value || !side || (sp.sides[side] ?? []).includes(snap.odd.typeId)));
     if (!ok) {
-      throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} ("${snap.market.name}" / "${snap.odd.name.trim()}") does not match ${bet.market.kind}/${bet.market.period} ${bet.selection.side}`, {
+      throw new EngineError('WRONG_SELECTION', `hint odd ${snap.odd.id} ("${snap.market.name}" / "${snap.odd.name.trim()}") does not match ${k}/${leg.market.period} ${side ?? ''}`, {
         stage: 'snapshot',
         retryable: false,
         details: { marketTypeId: snap.market.typeId, oddTypeId: snap.odd.typeId },
       });
     }
+    return ok;
   }
 
-  private checkSnapshot(bet: BetRequest, snap: Snapshot): void {
+  private checkSnapshot(w: LegWork, snap: Snapshot): void {
     const s = snap.odd.oddStatus;
-    if (s === OddStatus.Suspended || s === OddStatus.Disabled) throw new EngineError('SELECTION_SUSPENDED', `${snap.odd.name} suspended (oddStatus ${s})`, { stage: 'snapshot', retryable: true });
-    if (s !== OddStatus.Open) throw new EngineError('EVENT_NOT_OPEN', `${snap.odd.name} not open (oddStatus ${s})`, { stage: 'snapshot' });
-    const line = bet.selection.line;
-    if (line === undefined) return;
-    const kind = bet.market.kind === 'handicap' ? 'handicap' : bet.market.kind === 'total' || bet.market.kind === 'team_total' ? 'total' : undefined;
+    const tag = w.leg && w.index >= 0 ? '' : '';
+    if (s === OddStatus.Suspended || s === OddStatus.Disabled) throw new EngineError('SELECTION_SUSPENDED', `${tag}${snap.odd.name.trim()} suspended (oddStatus ${s})`, { stage: 'snapshot', retryable: true });
+    if (s !== OddStatus.Open) throw new EngineError('EVENT_NOT_OPEN', `${snap.odd.name.trim()} not open (oddStatus ${s})`, { stage: 'snapshot' });
+    const line = w.match?.line ?? w.leg.selection.line;
+    const spec = w.match?.spec;
+    if (line === undefined || !spec) return;
+    const kind = spec.line ?? (PLAYER_KINDS.has(spec.kind) ? 'total' : undefined);
     if (!kind) return;
-    const parsed = parseLine(snap.odd.name, kind);
+    let parsed = parseLine(snap.odd.name, kind);
+    if (parsed !== undefined && kind === 'euro_handicap' && w.match?.side === 'away') parsed = -parsed;
     if (parsed !== undefined && Math.abs(parsed - line) > 1e-6) {
       throw new EngineError('WRONG_SELECTION', `snapshot line ${parsed} ≠ requested ${line}`, { stage: 'snapshot', details: { odd: snap.odd, market: snap.market } });
     }
   }
 
-  /** Fallback ladder: toggleSelections (0 network) → set({oddIds}) → UI click. Each rung validated. */
-  private async addToBetslip(trace: Trace, snap: Snapshot, ev: EventInfo, stake: number | undefined, lineMarket: boolean): Promise<{ state: SlipState; method: BetslipMethod }> {
+  /** Fallback ladder: toggleSelections (0 network) → set({oddIds}) → UI click (singles only). Each rung validated. */
+  private async addToBetslip(trace: Trace, selections: WsdkSelection[], oddIds: number[], works: LegWork[], stake: number | undefined, parlay: boolean): Promise<{ state: SlipState; method: BetslipMethod }> {
     const d = this.requireDriver();
-    const base = { stake, expand: this.cfg.expandBetslip, clear: true, timeoutMs: this.cfg.betslipStepTimeoutMs };
+    const betType = parlay ? 1 : 0;
+    const base = { stake, betType: betType as 0 | 1, expand: this.cfg.expandBetslip, clear: true, timeoutMs: this.cfg.betslipStepTimeoutMs };
     const rungs: Array<{ method: BetslipMethod; run: () => Promise<InPagePrepareResult> }> = [];
-    if (this.cfg.useToggle) rungs.push({ method: 'toggle', run: () => d.prepare({ ...base, selections: [snap.selection] }) });
-    rungs.push({ method: 'set_odd_ids', run: () => d.prepare({ ...base, oddIds: [snap.odd.id] }) });
-    if (this.cfg.uiFallback && !lineMarket) {
-      rungs.push({ method: 'ui', run: () => d.addViaUi({ eventId: ev.id, sportId: ev.sportId, isLive: ev.isLive, marketName: snap.market.name, selectionName: snap.odd.name, stake }) });
+    if (this.cfg.useToggle) rungs.push({ method: 'toggle', run: () => d.prepare({ ...base, selections }) });
+    rungs.push({ method: 'set_odd_ids', run: () => d.prepare({ ...base, oddIds }) });
+    const w0 = works[0]!;
+    const lineMarket = !!(w0.match?.spec.line || w0.match?.spec.player || w0.match?.spec.value);
+    if (this.cfg.uiFallback && !parlay && !lineMarket && w0.ev && selections[0]) {
+      const sel = selections[0];
+      rungs.push({ method: 'ui', run: () => d.addViaUi({ eventId: w0.ev!.id, sportId: w0.ev!.sportId, isLive: w0.ev!.isLive, marketName: sel.market.name, selectionName: sel.odd.name, stake }) });
     }
     let lastError = 'no attempt';
     for (let i = 0; i < rungs.length; i++) {
@@ -421,14 +637,13 @@ export class PlaydoitEngine {
         for (const st of r.steps) {
           inPage += st.ms;
           const kind = st.name === 'read' ? 'wait' : 'interaction';
-          const name = `betslip.${st.name}`;
-          trace.record({ name, kind, ms: st.ms, ok: r.ok, note: st.name.startsWith('add') ? `[${rung.method}]` : undefined });
+          trace.record({ name: `betslip.${st.name}`, kind, ms: st.ms, ok: r.ok, note: st.name.startsWith('add') ? `[${rung.method}]` : undefined });
         }
         trace.record({ name: 'betslip.roundtrip', kind: 'wait', ms: Math.max(0, total - inPage), ok: true });
-        const present = r.state.selections.some((x) => x.oddId === snap.odd.id);
+        const present = oddIds.every((id) => r!.state.selections.some((x) => x.oddId === id));
         if (present && !r.ok && r.error === 'STAKE_TIMEOUT' && stake !== undefined) {
           trace.retries++;
-          const again = await d.prepare({ skipAdd: true, stake, expand: this.cfg.expandBetslip, clear: false, timeoutMs: this.cfg.betslipStepTimeoutMs });
+          const again = await d.prepare({ skipAdd: true, stake, betType: betType as 0 | 1, expand: this.cfg.expandBetslip, clear: false, timeoutMs: this.cfg.betslipStepTimeoutMs });
           for (const st of again.steps) trace.record({ name: `betslip.retry.${st.name}`, kind: 'interaction', ms: st.ms, ok: again.ok });
           if (i > 0) trace.fallbacks.push(rung.method);
           return { state: again.state, method: rung.method };
@@ -442,45 +657,144 @@ export class PlaydoitEngine {
       trace.fallbacks.push(`${rung.method}:failed(${lastError})`);
       this.log.warn(`betslip rung ${rung.method} failed: ${lastError}`);
     }
-    throw new EngineError('BETSLIP_ADD_FAILED', `could not add odd ${snap.odd.id} to the betslip (${lastError})`, { stage: 'betslip', details: { attempts: trace.fallbacks } });
+    throw new EngineError('BETSLIP_ADD_FAILED', `could not add ${oddIds.length > 1 ? `odds ${oddIds.join(',')}` : `odd ${oddIds[0]}`} to the betslip (${lastError})`, { stage: 'betslip', details: { attempts: trace.fallbacks } });
+  }
+
+  // ── slip hold ────────────────────────────────────────────────────────────────
+
+  /**
+   * Keep the betslip for a READY bet until the human places it (SDK placement event), empties or
+   * edits it, or it expires. Meanwhile the next bets keep resolving; they only wait for the slip.
+   */
+  private async hold(result: BetResult): Promise<void> {
+    const d = this.driver;
+    if (!d) return;
+    const start = Date.now();
+    const until = start + this.cfg.slipHoldMs;
+    const ids = new Set(result.betslip?.selections.map((s) => s.oddId) ?? []);
+    const prices = new Map(result.betslip?.selections.map((s) => [s.oddId, s.priceDecimal]) ?? []);
+    const legOf = new Map(result.legs.map((l) => [l.resolved?.selection.oddId, l.index]));
+    let released: SlipReleaseReason | undefined;
+    let wake: () => void = () => {};
+    this.held = { requestId: result.requestId, since: start, until, release: (r) => { released ??= r; wake(); } };
+    const initial = await d.read().catch(() => undefined);
+    const placedAtStart = initial?.placed ?? 0;
+    this.emitSlip({ type: 'held', requestId: result.requestId, oddIds: [...ids], until: new Date(until).toISOString() });
+    try {
+      while (!released) {
+        await new Promise<void>((r) => { const t = setTimeout(r, this.cfg.slipPollMs); wake = () => { clearTimeout(t); r(); }; });
+        if (released) break;
+        if (Date.now() >= until) { released = 'EXPIRED'; break; }
+        const st = await d.read().catch(() => undefined);
+        if (!st) continue;
+        if ((st.placed ?? 0) > placedAtStart) { released = 'PLACED'; break; }
+        if (!st.selections.length) { released = 'DISMISSED'; break; }
+        const now = new Set(st.selections.map((s) => s.oddId));
+        if (now.size !== ids.size || [...ids].some((id) => !now.has(id))) { released = 'CHANGED'; break; }
+        const changes = st.selections.filter((s) => prices.has(s.oddId) && Math.abs(prices.get(s.oddId)! - s.price) > 1e-9).map((s) => ({ oddId: s.oddId, name: String(s.name ?? '').trim(), from: prices.get(s.oddId)!, to: s.price, leg: legOf.get(s.oddId) }));
+        if (changes.length) {
+          for (const c of changes) prices.set(c.oddId, c.to);
+          this.emitSlip({ type: 'odds_changed', requestId: result.requestId, changes });
+        }
+      }
+    } finally {
+      this.held = undefined;
+      this.emitSlip({ type: 'released', requestId: result.requestId, reason: released ?? 'RELEASED' });
+    }
+  }
+
+  private emitSlip(e: SlipEvent): void {
+    try { this.events.emit('slip', e); } catch { /* listeners never break the engine */ }
   }
 
   private view(state: SlipState, method: BetslipMethod): BetslipView {
+    const parlay = state.betType === 1 && state.selections.length > 1;
     return {
       selections: state.selections.map((s) => ({ oddId: s.oddId, name: String(s.name ?? '').replace(/\s+/g, ' ').trim(), market: s.market, marketTypeId: s.marketTypeId, line: s.sv ?? undefined, event: String(s.event ?? '').replace(/\s+/g, ' ').trim(), eventId: s.eventId, priceDecimal: s.price, oddStatus: s.oddStatus, status: s.status })),
-      stake: state.stakes[0] ?? undefined,
+      stake: (parlay ? state.multipleStake : state.stakes[0]) ?? undefined,
       betType: state.betType ?? undefined,
+      totals: state.totals && Object.keys(state.totals).length ? state.totals : undefined,
       expanded: state.expanded,
       loggedIn: state.placeButtonText ? !/inici[ae] sesi[oó]n/i.test(state.placeButtonText) : undefined,
       messages: state.messages,
       method,
     };
   }
-
-  private eventInfo(e: IndexedEvent, confidence: number): EventInfo {
-    return { id: e.id, name: e.name, league: e.champName, category: e.catName, sportId: e.sportId, startMs: e.startMs, isLive: e.isLive, home: e.home.name, away: e.away.name, confidence };
-  }
-
-  private eventInfoFromSnapshot(snap: Snapshot, payload: AListResponse): EventInfo {
-    const odds = new Map((payload.odds ?? []).map((o) => [o.id, o]));
-    const [h, a] = homeAwayIds(snap.event, [snap.market], odds);
-    const name = (id: number) => String(payload.competitors?.find((c) => c.id === id)?.name ?? '').trim();
-    return {
-      id: snap.event.id,
-      name: snap.event.name.replace(/\s+/g, ' ').trim(),
-      league: payload.champs?.find((c) => c.id === snap.event.champId)?.name ?? '',
-      category: payload.categories?.find((c) => c.id === snap.event.catId)?.name ?? '',
-      sportId: snap.event.sportId,
-      startMs: Date.parse(snap.event.startDate),
-      isLive: 'liveTime' in snap.event && !!snap.event.liveTime,
-      home: name(h),
-      away: name(a),
-      confidence: 1,
-    };
-  }
 }
 
-const isLineMarket = (bet: BetRequest) => bet.market.kind === 'total' || bet.market.kind === 'team_total' || bet.market.kind === 'handicap';
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+function describeLeg(l: Leg): string {
+  const teams = l.event.home && l.event.away ? `${l.event.home}-${l.event.away}` : (l.event.participants ?? [l.selection.team ?? l.event.home ?? l.event.away ?? '?']).join('/');
+  const sel = [l.selection.player, l.selection.side, l.selection.value, l.selection.line].filter((x) => x !== undefined).join(' ');
+  return `${l.sport} ${teams} ${l.market.kind}${l.market.period !== 'full_game' ? '/' + l.market.period : ''} ${sel}`.trim();
+}
+
+function legWarning(code: string, message: string, index: number, parlay: boolean): Warning {
+  return parlay ? { code, message: `leg ${index + 1}: ${message}`, leg: index } : { code, message };
+}
+
+function legStatus(code: ErrorCode): LegStatus {
+  if (code === 'EVENT_NOT_FOUND') return 'NOT_FOUND';
+  if (code === 'EVENT_AMBIGUOUS') return 'AMBIGUOUS';
+  if (code === 'PARLAY_INCOMPATIBLE') return 'INCOMPATIBLE';
+  if (code === 'ODDS_CHANGED') return 'REJECTED';
+  if (code === 'SELECTION_SUSPENDED' || code === 'MARKET_SUSPENDED' || code === 'EVENT_SUSPENDED') return 'SUSPENDED';
+  if (UNAVAILABLE_CODES.has(code)) return 'UNAVAILABLE';
+  return 'ERROR';
+}
+
+function betStatus(err: EngineError | undefined, legs: LegOutcome[], failed: number[]): BetStatus {
+  if (!err) return 'READY';
+  if (err.code === 'ODDS_CHANGED') return 'REJECTED';
+  if (failed.length && failed.every((i) => ['UNAVAILABLE', 'SUSPENDED', 'INCOMPATIBLE', 'REJECTED'].includes(legs[i]!.status))) {
+    return failed.every((i) => legs[i]!.status === 'REJECTED') ? 'REJECTED' : 'UNAVAILABLE';
+  }
+  if (!failed.length && UNAVAILABLE_CODES.has(err.code)) return 'UNAVAILABLE';
+  return 'FAILED';
+}
+
+function errorView(e: EngineError): ErrorView {
+  return e.toJSON() as ErrorView;
+}
+
+function eventInfo(e: IndexedEvent, confidence: number): EventInfo {
+  return { id: e.id, name: e.name, league: e.champName, category: e.catName, sportId: e.sportId, startMs: e.startMs, isLive: e.isLive, home: e.home.name, away: e.away.name, confidence };
+}
+
+function eventInfoFromSnapshot(snap: Snapshot, payload: AListResponse): EventInfo {
+  const odds = new Map((payload.odds ?? []).map((o) => [o.id, o]));
+  const [h, a] = homeAwayIds(snap.event, [snap.market], odds);
+  const name = (id: number) => String(payload.competitors?.find((c) => c.id === id)?.name ?? '').trim();
+  return {
+    id: snap.event.id,
+    name: snap.event.name.replace(/\s+/g, ' ').trim(),
+    league: payload.champs?.find((c) => c.id === snap.event.champId)?.name ?? '',
+    category: payload.categories?.find((c) => c.id === snap.event.catId)?.name ?? '',
+    sportId: snap.event.sportId,
+    startMs: Date.parse(snap.event.startDate),
+    isLive: 'liveTime' in snap.event && !!snap.event.liveTime,
+    home: name(h),
+    away: name(a),
+    confidence: 1,
+  };
+}
+
+function resolvedEvent(ev: EventInfo): ResolvedEvent {
+  return { id: ev.id, name: ev.name, league: ev.league, category: ev.category, sportId: ev.sportId, startTime: new Date(ev.startMs).toISOString(), isLive: ev.isLive, home: ev.home, away: ev.away, confidence: +ev.confidence.toFixed(3) };
+}
+
+function resolvedView(w: LegWork): ResolvedBet {
+  const m = w.match!;
+  const snap = w.snap ?? { odd: m.odd, market: { id: m.market.id, typeId: m.market.typeId, name: m.market.name } };
+  return {
+    event: resolvedEvent(w.ev!),
+    market: { id: snap.market.id, typeId: snap.market.typeId, name: snap.market.name, period: w.leg.market.period, kind: w.leg.market.kind, line: m.line },
+    selection: { oddId: snap.odd.id, name: snap.odd.name.replace(/\s+/g, ' ').trim(), side: m.side, priceDecimal: snap.odd.price, priceAmerican: decimalToAmericanDisplay(snap.odd.price), oddStatus: snap.odd.oddStatus, ...(m.player ? { player: m.player } : {}) },
+    tip: w.tipPrice !== undefined ? { priceDecimal: +w.tipPrice.toFixed(4), deltaPct: +(((snap.odd.price - w.tipPrice) / w.tipPrice) * 100).toFixed(2) } : undefined,
+    source: { event: w.eventSource ?? 'index', market: m.source },
+  };
+}
 
 /** Rebuild a normalized list payload from an indexed event (same shape as GetEventsByOdds). */
 function indexPayload(e: IndexedEvent): AListResponse {
@@ -502,4 +816,21 @@ function inStage<T>(stage: string, fn: () => T): T {
   } catch (e) {
     throw toEngineError(e, stage);
   }
+}
+
+/** BetResult (v2) → PrepareResult (v1, first leg). UNAVAILABLE maps to FAILED (v1 has no such status). */
+export function toV1Result(r: BetResult): PrepareResult {
+  const leg0 = r.legs[0];
+  const out: PrepareResult = {
+    requestId: r.requestId,
+    status: r.status === 'UNAVAILABLE' ? 'FAILED' : r.status,
+    error: r.error ? { code: r.error.code, message: r.error.message, stage: r.error.stage, retryable: r.error.retryable, details: r.error.details } : undefined,
+    warnings: r.warnings,
+    resolved: leg0?.resolved,
+    betslip: r.betslip,
+    timings: r.timings,
+    attempts: r.attempts,
+    finishedAt: r.finishedAt,
+  };
+  return out;
 }

@@ -1,5 +1,5 @@
 import type { AltenarClient } from '../altenar/client.js';
-import type { ASportMenu } from '../altenar/types.js';
+import type { AListResponse, ASportMenu } from '../altenar/types.js';
 import type { Logger } from '../observability/logger.js';
 import { silentLogger } from '../observability/logger.js';
 import type { EventIndex } from './event-index.js';
@@ -16,9 +16,11 @@ export interface IndexRefresherOptions {
   liveRefreshMs: number;
   upcomingRefreshMs: number;
   concurrency?: number;
+  /** Called with every list payload ingested (odds memory / events store). Runs after ingest. */
+  onPayload?: (payload: AListResponse, source: string) => void;
 }
 
-async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
   const out: PromiseSettledResult<R>[] = new Array(items.length);
   let i = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -95,7 +97,14 @@ export class IndexRefresher {
   async ingestChamp(champId: number): Promise<number> {
     const r = await this.client.eventsByChamp(champId);
     if (!this.champIds.includes(champId)) this.champIds.push(champId);
+    this.emit(r, 'champ');
     return this.index.ingest(r);
+  }
+
+  private emit(p: AListResponse, source: string): void {
+    if (!this.opts.onPayload) return;
+    // off the refresh path: observers write to disk
+    setImmediate(() => { try { this.opts.onPayload!(p, source); } catch (e) { this.log.warn('index observer failed', { error: String(e) }); } });
   }
 
   private async guard(name: string, fn: () => Promise<void>) {
@@ -115,7 +124,7 @@ export class IndexRefresher {
   refreshLeagues(): Promise<void> {
     return this.guard('leagues', async () => {
       const res = await mapLimit(this.champIds, this.opts.concurrency ?? 6, (id) => this.client.eventsByChamp(id));
-      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+      for (const r of res) if (r.status === 'fulfilled') { this.index.ingest(r.value); this.emit(r.value, 'league'); }
       this.index.prune();
     });
   }
@@ -123,14 +132,14 @@ export class IndexRefresher {
   refreshLive(): Promise<void> {
     return this.guard('live', async () => {
       const res = await mapLimit(this.opts.sportIds, this.opts.concurrency ?? 6, (id) => this.client.liveNow(id, 100));
-      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+      for (const r of res) if (r.status === 'fulfilled') { this.index.ingest(r.value); this.emit(r.value, 'live'); }
     });
   }
 
   refreshUpcoming(): Promise<void> {
     return this.guard('upcoming', async () => {
       const res = await mapLimit(this.opts.sportIds, this.opts.concurrency ?? 6, (id) => this.client.upcoming(id, 100));
-      for (const r of res) if (r.status === 'fulfilled') this.index.ingest(r.value);
+      for (const r of res) if (r.status === 'fulfilled') { this.index.ingest(r.value); this.emit(r.value, 'upcoming'); }
     });
   }
 }

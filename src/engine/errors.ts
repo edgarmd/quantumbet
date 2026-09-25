@@ -23,6 +23,10 @@ export const ERROR_CODES = [
   'BETSLIP_ADD_FAILED',
   'BETSLIP_EMPTY',
   'WRONG_SELECTION',
+  'PARLAY_INCOMPATIBLE',
+  'MARKET_UNRECOGNIZED',
+  'NEEDS_REVIEW',
+  'RISK_BLOCKED',
   'STAKE_NOT_SET',
   'BETSLIP_MESSAGE',
   'BETSLIP_NOT_VISIBLE',
@@ -32,30 +36,33 @@ export const ERROR_CODES = [
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
-const NON_RETRYABLE = new Set<ErrorCode>(['INVALID_REQUEST', 'ACCESS_BLOCKED', 'CAPTCHA_OR_CHALLENGE', 'EVENT_AMBIGUOUS', 'MARKET_NOT_SUPPORTED', 'EVENT_NOT_OPEN', 'STRUCTURE_CHANGED']);
+const NON_RETRYABLE = new Set<ErrorCode>(['INVALID_REQUEST', 'ACCESS_BLOCKED', 'CAPTCHA_OR_CHALLENGE', 'EVENT_AMBIGUOUS', 'MARKET_NOT_SUPPORTED', 'EVENT_NOT_OPEN', 'STRUCTURE_CHANGED', 'PARLAY_INCOMPATIBLE', 'MARKET_UNRECOGNIZED']);
 
 export class EngineError extends Error {
   readonly code: ErrorCode;
   readonly stage: string;
   readonly retryable: boolean;
   readonly details?: unknown;
+  /** Leg index (0-based) the error belongs to, when it is about one selection of the bet. */
+  leg?: number;
 
-  constructor(code: ErrorCode, message: string, opts: { stage?: string; retryable?: boolean; details?: unknown; cause?: unknown } = {}) {
+  constructor(code: ErrorCode, message: string, opts: { stage?: string; retryable?: boolean; details?: unknown; cause?: unknown; leg?: number } = {}) {
     super(message, opts.cause !== undefined ? { cause: opts.cause } : undefined);
     this.name = 'EngineError';
     this.code = code;
     this.stage = opts.stage ?? 'unknown';
     this.retryable = opts.retryable ?? !NON_RETRYABLE.has(code);
     this.details = opts.details;
+    this.leg = opts.leg;
   }
 
   withStage(stage: string): EngineError {
     if (this.stage !== 'unknown') return this;
-    return new EngineError(this.code, this.message, { stage, retryable: this.retryable, details: this.details, cause: this.cause });
+    return new EngineError(this.code, this.message, { stage, retryable: this.retryable, details: this.details, cause: this.cause, leg: this.leg });
   }
 
   toJSON() {
-    return { code: this.code, message: this.message, stage: this.stage, retryable: this.retryable, details: this.details };
+    return { code: this.code, message: this.message, stage: this.stage, retryable: this.retryable, details: this.details, ...(this.leg !== undefined ? { leg: this.leg } : {}) };
   }
 }
 

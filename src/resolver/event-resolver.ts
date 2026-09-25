@@ -4,8 +4,19 @@ import type { EventIndex, IndexedEvent } from '../catalog/event-index.js';
 import type { IndexRefresher } from '../catalog/index-refresher.js';
 import { leagueSimilarity, normalizeName, stripAccents, teamSimilarity, type TeamFlags } from '../catalog/normalize.js';
 import { EngineError } from '../engine/errors.js';
-import type { BetRequest } from '../model/bet.js';
-import { mentionedTeams } from '../model/bet.js';
+import { legTeams } from '../model/bet.js';
+import type { SportKey } from '../model/market.js';
+
+/** The fields of a leg (v2) / request (v1) needed to find its event. */
+export interface EventQuery {
+  sport: SportKey;
+  league?: string;
+  event: { home?: string; away?: string; participants?: string[]; startTime?: string; live?: boolean };
+  selection: { team?: string };
+  hints?: { eventId?: number; champId?: number; oddId?: number };
+}
+type BetRequest = EventQuery;
+const mentionedTeams = (b: EventQuery) => legTeams(b);
 
 export type Orientation = 'direct' | 'swapped' | 'single';
 
