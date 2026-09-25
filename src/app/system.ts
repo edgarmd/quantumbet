@@ -17,7 +17,6 @@ import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
 import { BotApiNotifier } from '../notify/bot-api.js';
 import { ConsoleNotifier, type Notifier } from '../notify/notifier.js';
-import { SavedMessagesNotifier } from '../notify/saved-messages.js';
 import { createLogger, type Logger } from '../observability/logger.js';
 import { Staking } from '../risk/staking.js';
 import { startHttpServer } from '../service/http-server.js';
@@ -25,8 +24,11 @@ import { AliasStore } from '../store/aliases.js';
 import { BetStore } from '../store/bets.js';
 import { Store } from '../store/db.js';
 import { EventStore } from '../store/events.js';
-import { MessageStore } from '../store/messages.js';
-import { TelegramListener } from '../telegram/listener.js';
+import { TelegramStore } from '../store/telegram.js';
+import { readSession } from '../telegram/listener.js';
+import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
+import { GramjsSource } from '../telegram/source.js';
+import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { Orchestrator } from './orchestrator.js';
 
 export interface SystemOptions {
@@ -58,7 +60,8 @@ export interface System extends Stores {
   engine?: PlaydoitEngine;
   interpreter?: Interpreter;
   notifier: Notifier;
-  listener?: TelegramListener;
+  telegram?: GramjsSource;
+  pipeline?: TelegramPipeline;
   orchestrator?: Orchestrator;
   server?: http.Server;
   statusLines(): Promise<string[]>;
@@ -93,16 +96,22 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     try { interpreter = new ClaudeInterpreter(app.llm); } catch (e) { log.warn(`interpreter disabled: ${e instanceof Error ? e.message : e}`); }
   }
 
-  let listener: TelegramListener | undefined;
+  let telegram: GramjsSource | undefined;
+  let pipeline: TelegramPipeline | undefined;
   let orchestrator: Orchestrator | undefined;
+  let ocr: OcrEngine | undefined;
+  // admin notifications ONLY through a bot (a separate identity): the user account never writes
   let notifier: Notifier = new ConsoleNotifier((s) => log.info(s.replace(/\n/g, ' | ')));
-  const unitQueue: Array<Parameters<Orchestrator['handleUnit']>[0]> = [];
+  const tgStore = new TelegramStore(stores.store);
   if (opts.telegram) {
-    listener = new TelegramListener(app.telegram, app.imagesDir, new MessageStore(stores.store), (u) => {
-      if (orchestrator) void orchestrator.handleUnit(u);
-      else unitQueue.push(u);
-    }, log);
-    notifier = app.telegram.botToken ? new BotApiNotifier(app.telegram.botToken, app.telegram.adminChatId, log) : new SavedMessagesNotifier(listener.client, app.telegram.adminChat);
+    if (!app.telegram.apiId || !app.telegram.apiHash) throw new Error('TG_API_ID / TG_API_HASH not configured');
+    const session = readSession(app.telegram.sessionFile);
+    if (!session) throw new Error(`no Telegram session in ${app.telegram.sessionFile} — run \`qb telegram login\``);
+    telegram = new GramjsSource(session, app.telegram.apiId, app.telegram.apiHash, log);
+    ocr = new VisionOcr();
+    if (!ocr.available) { ocr = new NoOcr(); log.warn('[telegram] local OCR not available: image triage uses caption/context only'); }
+    if (app.telegram.botToken) notifier = new BotApiNotifier(app.telegram.botToken, app.telegram.adminChatId, log);
+    else log.warn('[telegram] TG_BOT_TOKEN not set: notifications only on the console (the user account never sends messages)');
   }
 
   const statusLines = async (): Promise<string[]> => {
@@ -113,20 +122,28 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       `Navegador: ${page ? (page.error ? `error (${page.error})` : `${page.ready ? 'listo' : 'no listo'} · sesión ${page.loggedIn === true ? 'iniciada' : page.loggedIn === false ? 'NO iniciada' : '?'}${page.blocked ? ' · BLOQUEADO' : ''}`) : 'no iniciado'}`,
       `Cupón: ${h?.held ? `retenido por ${h.held.requestId} hasta ${h.held.until.slice(11, 19)}` : 'libre'} · colocación ${cfg.blockPlacement ? 'BLOQUEADA en la ventana del motor (QB_BLOCK_PLACEMENT=1)' : 'manual permitida'}`,
     ];
-    if (opts.telegram) out.push(`Telegram: ${listener?.isConnected ? 'conectado' : 'desconectado'}${listener?.lastMessageAt ? ` · último mensaje ${listener.lastMessageAt.slice(11, 19)}` : ''} · avisos por ${notifier.kind} · intérprete ${interpreter ? app.llm.model : 'NO configurado'}`);
+    if (opts.telegram) {
+      const refused = Object.values(telegram?.guard.refused ?? {}).reduce((x, y) => x + y, 0);
+      out.push(`Telegram: ${telegram?.client.connected ? 'conectado (solo lectura)' : 'desconectado'} · ${tgStore.chats({ enabled: true }).length} canales · ${pipeline?.stats.messages ?? 0} mensajes · avisos por ${notifier.kind} · intérprete ${interpreter ? app.llm.model : 'NO configurado'}${refused ? ` · ⛔ ${refused} escrituras bloqueadas` : ''}`);
+    }
     return out;
   };
 
-  if (engine && opts.telegram) {
-    orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines });
+  if (engine && telegram && ocr) {
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines }));
+    const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
+      // every revision of a context (new fragments) re-interprets the SAME bet
+      const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
+      const status = await o.handleUnit({ ...u, betId });
+      if (status === 'OK' || status === 'REVIEW') { tgStore.markBet(u.channelId); p.learnPattern(u.context); }
+    }, { ...DEFAULT_PIPELINE, albumDebounceMs: app.telegram.albumDebounceMs }, log));
   }
 
   const tasks: Promise<unknown>[] = [];
   if (engine) tasks.push(engine.start({ browser: opts.browser !== false, index: opts.index !== false }));
-  if (listener) tasks.push(listener.start());
+  if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log));
   await Promise.all(tasks);
   await notifier.start().catch((e) => log.warn(`notifier not started: ${e instanceof Error ? e.message : e}`));
-  for (const u of unitQueue.splice(0)) void orchestrator?.handleUnit(u);
 
   let server: http.Server | undefined;
   if (engine && opts.http !== false) {
@@ -140,11 +157,13 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (opts.telegram) await notifier.send('🟢 <b>QuantumBet</b> conectado y monitoreando. /ayuda').catch(() => undefined);
 
   return {
-    ...stores, cfg, log, engine, interpreter, notifier, listener, orchestrator, server, statusLines,
+    ...stores, cfg, log, engine, interpreter, notifier, telegram, pipeline, orchestrator, server, statusLines,
     async stop() {
       server?.close();
       await notifier.stop().catch(() => undefined);
-      await listener?.stop();
+      await pipeline?.drain().catch(() => undefined);
+      await telegram?.close();
+      ocr?.close();
       await engine?.stop();
       memory.drain();
       stores.store.close();
@@ -161,4 +180,25 @@ async function prepareViaOrchestrator(o: Orchestrator, engine: PlaydoitEngine, b
   } catch {
     return engine.prepareBet(body, { hold });
   }
+}
+
+/**
+ * Connect read-only, refresh the chat list (local), catch up each monitored chat INCREMENTALLY from
+ * the last processed message id, then subscribe to server-pushed updates.
+ */
+async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store: TelegramStore, app: AppConfig, log: Logger): Promise<void> {
+  await tg.connect();
+  log.info(`[telegram] connected (read-only) as ${await tg.me()}`);
+  store.upsertChats(await tg.dialogs());
+  for (const c of app.telegram.channels) if (!store.setEnabled(c, true)) log.warn(`[telegram] TG_CHANNELS entry "${c}" is not one of your chats (chats are never joined automatically)`);
+  const chats = store.chats({ enabled: true });
+  if (!chats.length) log.warn('[telegram] no monitored chats: `qb telegram chats` then `qb telegram enable <id>`');
+  for (const c of chats) {
+    const last = store.lastMessageId(c.chat_id);
+    // first run: only the latest few (context cache); afterwards: only what is newer than the last one
+    const msgs = await tg.history(c.chat_id, { limit: last ? 100 : 20, minId: last }).catch((e) => { log.warn(`[telegram] history of ${c.title} failed: ${e}`); return []; });
+    for (const m of msgs) await pipeline.push(m);
+    log.info(`[telegram] watching "${c.title}" (${c.chat_id}) · caught up ${msgs.length} messages`);
+  }
+  await tg.subscribe(chats.map((c) => c.chat_id), (m, edited) => void pipeline.push(m, edited));
 }

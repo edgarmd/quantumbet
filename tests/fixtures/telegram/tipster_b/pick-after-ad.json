@@ -1,0 +1,73 @@
+{
+ "name": "Tipster B: publicidad VIP y luego pick corto",
+ "chat": {
+  "id": "-1001000000002",
+  "title": "Tipster B"
+ },
+ "messages": [
+  {
+   "id": 20,
+   "minutes": 0,
+   "text": "🔥 ÚNETE AL VIP 🔥 precio especial esta semana, cupos limitados. Escríbeme por DM t.me/tipsterb"
+  },
+  {
+   "id": 21,
+   "minutes": 3,
+   "text": "🔥 PICK\nMonterrey ML @ 2.00\nStake 2u"
+  }
+ ],
+ "extractions": {
+  "21": {
+   "is_bet": true,
+   "bet_type": "single",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": "Liga MX",
+     "home": null,
+     "away": null,
+     "participants": [
+      "Monterrey"
+     ],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "ML",
+     "selection_text": "Monterrey",
+     "line": null,
+     "odds_raw": "2.00",
+     "team": "Monterrey",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "away",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": null,
+   "stake_raw": "Stake 2u",
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "20": "PROMO",
+   "21": "BET"
+  },
+  "contexts": [
+   {
+    "messages": [
+     21
+    ],
+    "status": "OK",
+    "type": "single",
+    "legs": 1,
+    "result": "READY"
+   }
+  ]
+ }
+}

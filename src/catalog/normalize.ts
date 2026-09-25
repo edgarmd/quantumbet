@@ -124,7 +124,9 @@ export function jaroWinkler(a: string, b: string): number {
 function tokenMatch(a: string, b: string, fuzzy: boolean): boolean {
   if (a === b) return true;
   if (!fuzzy) return false;
-  if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
+  // a prefix only counts when it is most of the word ("atleti"/"atletico" yes, "pack"/"packers" NO)
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length >= 5 && long.startsWith(short) && short.length / long.length >= 0.7) return true;
   if (a.length >= 5 && b.length >= 5 && jaroWinkler(a, b) >= 0.92) return true;
   return false;
 }

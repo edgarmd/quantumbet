@@ -51,6 +51,11 @@ export interface EngineDeps {
 export interface PrepareOptions {
   /** Keep the betslip for this bet after READY until the human places/dismisses it (or slipHoldMs). */
   hold?: boolean;
+  /**
+   * Practice / dry-run: resolve every leg, take the fresh snapshot and check prices, then STOP —
+   * the betslip is never touched (no browser needed, no queue). READY = "ready for the betslip".
+   */
+  dryRun?: boolean;
 }
 
 export type SlipReleaseReason = 'PLACED' | 'DISMISSED' | 'CHANGED' | 'EXPIRED' | 'RELEASED';
@@ -251,6 +256,7 @@ export class PlaydoitEngine {
     trace.record({ name: 'validate', kind: 'compute', ms: performance.now() - v0, ok: true });
 
     const resolving = this.resolveLegs(bet, trace);
+    if (opts.dryRun) return resolving.then((works) => this.run(bet, works, trace, true));
     this.pending++;
     const job = this.queue.then(() => this.runWithTimeout(bet, resolving, trace, opts));
     this.queue = job.then((j) => j.settled).catch(() => {});
@@ -353,7 +359,7 @@ export class PlaydoitEngine {
     if (failed.length) throw new LegsFailed(failed[0]!.error!);
   }
 
-  private async run(bet: Bet, works: LegWork[], trace: Trace): Promise<BetResult> {
+  private async run(bet: Bet, works: LegWork[], trace: Trace, dryRun = false): Promise<BetResult> {
     const warnings: Warning[] = [];
     const parlay = works.length > 1;
     let betslip: BetslipView | undefined;
@@ -363,7 +369,7 @@ export class PlaydoitEngine {
     try {
       for (const w of works) warnings.push(...w.warnings);
       this.failIfLegErrors(works);
-      await trace.stage('preflight', 'wait', () => this.preflight(warnings));
+      if (!dryRun) await trace.stage('preflight', 'wait', () => this.preflight(warnings));
       this.checkpoint(trace);
 
       // ── parlay rules that do not need the betslip ───────────────────────────
@@ -380,7 +386,7 @@ export class PlaydoitEngine {
         trace.stage('snapshot', 'network', () => this.client.eventsByOdds(oddIds), (p) =>
           oddIds.map((id) => { const o = p.odds?.find((x) => x.id === id); return o ? `${o.price} (${decimalToAmericanDisplay(o.price)}) st${o.oddStatus}` : `${id} missing`; }).join(' · '));
       // optimistic only when every odd is still in the CURRENT index (it may have refreshed while the bet waited)
-      const optimistic = this.cfg.optimisticAdd && works.every((w) => {
+      const optimistic = !dryRun && this.cfg.optimisticAdd && works.every((w) => {
         const cur = w.indexed && this.index.get(w.indexed.id);
         return w.match?.source === 'index' && !!cur && !cur.partial && cur.odds.has(w.match.oddId);
       });
@@ -433,6 +439,10 @@ export class PlaydoitEngine {
         return works;
       }, () => (works.some((w) => w.error) ? 'REJECTED' : 'OK'));
       this.failIfLegErrors(works);
+      if (dryRun) {
+        warnings.push({ code: 'DRY_RUN', message: 'dry-run: resolved and priced, betslip not touched' });
+        return this.finish(trace, bet, works, undefined, warnings, undefined, combined);
+      }
 
       // ── betslip ─────────────────────────────────────────────────────────────
       touchedSlip = true;

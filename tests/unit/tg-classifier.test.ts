@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { classifyMessage, type MessageLabel } from '../../src/telegram/classifier.js';
+import { extractUrls } from '../../src/telegram/model.js';
+
+const msg = (text: string, photo = false) => ({ text, urls: extractUrls(text), forwarded: false, media: photo ? { kind: 'photo' as const } : undefined });
+
+const ROWS: Array<[string, MessageLabel, boolean?]> = [
+  // picks
+  ['⚽ Atlante vs Monterrey\nMercado: Ganador\nSelección: Monterrey\nCuota: 2.00\nStake: 3', 'BET'],
+  ['🔥 PICK\nMonterrey ML @ 1.90\nStake 2u', 'BET'],
+  ['Xolos vs Atlas más de 2.5 goles @1.72 stake 5', 'BET'],
+  ['PARLAY 🔥\n1. Barcelona ML\n2. Real Madrid Over 1.5\n3. Lakers ML\nCuota total 4.30 | Stake 1/10', 'BET'],
+  ['Alcaraz vs Sinner - Over 22.5 juegos - cuota 1.85', 'BET'],
+  ['Celtics -5.5 (-110) 2u', 'BET'],
+  ['Hoy vamos con Tigres vs Puebla, ambos marcan SÍ, momio -120', 'BET'],
+  ['Pick gratis: Cruz Azul vs Toluca, doble oportunidad 1X @1.45', 'BET'],
+  // fragments
+  ['Cuota 1.85', 'FRAGMENT'],
+  ['Stake 3/10', 'FRAGMENT'],
+  ['@2.10', 'FRAGMENT'],
+  ['Vamos con este partido', 'FRAGMENT'],
+  ['stake 5', 'FRAGMENT'],
+  // images
+  ['', 'IMAGE', true],
+  ['🔥 VIP TODAY 🔥', 'IMAGE', true],
+  ['Vamos con esta 👇', 'IMAGE', true],
+  // results
+  ['✅✅ GANADA! Monterrey cumplió, cobramos cuota 2.00', 'RESULT'],
+  ['❌ Perdida, se nos fue en el último minuto', 'RESULT'],
+  ['Green ✅ +3 unidades', 'RESULT'],
+  ['Final 2-1 ✅ cobrada', 'RESULT'],
+  // promo
+  ['🔥 ÚNETE AL VIP 🔥 precio especial esta semana, cupos limitados. Escríbeme por DM', 'PROMO'],
+  ['Resultados de la semana: +48 unidades 💰 Entra al premium t.me/tipsvip', 'PROMO'],
+  ['Regístrate en la casa y recibe bono de 100% en tu primer depósito, código TIPS100', 'PROMO'],
+  ['Membresía mensual $499, picks garantizados, informes al whatsapp', 'PROMO'],
+  ['Gracias por confiar en nosotros, somos más de 5000 miembros 🙏', 'PROMO'],
+  ['', 'IMAGE', true],
+  // chatter
+  ['Buenos días familia 🙏', 'CHATTER'],
+  ['Hoy hay muchos partidos, analizando…', 'CHATTER'],
+  ['Qué partidazo el de ayer', 'CHATTER'],
+];
+
+describe('message classifier', () => {
+  it.each(ROWS)('%j → %s', (text, want, photo) => {
+    const c = classifyMessage(msg(text, photo));
+    expect(c.label, `${c.reasons.join(', ')} score=${c.score}`).toBe(want);
+  });
+
+  it('keyword alone is never a bet', () => {
+    for (const t of ['cuota', 'stake', 'over', 'ganador', 'el over de ayer estuvo cerca']) expect(classifyMessage(msg(t)).label).not.toBe('BET');
+  });
+
+  it('a strong pick with a small promo footer stays a pick', () => {
+    expect(classifyMessage(msg('Atlante vs Monterrey\nGanador: Monterrey\nCuota 2.00 · Stake 3\n\nSíguenos en el VIP')).label).toBe('BET');
+  });
+
+  it('runs in well under a millisecond', () => {
+    const s = performance.now();
+    for (let i = 0; i < 1000; i++) classifyMessage(msg(ROWS[i % ROWS.length]![0]));
+    expect((performance.now() - s) / 1000).toBeLessThan(0.5);
+  });
+});

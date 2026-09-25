@@ -28,6 +28,23 @@ export interface ToBetContext {
   imagePaths?: string[];
   /** Resolve a stake from units / explicit amount (risk module). */
   stakeFor?: (e: Extraction) => number | undefined;
+  /** Everything the tip really says (messages + OCR). Odds the model extracted must appear in it. */
+  sourceText?: string;
+}
+
+/** Digits of an odds token, format-insensitive ("+100" ~ "100", "1,85" ~ "1.85"). */
+const oddsKey = (s: string) => s.replace(',', '.').replace(/^\+/, '').replace(/\s/g, '');
+
+/** Odds the model returned that do not appear anywhere in the source (possible hallucination / misread). */
+export function missingOdds(x: Extraction, source: string): string[] {
+  const tokens = new Set([...source.matchAll(/[+-]?\d{1,4}(?:[.,]\d{1,3})?/g)].map((m) => oddsKey(m[0])));
+  const out: string[] = [];
+  for (const raw of [...x.legs.map((l) => l.odds_raw), x.combined_odds_raw]) {
+    if (!raw) continue;
+    const k = oddsKey(raw.replace(/^@/, ''));
+    if (!tokens.has(k) && !tokens.has(k.replace(/^-/, ''))) out.push(raw);
+  }
+  return out;
 }
 
 function rawLeg(l: ExtractedLeg) {
@@ -69,6 +86,13 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const results: NormalizeResult[] = [];
   const legs: Leg[] = [];
   let review = false;
+  if (ctx.sourceText) {
+    const miss = missingOdds(x, ctx.sourceText);
+    if (miss.length) {
+      review = true;
+      reasons.push(`odds ${miss.join(', ')} do not appear in the message or the image text (OCR)`);
+    }
+  }
   x.legs.forEach((l, i) => {
     const tag = x.legs.length > 1 ? `leg ${i + 1}: ` : '';
     if (!l.sport) {

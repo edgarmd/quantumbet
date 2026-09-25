@@ -12,7 +12,14 @@ Reglas estrictas:
 - home/away solo si el orden local/visitante es claro ("A vs B" → home A, away B); si no, usa participants.
 - line: número con signo desde el punto de vista de la selección ("Atlas +0.5" → 0.5; "Más de 2.5" → 2.5).
 - suggested_* es tu interpretación canónica: kinds ${MARKET_KINDS.join(', ')}; periods ${PERIODS.join(', ')}; sides ${SIDES.join(', ')}. Si no aplica, null.
-- confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.`;
+- confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.
+
+Cuando recibas una conversación (varios mensajes con su rol):
+- La apuesta está en el mensaje PRINCIPAL; los mensajes anteriores/posteriores pueden aportar la cuota, el stake o el partido. Úsalos solo si claramente se refieren a la misma apuesta.
+- Ignora publicidad (grupos VIP, precios, promociones, códigos, capturas de ganancias) y resultados de apuestas anteriores (✅/❌, "ganada", "cobramos").
+- El texto de OCR de las imágenes puede traer errores de lectura: úsalo para confirmar, pero la imagen manda. Nunca inventes una cuota que no aparece.
+- Stake: "Stake 3/10", "2u", "3 unidades" → stake_raw tal cual.
+- Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.`;
 
 export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibes (a) una apuesta original (imagen/texto) y (b) una interpretación en JSON hecha por otro analista. Tu trabajo es encontrarle fallas, NO confirmarla por defecto.
 
@@ -34,3 +41,9 @@ Texto del mensaje de Telegram (puede estar vacío):
 ${text?.trim() || '(sin texto)'}
 ---
 Audita la interpretación.`;
+
+export const extractConversation = (transcript: string) => `Conversación del canal de Telegram (en orden cronológico):
+---
+${transcript}
+---
+Reconstruye la apuesta del mensaje PRINCIPAL.`;

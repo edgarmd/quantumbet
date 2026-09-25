@@ -1,0 +1,230 @@
+/**
+ * Message sources. Telegram is ONE adapter; fixtures produce the same `TgMessage` stream so the
+ * pipeline is tested thousands of times without touching Telegram.
+ *
+ * GramjsSource wraps the user's MTProto session behind the read-only Safety Boundary. Operations:
+ *   dialogs()   messages.GetDialogs           (READ)
+ *   history()   messages.GetHistory (min_id)  (READ — incremental, never "all history")
+ *   subscribe() server-pushed updates         (READ — no polling)
+ *   image()     upload.GetFile                (READ)
+ * There is no method to send, edit, delete, join, leave or mark as read — and the boundary would
+ * refuse them anyway.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { Api, TelegramClient, utils } from 'telegram';
+import { EditedMessage, type EditedMessageEvent } from 'telegram/events/EditedMessage.js';
+import { NewMessage, type NewMessageEvent } from 'telegram/events/index.js';
+import { StringSession } from 'telegram/sessions/index.js';
+import type { Logger } from '../observability/logger.js';
+import { silentLogger } from '../observability/logger.js';
+import { extractUrls, type TgChat, type TgMedia, type TgMessage } from './model.js';
+import { assertBoundaryIntegrity, guardTelegramClient, type GuardStats } from './safety.js';
+
+export interface HistoryOptions {
+  limit: number;
+  /** Only messages with id > minId (incremental catch-up). */
+  minId?: number;
+  /** Only messages newer than this ISO date. */
+  since?: string;
+}
+
+export interface MessageSource {
+  readonly kind: 'telegram' | 'fixtures';
+  dialogs(limit?: number): Promise<TgChat[]>;
+  /** Oldest → newest. */
+  history(chatId: string, opts: HistoryOptions): Promise<TgMessage[]>;
+  subscribe(chatIds: string[], onMessage: (m: TgMessage, edited: boolean) => void): Promise<void>;
+  image(m: TgMessage, messageId?: number): Promise<Buffer | undefined>;
+  close(): Promise<void>;
+}
+
+// ── GramJS ────────────────────────────────────────────────────────────────────
+
+function mediaOf(msg: Api.Message): TgMedia | undefined {
+  const md = msg.media;
+  if (!md) return undefined;
+  if (md instanceof Api.MessageMediaPhoto) {
+    const ph = md.photo instanceof Api.Photo ? md.photo : undefined;
+    const size = ph?.sizes.filter((x): x is Api.PhotoSize => x instanceof Api.PhotoSize).sort((a, b) => b.w - a.w)[0];
+    return { kind: 'photo', width: size?.w, height: size?.h, size: size?.size };
+  }
+  if (md instanceof Api.MessageMediaDocument && md.document instanceof Api.Document) {
+    return { kind: 'document', mime: md.document.mimeType, size: Number(md.document.size) };
+  }
+  if (md instanceof Api.MessageMediaWebPage) return { kind: 'webpage' };
+  return { kind: 'other' };
+}
+
+export function toTgMessage(msg: Api.Message, chatTitle?: string): TgMessage {
+  const text = msg.message ?? '';
+  return {
+    chatId: String(msg.chatId ?? utils.getPeerId(msg.peerId)),
+    chatTitle,
+    messageId: msg.id,
+    date: new Date(msg.date * 1000).toISOString(),
+    editDate: msg.editDate ? new Date(msg.editDate * 1000).toISOString() : undefined,
+    senderId: msg.senderId ? String(msg.senderId) : undefined,
+    text,
+    groupedId: msg.groupedId ? String(msg.groupedId) : undefined,
+    replyToId: msg.replyTo?.replyToMsgId,
+    forwarded: !!msg.fwdFrom,
+    media: mediaOf(msg),
+    urls: [...extractUrls(text), ...((msg.entities ?? []).filter((e): e is Api.MessageEntityTextUrl => e instanceof Api.MessageEntityTextUrl).map((e) => e.url))],
+  };
+}
+
+export class GramjsSource implements MessageSource {
+  readonly kind = 'telegram' as const;
+  readonly client: TelegramClient;
+  readonly guard: GuardStats;
+  /** Raw messages kept briefly so photos can be downloaded later (no re-fetch). */
+  private raw = new Map<string, Api.Message>();
+  private titles = new Map<string, string>();
+  private lastHistoryAt = 0;
+
+  constructor(session: string, apiId: number, apiHash: string, private readonly log: Logger = silentLogger) {
+    assertBoundaryIntegrity();
+    this.client = new TelegramClient(new StringSession(session), apiId, apiHash, { connectionRetries: 1_000_000, autoReconnect: true, retryDelay: 2000, floodSleepThreshold: 120 });
+    this.client.setLogLevel('error' as never);
+    this.guard = guardTelegramClient(this.client, 'read', (name) => this.log.error(`[telegram] SAFETY: refused ${name}`));
+  }
+
+  async connect(): Promise<void> {
+    await this.client.connect();
+    if (!(await this.client.checkAuthorization())) throw new Error('Telegram session not authorized — run `qb telegram login`');
+  }
+
+  private remember(msg: Api.Message): void {
+    const k = `${String(msg.chatId ?? utils.getPeerId(msg.peerId))}:${msg.id}`;
+    this.raw.set(k, msg);
+    if (this.raw.size > 2000) this.raw.delete(this.raw.keys().next().value!);
+  }
+
+  async dialogs(limit = 300): Promise<TgChat[]> {
+    const ds = await this.client.getDialogs({ limit });
+    const out: TgChat[] = [];
+    for (const d of ds) {
+      const e = d.entity;
+      const chatId = String(d.id);
+      const type: TgChat['type'] = e instanceof Api.Channel ? (e.megagroup ? 'group' : 'channel') : e instanceof Api.Chat ? 'group' : e instanceof Api.User ? (e.bot ? 'bot' : 'user') : 'group';
+      const title = d.title ?? d.name ?? chatId;
+      this.titles.set(chatId, title);
+      out.push({ chatId, title, username: (e as { username?: string } | undefined)?.username ?? undefined, type, lastMessageAt: d.message?.date ? new Date(d.message.date * 1000).toISOString() : undefined });
+    }
+    return out;
+  }
+
+  async history(chatId: string, opts: HistoryOptions): Promise<TgMessage[]> {
+    // gentle pacing: history is only read incrementally and never faster than 1 request / second
+    const wait = this.lastHistoryAt + 1000 - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    this.lastHistoryAt = Date.now();
+    const peer = /^-?\d+$/.test(chatId) ? BigInt(chatId) : chatId;
+    const msgs = await this.client.getMessages(peer as never, { limit: Math.min(opts.limit, 100), minId: opts.minId ?? 0 });
+    const since = opts.since ? Date.parse(opts.since) : 0;
+    const out: TgMessage[] = [];
+    for (const msg of msgs) {
+      if (!(msg instanceof Api.Message)) continue;
+      if (msg.date * 1000 < since) continue;
+      this.remember(msg);
+      out.push(toTgMessage(msg, this.titles.get(chatId)));
+    }
+    return out.sort((a, b) => a.messageId - b.messageId);
+  }
+
+  async subscribe(chatIds: string[], onMessage: (m: TgMessage, edited: boolean) => void): Promise<void> {
+    const chats = chatIds.map((c) => (/^-?\d+$/.test(c) ? BigInt(c) : c)) as never;
+    const handle = (edited: boolean) => (e: NewMessageEvent | EditedMessageEvent) => {
+      const msg = e.message;
+      if (!(msg instanceof Api.Message)) return;
+      this.remember(msg);
+      onMessage(toTgMessage(msg, this.titles.get(String(msg.chatId))), edited);
+    };
+    // server-pushed updates over the persistent connection: no polling
+    this.client.addEventHandler(handle(false), new NewMessage({ chats }));
+    this.client.addEventHandler(handle(true), new EditedMessage({ chats }));
+  }
+
+  async image(m: TgMessage, messageId = m.messageId): Promise<Buffer | undefined> {
+    const msg = this.raw.get(`${m.chatId}:${messageId}`);
+    if (!msg) return undefined;
+    const b = await this.client.downloadMedia(msg, {});
+    return Buffer.isBuffer(b) ? b : undefined;
+  }
+
+  async me(): Promise<string> {
+    const u = (await this.client.getMe()) as Api.User;
+    return `${u.firstName ?? ''} ${u.username ? `@${u.username}` : ''}`.trim();
+  }
+
+  async close(): Promise<void> {
+    await this.client.disconnect().catch(() => undefined);
+  }
+}
+
+// ── Fixtures ──────────────────────────────────────────────────────────────────
+
+export interface FixtureFile {
+  name: string;
+  description?: string;
+  chat: { id: string; title: string };
+  messages: Array<Partial<TgMessage> & { id: number; text?: string; minutes?: number; photo?: string; photos?: string[] }>;
+  /** Recorded interpreter output per context primary message id (offline replay of the LLM). */
+  extractions?: Record<string, unknown>;
+  expect?: {
+    labels?: Record<string, string>;
+    contexts?: Array<{ messages: number[]; status?: string; type?: string; legs?: number }>;
+  };
+}
+
+export class FixtureSource implements MessageSource {
+  readonly kind = 'fixtures' as const;
+  readonly files: Array<{ file: string; data: FixtureFile }> = [];
+
+  constructor(dirOrFile: string, private readonly baseDate = Date.now() - 60 * 60_000) {
+    const walk = (p: string): string[] => (fs.statSync(p).isDirectory() ? fs.readdirSync(p).flatMap((f) => walk(path.join(p, f))) : p.endsWith('.json') ? [p] : []);
+    for (const f of walk(dirOrFile)) this.files.push({ file: f, data: JSON.parse(fs.readFileSync(f, 'utf8')) as FixtureFile });
+  }
+
+  private messagesOf(fx: { file: string; data: FixtureFile }): TgMessage[] {
+    const dir = path.dirname(fx.file);
+    return fx.data.messages.map((m) => {
+      const photos = [...(m.photo ? [m.photo] : []), ...(m.photos ?? [])];
+      const text = m.text ?? '';
+      return {
+        chatId: fx.data.chat.id,
+        chatTitle: fx.data.chat.title,
+        messageId: m.id,
+        date: m.date ?? new Date(this.baseDate + (m.minutes ?? 0) * 60_000).toISOString(),
+        text,
+        groupedId: m.groupedId,
+        forwarded: !!m.forwarded,
+        urls: extractUrls(text),
+        media: photos[0] ? { kind: 'photo', file: path.resolve(dir, photos[0]) } : undefined,
+        photos: photos.length > 1 ? photos.map((p, i) => ({ messageId: m.id * 100 + i, media: { kind: 'photo' as const, file: path.resolve(dir, p) } })) : undefined,
+      } satisfies TgMessage;
+    });
+  }
+
+  async dialogs(): Promise<TgChat[]> {
+    return this.files.map((f) => ({ chatId: f.data.chat.id, title: f.data.chat.title, type: 'channel' }));
+  }
+
+  async history(chatId: string, opts: HistoryOptions): Promise<TgMessage[]> {
+    return this.files.filter((f) => f.data.chat.id === chatId).flatMap((f) => this.messagesOf(f)).filter((m) => m.messageId > (opts.minId ?? 0)).slice(-opts.limit);
+  }
+
+  all(): Array<{ fixture: FixtureFile; file: string; messages: TgMessage[] }> {
+    return this.files.map((f) => ({ fixture: f.data, file: f.file, messages: this.messagesOf(f) }));
+  }
+
+  async subscribe(): Promise<void> {}
+
+  async image(m: TgMessage, messageId = m.messageId): Promise<Buffer | undefined> {
+    const p = messageId === m.messageId ? m.media?.file : m.photos?.find((x) => x.messageId === messageId)?.media.file;
+    return p && fs.existsSync(p) ? fs.readFileSync(p) : undefined;
+  }
+
+  async close(): Promise<void> {}
+}

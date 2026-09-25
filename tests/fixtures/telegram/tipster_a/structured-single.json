@@ -1,0 +1,77 @@
+{
+ "name": "Tipster A: formato con etiquetas + resultado",
+ "chat": {
+  "id": "-1001000000001",
+  "title": "Tipster A"
+ },
+ "messages": [
+  {
+   "id": 10,
+   "minutes": 0,
+   "text": "Buenos días familia 🙏"
+  },
+  {
+   "id": 11,
+   "minutes": 2,
+   "text": "⚽ Atlante vs Monterrey\nMercado: Ganador\nSelección: Monterrey\nCuota: 2.00\nStake: 3"
+  },
+  {
+   "id": 12,
+   "minutes": 180,
+   "text": "✅✅ GANADA! Monterrey cumplió, cobramos cuota 2.00"
+  }
+ ],
+ "extractions": {
+  "11": {
+   "is_bet": true,
+   "bet_type": "single",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": "Liga MX",
+     "home": "Atlante",
+     "away": "Monterrey",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Ganador",
+     "selection_text": "Monterrey",
+     "line": null,
+     "odds_raw": "2.00",
+     "team": "Monterrey",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "away",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": null,
+   "stake_raw": "Stake: 3",
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "10": "CHATTER",
+   "11": "BET",
+   "12": "RESULT"
+  },
+  "contexts": [
+   {
+    "messages": [
+     11
+    ],
+    "status": "OK",
+    "type": "single",
+    "legs": 1,
+    "result": "READY"
+   }
+  ]
+ }
+}

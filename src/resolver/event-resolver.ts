@@ -155,7 +155,8 @@ export class EventResolver {
       if (bet.league) {
         const ls = Math.max(leagueSimilarity(bet.league, ev.champName), leagueSimilarity(bet.league, `${ev.catName} ${ev.champName}`));
         if (ls >= 0.6) { score += 0.08 * ls; reasons.push(`league ${ls.toFixed(2)}`); }
-        else if (ls < 0.3) { score -= 0.04; reasons.push('league mismatch'); }
+        // the tip named a different competition (e.g. NFL vs NCAAF): strong evidence against this fixture
+        else if (ls < 0.3) { score -= 0.2; reasons.push('league mismatch'); }
       }
       if (bet.hints?.champId && bet.hints.champId === ev.champId) { score += 0.1; reasons.push('champ hint'); }
       if (tStart !== undefined) {

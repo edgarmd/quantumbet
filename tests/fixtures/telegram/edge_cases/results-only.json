@@ -1,0 +1,32 @@
+{
+ "name": "Solo resultados y comentarios",
+ "chat": {
+  "id": "-1001000000009",
+  "title": "Tipster Results"
+ },
+ "messages": [
+  {
+   "id": 90,
+   "minutes": 0,
+   "text": "✅✅ GREEN"
+  },
+  {
+   "id": 91,
+   "minutes": 5,
+   "text": "❌ Perdida, se nos fue en el último minuto"
+  },
+  {
+   "id": 92,
+   "minutes": 6,
+   "text": "Qué partidazo el de ayer"
+  }
+ ],
+ "expect": {
+  "labels": {
+   "90": "RESULT",
+   "91": "RESULT",
+   "92": "CHATTER"
+  },
+  "contexts": []
+ }
+}

@@ -19,7 +19,6 @@ import { parseStake, RiskBlocked, Staking, weekStart } from '../../src/risk/stak
 import { AliasStore } from '../../src/store/aliases.js';
 import { BetStore } from '../../src/store/bets.js';
 import { Store } from '../../src/store/db.js';
-import { AlbumBuffer } from '../../src/telegram/album-buffer.js';
 import { looksLikeBetText } from '../../src/telegram/bet-text.js';
 import type { TipUnit } from '../../src/telegram/listener.js';
 import { buildSnapshot } from '../../src/betslip/selection-builder.js';
@@ -31,7 +30,7 @@ const leg = (l: Partial<ExtractedLeg>): ExtractedLeg => ({
   line: null, odds_raw: null, team: null, player: null, suggested_kind: null, suggested_period: null, suggested_side: null, suggested_value: null,
   confidence: 0.97, ambiguity_reasons: [], ...l,
 });
-const extraction = (legs: ExtractedLeg[], extra: Partial<Extraction> = {}): Extraction => ({ is_bet: true, bet_type: legs.length > 1 ? 'parlay' : 'single', legs, combined_odds_raw: null, stake_raw: null, units: null, overall_confidence: 0.96, ambiguity_reasons: [], ...extra });
+const extraction = (legs: ExtractedLeg[], extra: Partial<Extraction> = {}): Extraction => ({ is_bet: true, bet_type: legs.length > 1 ? 'parlay' : 'single', legs, combined_odds_raw: null, stake_raw: null, units: null, separate_singles: false, overall_confidence: 0.96, ambiguity_reasons: [], ...extra });
 
 const MTY = leg({ league: 'Liga MX', home: 'Atlante', away: 'Monterrey', market_text: 'ML', selection_text: 'Monterrey', team: 'Monterrey', odds_raw: '+100', suggested_kind: 'moneyline', suggested_side: 'away' });
 const XOL = leg({ home: 'Xolos', away: 'Atlas', market_text: 'Total de goles', selection_text: 'Más de 2.5', line: 2.5, odds_raw: '-125', suggested_kind: 'total', suggested_side: 'over' });
@@ -72,7 +71,7 @@ function setup(ex: Extraction, env: Record<string, string> = {}) {
 describe('Orchestrator — Telegram tip to prepared betslip', () => {
   it('a parlay tip is interpreted, normalized, prepared (verification in parallel) and recorded', async () => {
     const t = setup(extraction([MTY, XOL, GB], { combined_odds_raw: '+590', stake_raw: '1u' }));
-    await t.o.handleUnit(t.unit('PARLAY 🔥 Monterrey ML / Xolos-Atlas over 2.5 / Packers ML @ +590 1u'));
+    await t.o.handleUnit(t.unit('PARLAY 🔥 Monterrey ML +100 / Xolos-Atlas over 2.5 -125 / Packers ML @ +590 1u'));
     expect(t.interpreter.calls).toEqual(['extract', 'verify']);
     expect(t.driver.state.betType).toBe(1);
     expect(t.driver.state.selections).toHaveLength(3);
@@ -107,7 +106,7 @@ describe('Orchestrator — Telegram tip to prepared betslip', () => {
 
   it('an unavailable line is reported with alternatives and never substituted', async () => {
     const t = setup(extraction([{ ...XOL, selection_text: 'Más de 9.5', line: 9.5 }]));
-    await t.o.handleUnit(t.unit('Xolos vs Atlas más de 9.5 goles'));
+    await t.o.handleUnit(t.unit('Xolos vs Atlas más de 9.5 goles -125'));
     const row = t.bets.day().rows[0]!;
     expect(row.status).toBe('UNAVAILABLE');
     const msg = t.notifier.last();
@@ -163,6 +162,15 @@ describe('Orchestrator — Telegram tip to prepared betslip', () => {
 });
 
 describe('extractionToBet', () => {
+  it('odds that appear neither in the message nor in the OCR text send the bet to review', () => {
+    const n = new MarketNormalizer();
+    const r = extractionToBet(extraction([MTY]), n, { requestId: 'x', receivedAt: new Date().toISOString(), sourceText: 'Monterrey ML hoy' });
+    expect(r.status).toBe('REVIEW');
+    expect(r.reasons.join(' ')).toMatch(/do not appear/);
+    const ok = extractionToBet(extraction([MTY]), n, { requestId: 'x', receivedAt: new Date().toISOString(), sourceText: 'Monterrey ML\nOCR: Monterrey 100' });
+    expect(ok.status).toBe('OK');
+  });
+
   const n = new MarketNormalizer();
   it('builds a parlay with combined odds and per-leg normalization', () => {
     const r = extractionToBet(extraction([MTY, XOL], { combined_odds_raw: '3.9' }), n, { requestId: 'x', receivedAt: new Date().toISOString() });
@@ -236,19 +244,6 @@ describe('Staking (ported from betbot)', () => {
     expect(st.weekPnlPct).toBe(0);
     expect(st.balance).toBe(900);
     expect(weekStart('2026-09-27')).toBe('2026-09-21');
-  });
-});
-
-describe('AlbumBuffer', () => {
-  it('flushes shortly after the last part instead of a fixed wait', async () => {
-    const flushed: number[][] = [];
-    const b = new AlbumBuffer<number>((_g, items) => flushed.push(items), 30, 200);
-    b.add('g', 1);
-    await new Promise((r) => setTimeout(r, 10));
-    b.add('g', 2);
-    b.add('h', 9);
-    await new Promise((r) => setTimeout(r, 60));
-    expect(flushed).toEqual([[1, 2], [9]]);
   });
 });
 

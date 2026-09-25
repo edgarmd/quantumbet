@@ -1,0 +1,123 @@
+{
+ "name": "Tipster C: intro + captura de parlay + stake",
+ "chat": {
+  "id": "-1001000000003",
+  "title": "Tipster C"
+ },
+ "messages": [
+  {
+   "id": 30,
+   "minutes": 0,
+   "text": "Vamos con esta 🔥"
+  },
+  {
+   "id": 31,
+   "minutes": 0.2,
+   "text": "",
+   "photo": "../images/parlay-3.jpg"
+  },
+  {
+   "id": 32,
+   "minutes": 1,
+   "text": "Stake 5"
+  }
+ ],
+ "extractions": {
+  "31": {
+   "is_bet": true,
+   "bet_type": "parlay",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": "Liga MX",
+     "home": "Atlante",
+     "away": "Monterrey",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Ganador",
+     "selection_text": "Monterrey",
+     "line": null,
+     "odds_raw": "+100",
+     "team": "Monterrey",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "away",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    },
+    {
+     "sport": "soccer",
+     "league": null,
+     "home": "Xolos",
+     "away": "Atlas",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Total de goles",
+     "selection_text": "Más de 2.5",
+     "line": 2.5,
+     "odds_raw": "-125",
+     "team": null,
+     "player": null,
+     "suggested_kind": "total",
+     "suggested_period": null,
+     "suggested_side": "over",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    },
+    {
+     "sport": "american_football",
+     "league": "NFL",
+     "home": "Packers",
+     "away": "Falcons",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Moneyline",
+     "selection_text": "Packers",
+     "line": null,
+     "odds_raw": "-180",
+     "team": "Packers",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "home",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": "+590",
+   "stake_raw": "Stake 5",
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "30": "FRAGMENT",
+   "31": "IMAGE",
+   "32": "FRAGMENT"
+  },
+  "contexts": [
+   {
+    "messages": [
+     30,
+     31,
+     32
+    ],
+    "status": "OK",
+    "type": "parlay",
+    "legs": 3,
+    "result": "READY",
+    "requiresOcr": true
+   }
+  ]
+ }
+}

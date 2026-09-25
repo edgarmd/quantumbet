@@ -1,0 +1,65 @@
+{
+ "name": "Línea que Playdoit no ofrece",
+ "chat": {
+  "id": "-1001000000007",
+  "title": "Tipster Lines"
+ },
+ "messages": [
+  {
+   "id": 70,
+   "minutes": 0,
+   "text": "Xolos vs Atlas más de 9.5 goles @ 5.00 stake 1"
+  }
+ ],
+ "extractions": {
+  "70": {
+   "is_bet": true,
+   "bet_type": "single",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": null,
+     "home": "Xolos",
+     "away": "Atlas",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Total de goles",
+     "selection_text": "más de 9.5 goles",
+     "line": 9.5,
+     "odds_raw": "5.00",
+     "team": null,
+     "player": null,
+     "suggested_kind": "total",
+     "suggested_period": null,
+     "suggested_side": "over",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": null,
+   "stake_raw": "stake 1",
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "70": "BET"
+  },
+  "contexts": [
+   {
+    "messages": [
+     70
+    ],
+    "status": "OK",
+    "type": "single",
+    "legs": 1,
+    "result": "UNAVAILABLE"
+   }
+  ]
+ }
+}

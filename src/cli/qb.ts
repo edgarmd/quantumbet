@@ -14,7 +14,11 @@ Sistema
   qb serve                       Motor + HTTP (sin Telegram)
   qb status                      Salud del sistema, banca y resumen del día
   qb login                       Abre el navegador del motor para iniciar sesión en Playdoit
-  qb telegram login              Inicia sesión de Telegram (guarda la sesión)
+  qb telegram login              Crea la sesión de Telegram de QuantumBet (solo lectura)
+  qb telegram chats | enable <id> | disable <id>   Canales a monitorear (marca local)
+  qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm]
+                                 Práctica con historial: clasificación → contexto → OCR → apuesta → Playdoit (nunca coloca)
+  qb telegram patterns [approve|reject <id>] · qb telegram safety
 
 Apuestas
   qb bets [today|DATE] [--ids]   Registro del día
@@ -40,6 +44,9 @@ Riesgo y rendimiento
   qb bench [n] [--parlay 3]      Benchmark contra el sitio real
 `;
 
+// `qb … | head` closes stdout early: exit quietly instead of crashing with EPIPE
+process.stdout.on('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
+
 async function main() {
   // .env in the working directory (betbot used pydantic-settings for the same)
   try { process.loadEnvFile(); } catch { /* no .env: environment only */ }
@@ -59,6 +66,7 @@ async function main() {
       dry: { type: 'boolean' }, 'keep-open': { type: 'boolean' }, sport: { type: 'string' }, home: { type: 'string' }, away: { type: 'string' },
       market: { type: 'string' }, parlay: { type: 'string' }, scope: { type: 'string' }, target: { type: 'string' }, live: { type: 'boolean' },
       limit: { type: 'string' }, 'no-telegram': { type: 'boolean' }, 'no-browser': { type: 'boolean' },
+      chat: { type: 'string' }, since: { type: 'string' }, fixtures: { type: 'string' }, 'no-llm': { type: 'boolean' }, llm: { type: 'boolean' }, 'no-resolve': { type: 'boolean' }, slip: { type: 'boolean' }, 'save-fixtures': { type: 'string' },
     },
   });
   const fn = commands[cmd];

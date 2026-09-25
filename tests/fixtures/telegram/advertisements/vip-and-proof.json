@@ -1,0 +1,38 @@
+{
+ "name": "Publicidad: VIP, bono de casa, testimonio y captura de ganancias",
+ "chat": {
+  "id": "-1001000000005",
+  "title": "Tipster Promo"
+ },
+ "messages": [
+  {
+   "id": 50,
+   "minutes": 0,
+   "text": "Resultados de la semana: +48 unidades 💰 Entra al premium t.me/tipsvip"
+  },
+  {
+   "id": 51,
+   "minutes": 5,
+   "text": "Regístrate en la casa y recibe bono de 100% en tu primer depósito, código TIPS100"
+  },
+  {
+   "id": 52,
+   "minutes": 10,
+   "text": "Semana brutal 💰🔥",
+   "photo": "../images/profit-ad.jpg"
+  },
+  {
+   "id": 53,
+   "minutes": 20,
+   "text": "Gracias por confiar en nosotros, somos más de 5000 miembros 🙏"
+  }
+ ],
+ "expect": {
+  "labels": {
+   "50": "PROMO",
+   "51": "PROMO",
+   "53": "PROMO"
+  },
+  "contexts": []
+ }
+}

@@ -63,42 +63,47 @@ export class Orchestrator {
     return `tg${u.channelId.replace(/^-100/, '').replace(/^-/, '')}-${u.messageIds[0]}`;
   }
 
-  /** Entry point for every Telegram message unit (text, image, album). */
-  async handleUnit(u: TipUnit): Promise<void> {
-    const id = Orchestrator.betId(u);
+  /**
+   * Entry point for every message unit. Units from the Telegram pipeline are already classified as
+   * a pick (context window + OCR); raw units (tests, other sources) go through the text pre-filter.
+   * Returns what the interpretation concluded (for pattern learning).
+   */
+  async handleUnit(u: TipUnit): Promise<InterpretedBet['status'] | 'IGNORED' | 'FAILED'> {
+    const id = u.betId ?? Orchestrator.betId(u);
     const t0 = performance.now();
     try {
-      if (!u.images.length) {
+      if (!u.classified && !u.images.length) {
         // a short text right after a bet under review completes it ("el momio es +100", "1u")
         const rec = this.recent.get(u.channelId);
         const row = rec ? this.d.bets.get(rec.betId)?.bet : undefined;
         if (rec && u.text && isSupplement(u.text) && Date.now() - rec.at <= this.d.cfg.telegram.supplementWindowMs && row && ['NEEDS_REVIEW', 'UNRECOGNIZED'].includes(row.status)) {
           this.d.log.info(`[orchestrator] supplementing ${rec.betId} with a follow-up message`);
           const merged: TipUnit = { ...rec.unit, text: [rec.unit.text, u.text].filter(Boolean).join('\n'), messageIds: [...rec.unit.messageIds, ...u.messageIds] };
-          return this.interpretAndRun(rec.betId, merged, t0);
+          return await this.interpretAndRun(rec.betId, merged, t0);
         }
         if (!looksLikeBetText(u.text)) {
           this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel: u.channelName ?? u.channelId, receivedAt: u.receivedAt });
-          return;
+          return 'IGNORED';
         }
       }
-      await this.interpretAndRun(id, u, t0);
+      return await this.interpretAndRun(id, u, t0);
     } catch (e) {
       this.d.log.error(`[orchestrator] unexpected error on ${id}: ${e instanceof Error ? e.stack : e}`);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Error procesando mensaje', rawText: u.text, error: { code: 'INTERNAL', message: String(e) }, receivedAt: u.receivedAt });
       await this.notify([`✗ Error procesando un mensaje (${id})`, String(e instanceof Error ? e.message : e)]);
+      return 'FAILED';
     }
   }
 
-  private async interpretAndRun(id: string, u: TipUnit, t0: number): Promise<void> {
+  private async interpretAndRun(id: string, u: TipUnit, t0: number): Promise<InterpretedBet['status'] | 'FAILED'> {
     const channel = u.channelName ?? u.channelId;
     this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: 'Interpretando…', rawText: u.text, channel, receivedAt: u.receivedAt });
     if (!this.d.interpreter) {
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'ANTHROPIC_API_KEY not configured' }, receivedAt: u.receivedAt });
       await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (ANTHROPIC_API_KEY)']);
-      return;
+      return 'FAILED';
     }
-    const input: TipInput = { text: u.text, images: u.images };
+    const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript };
     let extraction: Extraction;
     try {
       const x = await this.d.interpreter.extract(input);
@@ -108,16 +113,27 @@ export class Orchestrator {
       const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
       await this.notify(['✗ No se pudo interpretar un mensaje', msg]);
-      return;
+      return 'FAILED';
     }
-    const interpreted = extractionToBet(extraction, this.d.normalizer, {
-      requestId: id, receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.text, imagePaths: u.imagePaths,
-      stakeFor: (x) => this.stakeFor(x),
-    });
+    const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x), sourceText: u.transcript ?? u.text };
+    if (extraction.separate_singles && extraction.legs.length > 1) {
+      // several independent singles in one message: one bet per selection
+      const statuses: string[] = [];
+      for (const [i, leg] of extraction.legs.entries()) {
+        const single: Extraction = { ...extraction, bet_type: 'single', separate_singles: false, legs: [leg], combined_odds_raw: null };
+        const ib = extractionToBet(single, this.d.normalizer, { ...base, requestId: `${id}-${i + 1}` });
+        await this.route(`${id}-${i + 1}`, u, ib, input, single);
+        statuses.push(ib.status);
+      }
+      this.recent.set(u.channelId, { betId: `${id}-1`, at: Date.now(), unit: u });
+      return statuses.includes('OK') ? 'OK' : (statuses[0] as InterpretedBet['status']);
+    }
+    const interpreted = extractionToBet(extraction, this.d.normalizer, { ...base, requestId: id });
     this.timing(id, 'normalize', performance.now() - t0 - (this.timings.get(id)?.extract ?? 0));
     this.recent.set(u.channelId, { betId: id, at: Date.now(), unit: u });
     this.d.bets.log(id, 'interpreted', { extraction, status: interpreted.status, reasons: interpreted.reasons, warnings: interpreted.warnings });
     await this.route(id, u, interpreted, input, extraction);
+    return interpreted.status;
   }
 
   private stakeFor(x: Extraction): number | undefined {
@@ -140,6 +156,11 @@ export class Orchestrator {
       return;
     }
     const bet = ib.bet;
+    if (u.stale) {
+      // catch-up after downtime: too old to prepare automatically; kept for review and statistics
+      this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
+      return;
+    }
     try {
       this.d.staking.checkGates();
       // no stake from the tip → flat stake; a stake that cannot be computed blocks the bet

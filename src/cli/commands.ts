@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import readline from 'node:readline/promises';
 import { AltenarClient } from '../altenar/client.js';
 import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
 import { buildSystem, openStores, type Stores } from '../app/system.js';
@@ -17,7 +16,6 @@ import { availabilityLines, legLabel, resultLines } from '../present/describe.js
 import { parseStake } from '../risk/staking.js';
 import type { AliasScope } from '../store/aliases.js';
 import { localDay, localTime } from '../store/db.js';
-import { telegramLogin } from '../telegram/listener.js';
 import { c, print, table } from './format.js';
 
 type Opts = Record<string, string | boolean | undefined>;
@@ -74,13 +72,9 @@ export const commands: Record<string, Cmd> = {
     await import('./login.js');
   },
 
-  async telegram(a) {
-    if (a[0] !== 'login') throw new Error('uso: qb telegram login');
-    const app = loadAppConfig();
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const who = await telegramLogin(app.telegram, (q) => rl.question(q));
-    rl.close();
-    print(`✓ Sesión de Telegram guardada para ${who} en ${app.telegram.sessionFile}`);
+  async telegram(a, o) {
+    const { telegramCommand } = await import('./telegram.js');
+    await telegramCommand(a, o);
   },
 
   async status() {

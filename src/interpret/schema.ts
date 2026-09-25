@@ -37,6 +37,7 @@ export const ExtractionSchema = z.object({
   combined_odds_raw: n(z.string()),
   stake_raw: n(z.string()),
   units: n(z.number()),
+  separate_singles: z.boolean().default(false),
   overall_confidence: z.number(),
   ambiguity_reasons: z.array(z.string()),
 });
@@ -60,7 +61,7 @@ const nenum = (values: readonly string[]) => ({ type: ['string', 'null'], enum: 
 export const EXTRACTION_JSON_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['is_bet', 'bet_type', 'legs', 'combined_odds_raw', 'stake_raw', 'units', 'overall_confidence', 'ambiguity_reasons'],
+  required: ['is_bet', 'bet_type', 'legs', 'combined_odds_raw', 'stake_raw', 'units', 'separate_singles', 'overall_confidence', 'ambiguity_reasons'],
   properties: {
     is_bet: { type: 'boolean', description: 'false when the message is not a bet (greeting, result, promo)' },
     bet_type: { type: 'string', enum: ['single', 'parlay', 'unknown'] },
@@ -96,6 +97,7 @@ export const EXTRACTION_JSON_SCHEMA = {
     combined_odds_raw: { ...nstr, description: 'total parlay odds exactly as written, if shown' },
     stake_raw: { ...nstr, description: 'stake/units exactly as written ("2u", "$200", "stake 3")' },
     units: nnum,
+    separate_singles: { type: 'boolean', description: 'true when the message lists several INDEPENDENT singles (not a parlay)' },
     overall_confidence: { type: 'number' },
     ambiguity_reasons: { type: 'array', items: str },
   },

@@ -1,0 +1,107 @@
+{
+ "name": "Parlay en texto con cuota total",
+ "chat": {
+  "id": "-1001000000004",
+  "title": "Parlays MX"
+ },
+ "messages": [
+  {
+   "id": 40,
+   "minutes": 0,
+   "text": "PARLAY 🔥\n1. Monterrey ML @2.00\n2. Xolos vs Atlas Over 2.5 @1.72\n3. Packers ML -180\nCuota total 5.20 | Stake 1/10"
+  }
+ ],
+ "extractions": {
+  "40": {
+   "is_bet": true,
+   "bet_type": "parlay",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": "Liga MX",
+     "home": "Atlante",
+     "away": "Monterrey",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Ganador",
+     "selection_text": "Monterrey",
+     "line": null,
+     "odds_raw": "2.00",
+     "team": "Monterrey",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "away",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    },
+    {
+     "sport": "soccer",
+     "league": null,
+     "home": "Xolos",
+     "away": "Atlas",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Total de goles",
+     "selection_text": "Más de 2.5",
+     "line": 2.5,
+     "odds_raw": "1.72",
+     "team": null,
+     "player": null,
+     "suggested_kind": "total",
+     "suggested_period": null,
+     "suggested_side": "over",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    },
+    {
+     "sport": "american_football",
+     "league": "NFL",
+     "home": "Packers",
+     "away": "Falcons",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Moneyline",
+     "selection_text": "Packers",
+     "line": null,
+     "odds_raw": "-180",
+     "team": "Packers",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "home",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": "5.20",
+   "stake_raw": "Stake 1/10",
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "40": "BET"
+  },
+  "contexts": [
+   {
+    "messages": [
+     40
+    ],
+    "status": "OK",
+    "type": "parlay",
+    "legs": 3,
+    "result": "READY"
+   }
+  ]
+ }
+}

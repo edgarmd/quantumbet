@@ -180,4 +180,59 @@ export const MIGRATIONS: string[] = [
     paused_reason TEXT
   );
   `,
+  // 2 — Telegram as a read-only data source: chats, local message cache/state, tipster patterns
+  `
+  CREATE TABLE tg_chats (
+    chat_id TEXT PRIMARY KEY,
+    title TEXT,
+    username TEXT,
+    type TEXT,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    last_message_id INTEGER,
+    last_message_at TEXT,
+    messages_seen INTEGER NOT NULL DEFAULT 0,
+    bets_seen INTEGER NOT NULL DEFAULT 0,
+    profile_json TEXT,
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL
+  );
+
+  CREATE TABLE tg_messages (
+    chat_id TEXT NOT NULL,
+    message_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    edit_date TEXT,
+    sender_id TEXT,
+    text TEXT,
+    grouped_id TEXT,
+    reply_to_id INTEGER,
+    forwarded INTEGER NOT NULL DEFAULT 0,
+    media_json TEXT,
+    classification TEXT,
+    class_score REAL,
+    class_reasons TEXT,
+    context_id TEXT,
+    bet_id TEXT,
+    image_hash TEXT,
+    ocr_text TEXT,
+    source TEXT,
+    stored_at TEXT NOT NULL,
+    PRIMARY KEY (chat_id, message_id)
+  );
+  CREATE INDEX tg_messages_date ON tg_messages(chat_id, date);
+  CREATE INDEX tg_messages_context ON tg_messages(context_id);
+
+  CREATE TABLE tg_patterns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    example_json TEXT,
+    count INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'detected',
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL,
+    UNIQUE (chat_id, signature)
+  );
+  `,
 ];

@@ -1,0 +1,83 @@
+{
+ "name": "Varias sencillas independientes en un mensaje",
+ "chat": {
+  "id": "-1001000000011",
+  "title": "Tipster Singles"
+ },
+ "messages": [
+  {
+   "id": 110,
+   "minutes": 0,
+   "text": "Picks del día:\n1) Monterrey ML @2.00\n2) Packers ML -180"
+  }
+ ],
+ "extractions": {
+  "110": {
+   "is_bet": true,
+   "bet_type": "unknown",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": "Liga MX",
+     "home": "Atlante",
+     "away": "Monterrey",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Ganador",
+     "selection_text": "Monterrey",
+     "line": null,
+     "odds_raw": "2.00",
+     "team": "Monterrey",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "away",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    },
+    {
+     "sport": "american_football",
+     "league": "NFL",
+     "home": "Packers",
+     "away": "Falcons",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Moneyline",
+     "selection_text": "Packers",
+     "line": null,
+     "odds_raw": "-180",
+     "team": "Packers",
+     "player": null,
+     "suggested_kind": "moneyline",
+     "suggested_period": null,
+     "suggested_side": "home",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": null,
+   "stake_raw": null,
+   "units": null,
+   "separate_singles": true,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "labels": {
+   "110": "BET"
+  },
+  "contexts": [
+   {
+    "messages": [
+     110
+    ],
+    "status": "OK"
+   }
+  ]
+ }
+}

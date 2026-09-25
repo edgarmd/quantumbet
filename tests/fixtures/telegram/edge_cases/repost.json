@@ -1,0 +1,69 @@
+{
+ "name": "La misma captura publicada dos veces",
+ "chat": {
+  "id": "-1001000000010",
+  "title": "Tipster Repost"
+ },
+ "messages": [
+  {
+   "id": 100,
+   "minutes": 0,
+   "text": "Vamos 🔥",
+   "photo": "../images/single-total.jpg"
+  },
+  {
+   "id": 101,
+   "minutes": 30,
+   "text": "Recordatorio 👇",
+   "photo": "../images/single-total.jpg"
+  }
+ ],
+ "extractions": {
+  "100": {
+   "is_bet": true,
+   "bet_type": "single",
+   "legs": [
+    {
+     "sport": "soccer",
+     "league": null,
+     "home": "Italia",
+     "away": "Bélgica",
+     "participants": [],
+     "event_text": null,
+     "event_time_raw": null,
+     "market_text": "Total Tiros De Esquina",
+     "selection_text": "Más de 9.5",
+     "line": 9.5,
+     "odds_raw": "-120",
+     "team": null,
+     "player": null,
+     "suggested_kind": "corners_total",
+     "suggested_period": null,
+     "suggested_side": "over",
+     "suggested_value": null,
+     "confidence": 0.96,
+     "ambiguity_reasons": []
+    }
+   ],
+   "combined_odds_raw": null,
+   "stake_raw": null,
+   "units": null,
+   "separate_singles": false,
+   "overall_confidence": 0.95,
+   "ambiguity_reasons": []
+  }
+ },
+ "expect": {
+  "contexts": [
+   {
+    "messages": [
+     100
+    ],
+    "status": "OK",
+    "type": "single",
+    "legs": 1,
+    "requiresOcr": true
+   }
+  ]
+ }
+}

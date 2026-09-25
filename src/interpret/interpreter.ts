@@ -5,7 +5,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import type { AppConfig } from '../config/app-config.js';
-import { EXTRACT_SYSTEM, extractUser, VERIFY_SYSTEM, verifyUser } from './prompts.js';
+import { EXTRACT_SYSTEM, extractConversation, extractUser, VERIFY_SYSTEM, verifyUser } from './prompts.js';
 import { EXTRACTION_JSON_SCHEMA, ExtractionSchema, VERIFICATION_JSON_SCHEMA, VerificationSchema, type Extraction, type Verification } from './schema.js';
 
 export interface TipImage {
@@ -16,6 +16,8 @@ export interface TipImage {
 export interface TipInput {
   text?: string;
   images: TipImage[];
+  /** Conversation transcript (context window with roles + OCR text). Replaces `text` when present. */
+  transcript?: string;
 }
 
 /** The interpreter contract (tests inject a fake). */
@@ -72,13 +74,13 @@ export class ClaudeInterpreter implements Interpreter {
 
   async extract(input: TipInput) {
     const s = performance.now();
-    const extraction = await this.call(EXTRACT_SYSTEM, this.content(input, extractUser(input.text)), EXTRACTION_JSON_SCHEMA, (x) => ExtractionSchema.parse(x));
+    const extraction = await this.call(EXTRACT_SYSTEM, this.content(input, input.transcript ? extractConversation(input.transcript) : extractUser(input.text)), EXTRACTION_JSON_SCHEMA, (x) => ExtractionSchema.parse(x));
     return { extraction, ms: Math.round(performance.now() - s) };
   }
 
   async verify(input: TipInput, extraction: Extraction) {
     const s = performance.now();
-    const verification = await this.call(VERIFY_SYSTEM, this.content(input, verifyUser(input.text, JSON.stringify(extraction, null, 1))), VERIFICATION_JSON_SCHEMA, (x) => VerificationSchema.parse(x));
+    const verification = await this.call(VERIFY_SYSTEM, this.content(input, verifyUser(input.transcript ?? input.text, JSON.stringify(extraction, null, 1))), VERIFICATION_JSON_SCHEMA, (x) => VerificationSchema.parse(x));
     return { verification, ms: Math.round(performance.now() - s) };
   }
 }

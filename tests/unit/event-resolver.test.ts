@@ -174,3 +174,12 @@ describe('EventResolver — fallbacks', () => {
     expect(m.source).toBe('hint');
   });
 });
+
+import { teamSimilarity } from '../../src/catalog/normalize.js';
+describe('regression: a short prefix is not a team (found by the Telegram dry-run on the live feed)', () => {
+  it('"Packers" never matches "Nevada Wolf Pack"; real abbreviations still match', () => {
+    expect(teamSimilarity('Packers', 'Nevada Wolf Pack')).toBe(0);
+    expect(teamSimilarity('Packers', 'GB Packers')).toBeGreaterThan(0.8);
+    expect(teamSimilarity('Atleti', 'Atletico de Madrid')).toBeGreaterThan(0.8);
+  });
+});
