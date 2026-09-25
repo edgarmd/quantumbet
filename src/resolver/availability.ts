@@ -14,7 +14,7 @@ export interface Requested {
 }
 
 /** Last known state of the requested selection (odds memory). */
-export type LastKnownLookup = (q: { eventId: number; typeIds: number[]; side?: Side; line?: number; player?: string; label?: string }) => AvailabilityReport['lastKnown'] | undefined;
+export type LastKnownLookup = (q: { eventId: number; typeIds: number[]; oddTypeIds?: number[]; side?: Side; line?: number; player?: string; label?: string }) => AvailabilityReport['lastKnown'] | undefined;
 
 const SIDE_ORDER: Side[] = ['home', 'draw', 'away', 'over', 'under', 'yes', 'no', 'home_or_draw', 'home_or_away', 'draw_or_away', 'odd', 'even', 'first', 'anytime', 'last'];
 
@@ -34,6 +34,8 @@ export function buildAvailability(args: {
   options: FamilyOption[];
   marketFound?: { typeId: number; name: string } | null;
   typeIds: number[];
+  /** odd.typeIds of the requested side (narrows the last-known lookup). */
+  oddTypeIds?: number[];
   lastKnown?: LastKnownLookup;
   limit?: number;
 }): AvailabilityReport {
@@ -52,7 +54,7 @@ export function buildAvailability(args: {
     reason: args.reason,
     available: opts.slice(0, args.limit ?? 40).map(toOption),
   };
-  const lk = args.lastKnown?.({ eventId: args.event.id, typeIds: args.typeIds, side: r.side, line: r.line, player: r.player, label });
+  const lk = args.lastKnown?.({ eventId: args.event.id, typeIds: args.typeIds, oddTypeIds: args.oddTypeIds, side: r.side, line: r.line, player: r.player, label });
   if (lk) report.lastKnown = lk;
   return report;
 }

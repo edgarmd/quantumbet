@@ -167,7 +167,7 @@ export class MarketResolver {
     const requested = { kind: q.market.kind, period, side: effSide, line: q.selection.line, player, value: q.selection.value ?? milestone, team: q.selection.team };
     const typeIds = [...spec.typeIds, ...(spec.milestoneTypeIds ?? [])];
     const report = (reason: AvailabilityReport['reason']) =>
-      buildAvailability({ event: { id: ev.id, name: ev.name }, requested, reason, options: all, typeIds, lastKnown: this.opts.lastKnown });
+      buildAvailability({ event: { id: ev.id, name: ev.name }, requested, reason, options: all, typeIds, oddTypeIds: effSide && !milestone ? spec.sides[effSide] : undefined, lastKnown: this.opts.lastKnown });
     if (!all.length) {
       throw new EngineError('MARKET_NOT_FOUND', `${q.market.kind}/${period} not offered for "${ev.name}"`, { details: { typeIds, availability: report('MARKET_NOT_OFFERED') } });
     }

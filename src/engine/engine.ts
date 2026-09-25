@@ -488,6 +488,7 @@ export class PlaydoitEngine {
             reason: err.code === 'SELECTION_SUSPENDED' ? 'SUSPENDED' : 'EVENT_CLOSED',
             options: w.match.family,
             typeIds: w.match.spec.typeIds,
+            oddTypeIds: w.match.spec.sides[w.match.side],
             lastKnown: this.lastKnown,
           });
         }

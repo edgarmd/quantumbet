@@ -35,6 +35,8 @@ export const MIGRATIONS: string[] = [
     error_leg INTEGER,
     prepare_ms REAL,
     e2e_ms REAL,
+    ready_at TEXT,
+    closed_at TEXT,
     summary TEXT,
     data_json TEXT NOT NULL
   );
