@@ -99,11 +99,14 @@ export const PAGE_HELPER = String.raw`
     const input = sr ? (sr.querySelector('input[placeholder="Coloca apuesta"]') || sr.querySelector('[class*="StakeInput-"]')) : null;
     const place = sr ? sr.querySelector('[class*="PlaceBetButton"]') : null;
     const totals = {};
-    if (sr) {
-      const labels = [...sr.querySelectorAll('[class*="TotalsLabel"]')];
-      const values = [...sr.querySelectorAll('[class*="TotalsValue"]')];
+    // the totals block may render next to (not inside) BetSlipContainer: widen to the overlay, never to other widgets
+    const scopes = sr ? [sr, sr.closest('[class*="OverlayWidgetContainer"]'), sr.parentElement].filter(Boolean) : [];
+    const tscope = scopes.find((x) => x.querySelector('[class*="TotalsLabel"]'));
+    if (tscope) {
+      const labels = [...tscope.querySelectorAll('[class*="TotalsLabel"]')];
+      const values = [...tscope.querySelectorAll('[class*="TotalsValue"]')];
       labels.forEach((l, i) => { const t = txt(l) || ''; const v = values[i] ? txt(values[i]) : undefined; if (/momio|odds/i.test(t)) totals.odds = v; else if (/apuesta total|total stake/i.test(t)) totals.stake = v; });
-      const win = sr.querySelector('[class*="TotalWinValue"]');
+      const win = tscope.querySelector('[class*="TotalWinValue"]');
       if (win) totals.win = txt(win);
     }
     const mult = stakeValue(1);
@@ -198,6 +201,13 @@ export const PAGE_HELPER = String.raw`
       // first open lazy-loads the panel; expand() waits for stake input + final button inside it
       await qb.expand(2000);
       t('expand', s);
+    }
+    if (bt === 1 && o.expand) {
+      // the parlay totals ("Momios" = combined odds) render a few ms after the stake: wait briefly, capped
+      s = performance.now();
+      const oddsShown = () => { const st = qb.readSlip(); return !!(st.totals && st.totals.odds); };
+      await waitUntil(oddsShown, 250);
+      t('totals', s);
     }
     s = performance.now();
     await new Promise((r) => requestAnimationFrame(() => r()));

@@ -86,6 +86,66 @@ d('Playdoit e2e (real site, no login, no placement)', () => {
     expect(r.error?.code).toBe('EVENT_NOT_FOUND');
   }, 30_000);
 
+  const soccerWith = (n: number) =>
+    engine.index
+      .bySport(66)
+      .filter((e) => !e.isLive && !e.partial && e.startMs > Date.now() + 2 * 3600_000 && e.markets.some((m) => m.typeId === 1) && e.markets.some((m) => m.typeId === 18 && m.sv))
+      .sort((a, b) => a.startMs - b.startMs)
+      .slice(0, n);
+
+  it('prepares a 3-leg parlay: Parlay mode, combined odds, stake in the multiple store', async () => {
+    const evs = soccerWith(3);
+    expect(evs.length, 'need 3 upcoming soccer events').toBe(3);
+    const tot = evs[1]!.markets.find((m) => m.typeId === 18)!;
+    const r = await engine.prepareBet({
+      version: 2, requestId: 'e2e-parlay', receivedAt: new Date().toISOString(), type: 'parlay', stake: { amount: 30 },
+      legs: [
+        { sport: 'soccer', event: { home: evs[0]!.home.name, away: evs[0]!.away.name }, market: { kind: 'moneyline' }, selection: { side: 'home' } },
+        { sport: 'soccer', event: { home: evs[1]!.home.name, away: evs[1]!.away.name }, market: { kind: 'total' }, selection: { side: 'over', line: Number(tot.sv) } },
+        { sport: 'soccer', event: { home: evs[2]!.home.name, away: evs[2]!.away.name }, market: { kind: 'match_result' }, selection: { side: 'draw' } },
+      ],
+    });
+    expect(r.status, JSON.stringify(r.error)).toBe('READY');
+    expect(r.failedLegs).toEqual([]);
+    expect(r.betslip?.betType).toBe(1);
+    expect(r.betslip?.selections).toHaveLength(3);
+    expect(r.betslip?.stake).toBe(30);
+    expect(r.betslip?.totals?.odds).toMatch(/^[+-]\d+/);
+    const product = r.legs.reduce((a, l) => a * l.resolved!.selection.priceDecimal, 1);
+    expect(r.combined!.priceDecimal).toBeCloseTo(product, 3);
+    console.log(`parlay READY in ${r.timings.totalMs} ms · slip shows ${r.betslip?.totals?.odds} · product ${product.toFixed(3)}`);
+  }, 60_000);
+
+  it('a same-event parlay is refused before touching the slip (PARLAY_INCOMPATIBLE)', async () => {
+    const [ev] = soccerWith(1);
+    const r = await engine.prepareBet({
+      version: 2, requestId: 'e2e-parlay-same', type: 'parlay',
+      legs: [
+        { sport: 'soccer', event: { home: ev!.home.name, away: ev!.away.name }, market: { kind: 'moneyline' }, selection: { side: 'home' } },
+        { sport: 'soccer', event: { home: ev!.home.name, away: ev!.away.name }, market: { kind: 'total' }, selection: { side: 'over', line: Number(ev!.markets.find((m) => m.typeId === 18)!.sv) } },
+      ],
+    });
+    expect(r.status).toBe('UNAVAILABLE');
+    expect(r.error?.code).toBe('PARLAY_INCOMPATIBLE');
+    expect(r.failedLegs).toEqual([0, 1]);
+  }, 30_000);
+
+  it('the real SDK refuses to combine same-event selections (safety net validated on the site)', async () => {
+    const [ev] = soccerWith(1);
+    const ml = ev!.markets.find((m) => m.typeId === 1)!;
+    const [a, b] = ml.oddIds;
+    const r = await engine.prepareBet({
+      version: 2, requestId: 'e2e-parlay-hints', type: 'parlay',
+      legs: [
+        { sport: 'soccer', event: {}, market: { kind: 'match_result' }, selection: { side: 'home' }, hints: { oddId: a! } },
+        { sport: 'soccer', event: {}, market: { kind: 'match_result' }, selection: { side: 'draw' }, hints: { oddId: b! } },
+      ],
+    });
+    // hints skip the pre-check (no event resolution) → the betslip validation must catch it
+    expect(r.error?.code).toBe('PARLAY_INCOMPATIBLE');
+    expect(r.error?.stage).toMatch(/parlay.check|betslip.validate/);
+  }, 30_000);
+
   it('never requested a placement endpoint', () => {
     expect(forbiddenRequests).toEqual([]);
     expect(engine.session!.safety.blocked).toBe(0);
