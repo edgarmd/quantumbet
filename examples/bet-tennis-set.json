@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "requestId": "example-tennis-set",
+  "type": "single",
+  "legs": [{ "sport": "tennis", "event": { "home": "Carlos Alcaraz", "away": "Jannik Sinner" }, "market": { "kind": "total", "period": "set_1" }, "selection": { "side": "under", "line": 9.5 } }],
+  "stake": { "amount": 20 }
+}

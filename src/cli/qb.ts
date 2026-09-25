@@ -41,6 +41,8 @@ Riesgo y rendimiento
 `;
 
 async function main() {
+  // .env in the working directory (betbot used pydantic-settings for the same)
+  try { process.loadEnvFile(); } catch { /* no .env: environment only */ }
   const argv = process.argv.slice(2);
   const [cmd, ...rest] = argv;
   if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {

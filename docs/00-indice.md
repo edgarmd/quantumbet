@@ -1,4 +1,13 @@
-# Documentación · Playdoit Automation Engine
+# Documentación · QuantumBet
+
+## Sistema (vigente)
+
+- [Arquitectura](architecture.md) · [Parlays](parlays.md) · [Mercados](markets.md) · [Normalización de mercados](market-normalization.md)
+- [Memoria de cuotas](odds-memory.md) · [Explorador de fútbol](football-events.md) · [CLI](cli.md) · [Rendimiento](performance.md)
+
+> Los documentos de `diseno/` describen el motor v1 (una selección por apuesta); el modelo vigente es
+> `Bet` v2 (ver [parlays](parlays.md)) y la integración ya no es entre dos proyectos (ver [arquitectura](architecture.md)).
+
 
 ## Investigación (fases 1–3, 6)
 

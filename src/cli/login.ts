@@ -6,6 +6,7 @@ import { loadConfig } from '../config/config.js';
 import { BrowserSession } from '../browser/session.js';
 import { createLogger } from '../observability/logger.js';
 
+try { process.loadEnvFile(); } catch { /* no .env */ }
 const cfg = loadConfig();
 const log = createLogger({ level: 'info', dir: null });
 const session = new BrowserSession(cfg, log);

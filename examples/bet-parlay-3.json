@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "requestId": "example-parlay-3",
+  "type": "parlay",
+  "legs": [
+    { "sport": "soccer", "league": "Liga MX", "event": { "home": "Atlante", "away": "Monterrey" }, "market": { "kind": "moneyline" }, "selection": { "side": "away", "team": "Monterrey" }, "odds": { "format": "american", "value": 100 } },
+    { "sport": "soccer", "event": { "home": "Xolos", "away": "Atlas" }, "market": { "kind": "total" }, "selection": { "side": "over", "line": 2.5 } },
+    { "sport": "basketball", "event": { "home": "Pistons", "away": "Celtics" }, "market": { "kind": "player_points", "period": "full_game" }, "selection": { "player": "Jayson Tatum", "side": "over", "line": 26.5 } }
+  ],
+  "odds": { "format": "american", "value": 590 },
+  "stake": { "amount": 50 },
+  "pricePolicy": { "mode": "max_drop_pct", "value": 5 }
+}

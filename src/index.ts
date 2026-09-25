@@ -1,8 +1,14 @@
-export { PlaydoitEngine, type EngineDeps } from './engine/engine.js';
+export { PlaydoitEngine, toV1Result, type EngineDeps, type PrepareOptions, type SlipEvent } from './engine/engine.js';
 export { EngineError, ERROR_CODES, type ErrorCode } from './engine/errors.js';
 export { loadConfig, type EngineConfig, DEFAULT_LEAGUES } from './config/config.js';
-export { BetRequestSchema, parseBetRequest, type BetRequest, type BetRequestInput, SPORTS, MARKET_KINDS, PERIODS, SIDES } from './model/bet.js';
-export type { PrepareResult, ResolvedBet, BetslipView, Timings, Warning } from './model/result.js';
+export { loadAppConfig, type AppConfig } from './config/app-config.js';
+export { BetSchema, LegSchema, parseBet, parseAnyBet, fromV1, type Bet, type Leg, type BetInput, type LegInput } from './model/bet.js';
+export { BetRequestSchema, parseBetRequest, type BetRequest, type BetRequestInput } from './model/bet-v1.js';
+export { BET_TYPES, SPORTS, MARKET_KINDS, PERIODS, SIDES, type MarketKind, type Period, type Side, type SportKey } from './model/market.js';
+export type { PrepareResult, BetResult, LegOutcome, AvailabilityReport, ResolvedBet, BetslipView, Timings, Warning } from './model/result.js';
+export { MarketNormalizer, type RawLeg, type NormalizeResult } from './markets/normalizer.js';
+export { CATALOG, marketSpec } from './markets/catalog/index.js';
 export { AltenarClient } from './altenar/client.js';
-export { americanToDecimal, decimalToAmerican, decimalToAmericanDisplay } from './altenar/odds.js';
+export { americanToDecimal, decimalToAmerican, decimalToAmericanDisplay, parseOddsText } from './altenar/odds.js';
 export { startHttpServer } from './service/http-server.js';
+export { buildSystem, openStores } from './app/system.js';
