@@ -18,7 +18,9 @@
 | H8 Registro diario + CLI `qb` | ✅ |
 | H9 Medición y optimización (bench de singles y parlays en el sitio real) | ✅ |
 | H10 Integración en vivo, e2e de parlays, documentación, revisión independiente (14 hallazgos corregidos) | ✅ |
-| Verificación con sesión iniciada de Playdoit y con Telegram/Anthropic reales | ⏳ requiere credenciales del usuario |
+| Telegram solo-lectura: frontera de seguridad, clasificador, contexto, OCR local + triaje, estado incremental, patrones, práctica `qb telegram test`, 11 fixtures | ✅ |
+| Lectura pasiva de los canales reales, análisis de historial/patrones/imágenes de los tipsters | ⏳ requiere `qb telegram login` del usuario |
+| Verificación con sesión iniciada de Playdoit y con Anthropic reales | ⏳ requiere credenciales del usuario |
 | Archivar `edgarmd/betbot` con README que apunte aquí | ⏳ requiere confirmación (acción en GitHub) |
 
 ## Resultados medidos (sitio real, 2026-09-25, sin sesión)
@@ -36,7 +38,7 @@ mismo evento rechazada por la regla previa y por la red de seguridad contra el S
 
 | Suite | Cantidad |
 |---|---:|
-| Unitarios | 298 |
+| Unitarios | 356 |
 | Integración en vivo | 7 |
 | E2E navegador real | 7 |
 
