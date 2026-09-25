@@ -12,6 +12,9 @@ export const now = () => CAPTURED_AT;
 
 export const LISTINGS = ['champ-ligamx', 'champ-nfl', 'champ-mlb', 'champ-nba', 'champ-premier', 'champ-nhl', 'upcoming-tennis'];
 export const DETAILS = ['details-soccer', 'details-american_football', 'details-baseball', 'details-basketball', 'details-ice_hockey', 'details-tennis'];
+/** Market-catalog fixtures (captured with tools/capture-market-fixtures.ts). */
+export const MARKET_LISTINGS = ['champ-soccer-big', 'champ-basketball-props', 'champ-tennis-sets'];
+export const MARKET_DETAILS = ['details-soccer-big', 'details-basketball-props', 'details-tennis-sets'];
 
 export function buildIndex(names = LISTINGS): EventIndex {
   const idx = new EventIndex();
@@ -24,8 +27,13 @@ export class FixtureClient {
   calls: Record<string, number> = {};
   /** Override prices/status returned by eventsByOdds: oddId → partial odd. */
   oddOverrides = new Map<number, Partial<AOdd>>();
-  private listings = LISTINGS.map((n) => fixture<AListResponse>(n));
-  private details = DETAILS.map((n) => fixture<AEventDetails>(n));
+  private listings: AListResponse[];
+  private details: AEventDetails[];
+
+  constructor(listings = LISTINGS, details = DETAILS) {
+    this.listings = listings.map((n) => fixture<AListResponse>(n));
+    this.details = details.map((n) => fixture<AEventDetails>(n));
+  }
 
   private hit(name: string) {
     this.calls[name] = (this.calls[name] ?? 0) + 1;

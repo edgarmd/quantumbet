@@ -209,12 +209,12 @@ function lineOf(spec: MarketSpec, odd: AOdd, market: { sv?: string }, side: Side
   return v;
 }
 
-function option(spec: MarketSpec, odd: AOdd, market: { id: number; typeId: number; name: string; sv?: string }, milestone: boolean): FamilyOption | undefined {
+function option(spec: MarketSpec, odd: AOdd, market: { id: number; typeId: number; name: string; sv?: string }, milestone: boolean, childName?: string): FamilyOption | undefined {
   const side = milestone || spec.value ? undefined : sideOf(spec, odd.typeId);
   if (!milestone && !spec.value && !side) return undefined;
   let player: string | undefined;
-  if (spec.player === 'odd' && !milestone) player = playerFromOddName(odd.name)?.player;
-  else if (spec.player) player = playerFromMarketName(market.name)?.player;
+  // player child markets carry the player in `childName`; the names are the fallback
+  if (spec.player) player = childName?.trim() || (spec.player === 'odd' && !milestone ? playerFromOddName(odd.name)?.player : playerFromMarketName(market.name)?.player);
   if (spec.player && !player) return undefined;
   return {
     oddId: odd.id,
@@ -255,7 +255,7 @@ export function familyFromDetails(d: AEventDetails, spec: MarketSpec, _ev?: Inde
     const ids = (mk.desktopOddIds ?? []).flatMap((r) => (Array.isArray(r) ? r : [r]));
     for (const oid of ids) {
       const o = odds.get(oid);
-      const opt = o && option(spec, o, { id: mk.id, typeId: mk.typeId, name: mk.name, sv: mk.sv }, milestone);
+      const opt = o && option(spec, o, { id: mk.id, typeId: mk.typeId, name: mk.name, sv: mk.sv }, milestone, mk.childName);
       if (opt) out.push(opt);
     }
   }

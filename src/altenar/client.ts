@@ -52,8 +52,29 @@ export class AltenarClient {
     return this.get('widget/GetEventsByChamp', { champIds: String(champId) });
   }
 
-  upcoming(sportId: number, eventCount = 100): Promise<AListResponse> {
-    return this.get('widget/GetUpcoming', { sportId: String(sportId), eventCount: String(Math.min(eventCount, 100)) });
+  /** Upcoming events of a sport. `page` (1-based) walks the full list (~100 events per page; `pageCount` in the response). */
+  upcoming(sportId: number, eventCount = 100, page?: number): Promise<AListResponse> {
+    return this.get('widget/GetUpcoming', { sportId: String(sportId), eventCount: String(Math.min(eventCount, 100)), ...(page ? { page: String(page) } : {}) });
+  }
+
+  /** Events featured by the operator (curated). */
+  topEvents(sportId: number, eventCount = 50): Promise<AListResponse> {
+    return this.get('widget/GetTopEvents', { sportId: String(sportId), eventCount: String(eventCount) });
+  }
+
+  /** Highlighted events (curated, with header markets). */
+  highlights(sportId: number, eventCount = 50): Promise<AListResponse> {
+    return this.get('widget/GetHighlights', { sportId: String(sportId), eventCount: String(eventCount) });
+  }
+
+  /** Where people bet the most right now. */
+  popularBets(sportId: number): Promise<AListResponse> {
+    return this.get('widget/GetPopularBets', { sportId: String(sportId) });
+  }
+
+  /** Leagues the operator marks as favourites. */
+  favouriteChamps(): Promise<{ champs: Array<{ id: number; name: string }> }> {
+    return this.get('widget/GetFavouritesChamps', {});
   }
 
   liveNow(sportId: number, eventCount = 100): Promise<AListResponse> {
@@ -86,7 +107,7 @@ export class AltenarClient {
     return r.oddStates ?? [];
   }
 
-  private get<T>(endpoint: string, params: Record<string, string>): Promise<T> {
+  get<T>(endpoint: string, params: Record<string, string>): Promise<T> {
     return this.request<T>(endpoint, params);
   }
 
