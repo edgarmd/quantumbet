@@ -8,8 +8,8 @@ dos sistemas: *betbot* (Python: Telegram, intérprete con visión, banca) y el *
 ## Flujo
 
 ```text
-Telegram (GramJS, cuenta de usuario)
-   │  álbumes agrupados por debounce · dedup en SQLite · fotos en memoria
+Telegram (GramJS, sesión propia, SOLO LECTURA — docs/telegram.md)
+   │  clasificador · ventana de contexto · OCR local y triaje de imágenes · caché incremental
    ▼
 Orquestador ── ¿texto sin apuesta? → ignorado · ¿complemento de una apuesta en revisión? → se fusiona
    │
@@ -38,7 +38,8 @@ Registro (SQLite) · memoria de cuotas · tarjeta en Telegram (bot con botones)
 | Carpeta | Responsabilidad |
 |---|---|
 | `app/` | `system.ts` (ensambla todo en un proceso), `orchestrator.ts` (flujo Telegram → cupón) |
-| `telegram/` | listener GramJS, agrupación de álbumes, pre-filtro de texto |
+| `telegram/` | frontera de seguridad (allow-list), fuentes (GramJS / fixtures), clasificador, contexto, patrones, pipeline, práctica |
+| `ocr/` | OCR local (Vision de macOS) y triaje de imágenes |
 | `interpret/` | cliente Claude, prompts, JSON Schema de salida, extracción → `Bet` |
 | `markets/` | catálogo por deporte, reglas es/en, normalizador, diccionario semilla, jugadores |
 | `model/` | vocabulario canónico (`market.ts`), `Bet` v2 y `BetRequest` v1 (`bet.ts`, `bet-v1.ts`), resultados |
@@ -50,7 +51,7 @@ Registro (SQLite) · memoria de cuotas · tarjeta en Telegram (bot con botones)
 | `memory/` | memoria de cuotas (latest + historial muestreado) |
 | `store/` | SQLite (`node:sqlite`, WAL, migraciones): apuestas, piernas, eventos, equipos, cuotas, alias, banca, mensajes |
 | `risk/` | banca y límites (portado de betbot) |
-| `notify/` | bot de Telegram (Bot API), Mensajes Guardados, consola |
+| `notify/` | bot de Telegram (Bot API) o consola — la cuenta de usuario nunca escribe |
 | `football/` | explorador de partidos y ranking |
 | `present/` | textos compartidos por Telegram y CLI |
 | `cli/` | `qb` |

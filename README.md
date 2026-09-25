@@ -39,7 +39,9 @@ cp .env.example .env            # completa Telegram, bot, Anthropic y banca
 npm link                        # instala el comando `qb`
 
 qb login                        # inicia sesión en Playdoit en la ventana del motor (tú, manualmente)
-qb telegram login               # sesión de la cuenta que lee los canales
+qb telegram login               # sesión propia de QuantumBet, SOLO LECTURA
+qb telegram chats               # tus chats; luego: qb telegram enable <id>
+qb telegram test --chat <id> --limit 30   # práctica con historial, sin colocar
 qb run                          # sistema completo 24/7
 ```
 
@@ -73,6 +75,7 @@ Todos los comandos: [`docs/cli.md`](docs/cli.md). En Telegram: `/hoy`, `/estado`
 | [football-events](docs/football-events.md) | Explorador y ranking |
 | [cli](docs/cli.md) | Comandos |
 | [performance](docs/performance.md) | Mediciones y optimizaciones |
+| [telegram](docs/telegram.md) | Fuente de solo lectura: frontera de seguridad, clasificador, contexto, OCR, práctica |
 | [investigación](docs/00-indice.md) | Playdoit/Altenar: API, SDK, cupón, parlays, catálogo real |
 
 ## Tests

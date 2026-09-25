@@ -17,7 +17,10 @@ qb --help
 | `qb serve` | Motor + HTTP, sin Telegram |
 | `qb status` | Motor, navegador, sesión de Playdoit, cupón retenido, Telegram, banca, resumen del día |
 | `qb login` | Abre el perfil del navegador para que inicies sesión en Playdoit |
-| `qb telegram login` | Inicia sesión de Telegram y guarda la sesión (`TG_SESSION_FILE`) |
+| `qb telegram login` | Crea la sesión propia de QuantumBet en Telegram (solo lectura; ver [telegram](telegram.md)) |
+| `qb telegram chats` · `enable <id>` · `disable <id>` | Lista tus chats y elige los monitoreados (marca local) |
+| `qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm] [--save-fixtures DIR]` | Práctica con historial: MESSAGE → CLASSIFICATION → BET → PLAYDOIT, sin colocar |
+| `qb telegram patterns [approve\|reject <id>]` · `qb telegram safety` | Formatos de tipster · lista blanca de operaciones |
 
 ## Apuestas
 
@@ -75,7 +78,7 @@ y `qb football export --date D [--days 1] [--csv]`. Ver [`football-events.md`](f
 
 `/hoy` · `/estado` · `/fallidas` · `/siguiente` · `/preparar <id>` · `/descartar <id>` · `/pausar` ·
 `/reanudar` · `/ayuda`. Las tarjetas traen botones: ✅ Preparar · ❌ Descartar · ⏭ Liberar cupón · 🔁 Reintentar.
-Sin bot, los mismos comandos funcionan en tus Mensajes Guardados (`/ok <id>` y `/no <id>` en lugar de botones).
+Sin bot los avisos solo salen por consola: la cuenta de usuario de Telegram nunca envía mensajes.
 
 **Por qué terminal y no una web:** todo lo que se consulta cabe en texto, la CLI no necesita servidor ni
 build, y responde en milisegundos sobre la misma base de datos.
