@@ -23,6 +23,7 @@ Leg { sport, league?, event{home, away, participants, startTime, live}, market{k
    cortocircuito: si fallan dos, se informan las dos.
 2. **Reglas previas** (`engine/parlay.ts`, puras): dos piernas del mismo evento → `PARLAY_INCOMPATIBLE` en
    ambas; la misma selección dos veces → incompatible. No se toca el cupón.
+   Las piernas dadas como `oddId` (hint) conocen su evento tras el snapshot: las reglas se repiten ahí.
 3. Si alguna pierna falla → **el parlay no se arma** (nunca un parlay reducido).
 4. **Un solo snapshot** `GetEventsByOdds(oddIds[])` (~90 ms, igual que para una): estado y línea exacta de
    cada pierna, política de precio por pierna y sobre el total.
@@ -44,7 +45,8 @@ producto en americano). Si el tip trae cuota total, la política de precio (`max
 | Una pierna no encuentra el evento | `FAILED`, `failedLegs: [i]`, pierna `NOT_FOUND`; las demás `RESOLVED` con la cuota vista |
 | La línea / selección no se ofrece | `UNAVAILABLE`, pierna con `availability` (qué SÍ hay + última cuota conocida) |
 | Dos piernas del mismo evento | `UNAVAILABLE`, ambas `INCOMPATIBLE`, cupón intacto |
-| El SDK no permite combinar (queda en "Sistema") | `PARLAY_INCOMPATIBLE` en `betslip.validate`, cupón vaciado |
+| El SDK no permite combinar (queda en "Sistema") | `PARLAY_INCOMPATIBLE` en `betslip.validate`, cupón vaciado (el motor nunca fuerza "Parlay" sobre la decisión del SDK) |
+| Error de todo el cupón (monto, selección extra, sesión) | `FAILED` aunque además falle una pierna |
 | Cuota de una pierna cayó más de lo permitido | `REJECTED`, pierna `REJECTED` con cuota del tip y actual |
 | Una pierna aparece suspendida en el cupón | `UNAVAILABLE`, error con índice de pierna, cupón vaciado |
 | Cambia una cuota mientras el cupón espera al humano | evento `odds_changed` → aviso "pierna 2: 1.85 → 1.72" |

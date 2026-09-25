@@ -17,7 +17,7 @@
 | H7 Explorador de fútbol con ranking transparente | ✅ |
 | H8 Registro diario + CLI `qb` | ✅ |
 | H9 Medición y optimización (bench de singles y parlays en el sitio real) | ✅ |
-| H10 Integración en vivo, e2e de parlays, documentación, revisión | ✅ |
+| H10 Integración en vivo, e2e de parlays, documentación, revisión independiente (14 hallazgos corregidos) | ✅ |
 | Verificación con sesión iniciada de Playdoit y con Telegram/Anthropic reales | ⏳ requiere credenciales del usuario |
 | Archivar `edgarmd/betbot` con README que apunte aquí | ⏳ requiere confirmación (acción en GitHub) |
 
@@ -36,7 +36,7 @@ mismo evento rechazada por la regla previa y por la red de seguridad contra el S
 
 | Suite | Cantidad |
 |---|---:|
-| Unitarios | 279 |
+| Unitarios | 298 |
 | Integración en vivo | 7 |
 | E2E navegador real | 7 |
 

@@ -34,6 +34,19 @@ Reglas de desempate:
 5. **Ambos marcan, gana a cero, portería a cero, gana un set, doble oportunidad, empate no acción,
    hándicap europeo, hándicap de sets, hándicap, par/impar, total por equipo, total, 1X2, ganador.**
 
+Reglas de precisión añadidas tras la revisión independiente:
+
+- **Periodos no soportados** ("2º periodo", "F5", "primeras 5 entradas", "4 set" en otro deporte…) →
+  `REVIEW`; nunca se convierten en "partido completo".
+- **Un alias validado que contradice la selección** ("Total" + "Chivas más de 1.5") → `REVIEW`.
+- **Momios no son líneas**: un número con signo ≥ 100 junto a un equipo ("Atlas ML +150") es la cuota.
+- **Marcador en el texto** ("Atlas gana 2-0") se lee como marcador exacto (con revisión), no como ganador.
+- **"o empata" / "no pierde"** → doble oportunidad.
+- **Vocabulario de apuestas nunca es un equipo** ("Altas 2.5" no es el Atlas).
+- **Hándicap europeo** con par "(0:1)": se guarda el par tal como lo etiqueta Playdoit y se busca literal
+  junto con el equipo, sin derivar un signo que dependería del local/visitante.
+- **Dos estadísticas en una selección** ("25+ pts y 10+ reb") → revisión (props combinados no soportados).
+
 Detalles que evitan errores reales: "o 2,5" es over, "o empate" es doble oportunidad; "+2.5 goles" sin
 equipo es over 2.5, "Monterrey +1.5 goles" es hándicap; "Sinner +4.5 juegos" es hándicap de juegos; en
 tenis los jugadores se reconocen por apellido si es distintivo; "Rayados" → Monterrey por alias de equipo.

@@ -42,6 +42,9 @@ Un mercado fuera del catálogo devuelve `MARKET_NOT_SUPPORTED`: nunca se busca "
   mercado. Hándicap: desde el punto de vista de la selección. Hándicap europeo: "(a:b)" = ventaja inicial
   del local a−b; para el visitante se invierte.
 - **Jugador**: `childName` del sub-mercado (props de básquet, goleadores); respaldo: el nombre de la cuota.
+  Coincidencia estricta: nombre completo o apellido (+ inicial que coincida); un nombre o inicial que
+  **contradice** ("Jalen" vs "Jaylin", "J." vs "Aaron") descarta al candidato; dos candidatos cercanos → ambiguo.
+  Los props O/U exigen la línea del tip.
 
 ## Añadir un mercado
 
