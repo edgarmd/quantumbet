@@ -1,0 +1,309 @@
+import { describe, expect, it } from 'vitest';
+import { parseOddsText } from '../../src/altenar/odds.js';
+import { Orchestrator } from '../../src/app/orchestrator.js';
+import { loadAppConfig } from '../../src/config/app-config.js';
+import { loadConfig } from '../../src/config/config.js';
+import { PlaydoitEngine } from '../../src/engine/engine.js';
+import { rank, leagueTier } from '../../src/football/ranking.js';
+import type { Interpreter, TipInput } from '../../src/interpret/interpreter.js';
+import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
+import { extractionToBet } from '../../src/interpret/to-bet.js';
+import { marketSeed } from '../../src/markets/dictionary.js';
+import { MarketNormalizer } from '../../src/markets/normalizer.js';
+import { BotApiNotifier } from '../../src/notify/bot-api.js';
+import { MemoryNotifier } from '../../src/notify/notifier.js';
+import { silentLogger } from '../../src/observability/logger.js';
+import { MetricsSink } from '../../src/observability/metrics.js';
+import { dayLog } from '../../src/present/day-log.js';
+import { parseStake, RiskBlocked, Staking, weekStart } from '../../src/risk/staking.js';
+import { AliasStore } from '../../src/store/aliases.js';
+import { BetStore } from '../../src/store/bets.js';
+import { Store } from '../../src/store/db.js';
+import { AlbumBuffer } from '../../src/telegram/album-buffer.js';
+import { looksLikeBetText } from '../../src/telegram/bet-text.js';
+import type { TipUnit } from '../../src/telegram/listener.js';
+import { buildSnapshot } from '../../src/betslip/selection-builder.js';
+import { FakeDriver } from '../helpers/fake-driver.js';
+import { FixtureClient, buildIndex, now } from '../helpers/fixtures.js';
+
+const leg = (l: Partial<ExtractedLeg>): ExtractedLeg => ({
+  sport: 'soccer', league: null, home: null, away: null, participants: [], event_text: null, event_time_raw: null, market_text: null, selection_text: null,
+  line: null, odds_raw: null, team: null, player: null, suggested_kind: null, suggested_period: null, suggested_side: null, suggested_value: null,
+  confidence: 0.97, ambiguity_reasons: [], ...l,
+});
+const extraction = (legs: ExtractedLeg[], extra: Partial<Extraction> = {}): Extraction => ({ is_bet: true, bet_type: legs.length > 1 ? 'parlay' : 'single', legs, combined_odds_raw: null, stake_raw: null, units: null, overall_confidence: 0.96, ambiguity_reasons: [], ...extra });
+
+const MTY = leg({ league: 'Liga MX', home: 'Atlante', away: 'Monterrey', market_text: 'ML', selection_text: 'Monterrey', team: 'Monterrey', odds_raw: '+100', suggested_kind: 'moneyline', suggested_side: 'away' });
+const XOL = leg({ home: 'Xolos', away: 'Atlas', market_text: 'Total de goles', selection_text: 'Más de 2.5', line: 2.5, odds_raw: '-125', suggested_kind: 'total', suggested_side: 'over' });
+const GB = leg({ sport: 'american_football', league: 'NFL', participants: ['Packers'], market_text: 'Moneyline', selection_text: 'Packers', team: 'Packers', suggested_kind: 'moneyline', suggested_side: 'home' });
+
+class FakeInterpreter implements Interpreter {
+  verifyResult = { matches: true, confidence: 0.95, discrepancies: [] as string[] };
+  calls: string[] = [];
+  constructor(public next: Extraction) {}
+  async extract(_i: TipInput) { this.calls.push('extract'); return { extraction: this.next, ms: 900 }; }
+  async verify() { this.calls.push('verify'); return { verification: this.verifyResult, ms: 700 }; }
+}
+
+function setup(ex: Extraction, env: Record<string, string> = {}) {
+  const store = Store.memory();
+  const aliases = new AliasStore(store);
+  aliases.seed(marketSeed());
+  const bets = new BetStore(store);
+  const app = loadAppConfig({ QB_VERIFY_MODE: 'parallel', MIN_CONFIDENCE_AUTO: '0.9', ...env });
+  const staking = new Staking(store, app.risk);
+  const client = new FixtureClient();
+  const index = buildIndex();
+  const driver = new FakeDriver();
+  const orig = client.eventsByOdds.bind(client);
+  client.eventsByOdds = async (ids: number[]) => { const p = await orig(ids); for (const id of ids) { try { driver.catalog.set(id, buildSnapshot(p, id).selection); } catch { /* */ } } return p; };
+  const engine = new PlaydoitEngine(loadConfig({}, { optimisticAdd: false, slipPollMs: 10, slipHoldMs: 3000 }), {
+    client: client.asClient(), index, driver, logger: silentLogger, metrics: new MetricsSink(null), now,
+    refresher: { warmUp: async () => {}, start() {}, stop() {}, ingestChamp: async () => 0 },
+  });
+  engine.events.on('result', (r, bet) => bet && bets.recordResult(bet, r));
+  const notifier = new MemoryNotifier();
+  const interpreter = new FakeInterpreter(ex);
+  const o = new Orchestrator({ engine, bets, normalizer: new MarketNormalizer(aliases), staking, notifier, interpreter, cfg: app, log: silentLogger });
+  const unit = (text: string, id = 100): TipUnit => ({ channelId: '-1001234', channelName: 'Tips VIP', messageIds: [id], text, images: [], imagePaths: [], receivedAt: new Date().toISOString() });
+  return { o, engine, driver, bets, notifier, interpreter, staking, aliases, unit, store };
+}
+
+describe('Orchestrator — Telegram tip to prepared betslip', () => {
+  it('a parlay tip is interpreted, normalized, prepared (verification in parallel) and recorded', async () => {
+    const t = setup(extraction([MTY, XOL, GB], { combined_odds_raw: '+590', stake_raw: '1u' }));
+    await t.o.handleUnit(t.unit('PARLAY 🔥 Monterrey ML / Xolos-Atlas over 2.5 / Packers ML @ +590 1u'));
+    expect(t.interpreter.calls).toEqual(['extract', 'verify']);
+    expect(t.driver.state.betType).toBe(1);
+    expect(t.driver.state.selections).toHaveLength(3);
+    const d = t.bets.day();
+    expect(d).toMatchObject({ received: 1, prepared: 1, parlays: 1 });
+    const row = d.rows[0]!;
+    expect(row.status).toBe('READY');
+    expect(row.summary).toBe('Parlay 3 selecciones');
+    expect(t.notifier.last()).toMatch(/PARLAY 3 · listo en el cupón/);
+    expect(t.notifier.last()).toMatch(/Momio combinado/);
+    expect(t.notifier.sent.at(-1)!.buttons?.[0]?.[0]?.data).toBe(`rel:${row.id}`);
+    // the human places it → recorded as PLACED
+    t.driver.userPlaces();
+    await new Promise((r) => setTimeout(r, 60));
+    expect(t.bets.get(row.id)!.bet.status).toBe('PLACED');
+  });
+
+  it('a failed verification empties the slip and asks for review', async () => {
+    const t = setup(extraction([MTY]));
+    t.interpreter.verifyResult = { matches: false, confidence: 0.4, discrepancies: ['el momio es -110, no +100'] };
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    await new Promise((r) => setTimeout(r, 40));
+    expect(t.driver.state.selections).toEqual([]);
+    const row = t.bets.day().rows[0]!;
+    expect(row.status).toBe('NEEDS_REVIEW');
+    expect(t.notifier.last()).toMatch(/verificación encontró diferencias/);
+    // human approves → prepared without re-verifying
+    await t.notifier.press(`prep:${row.id}`);
+    expect(t.bets.get(row.id)!.bet.status).toBe('READY');
+    t.engine.releaseSlip();
+  });
+
+  it('an unavailable line is reported with alternatives and never substituted', async () => {
+    const t = setup(extraction([{ ...XOL, selection_text: 'Más de 9.5', line: 9.5 }]));
+    await t.o.handleUnit(t.unit('Xolos vs Atlas más de 9.5 goles'));
+    const row = t.bets.day().rows[0]!;
+    expect(row.status).toBe('UNAVAILABLE');
+    const msg = t.notifier.last();
+    expect(msg).toMatch(/NO SE PUDO CONFIGURAR/);
+    expect(msg).toMatch(/Solicitado: Over 9.5/);
+    expect(msg).toMatch(/Disponible: .*Más de 2.5 @/);
+    expect(t.driver.state.selections).toEqual([]);
+  });
+
+  it('ambiguous interpretations wait for a human; low confidence too', async () => {
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]));
+    await t.o.handleUnit(t.unit('Monterrey ML ¿+100?'));
+    expect(t.bets.day().rows[0]!.status).toBe('NEEDS_REVIEW');
+    expect(t.notifier.sent.at(-1)!.buttons?.[0]?.map((b) => b.text)).toEqual(['✅ Preparar', '❌ Descartar']);
+    expect(t.driver.calls).toEqual([]);
+    const low = setup(extraction([MTY], { overall_confidence: 0.7 }));
+    await low.o.handleUnit(low.unit('Monterrey ML'));
+    expect(low.bets.day().rows[0]!.status).toBe('NEEDS_REVIEW');
+  });
+
+  it('non-bet messages are ignored; a follow-up text supplements a bet under review', async () => {
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['falta el momio'] }]));
+    await t.o.handleUnit(t.unit('Buenos días familia 🙏', 1));
+    expect(t.bets.day().received).toBe(0);
+    await t.o.handleUnit(t.unit('Monterrey ML', 2));
+    t.interpreter.next = extraction([MTY]);
+    await t.o.handleUnit(t.unit('el momio es +100 y va a 1 unidad', 3));
+    const rows = t.bets.day().rows.filter((r) => r.status !== 'IGNORED');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.status).toBe('READY');
+    t.engine.releaseSlip();
+  });
+
+  it('risk gates block preparation (kill switch) and commands work', async () => {
+    const t = setup(extraction([MTY]));
+    await t.notifier.command('/pausar');
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    expect(t.bets.day().rows[0]!.status).toBe('RISK_BLOCKED');
+    expect(t.notifier.last()).toMatch(/gestión de riesgo/);
+    await t.notifier.command('/reanudar');
+    await t.notifier.command('/hoy');
+    expect(t.notifier.last()).toMatch(/QUANTUMBET — /);
+    await t.notifier.command('/estado');
+    expect(t.notifier.last()).toMatch(/Banca playdoit/);
+  });
+
+  it('unrecognized markets are recorded and reported', async () => {
+    const t = setup(extraction([leg({ home: 'Xolos', away: 'Atlas', market_text: 'Zzz raro', selection_text: 'qwerty' })]));
+    await t.o.handleUnit(t.unit('Xolos Atlas zzz raro qwerty @ 1.9'));
+    expect(t.bets.day().rows[0]!.status).toBe('UNRECOGNIZED');
+    expect(t.aliases.list({ status: 'unknown' }).length).toBe(1);
+  });
+});
+
+describe('extractionToBet', () => {
+  const n = new MarketNormalizer();
+  it('builds a parlay with combined odds and per-leg normalization', () => {
+    const r = extractionToBet(extraction([MTY, XOL], { combined_odds_raw: '3.9' }), n, { requestId: 'x', receivedAt: new Date().toISOString() });
+    expect(r.status).toBe('OK');
+    expect(r.bet?.type).toBe('parlay');
+    expect(r.bet?.odds).toEqual({ format: 'decimal', value: 3.9 });
+    expect(r.bet?.legs[0]).toMatchObject({ market: { kind: 'moneyline' }, selection: { side: 'away', team: 'Monterrey' }, odds: { format: 'american', value: 100 } });
+    expect(r.bet?.legs[1]).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
+  });
+  it('not a bet / missing sport / uninterpretable odds', () => {
+    expect(extractionToBet({ ...extraction([]), is_bet: false }, n, { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' }).status).toBe('NOT_A_BET');
+    expect(extractionToBet(extraction([{ ...MTY, sport: null }]), n, { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' }).status).toBe('REVIEW');
+    expect(extractionToBet(extraction([{ ...MTY, odds_raw: '¿?' }]), n, { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' }).status).toBe('REVIEW');
+  });
+});
+
+describe('odds text, stake text and bet text', () => {
+  it('parses American, decimal and fractional odds; rejects ambiguous ones', () => {
+    expect(parseOddsText('-120')?.decimal).toBeCloseTo(1.8333, 3);
+    expect(parseOddsText('+105')).toMatchObject({ decimal: 2.05, format: 'american', american: 105 });
+    expect(parseOddsText('1,83')).toMatchObject({ decimal: 1.83, format: 'decimal' });
+    expect(parseOddsText('5/6')?.decimal).toBeCloseTo(1.8333, 3);
+    expect(parseOddsText('@1.90')?.decimal).toBe(1.9);
+    expect(parseOddsText('no se ve')).toBeUndefined();
+    expect(parseOddsText('1.0')).toBeUndefined();
+  });
+  it('stakes: units and amounts', () => {
+    expect(parseStake('2u')).toEqual({ units: 2 });
+    expect(parseStake('Stake 3')).toEqual({ units: 3 });
+    expect(parseStake('$200')).toEqual({ amount: 200 });
+    expect(parseStake('150 MXN')).toEqual({ amount: 150 });
+    expect(parseStake(null, 1.5)).toEqual({ units: 1.5 });
+  });
+  it('bet-looking text', () => {
+    expect(looksLikeBetText('Monterrey ML -110')).toBe(true);
+    expect(looksLikeBetText('Over 2.5 goles')).toBe(true);
+    expect(looksLikeBetText('Buenos días familia')).toBe(false);
+  });
+});
+
+describe('Staking (ported from betbot)', () => {
+  const cfg = () => loadAppConfig({ STAKE_PCT_PER_BET: '2', MAX_STAKE_ABS: '0', DAILY_STOP_LOSS_PCT: '5', WEEKLY_STOP_LOSS_PCT: '20', CONSECUTIVE_LOSS_PAUSE: '2', UNIT_VALUE: '25' }).risk;
+  it('flat stake, caps, units', () => {
+    const s = new Staking(Store.memory(), cfg());
+    expect(s.stake()).toBe(20);
+    expect(s.stake({ units: 2 })).toBe(50);
+    expect(s.stake({ units: 10 })).toBe(60); // capped at 3× flat
+    expect(s.stake({ amount: 35 })).toBe(35);
+  });
+  it('daily stop-loss and consecutive losses pause; resume resets', () => {
+    const s = new Staking(Store.memory(), cfg());
+    s.ensure();
+    s.recordResult(-60);
+    expect(() => s.checkGates()).toThrow(RiskBlocked);
+    expect(s.status().paused).toBe(true);
+    s.resume();
+    const t = new Staking(Store.memory(), cfg());
+    t.recordResult(-1);
+    t.recordResult(-1);
+    expect(() => t.checkGates()).toThrow(/consecutive/);
+  });
+  it('fixes betbot: the weekly baseline resets when the week changes', () => {
+    let today = '2026-09-21';
+    const store = Store.memory();
+    const s = new Staking(store, cfg(), () => today);
+    s.ensure(undefined, 1000);
+    s.recordResult(-100);
+    today = '2026-09-28'; // next Monday
+    s.ensure();
+    const st = s.status();
+    expect(st.weekPnlPct).toBe(0);
+    expect(st.balance).toBe(900);
+    expect(weekStart('2026-09-27')).toBe('2026-09-21');
+  });
+});
+
+describe('AlbumBuffer', () => {
+  it('flushes shortly after the last part instead of a fixed wait', async () => {
+    const flushed: number[][] = [];
+    const b = new AlbumBuffer<number>((_g, items) => flushed.push(items), 30, 200);
+    b.add('g', 1);
+    await new Promise((r) => setTimeout(r, 10));
+    b.add('g', 2);
+    b.add('h', 9);
+    await new Promise((r) => setTimeout(r, 60));
+    expect(flushed).toEqual([[1, 2], [9]]);
+  });
+});
+
+describe('BotApiNotifier', () => {
+  it('sends HTML cards with inline buttons and only obeys the admin chat', async () => {
+    const calls: Array<{ method: string; body: Record<string, unknown> }> = [];
+    const updates = [
+      { update_id: 1, message: { message_id: 1, chat: { id: 999, type: 'private' }, text: '/hoy' } },
+      { update_id: 2, message: { message_id: 2, chat: { id: 42, type: 'private' }, text: '/hoy' } },
+      { update_id: 3, callback_query: { id: 'q', data: 'prep:b1', from: { id: 42 }, message: { chat: { id: 42 } } } },
+    ];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      const method = url.split('/').pop()!;
+      const body = JSON.parse(String(init.body ?? '{}'));
+      calls.push({ method, body });
+      const result: unknown = method === 'getMe' ? { username: 'qb_bot' } : method === 'getUpdates' ? updates.splice(0) : true;
+      if (method === 'getUpdates' && !(result as unknown[]).length) await new Promise((r) => setTimeout(r, 50));
+      return { json: async () => ({ ok: true, result }) } as Response;
+    }) as unknown as typeof fetch;
+    const bot = new BotApiNotifier('T', '42', silentLogger, fakeFetch);
+    const cmds: string[] = [];
+    const btns: string[] = [];
+    bot.onCommand((c) => { cmds.push(c.command); });
+    bot.onButton((b) => { btns.push(b.data); });
+    await bot.start();
+    await bot.send('<b>hola</b>', [[{ text: '✅', data: 'prep:x' }]]);
+    await new Promise((r) => setTimeout(r, 30));
+    await bot.stop();
+    expect(cmds).toEqual(['hoy']);
+    expect(btns).toEqual(['prep:b1']);
+    const sent = calls.find((c) => c.method === 'sendMessage' && c.body.chat_id === '42')!;
+    expect(sent.body).toMatchObject({ parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '✅', callback_data: 'prep:x' }]] } });
+    expect(calls.some((c) => c.method === 'sendMessage' && c.body.chat_id === 999)).toBe(true); // told its id, ignored
+  });
+});
+
+describe('football ranking', () => {
+  it('uses only observable signals, identifies leagues by country + name', () => {
+    expect(leagueTier('Inglaterra', 'Premier League')).toBe(1);
+    expect(leagueTier('Arabia Saudita', 'Premier League, Women')).toBeUndefined();
+    expect(leagueTier('México', 'U21 Liga MX')).toBeUndefined();
+    const big = rank({ id: 1, league: 'Liga MX', category: 'México', champId: 1, marketCount: 316, home: 'Atlante FC', away: 'Monterrey', top: true, highlight: true, favourite: true });
+    expect(big.score).toBe(100);
+    const small = rank({ id: 2, league: 'China League U20', category: 'China', champId: 2, marketCount: 20, home: 'Qingdao U20', away: 'Ningbo U20', menu: { cat: 30, champ: 1 } });
+    expect(small.score).toBeLessThan(15);
+    expect(small.flags).toContain('juvenil');
+    expect(Object.keys(small.components)).not.toContain('top');
+  });
+});
+
+describe('day log', () => {
+  it('renders the daily summary', () => {
+    const lines = dayLog({ day: '2026-09-25', received: 24, prepared: 19, parlays: 15, singles: 9, unavailable: 3, errors: 2, review: 0, placed: 0, rows: [] });
+    expect(lines[0]).toBe('QUANTUMBET — 25 SEP 2026');
+    expect(lines).toContain('Apuestas recibidas    24');
+    expect(lines).toContain('Parlays               15');
+  });
+});

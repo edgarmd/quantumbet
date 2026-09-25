@@ -68,16 +68,19 @@ export class Orchestrator {
     const id = Orchestrator.betId(u);
     const t0 = performance.now();
     try {
-      if (!u.images.length && !looksLikeBetText(u.text)) {
+      if (!u.images.length) {
+        // a short text right after a bet under review completes it ("el momio es +100", "1u")
         const rec = this.recent.get(u.channelId);
         const row = rec ? this.d.bets.get(rec.betId)?.bet : undefined;
-        if (rec && Date.now() - rec.at <= this.d.cfg.telegram.supplementWindowMs && row && ['NEEDS_REVIEW', 'UNRECOGNIZED'].includes(row.status) && u.text) {
+        if (rec && u.text && isSupplement(u.text) && Date.now() - rec.at <= this.d.cfg.telegram.supplementWindowMs && row && ['NEEDS_REVIEW', 'UNRECOGNIZED'].includes(row.status)) {
           this.d.log.info(`[orchestrator] supplementing ${rec.betId} with a follow-up message`);
           const merged: TipUnit = { ...rec.unit, text: [rec.unit.text, u.text].filter(Boolean).join('\n'), messageIds: [...rec.unit.messageIds, ...u.messageIds] };
           return this.interpretAndRun(rec.betId, merged, t0);
         }
-        this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel: u.channelName ?? u.channelId, receivedAt: u.receivedAt });
-        return;
+        if (!looksLikeBetText(u.text)) {
+          this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel: u.channelName ?? u.channelId, receivedAt: u.receivedAt });
+          return;
+        }
       }
       await this.interpretAndRun(id, u, t0);
     } catch (e) {
@@ -289,4 +292,10 @@ export class Orchestrator {
     if (this.timings.size > 500) this.timings.delete(this.timings.keys().next().value!);
     this.d.bets.log(id, `timing:${k}`, { ms: Math.round(ms) });
   }
+}
+
+/** Short follow-up without its own matchup ("vs", "@", " - ") → completes the previous tip. */
+export function isSupplement(text: string): boolean {
+  const t = text.trim();
+  return t.length <= 120 && !/\bvs\.?\b|\bv\.\s|\s@\s|\w\s[-–]\s\w|\n.*\n/i.test(t);
 }

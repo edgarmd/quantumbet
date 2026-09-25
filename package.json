@@ -1,8 +1,8 @@
 {
-  "name": "quantumbet-playdoit",
-  "version": "0.1.0",
+  "name": "quantumbet",
+  "version": "0.2.0",
   "private": true,
-  "description": "QuantumBet — Playdoit Automation Engine: resuelve apuestas normalizadas y las deja preparadas en el cupón de Playdoit (sin confirmar).",
+  "description": "QuantumBet — Telegram tips → interpretación → normalización → parlays/singles preparados en el cupón de Playdoit (confirmación siempre humana), memoria de cuotas, registro y explorador de partidos.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -16,10 +16,13 @@
     "test:e2e": "QB_E2E=1 vitest run tests/e2e --testTimeout=180000",
     "login": "tsx src/cli/login.ts",
     "prepare-bet": "tsx src/cli/prepare.ts",
-    "serve": "tsx src/cli/serve.ts",
-    "report": "tsx src/cli/report.ts",
+    "serve": "tsx src/cli/qb.ts serve",
+    "report": "tsx src/cli/qb.ts report",
     "fixtures:refresh": "tsx tools/build-fixtures.ts",
-    "bench": "tsx tools/bench-engine.ts"
+    "bench": "tsx tools/bench-engine.ts",
+    "qb": "tsx src/cli/qb.ts",
+    "start": "tsx src/cli/qb.ts run",
+    "fixtures:markets": "tsx tools/capture-market-fixtures.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",
@@ -33,5 +36,9 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
+  },
+  "bin": {
+    "qb": "bin/qb.mjs",
+    "quantumbet": "bin/qb.mjs"
   }
 }
