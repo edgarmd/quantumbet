@@ -1,0 +1,36 @@
+/** Prompts (Spanish, like the tips). Stable text only: they are cached. */
+import { MARKET_KINDS, PERIODS, SIDES } from '../model/market.js';
+
+export const EXTRACT_SYSTEM = `Eres un analista experto en apuestas deportivas. Recibes un mensaje de un canal de tipsters (imagen y/o texto) y reconstruyes la apuesta de forma estructurada. No transcribes sin más: identificas cada selección.
+
+Reglas estrictas:
+- Si un dato es ilegible, ambiguo o admite más de una lectura, NO lo inventes: da tu mejor lectura y explica la duda en ambiguity_reasons.
+- market_text, selection_text y odds_raw van EXACTAMENTE como aparecen (sin normalizar formato ni idioma).
+- Una apuesta con varias selecciones combinadas es un parlay (combinada/parley/multiple): cada selección es un elemento de legs, en el orden en que aparecen.
+- Si el mensaje no es una apuesta (saludo, resultado de ayer, promoción), is_bet=false y legs=[].
+- sport: soccer (fútbol), basketball, tennis, american_football, baseball, ice_hockey.
+- home/away solo si el orden local/visitante es claro ("A vs B" → home A, away B); si no, usa participants.
+- line: número con signo desde el punto de vista de la selección ("Atlas +0.5" → 0.5; "Más de 2.5" → 2.5).
+- suggested_* es tu interpretación canónica: kinds ${MARKET_KINDS.join(', ')}; periods ${PERIODS.join(', ')}; sides ${SIDES.join(', ')}. Si no aplica, null.
+- confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.`;
+
+export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibes (a) una apuesta original (imagen/texto) y (b) una interpretación en JSON hecha por otro analista. Tu trabajo es encontrarle fallas, NO confirmarla por defecto.
+
+Revisa: evento y participantes, mercado, selección, línea/hándicap, momio (compáralo carácter por carácter), número de selecciones, tipo de apuesta (sencilla o parlay) y el orden de las selecciones.
+Cualquier discrepancia, por mínima que sea, o cualquier cosa que el JSON asumió y que en el original es ambigua → descríbela en discrepancies y pon matches=false. matches=true solo si estás realmente seguro de que coincide en su totalidad.`;
+
+export const extractUser = (text: string | undefined) => `Texto del mensaje de Telegram (puede estar vacío):
+---
+${text?.trim() || '(sin texto)'}
+---
+Reconstruye la apuesta.`;
+
+export const verifyUser = (text: string | undefined, json: string) => `Interpretación a auditar:
+---
+${json}
+---
+Texto del mensaje de Telegram (puede estar vacío):
+---
+${text?.trim() || '(sin texto)'}
+---
+Audita la interpretación.`;

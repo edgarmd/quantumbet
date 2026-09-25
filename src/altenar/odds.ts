@@ -36,3 +36,26 @@ export function priceDeltaPct(from: number, to: number): number {
 export function samePrice(a: number, b: number): boolean {
   return decimalToAmericanDisplay(a) === decimalToAmericanDisplay(b) || Math.abs(priceDeltaPct(a, b)) < 0.2;
 }
+
+/**
+ * Odds as written by a tipster → decimal. American ("-120", "+105"), decimal ("1.83", "1,83"),
+ * fractional ("5/6"). Returns undefined when not interpretable with confidence (never guesses).
+ */
+export function parseOddsText(raw: string | undefined | null): { decimal: number; format: 'american' | 'decimal' | 'fractional'; american?: number } | undefined {
+  if (!raw) return undefined;
+  const s = raw.trim().replace(/\s+/g, '').replace(/^@/, '').replace(',', '.');
+  let m = s.match(/^([+-])(\d{3,5})$/);
+  if (m) {
+    const a = Number(`${m[1]}${m[2]}`);
+    return { decimal: +americanToDecimal(a).toFixed(4), format: 'american', american: a };
+  }
+  m = s.match(/^(\d+)\/(\d+)$/);
+  if (m && Number(m[2]!) > 0) return { decimal: +(1 + Number(m[1]!) / Number(m[2]!)).toFixed(4), format: 'fractional' };
+  m = s.match(/^\d+(\.\d+)?$/);
+  if (m) {
+    const v = Number(s);
+    if (v > 1 && v < 1000) return { decimal: +v.toFixed(4), format: 'decimal' };
+    // bare "110"/"150" are American without sign only when ≥ 100 and no decimal point: ambiguous → reject
+  }
+  return undefined;
+}

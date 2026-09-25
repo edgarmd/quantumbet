@@ -126,7 +126,7 @@ export class PlaydoitEngine {
   private queue: Promise<unknown> = Promise.resolve();
   private pending = 0;
   private started = false;
-  private held?: { requestId: string; since: number; until: number; release: (r: SlipReleaseReason) => void };
+  private held?: { requestId: string; since: number; until: number; release: (r: SlipReleaseReason, clear?: boolean) => void };
 
   constructor(cfg: EngineConfig = loadConfig(), deps: EngineDeps = {}) {
     this.cfg = cfg;
@@ -193,10 +193,13 @@ export class PlaydoitEngine {
     return this.held ? { requestId: this.held.requestId, since: new Date(this.held.since).toISOString(), until: new Date(this.held.until).toISOString() } : undefined;
   }
 
-  /** Release the betslip held by a READY bet so the next bet can be prepared. */
-  releaseSlip(reason: SlipReleaseReason = 'RELEASED'): boolean {
-    if (!this.held) return false;
-    this.held.release(reason);
+  /**
+   * Release the betslip held by a READY bet so the next bet can be prepared. With `clear`, the slip
+   * is emptied while still holding the queue (so it can never wipe the next bet's selections).
+   */
+  releaseSlip(reason: SlipReleaseReason = 'RELEASED', opts: { clear?: boolean; requestId?: string } = {}): boolean {
+    if (!this.held || (opts.requestId && this.held.requestId !== opts.requestId)) return false;
+    this.held.release(reason, opts.clear);
     return true;
   }
 
@@ -676,8 +679,9 @@ export class PlaydoitEngine {
     const prices = new Map(result.betslip?.selections.map((s) => [s.oddId, s.priceDecimal]) ?? []);
     const legOf = new Map(result.legs.map((l) => [l.resolved?.selection.oddId, l.index]));
     let released: SlipReleaseReason | undefined;
+    let clearOnRelease = false;
     let wake: () => void = () => {};
-    this.held = { requestId: result.requestId, since: start, until, release: (r) => { released ??= r; wake(); } };
+    this.held = { requestId: result.requestId, since: start, until, release: (r, clear) => { released ??= r; clearOnRelease ||= !!clear; wake(); } };
     const initial = await d.read().catch(() => undefined);
     const placedAtStart = initial?.placed ?? 0;
     this.emitSlip({ type: 'held', requestId: result.requestId, oddIds: [...ids], until: new Date(until).toISOString() });
@@ -699,6 +703,7 @@ export class PlaydoitEngine {
         }
       }
     } finally {
+      if (clearOnRelease) await d.clear().catch(() => undefined);
       this.held = undefined;
       this.emitSlip({ type: 'released', requestId: result.requestId, reason: released ?? 'RELEASED' });
     }

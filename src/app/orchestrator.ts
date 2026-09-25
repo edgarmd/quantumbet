@@ -1,0 +1,292 @@
+/**
+ * Telegram → interpretation → normalization → risk → engine → notification (ported and extended
+ * from betbot/orchestrator.py). Each message unit is processed in isolation: an error stops THAT
+ * bet at the stage where it happened and never the monitoring of the others.
+ *
+ * Latency: extraction is the only LLM call on the critical path; the adversarial verification runs
+ * in parallel with the engine (QB_VERIFY_MODE=parallel) and the READY card is sent only when both
+ * finished — a failed verification empties the slip and asks for review.
+ */
+import type { AppConfig } from '../config/app-config.js';
+import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
+import { InterpretationError, type Interpreter, type TipInput } from '../interpret/interpreter.js';
+import type { Extraction } from '../interpret/schema.js';
+import { extractionToBet, type InterpretedBet } from '../interpret/to-bet.js';
+import type { MarketNormalizer } from '../markets/normalizer.js';
+import { BetSchema, type Bet } from '../model/bet.js';
+import type { BetResult } from '../model/result.js';
+import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
+import type { Logger } from '../observability/logger.js';
+import { dayLog } from '../present/day-log.js';
+import { resultLines, reviewLines } from '../present/describe.js';
+import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
+import type { BetStore } from '../store/bets.js';
+import { looksLikeBetText } from '../telegram/bet-text.js';
+import type { TipUnit } from '../telegram/listener.js';
+
+export interface OrchestratorDeps {
+  engine: PlaydoitEngine;
+  bets: BetStore;
+  normalizer: MarketNormalizer;
+  staking: Staking;
+  notifier: Notifier;
+  interpreter?: Interpreter;
+  cfg: AppConfig;
+  log: Logger;
+  status?: () => Promise<string[]>;
+}
+
+const card = (lines: string[]) => {
+  const [head, ...rest] = lines;
+  return [`<b>${escapeHtml(head ?? '')}</b>`, ...rest.map(escapeHtml)].join('\n');
+};
+
+export class Orchestrator {
+  private recent = new Map<string, { betId: string; at: number; unit: TipUnit }>();
+  readonly timings = new Map<string, Record<string, number>>();
+
+  constructor(private readonly d: OrchestratorDeps) {
+    d.engine.events.on('slip', (e: SlipEvent) => void this.onSlip(e).catch((err) => d.log.warn(`slip event handling failed: ${err}`)));
+    d.notifier.onCommand((c) => this.command(c.command, c.args, c.reply));
+    d.notifier.onButton((b) => this.button(b.data, b.answer, b.reply));
+  }
+
+  private async notify(lines: string[], buttons?: Button[][]): Promise<void> {
+    try {
+      await this.d.notifier.send(card(lines), buttons);
+    } catch (e) {
+      this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+
+  static betId(u: Pick<TipUnit, 'channelId' | 'messageIds'>): string {
+    return `tg${u.channelId.replace(/^-100/, '').replace(/^-/, '')}-${u.messageIds[0]}`;
+  }
+
+  /** Entry point for every Telegram message unit (text, image, album). */
+  async handleUnit(u: TipUnit): Promise<void> {
+    const id = Orchestrator.betId(u);
+    const t0 = performance.now();
+    try {
+      if (!u.images.length && !looksLikeBetText(u.text)) {
+        const rec = this.recent.get(u.channelId);
+        const row = rec ? this.d.bets.get(rec.betId)?.bet : undefined;
+        if (rec && Date.now() - rec.at <= this.d.cfg.telegram.supplementWindowMs && row && ['NEEDS_REVIEW', 'UNRECOGNIZED'].includes(row.status) && u.text) {
+          this.d.log.info(`[orchestrator] supplementing ${rec.betId} with a follow-up message`);
+          const merged: TipUnit = { ...rec.unit, text: [rec.unit.text, u.text].filter(Boolean).join('\n'), messageIds: [...rec.unit.messageIds, ...u.messageIds] };
+          return this.interpretAndRun(rec.betId, merged, t0);
+        }
+        this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel: u.channelName ?? u.channelId, receivedAt: u.receivedAt });
+        return;
+      }
+      await this.interpretAndRun(id, u, t0);
+    } catch (e) {
+      this.d.log.error(`[orchestrator] unexpected error on ${id}: ${e instanceof Error ? e.stack : e}`);
+      this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Error procesando mensaje', rawText: u.text, error: { code: 'INTERNAL', message: String(e) }, receivedAt: u.receivedAt });
+      await this.notify([`✗ Error procesando un mensaje (${id})`, String(e instanceof Error ? e.message : e)]);
+    }
+  }
+
+  private async interpretAndRun(id: string, u: TipUnit, t0: number): Promise<void> {
+    const channel = u.channelName ?? u.channelId;
+    this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: 'Interpretando…', rawText: u.text, channel, receivedAt: u.receivedAt });
+    if (!this.d.interpreter) {
+      this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'ANTHROPIC_API_KEY not configured' }, receivedAt: u.receivedAt });
+      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (ANTHROPIC_API_KEY)']);
+      return;
+    }
+    const input: TipInput = { text: u.text, images: u.images };
+    let extraction: Extraction;
+    try {
+      const x = await this.d.interpreter.extract(input);
+      extraction = x.extraction;
+      this.timing(id, 'extract', x.ms);
+    } catch (e) {
+      const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
+      this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
+      await this.notify(['✗ No se pudo interpretar un mensaje', msg]);
+      return;
+    }
+    const interpreted = extractionToBet(extraction, this.d.normalizer, {
+      requestId: id, receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.text, imagePaths: u.imagePaths,
+      stakeFor: (x) => this.stakeFor(x),
+    });
+    this.timing(id, 'normalize', performance.now() - t0 - (this.timings.get(id)?.extract ?? 0));
+    this.recent.set(u.channelId, { betId: id, at: Date.now(), unit: u });
+    this.d.bets.log(id, 'interpreted', { extraction, status: interpreted.status, reasons: interpreted.reasons, warnings: interpreted.warnings });
+    await this.route(id, u, interpreted, input, extraction);
+  }
+
+  private stakeFor(x: Extraction): number | undefined {
+    try {
+      return this.d.staking.stake(parseStake(x.stake_raw, x.units));
+    } catch {
+      return undefined; // gates are checked (and reported) before preparing
+    }
+  }
+
+  private async route(id: string, u: TipUnit, ib: InterpretedBet, input: TipInput, extraction: Extraction): Promise<void> {
+    const channel = u.channelName ?? u.channelId;
+    if (ib.status === 'NOT_A_BET') {
+      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel, receivedAt: u.receivedAt });
+      return;
+    }
+    if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
+      this.d.bets.upsertRaw(id, { status: ib.status === 'UNRECOGNIZED' ? 'UNRECOGNIZED' : 'NEEDS_REVIEW', type: extraction.legs.length > 1 ? 'parlay' : 'single', legs: extraction.legs.length, summary: `${extraction.legs.length > 1 ? `Parlay ${extraction.legs.length} selecciones` : 'Single'} — no reconocida`, rawText: u.text, channel, error: { code: 'MARKET_UNRECOGNIZED', message: ib.reasons.join('; ') }, receivedAt: u.receivedAt, data: { extraction } });
+      await this.notify(reviewLines(undefined, ib.reasons, `✗ No se reconoció la apuesta (${id})`));
+      return;
+    }
+    const bet = ib.bet;
+    try {
+      this.d.staking.checkGates();
+    } catch (e) {
+      if (!(e instanceof RiskBlocked)) throw e;
+      this.d.bets.upsert(bet, 'RISK_BLOCKED', { error_code: 'RISK_BLOCKED', error_message: e.reason });
+      await this.notify([`⛔ Apuesta NO preparada — gestión de riesgo: ${e.reason}`, ...reviewLines(bet, []).slice(1)]);
+      return;
+    }
+    const auto = ib.status === 'OK' && this.d.cfg.risk.autoPrepare && ib.confidence >= this.d.cfg.risk.minConfidenceAuto;
+    if (!auto) {
+      const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
+      this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
+      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], `🟡 Revisar antes de preparar (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
+      return;
+    }
+    await this.prepare(bet, { input, extraction, warnings: ib.warnings });
+  }
+
+  /** Prepare a bet in Playdoit (optionally verifying the interpretation in parallel). */
+  async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[] }): Promise<BetResult> {
+    this.d.bets.upsert(bet, 'RECEIVED');
+    const mode = v && this.d.interpreter ? this.d.cfg.llm.verifyMode : 'off';
+    let verification: { ok: boolean; discrepancies: string[] } | undefined;
+    const verify = async () => {
+      try {
+        const r = await this.d.interpreter!.verify(v!.input, v!.extraction);
+        this.timing(bet.requestId, 'verify', r.ms);
+        return { ok: r.verification.matches && r.verification.confidence >= 0.6, discrepancies: r.verification.discrepancies };
+      } catch (e) {
+        return { ok: false, discrepancies: [`verification failed: ${e instanceof Error ? e.message : e}`] };
+      }
+    };
+    if (mode === 'sequential') {
+      verification = await verify();
+      if (!verification.ok) return this.verificationFailed(bet, verification.discrepancies);
+    }
+    const [result, ver] = await Promise.all([this.d.engine.prepareBet(bet, { hold: true }), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
+    this.timing(bet.requestId, 'prepare', result.timings.totalMs);
+    if (ver && !ver.ok) {
+      if (result.status === 'READY') this.d.engine.releaseSlip('RELEASED', { clear: true, requestId: bet.requestId });
+      await this.verificationFailed(bet, ver.discrepancies, result);
+      return result;
+    }
+    const warn = (v?.warnings ?? []).map((w) => `⚠ ${w}`);
+    const lines = [...resultLines(bet, result), ...warn];
+    const buttons: Button[][] | undefined = result.status === 'READY' ? [[{ text: '⏭ Liberar cupón', data: `rel:${bet.requestId}` }]] : result.status !== 'FAILED' ? undefined : [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }]];
+    await this.notify(lines, buttons);
+    return result;
+  }
+
+  private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
+    this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
+    this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
+    await this.notify(reviewLines(bet, discrepancies, `🟠 La verificación encontró diferencias — cupón vaciado (${bet.requestId})`), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]]);
+    return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
+  }
+
+  private async onSlip(e: SlipEvent): Promise<void> {
+    if (e.type === 'held') return;
+    if (e.type === 'odds_changed') {
+      this.d.bets.log(e.requestId, 'odds_changed', e.changes);
+      await this.notify([`↕ Cambio de cuota en el cupón (${e.requestId})`, ...e.changes.map((c) => `${c.leg !== undefined ? `pierna ${c.leg + 1}: ` : ''}${c.name} ${c.from.toFixed(2)} → ${c.to.toFixed(2)}`)]);
+      return;
+    }
+    const row = this.d.bets.get(e.requestId)?.bet;
+    if (!row || row.status === 'NEEDS_REVIEW') return;
+    this.d.bets.setStatus(e.requestId, e.reason === 'RELEASED' ? 'RELEASED' : e.reason);
+    if (e.reason === 'PLACED') await this.notify([`✓ Apuesta colocada (${e.requestId})`, row.summary ?? '']);
+    if (e.reason === 'EXPIRED') await this.notify([`⏱ El cupón de ${e.requestId} expiró sin colocarse; se libera para la siguiente apuesta`]);
+  }
+
+  private loadBet(id: string): Bet | undefined {
+    const g = this.d.bets.get(id);
+    if (!g) return undefined;
+    try {
+      const data = JSON.parse(g.bet.data_json) as { bet?: unknown };
+      const parsed = BetSchema.safeParse(data.bet);
+      return parsed.success ? parsed.data : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    const [action, id] = data.split(':');
+    if (!id) return;
+    if (action === 'prep' || action === 'retry') {
+      const bet = this.loadBet(id);
+      if (!bet) { await answer('No encontré esa apuesta'); return; }
+      await answer('Preparando…');
+      this.d.bets.log(id, 'human_approved', {});
+      await this.prepare({ ...bet, receivedAt: bet.receivedAt });
+    } else if (action === 'drop') {
+      this.d.bets.setStatus(id, 'DISMISSED', 'dismissed by user');
+      await answer('Descartada');
+    } else if (action === 'rel') {
+      const ok = this.d.engine.releaseSlip('RELEASED', { requestId: id });
+      await answer(ok ? 'Cupón liberado' : 'Ese cupón ya no estaba retenido');
+    }
+    void reply;
+  }
+
+  async command(cmd: string, args: string[], reply: (t: string) => Promise<void>): Promise<void> {
+    const pre = (lines: string[]) => reply(`<pre>${escapeHtml(lines.join('\n'))}</pre>`);
+    switch (cmd) {
+      case 'start':
+      case 'ayuda':
+      case 'help':
+        await reply(['<b>QuantumBet</b>', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar'].join('\n'));
+        return;
+      case 'hoy':
+        await pre(dayLog(this.d.bets.day(), { last: 20, ids: args[0] === 'ids' }));
+        return;
+      case 'estado': {
+        const s = this.d.staking.status();
+        const lines = [...(this.d.status ? await this.d.status() : []), `Banca ${s.bookmaker}: ${s.balance.toFixed(2)} (${s.paused ? `PAUSADO: ${s.pausedReason}` : 'activo'})`, `PnL día ${s.dayPnlPct.toFixed(1)}% · semana ${s.weekPnlPct.toFixed(1)}%`];
+        await pre(lines);
+        return;
+      }
+      case 'fallidas': {
+        const f = this.d.bets.failed();
+        await pre(f.length ? f.slice(-10).map((x) => `${x.bet.id}  ${x.bet.summary}  [${x.bet.status}] ${x.bet.error_message ?? ''}`.slice(0, 200)) : ['(ninguna hoy)']);
+        return;
+      }
+      case 'siguiente':
+        await reply(this.d.engine.releaseSlip('RELEASED') ? 'Cupón liberado.' : 'No hay cupón retenido.');
+        return;
+      case 'pausar':
+        this.d.staking.pause(undefined, 'paused via Telegram (/pausar)');
+        await reply('⛔ Pausado: no se preparará nada hasta /reanudar');
+        return;
+      case 'reanudar':
+        this.d.staking.resume();
+        await reply('✅ Reanudado');
+        return;
+      case 'preparar':
+      case 'descartar':
+        if (!args[0]) { await reply(`Uso: /${cmd} &lt;id&gt;`); return; }
+        await this.button(`${cmd === 'preparar' ? 'prep' : 'drop'}:${args[0]}`, reply, reply);
+        return;
+      default:
+        await reply('Comando desconocido. /ayuda');
+    }
+  }
+
+  private timing(id: string, k: string, ms: number): void {
+    const t = this.timings.get(id) ?? {};
+    t[k] = Math.round(ms);
+    this.timings.set(id, t);
+    if (this.timings.size > 500) this.timings.delete(this.timings.keys().next().value!);
+    this.d.bets.log(id, `timing:${k}`, { ms: Math.round(ms) });
+  }
+}

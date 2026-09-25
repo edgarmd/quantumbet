@@ -1,0 +1,124 @@
+/**
+ * Extraction (LLM) → Bet v2. Each leg goes through the market normalizer; the bet is prepared
+ * automatically only when every leg is OK. Anything uncertain becomes NEEDS_REVIEW with reasons.
+ */
+import { parseOddsText } from '../altenar/odds.js';
+import { MarketNormalizer, type NormalizeResult } from '../markets/normalizer.js';
+import { BetSchema, type Bet, type Leg } from '../model/bet.js';
+import type { Extraction, ExtractedLeg } from './schema.js';
+
+export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
+
+export interface InterpretedBet {
+  status: InterpretedStatus;
+  bet?: Bet;
+  /** Per-leg normalization outcome (same order as the extraction legs). */
+  legs: NormalizeResult[];
+  reasons: string[];
+  warnings: string[];
+  confidence: number;
+}
+
+export interface ToBetContext {
+  requestId: string;
+  receivedAt: string;
+  channel?: string;
+  messageIds?: string[];
+  rawText?: string;
+  imagePaths?: string[];
+  /** Resolve a stake from units / explicit amount (risk module). */
+  stakeFor?: (e: Extraction) => number | undefined;
+}
+
+function rawLeg(l: ExtractedLeg) {
+  const odds = parseOddsText(l.odds_raw);
+  const participants = l.participants.filter((p) => p && p !== l.home && p !== l.away);
+  const event = {
+    home: l.home ?? undefined,
+    away: l.away ?? undefined,
+    participants: !l.home && !l.away && participants.length ? participants.slice(0, 2) : undefined,
+  };
+  if (!event.home && !event.away && !event.participants && l.team) event.participants = [l.team];
+  return {
+    sport: l.sport!,
+    league: l.league ?? undefined,
+    event,
+    eventText: l.event_text ?? undefined,
+    marketText: l.market_text ?? undefined,
+    selectionText: [l.selection_text, l.player && l.selection_text && !l.selection_text.includes(l.player) ? `(${l.player})` : undefined].filter(Boolean).join(' ') || undefined,
+    line: l.line ?? undefined,
+    odds: odds ? (odds.format === 'american' ? { format: 'american' as const, value: odds.american! } : { format: 'decimal' as const, value: odds.decimal }) : undefined,
+    oddsText: l.odds_raw ?? undefined,
+    suggested: {
+      kind: l.suggested_kind ?? undefined,
+      period: l.suggested_period ?? undefined,
+      side: l.suggested_side ?? undefined,
+      team: l.team ?? undefined,
+      player: l.player ?? undefined,
+      value: l.suggested_value ?? undefined,
+      line: l.line ?? undefined,
+    },
+  };
+}
+
+export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx: ToBetContext): InterpretedBet {
+  const reasons = [...x.ambiguity_reasons];
+  const warnings: string[] = [];
+  if (!x.is_bet || !x.legs.length) return { status: 'NOT_A_BET', legs: [], reasons: reasons.length ? reasons : ['message is not a bet'], warnings, confidence: x.overall_confidence };
+
+  const results: NormalizeResult[] = [];
+  const legs: Leg[] = [];
+  let review = false;
+  x.legs.forEach((l, i) => {
+    const tag = x.legs.length > 1 ? `leg ${i + 1}: ` : '';
+    if (!l.sport) {
+      results.push({ status: 'REVIEW', confidence: 0, notes: ['sport not identified'], warnings: [] });
+      reasons.push(`${tag}sport not identified`);
+      review = true;
+      return;
+    }
+    const r = normalizer.normalize(rawLeg(l), { betId: ctx.requestId });
+    results.push(r);
+    reasons.push(...l.ambiguity_reasons.map((a) => `${tag}${a}`));
+    if (l.ambiguity_reasons.length) review = true;
+    warnings.push(...r.warnings.map((w) => `${tag}${w}`));
+    if (r.status !== 'OK') {
+      review = true;
+      reasons.push(...r.notes.map((n) => `${tag}${n}`));
+    }
+    if (l.odds_raw && !parseOddsText(l.odds_raw)) {
+      review = true;
+      reasons.push(`${tag}odds "${l.odds_raw}" not interpretable`);
+    }
+    if (r.leg) legs.push(r.leg);
+  });
+
+  if (results.some((r) => r.status === 'UNRECOGNIZED')) {
+    return { status: 'UNRECOGNIZED', legs: results, reasons, warnings, confidence: x.overall_confidence };
+  }
+  if (legs.length !== x.legs.length) return { status: 'REVIEW', legs: results, reasons, warnings, confidence: x.overall_confidence };
+
+  const type = legs.length > 1 ? 'parlay' : 'single';
+  if (x.bet_type !== 'unknown' && x.bet_type !== type) {
+    review = true;
+    reasons.push(`model says ${x.bet_type} but found ${legs.length} selections`);
+  }
+  const combined = parseOddsText(x.combined_odds_raw);
+  const stake = ctx.stakeFor?.(x);
+  const candidate = {
+    version: 2 as const,
+    requestId: ctx.requestId,
+    receivedAt: ctx.receivedAt,
+    type,
+    legs,
+    odds: type === 'parlay' && combined ? (combined.format === 'american' ? { format: 'american' as const, value: combined.american! } : { format: 'decimal' as const, value: combined.decimal }) : undefined,
+    stake: stake ? { amount: stake } : undefined,
+    source: { channel: ctx.channel, messageIds: ctx.messageIds, rawText: ctx.rawText?.slice(0, 8000), imagePaths: ctx.imagePaths },
+    meta: { confidence: x.overall_confidence, ambiguities: reasons.length ? reasons : undefined },
+  };
+  const parsed = BetSchema.safeParse(candidate);
+  if (!parsed.success) {
+    return { status: 'REVIEW', legs: results, reasons: [...reasons, ...parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)], warnings, confidence: x.overall_confidence };
+  }
+  return { status: review ? 'REVIEW' : 'OK', bet: parsed.data, legs: results, reasons, warnings, confidence: x.overall_confidence };
+}
