@@ -1,0 +1,411 @@
+/**
+ * Deterministic market grammar (es/en) — levels 3 and 4 of the normalization ladder.
+ *
+ * Turns tipster wording ("Más de 2.5", "O2.5", "ML", "Ambos anotan: Sí", "1T Under 1.5",
+ * "LeBron +25.5 pts", "Hándicap asiático Atlas +0.5") into a canonical (kind, period, side, line,
+ * team, player, value). Only explicit patterns are recognized; anything else is left undefined so the
+ * caller asks for review instead of guessing. See docs/market-normalization.md.
+ */
+import { normalizeName, teamSimilarity } from '../catalog/normalize.js';
+import type { MarketKind, Period, Side, SportKey } from '../model/market.js';
+import { norm } from './text.js';
+
+export interface RuleContext {
+  sport: SportKey;
+  home?: string;
+  away?: string;
+  /** Unordered participants (or the single team a tip names). */
+  participants?: string[];
+}
+
+export interface RuleResult {
+  period?: Period;
+  kind?: MarketKind;
+  /** Name of the rule that decided the kind (traceability). */
+  rule?: string;
+  /** 1 = explicit keyword; lower = inferred from context (e.g. team name only → moneyline). */
+  confidence: number;
+  side?: Side;
+  line?: number;
+  team?: string;
+  teamSlot?: 'home' | 'away';
+  marketTeam?: 'home' | 'away';
+  player?: string;
+  value?: string;
+  notes: string[];
+}
+
+const N = '(\\d+(?:\\.\\d+)?)';
+
+const PERIOD_RULES: Array<[RegExp, Period]> = [
+  [/\b(1t|1h|ht|1st half|first half|primer tiempo|1er tiempo|primera mitad|1a mitad|1ra mitad|1era mitad|mitad 1|medio tiempo|descanso)\b/, 'first_half'],
+  [/\b(2t|2h|2nd half|second half|segundo tiempo|2do tiempo|segunda mitad|2a mitad|2da mitad|mitad 2)\b/, 'second_half'],
+  [/\b(q1|1q|1c|1er cuarto|primer cuarto|1st quarter|first quarter|cuarto 1)\b/, 'q1'],
+  [/\b(q2|2q|2c|2do cuarto|segundo cuarto|2nd quarter|second quarter|cuarto 2)\b/, 'q2'],
+  [/\b(q3|3q|3c|3er cuarto|tercer cuarto|3rd quarter|third quarter|cuarto 3)\b/, 'q3'],
+  [/\b(q4|4q|4c|4to cuarto|cuarto cuarto|4th quarter|fourth quarter|cuarto 4)\b/, 'q4'],
+  [/\b(1er periodo|primer periodo|1st period|first period|p1)\b/, 'first_period'],
+  [/\b(1er set|primer set|1st set|first set|set 1|s1)\b/, 'set_1'],
+  [/\b(2do set|segundo set|2nd set|second set|set 2|s2)\b/, 'set_2'],
+  [/\b(3er set|tercer set|3rd set|third set|set 3|s3)\b/, 'set_3'],
+  [/\b(tiempo regular|tiempo reglamentario|90 minutos|90 min|regulation|reg time|60 min)\b/, 'regulation'],
+];
+
+const OVER_RE = new RegExp(`\\b(?:over|mas de|mas|altas?|alta|o|arriba de|arriba|encima de)\\s*${N}`);
+const UNDER_RE = new RegExp(`\\b(?:under|menos de|menos|bajas?|baja|u|abajo de|abajo|debajo de)\\s*${N}`);
+/** "+2.5 goles" / "-3.5 goles" (Latin-American slang for totals): sign + number + unit. */
+const SIGNED_TOTAL_RE = new RegExp(`(?:^|\\s)([+-])\\s*${N}\\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards)\\b`);
+const SIGNED_RE = /(?:^|[\s(])([+-]\s?\d+(?:\.\d+)?)(?=$|[\s)]|,)/;
+const SCORE_RE = /\b(\d{1,2})\s*[-:]\s*(\d{1,2})\b/;
+const MILESTONE_RE = /\b(\d{1,3})\s*\+\s*(puntos|pts|points|rebotes|reb|rebounds|asistencias|ast|assists|triples|3pts|threes|pra)?/;
+
+const W = {
+  corners: /\b(corners?|c[o]rners?|tiros de esquina|esquinas|saques de esquina)\b/,
+  cards: /\b(tarjetas|cards|bookings|amonestaciones)\b/,
+  scorer: /\b(goleador|anotador|anota|anotara|marca gol|marcara|to score|scorer|goalscorer|anytime)\b/,
+  scorerFirst: /\b(primer goleador|primer anotador|first goalscorer|first scorer|anota primero|marca primero)\b/,
+  scorerLast: /\b(ultimo goleador|ultimo anotador|last goalscorer|last scorer)\b/,
+  points: /\b(puntos|pts|points)\b/,
+  rebounds: /\b(rebotes|reb|rebounds)\b/,
+  assists: /\b(asistencias|ast|assists)\b/,
+  threes: /\b(triples|3pts|3 pts|threes|3pm|tiros de 3|tiros de tres)\b/,
+  pra: /\b(pra|pts\s*\+\s*reb\s*\+\s*ast|puntos rebotes asistencias|puntos \+ rebotes \+ asistencias)\b/,
+  btts: /\b(ambos (equipos )?(marcan|anotan|anotaran|marcaran)|btts|both teams to score|gg|ng|ambos anotan)\b/,
+  dc: /\b(doble oportunidad|double chance|dc|1x|x2)\b/,
+  dnb: /\b(empate no accion|apuesta sin empate|sin empate|dnb|draw no bet|empate anula)\b/,
+  euroHcp: /\b(handicap europeo|european handicap|handicap 1x2|3-way handicap|3 way handicap|handicap 3 vias)\b/,
+  hcp: /\b(handicap|hcp|hdp|ah|spread|linea de carreras|run ?line|puck ?line|asiatico|asian)\b/,
+  sets: /\b(sets?)\b/,
+  oddEven: /\b(par|impar|odd|even)\b/,
+  correctScore: /\b(marcador exacto|resultado exacto|correct score|exact score|marcador correcto)\b/,
+  htft: /\b(ht\/ft|ht ft|medio tiempo\/final|medio tiempo final|descanso\/final|primera mitad\/final|mt\/ft)\b/,
+  cleanSheet: /\b(porteria a cero|porteria en cero|valla invicta|clean sheet|arco en cero)\b/,
+  winToNil: /\b(gana a cero|win to nil|gana sin recibir)\b/,
+  winsSet: /\b(gana (al menos )?un set|gana 1 set|to win a set|win a set|gana set)\b/,
+  total: /\b(total|totales|o\/u|ou|over\/under|altas y bajas)\b/,
+  teamTotal: /\b(team total|total del equipo|total de equipo|tt)\b/,
+  result: /\b(1x2|resultado final|resultado|tiempo regular 1x2|3 vias|three way|match result|full time result)\b/,
+  win: /\b(ml|moneyline|money line|ganador|gana|ganar|victoria|vence|to win|winner|win|straight|directo|ganador del partido|match winner)\b/,
+  draw: /\b(empate|draw|x)\b/,
+  yes: /\b(si|yes|gg)\b/,
+  no: /\b(no|ng)\b/,
+  match: /\b(partido|match|juego total|total del partido)\b/,
+};
+
+const STOP = new Set(['primer', 'primero', 'ultimo', 'cualquier', 'momento', 'goleador', 'anotador', 'anytime', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'a', 'al', 'y', 'o', 'vs', 'v', 'to', 'the', 'por', 'para', 'con', 'que', 'mas', 'menos', 'total', 'over', 'under', 'jugador', 'player', 'goles', 'gol', 'goals', 'puntos', 'pts', 'points', 'juegos', 'games', 'linea', 'line']);
+
+/** Does `text` (normalized) mention `name`? Every significant token of the name (or of an alias) present. */
+export function mentions(text: string, name: string | undefined): boolean {
+  if (!name) return false;
+  const toks = new Set(text.replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(Boolean));
+  const n = normalizeName(name);
+  const sig = n.tokens.filter((t) => t.length >= 3 && !n.city[n.tokens.indexOf(t)]);
+  if (sig.length && sig.every((t) => toks.has(t))) return true;
+  // nickname / single-token alias ("rayados" → "monterrey"): compare the text's n-grams
+  const words = [...toks];
+  for (let i = 0; i < words.length; i++) {
+    for (let k = 1; k <= 3 && i + k <= words.length; k++) {
+      const gram = words.slice(i, i + k).join(' ');
+      if (gram.length >= 4 && teamSimilarity(gram, n) >= 0.9) return true;
+    }
+  }
+  return false;
+}
+
+interface TeamHit { name: string; slot?: 'home' | 'away' }
+
+function findTeams(t: string, ctx: RuleContext): TeamHit[] {
+  const out: TeamHit[] = [];
+  const cands: TeamHit[] = [
+    ...(ctx.home ? [{ name: ctx.home, slot: 'home' as const }] : []),
+    ...(ctx.away ? [{ name: ctx.away, slot: 'away' as const }] : []),
+    ...(ctx.participants ?? []).map((p) => ({ name: p })),
+  ];
+  for (const c of cands) if (mentions(t, c.name) && !out.some((o) => o.name === c.name)) out.push(c);
+  if (out.length) return out;
+  // players and many clubs are named by their last word only ("Sinner", "Alcaraz"): accept a distinctive last token
+  const toks = new Set(t.replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(Boolean));
+  for (const c of cands) {
+    const mine = normalizeName(c.name).tokens;
+    const last = mine[mine.length - 1];
+    if (!last || last.length < 4 || mine.length < 2) continue;
+    const others = cands.filter((o) => o !== c).flatMap((o) => normalizeName(o.name).tokens);
+    if (toks.has(last) && !others.includes(last)) out.push(c);
+  }
+  return out;
+}
+
+/** Words left after removing market vocabulary, numbers and known team names (player or team candidate). */
+function leftover(original: string, t: string, removeTeams: string[]): string | undefined {
+  let x = t;
+  for (const re of [OVER_RE, UNDER_RE, SIGNED_TOTAL_RE, MILESTONE_RE, ...PERIOD_RULES.map((p) => p[0]), ...Object.values(W)]) x = x.replace(new RegExp(re.source, 'g'), ' ');
+  x = x.replace(/[+-]?\d+(?:\.\d+)?/g, ' ').replace(/[^a-z .'-]+/g, ' ');
+  for (const team of removeTeams) for (const tok of normalizeName(team).tokens) x = x.replace(new RegExp(`\\b${tok}\\b`, 'g'), ' ');
+  const keep = new Set(x.split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w)).map((w) => w.replace(/^[.'-]+|[.'-]+$/g, '')).filter(Boolean));
+  if (!keep.size) return undefined;
+  // rebuild from the original text to keep casing ("LeBron James")
+  const words = original.replace(/[()[\]{}:;,|]/g, ' ').split(/\s+/).filter((w) => keep.has(norm(w).replace(/[^a-z.'-]/g, '').replace(/^[.'-]+|[.'-]+$/g, '')));
+  const name = words.join(' ').trim();
+  return name || undefined;
+}
+
+function yesNo(t: string, dflt: Side = 'yes'): Side {
+  if (/\bng\b/.test(t) || /\b(no)\b/.test(t)) return 'no';
+  if (/\b(si|yes|gg)\b/.test(t)) return 'yes';
+  return dflt;
+}
+
+function ou(t: string): { side?: 'over' | 'under'; line?: number; signed?: boolean } {
+  const o = t.match(OVER_RE);
+  const u = t.match(UNDER_RE);
+  if (o && (!u || o.index! <= u.index!)) return { side: 'over', line: Number(o[1]) };
+  if (u) return { side: 'under', line: Number(u[1]) };
+  const s = t.match(SIGNED_TOTAL_RE);
+  if (s) return { side: s[1] === '+' ? 'over' : 'under', line: Number(s[2]), signed: true };
+  return {};
+}
+
+/** Parse one leg's market + selection wording. `original` keeps casing for player names. */
+export function parseMarketText(original: string, ctx: RuleContext): RuleResult {
+  let t = ` ${norm(original).replace(/[·•|]/g, ' ')} `;
+  const r: RuleResult = { confidence: 1, notes: [] };
+
+  // HT/FT first: its keywords ("ht", "medio tiempo") would otherwise be read as a period
+  const htftPair = /(?:^|\s)([a-z0-9.]+(?: [a-z0-9.]+)?)\s*\/\s*([a-z0-9.]+(?: [a-z0-9.]+)?)(?=\s|$)/;
+  if (W.htft.test(t) || /\b(local|empate|visita|1|x|2)\s*\/\s*(local|empate|visita|1|x|2)\b/.test(t)) {
+    r.kind = 'ht_ft';
+    r.rule = 'ht_ft';
+    const rest = t.replace(W.htft, ' ');
+    const m = rest.match(htftPair);
+    if (m) {
+      const slot = (s: string) => {
+        const x = s.trim().split(' ').pop()!;
+        if (/^(1|local|home)$/.test(x)) return 'home';
+        if (/^(2|visita|visitante|away)$/.test(x)) return 'away';
+        if (/^(x|empate|draw)$/.test(x)) return 'draw';
+        return findTeams(` ${s} `, ctx)[0]?.slot;
+      };
+      const a = slot(m[1]!);
+      const b = slot(m[2]!);
+      if (a && b) r.value = `${a}/${b}`;
+    }
+    if (!r.value) r.notes.push('HT/FT without a readable pair');
+    return r;
+  }
+
+  for (const [re, p] of PERIOD_RULES) {
+    if (re.test(t)) {
+      r.period = p;
+      t = t.replace(re, ' ');
+      break;
+    }
+  }
+  if (ctx.sport === 'tennis' && !r.period && /\bset\b/.test(t) && /\bganador|gana\b/.test(t) && !W.winsSet.test(t)) r.notes.push('set winner without set number');
+
+  const teams = findTeams(t, ctx);
+  const team = teams[0];
+  const setTeam = (h: TeamHit | undefined) => {
+    if (!h) return;
+    r.team = h.name;
+    r.teamSlot = h.slot;
+  };
+  const oux = ou(t);
+  const kind = (k: MarketKind, rule: string, confidence = 1) => {
+    r.kind = k;
+    r.rule = rule;
+    r.confidence = Math.min(r.confidence, confidence);
+  };
+
+  // ── combined / value markets first (they contain the words of simpler markets) ──
+  if (W.correctScore.test(t) || (/^\s*\d{1,2}\s*[-:]\s*\d{1,2}\s*$/.test(t) && !oux.side)) {
+    const m = t.match(SCORE_RE);
+    kind('correct_score', 'correct_score');
+    if (m) r.value = `${m[1]}:${m[2]}`;
+    return r;
+  }
+  const bttsHit = W.btts.test(t);
+  if (bttsHit && oux.side && /\by\b|&|\+/.test(t)) {
+    kind('total_btts', 'total_btts');
+    r.value = `${oux.side}&${yesNo(t.replace(OVER_RE, ' ').replace(UNDER_RE, ' '))}`;
+    r.line = oux.line;
+    return r;
+  }
+  if (bttsHit && (team || W.draw.test(t.replace(W.btts, ' '))) && /\by\b|&|\+/.test(t) && !W.dc.test(t)) {
+    kind('result_btts', 'result_btts');
+    const who = team?.slot ?? (W.draw.test(t.replace(W.btts, ' ')) ? 'draw' : undefined);
+    if (who) r.value = `${who}&${yesNo(t.replace(W.btts, ' '))}`;
+    setTeam(team);
+    return r;
+  }
+  if (W.corners.test(t)) {
+    kind('corners_total', 'corners');
+    Object.assign(r, { side: oux.side, line: oux.line });
+    return r;
+  }
+  if (W.cards.test(t)) {
+    kind('cards_total', 'cards');
+    Object.assign(r, { side: oux.side, line: oux.line });
+    return r;
+  }
+
+  if (bttsHit) {
+    kind('btts', 'btts');
+    r.side = yesNo(t.replace(W.btts, (m) => (m === 'ng' ? ' ng ' : m === 'gg' ? ' gg ' : ' ')));
+    return r;
+  }
+
+  // ── players ────────────────────────────────────────────────────────────────
+  const teamNames = [ctx.home, ctx.away, ...(ctx.participants ?? [])].filter((x): x is string => !!x);
+  if (ctx.sport === 'soccer' && W.scorer.test(t)) {
+    kind('goalscorer', 'goalscorer');
+    r.side = W.scorerFirst.test(t) ? 'first' : W.scorerLast.test(t) ? 'last' : 'anytime';
+    r.player = leftover(original, t, teamNames);
+    if (!r.player) r.notes.push('goalscorer without player name');
+    return r;
+  }
+  if (ctx.sport === 'basketball') {
+    const stat: MarketKind | undefined = W.pra.test(t) ? 'player_pra' : W.rebounds.test(t) ? 'player_rebounds' : W.assists.test(t) ? 'player_assists' : W.threes.test(t) ? 'player_threes' : W.points.test(t) ? 'player_points' : undefined;
+    const name = stat ? leftover(original, t, teamNames) : undefined;
+    const isTeam = name && teamNames.some((n) => teamSimilarity(name, n) >= 0.8);
+    if (stat && name && !isTeam) {
+      kind(stat, 'player_stat');
+      r.player = name;
+      const ms = t.match(MILESTONE_RE);
+      if (!oux.side && ms && ms[1]) r.value = `${ms[1]}+`;
+      else Object.assign(r, { side: oux.side, line: oux.line });
+      return r;
+    }
+  }
+
+  if (W.winToNil.test(t)) {
+    kind('win_to_nil', 'win_to_nil');
+    setTeam(team);
+    r.side = yesNo(t.replace(W.winToNil, ' '));
+    r.marketTeam = team?.slot;
+    return r;
+  }
+  if (W.cleanSheet.test(t)) {
+    kind('clean_sheet', 'clean_sheet');
+    setTeam(team);
+    r.side = yesNo(t.replace(W.cleanSheet, ' '));
+    r.marketTeam = team?.slot;
+    return r;
+  }
+  if (ctx.sport === 'tennis' && W.winsSet.test(t)) {
+    kind('wins_a_set', 'wins_a_set');
+    setTeam(team);
+    r.side = yesNo(t.replace(W.winsSet, ' '));
+    r.marketTeam = team?.slot;
+    return r;
+  }
+  if (W.dc.test(t) || /\bo empate\b|\bempate o\b|\bor draw\b|\bdraw or\b/.test(t)) {
+    kind('double_chance', 'double_chance');
+    if (/\b1x\b/.test(t)) r.side = 'home_or_draw';
+    else if (/\bx2\b/.test(t)) r.side = 'draw_or_away';
+    else if (/\b12\b/.test(t)) r.side = 'home_or_away';
+    else if (teams.length >= 2) r.side = 'home_or_away';
+    else if (team) {
+      setTeam(team);
+      r.side = team.slot === 'away' ? 'draw_or_away' : 'home_or_draw';
+      if (!team.slot) r.notes.push('double chance side taken from the named team');
+    }
+    return r;
+  }
+  if (W.dnb.test(t)) {
+    kind('draw_no_bet', 'dnb');
+    setTeam(team);
+    r.side = team?.slot ?? (team ? 'home' : undefined);
+    return r;
+  }
+  if (W.euroHcp.test(t) || (/\(\d:\d\)/.test(t) && W.hcp.test(t))) {
+    kind('euro_handicap', 'euro_handicap');
+    setTeam(team);
+    const pair = t.match(/\((\d):(\d)\)/);
+    const signed = t.replace(W.euroHcp, ' ').match(SIGNED_RE);
+    r.side = W.draw.test(t.replace(W.euroHcp, ' ')) && !team ? 'draw' : team?.slot ?? (team ? 'home' : undefined);
+    if (pair) r.line = (Number(pair[1]) - Number(pair[2])) * (r.side === 'away' ? -1 : 1);
+    else if (signed) r.line = Number(signed[1]!.replace(/\s/g, ''));
+    return r;
+  }
+
+  // ── lines ──────────────────────────────────────────────────────────────────
+  const signed = t.match(SIGNED_RE);
+  const hcpWord = W.hcp.test(t);
+  if (ctx.sport === 'tennis' && W.sets.test(t) && (hcpWord || signed) && !W.total.test(t)) {
+    kind('set_handicap', 'set_handicap');
+    setTeam(team);
+    r.side = team?.slot ?? (team ? 'home' : undefined);
+    if (signed) r.line = Number(signed[1]!.replace(/\s/g, ''));
+    return r;
+  }
+  if (hcpWord || (signed && team && (!oux.side || oux.signed))) {
+    kind('handicap', hcpWord ? 'handicap' : 'handicap_signed', hcpWord ? 1 : 0.9);
+    setTeam(team);
+    if (!team) {
+      const name = leftover(original, t, []);
+      if (name) r.team = name;
+    }
+    r.side = team?.slot ?? (r.team ? 'home' : undefined);
+    const num = t.replace(W.hcp, ' ').match(SIGNED_RE) ?? t.match(/\(\s*([+-]?\d+(?:\.\d+)?)\s*\)/) ?? (hcpWord ? t.match(/(?:^|\s)(0(?:\.\d+)?)(?=\s|$)/) : null);
+    if (num) r.line = Number(num[1]!.replace(/\s/g, ''));
+    if (!team && !r.team) r.notes.push('handicap without team');
+    return r;
+  }
+  if (W.oddEven.test(t) && !oux.side) {
+    kind('odd_even', 'odd_even');
+    r.side = /\b(impar|odd)\b/.test(t) ? 'odd' : 'even';
+    return r;
+  }
+  if (oux.side && team && W.win.test(t) && /\by\b|&|\+/.test(t.replace(OVER_RE, ' ').replace(UNDER_RE, ' '))) {
+    kind('result_total', 'result_total');
+    setTeam(team);
+    if (team.slot) r.value = `${team.slot}&${oux.side}`;
+    r.line = oux.line;
+    return r;
+  }
+  if (oux.side || W.total.test(t)) {
+    const teamScoped = W.teamTotal.test(t) || (!!team && teams.length === 1 && !W.match.test(t) && !/\bvs\b/.test(t));
+    if (teamScoped && team) {
+      kind('team_total', 'team_total', W.teamTotal.test(t) ? 1 : 0.85);
+      setTeam(team);
+      r.marketTeam = team.slot;
+      if (!W.teamTotal.test(t)) r.notes.push(`total read as team total of "${team.name}"`);
+    } else if (team && (W.win.test(t) || W.result.test(t)) && /\by\b|&|\+/.test(t)) {
+      kind('result_total', 'result_total');
+      setTeam(team);
+      if (team.slot && oux.side) r.value = `${team.slot}&${oux.side}`;
+      r.line = oux.line;
+      return r;
+    } else {
+      kind('total', oux.signed ? 'total_signed' : 'total', oux.signed ? 0.9 : 1);
+    }
+    r.side = oux.side;
+    r.line = oux.line;
+    if (!oux.side) r.notes.push('total without over/under');
+    return r;
+  }
+
+  // ── result ─────────────────────────────────────────────────────────────────
+  const drawOnly = W.draw.test(t) && !team;
+  if (W.result.test(t) || drawOnly) {
+    kind('match_result', 'match_result');
+    if (drawOnly) r.side = 'draw';
+    else {
+      setTeam(team);
+      r.side = team?.slot ?? (team ? 'home' : undefined);
+    }
+    return r;
+  }
+  if (W.win.test(t) || team) {
+    kind('moneyline', W.win.test(t) ? 'moneyline' : 'team_only', W.win.test(t) ? 1 : 0.85);
+    setTeam(team);
+    if (!team) {
+      const name = leftover(original, t, []);
+      if (name) r.team = name;
+    }
+    r.side = team?.slot ?? (r.team ? 'home' : undefined);
+    if (!team?.slot && r.team) r.notes.push('side taken from the named team');
+    return r;
+  }
+  return r;
+}

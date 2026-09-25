@@ -25,7 +25,8 @@ const oddsSchema = z
   .object({ format: z.enum(['american', 'decimal']), value: z.number().finite() })
   .refine((o) => (o.format === 'decimal' ? o.value > 1 : Math.abs(o.value) >= 100), 'odds out of range');
 
-export const NORMALIZATION_SOURCES = ['hint', 'structured', 'alias', 'llm', 'fuzzy'] as const;
+/** How a leg's market was understood: oddId hint · structured input · deterministic rules · validated alias · LLM only · fuzzy. */
+export const NORMALIZATION_SOURCES = ['hint', 'structured', 'rule', 'alias', 'llm', 'fuzzy'] as const;
 export type NormalizationSource = (typeof NORMALIZATION_SOURCES)[number];
 
 export const LegSchema = z.object({

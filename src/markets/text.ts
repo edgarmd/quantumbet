@@ -6,7 +6,7 @@ export function stripAccents(s: string): string {
 
 /** lowercase, no accents, single spaces, decimal comma → dot. */
 export function norm(s: string): string {
-  return stripAccents(s)
+  return stripAccents(s.replace(/ª/g, 'a').replace(/º/g, 'o'))
     .toLowerCase()
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/[\t\r\n]+/g, ' ')

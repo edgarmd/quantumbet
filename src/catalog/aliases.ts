@@ -54,6 +54,19 @@ const ALIASES: Record<string, string[]> = {
   eeuu: ['estados unidos'],
 };
 
-export function expandAlias(normalizedText: string): string[] {
-  return ALIASES[normalizedText] ?? [];
+/** Validated team aliases loaded from the database (qb aliases approve). Normalized keys/values. */
+const runtime = new Map<string, string[]>();
+
+export function registerTeamAliases(entries: Array<{ phrase: string; target: string }>): void {
+  runtime.clear();
+  for (const e of entries) runtime.set(e.phrase, [...(runtime.get(e.phrase) ?? []), e.target]);
 }
+
+export function expandAlias(normalizedText: string): string[] {
+  const r = runtime.get(normalizedText);
+  const s = ALIASES[normalizedText];
+  return r ? [...(s ?? []), ...r] : s ?? [];
+}
+
+/** Static nickname dictionary (seed shown by `qb aliases list`). */
+export const STATIC_TEAM_ALIASES: Readonly<Record<string, string[]>> = ALIASES;
