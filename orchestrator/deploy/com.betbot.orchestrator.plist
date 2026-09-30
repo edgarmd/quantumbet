@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+launchd para mantener betbot corriendo 24/7 en tu Mac (fase 1, antes de migrar a un VPS).
+Instalar:
+  cp deploy/com.betbot.orchestrator.plist ~/Library/LaunchAgents/
+  # edita las rutas /Users/user/new de abajo si tu proyecto esta en otro lugar
+  launchctl load ~/Library/LaunchAgents/com.betbot.orchestrator.plist
+
+Desinstalar:
+  launchctl unload ~/Library/LaunchAgents/com.betbot.orchestrator.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.betbot.orchestrator</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/user/new/.venv/bin/python</string>
+        <string>-m</string>
+        <string>betbot.orchestrator</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/user/new</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/user/new/logs/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/user/new/logs/launchd.err.log</string>
+</dict>
+</plist>
