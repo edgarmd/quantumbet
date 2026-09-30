@@ -1,6 +1,23 @@
 # Progreso · QuantumBet
 
-Última actualización: 2026-09-25
+Última actualización: 2026-09-30
+
+## Fusión con el trabajo del 2026-09-29 (`orchestrator/`)
+
+El 2026-09-29 se subió a GitHub, desde otra sesión que no tenía los commits locales del 2026-09-24/25,
+una fusión distinta: betbot en **Python** como `orchestrator/` + `quantumbet_adapter.py` (llama a
+`POST /v1/bets/prepare`) + `scripts/backfill_replay.py`. Ambas líneas se unieron el 2026-09-30 con un
+merge (sin reescribir historia ni borrar nada). Estado de sus prioridades frente al sistema TypeScript:
+
+| Prioridad del 2026-09-29 | Estado en `src/` (TypeScript) |
+|---|---|
+| P1 Integración Telegram → motor | ✅ H6: orquestador TS en el mismo proceso (sin HTTP) |
+| P2 Parlays (el motor limpiaba el cupón) | ✅ H1: motor N piernas + cupón retenido, e2e parlay 3 piernas READY |
+| P3 Draftea | ⏳ sin investigar; se trata como una casa más (ver `docs/casas-de-apuestas.md`) |
+| Backfill contra tips reales | ✅ equivalente: `qb telegram test --since 2d` |
+
+`orchestrator/` se conserva tal cual porque puede estar corriendo en otra máquina; retirarlo es decisión
+del usuario (ver "Pendiente").
 
 ## Estado
 
@@ -49,3 +66,4 @@ mismo evento rechazada por la regla previa y por la red de seguridad contra el S
 2. `qb telegram login`, bot de @BotFather (`TG_BOT_TOKEN`, `TG_ADMIN_CHAT_ID`), `ANTHROPIC_API_KEY`;
    reenviar a un canal de prueba un single, un parlay de 3 y una captura borrosa.
 3. Revisar `qb aliases pending` tras los primeros días y aprobar las equivalencias correctas.
+4. Decidir si se retira `orchestrator/` (Python, 2026-09-29): el sistema TS cubre sus funciones.

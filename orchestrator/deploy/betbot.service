@@ -1,0 +1,21 @@
+# systemd unit para un VPS/servidor Linux (fase 2 del despliegue). Ajusta las rutas.
+# Instalar:
+#   sudo cp deploy/betbot.service /etc/systemd/system/betbot.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now betbot
+
+[Unit]
+Description=betbot - monitoreo y ejecucion de apuestas 24/7
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/betbot
+ExecStart=/opt/betbot/.venv/bin/python -m betbot.orchestrator
+Restart=always
+RestartSec=10
+EnvironmentFile=/opt/betbot/.env
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+{
+  "_instrucciones": "Copia este archivo a playdoit.json (sin .example) y reemplaza cada valor por el selector REAL, obtenido corriendo `playwright codegen https://playdoit.mx --save-storage=data/playdoit_storage_state.json` logueado, o inspeccionando con el Inspector de Playwright (`page.pause()`). No inventes selectores: si no estas seguro, dejalo pendiente y pruebalo con STOP_BEFORE_FINAL_SUBMIT=true antes de automatizar en serio. NO borres las llaves {query}/{market}/{selection}/{line} de los templates, el codigo las reemplaza en tiempo de ejecucion.",
+
+  "logged_in_indicator": "text=Mi cuenta",
+  "balance_element": "[data-testid='balance']",
+
+  "search_input": "input[placeholder*='Buscar']",
+  "search_result_item": "text={query}",
+
+  "market_tab_template": "text={market}",
+  "selection_button_template": "button:has-text('{selection}') >> text={line}",
+
+  "stake_input": "input[name='stake']",
+  "slip_container": "[data-testid='bet-slip']",
+  "submit_button": "button:has-text('Confirmar apuesta')",
+  "ticket_id_element": "[data-testid='ticket-id']"
+}
