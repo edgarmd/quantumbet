@@ -11,6 +11,28 @@
   --buscar X`, `qb telegram enable <id> <id>…`; en Python `scripts/list_channels.py`). Corregido: `qb`
   descartaba en silencio los ids negativos (`-100…`) como si fueran opciones. Ver `docs/telegram.md` §15.
 
+### Sin probar con la cuenta real de Telegram (continuar en la computadora que tiene la sesión)
+
+Lo de canales por id está probado con tests y con el CLI sin sesión, pero **no con la cuenta real**: en esta
+máquina no hay sesión de Telegram. Límites conocidos:
+
+- Privado del que saliste y cuyo link caducó: no se puede leer (hace falta un link nuevo del admin).
+- Público del que saliste: se lee el historial por `@usuario`, pero **no llega en vivo** (Telegram solo
+  empuja mensajes de chats donde eres miembro; no hay sondeo).
+
+Pasos en la otra computadora (`git pull` primero):
+
+- **Si corre `orchestrator/` (Python, sesión Telethon `betbot_session.session`):**
+  1. Detener el bot (comparten el `.session`; dos procesos a la vez dan "database is locked").
+  2. `cd orchestrator && python scripts/list_channels.py` (o `… list_channels.py texto` para filtrar):
+     comprobar que aparecen los 5 canales actuales y los nuevos, con su id.
+  3. Pegar los ids en `TG_CHANNELS` del `.env`, arrancar el bot y revisar en el log
+     `monitoreando canal '…' (id=…)` por cada uno, sin errores de resolución.
+- **Si se usa el sistema TS (`qb`):** la sesión Telethon no sirve para GramJS; `qb telegram login` crea una
+  sesión propia (dispositivo "QuantumBet (read-only)"). Luego `qb telegram chats --buscar X`,
+  `qb telegram enable <id> <id>…`, `qb telegram test --chat <id> --no-llm` y `qb run`.
+- Anotar aquí el resultado: ¿aparecieron todos los canales? ¿alguno falló al resolver o no llegó en vivo?
+
 ## Fusión con el trabajo del 2026-09-29 (`orchestrator/`)
 
 El 2026-09-29 se subió a GitHub, desde otra sesión que no tenía los commits locales del 2026-09-24/25,
