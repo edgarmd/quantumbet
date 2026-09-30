@@ -1,9 +1,63 @@
 # Progreso · QuantumBet — Playdoit Automation Engine
 
-Última actualización: 2026-09-24
+Última actualización: 2026-09-29
 
 Resumen de lo investigado, implementado y medido en este repositorio. El detalle está en
 [`docs/00-indice.md`](docs/00-indice.md); el arranque y los comandos, en [`README.md`](README.md).
+
+---
+
+## Priorización (2026-09-29) — comparación con betbot y fusión de repos
+
+Se comparó este repo con [`betbot`](https://github.com/edgarmd/betbot) (el proyecto de monitoreo de
+Telegram + interpretación + banca, hasta ahora el "proyecto principal"). Conclusión: **quantumbet pasa
+a ser el repo principal** y absorbe a betbot como subcarpeta `orchestrator/` (ver commit de fusión). Razones:
+
+1. betbot tiene un pipeline completo y en producción (24/7, visión con Claude, confirmación/auto-ejecución,
+   staking, stop-loss, kill switch) pero su **fase 2 estaba bloqueada**: automatizar Playdoit/Draftea
+   requería capturar selectores CSS a mano con sesión real, algo que su propio equipo consideró
+   irresponsable de adivinar ("un selector equivocado puede seleccionar la apuesta incorrecta sin que
+   nadie lo note"). Sin eso, `betbot/bookmakers/base.py` nunca pudo ejecutar una apuesta real.
+2. quantumbet **resuelve exactamente ese bloqueo para Playdoit**: en vez de manejar el DOM, habla con el
+   SDK público de Altenar (`window.altenarWSDK`) que Playdoit embebe — sin selectores, sin clics, p50 95 ms.
+   Es la pieza que le faltaba a betbot para su fase 2, tal como ya apuntaba `docs/diseno/05-integracion.md`.
+3. quantumbet es el repo más activo (commit 2026-09-24 vs. 2026-08-19 de betbot) y el que tiene la
+   investigación más profunda y los tests más completos (91 unit + 3 integración + 4 e2e).
+
+**Limitación conocida que esta fusión NO resuelve todavía:** el motor de quantumbet limpia el cupón en
+cada `prepare()` (`clear: true` en `PlaydoitEngine.addToBetslip`) — hoy solo soporta **apuestas simples**
+(un `BetRequest` = una selección). betbot sí modela parlays (`BetType.PARLAY`/`DOUBLE`, varias `Leg` en
+un mismo cupón). Hasta que el motor soporte agregar selecciones sin limpiar las anteriores, los parlays
+siguen sin automatizarse (misma limitación de antes: selectores manuales, sin tocar). Draftea tampoco
+está cubierto por el SDK de Altenar (no se ha investigado si usa el mismo proveedor) — sigue bloqueado.
+
+### Prioridad 1 — Integración con el orquestador de Telegram (antes "pendiente", ahora en curso)
+
+- [x] Repos fusionados: `orchestrator/` (ex-betbot) dentro de este repo.
+- [ ] Adaptador `orchestrator/betbot/bookmakers/quantumbet_adapter.py`: traduce `Leg` → `BetRequest`,
+  llama a `POST /v1/bets/prepare`, solo para `bet_type == SINGLE` y `bookmaker == "playdoit"`.
+- [ ] Prueba en vivo end-to-end (Telegram real → interpretación → quantumbet → cupón `READY` en
+  playdoit.mx) **sin enviar la apuesta** (respeta el principio de "confirmación final siempre humana").
+- [ ] Decidir, con el usuario, cómo se resuelve el clic final para apuestas de alta confianza que hoy
+  calificarían para `AUTO_EXECUTE=true` en betbot: quantumbet nunca lo hace por diseño, así que ese
+  último paso necesita una decisión explícita (¿confirmación humana siempre para Playdoit? ¿extender el
+  motor con un modo de confirmación bajo `QB_BLOCK_PLACEMENT=0`?). No se ha tocado ese seguro.
+
+### Prioridad 2 — Extender el motor a multi-selección (parlays)
+
+Sin esto, todo tip que sea parlay/doble sigue el camino viejo (bloqueado, selectores manuales). Es el
+mayor hueco de cobertura real hoy, porque los tipsters de Telegram no siempre postean apuestas simples.
+
+### Prioridad 3 — Draftea
+
+Sigue bloqueado igual que antes de esta comparación: requiere sesión real + selectores manuales, y no
+se ha investigado si su sportsbook corre sobre el mismo SDK de Altenar (si sí, se resolvería igual que
+Playdoit; si no, sigue siendo el camino largo).
+
+### Prioridad 4 — lo que ya estaba pendiente en este repo (ver detalle abajo)
+
+Verificar con sesión iniciada, ampliar alias/catálogo de mercados — se mantienen, bajan de prioridad
+frente a la integración real porque sin ella nada de esto llega a producción.
 
 ---
 
@@ -144,16 +198,22 @@ siguiente). **Todos corregidos**, cada uno con test de regresión.
 
 ## Pendiente / próximos pasos
 
-1. **Verificar con sesión iniciada** (no se hizo: el motor no introduce credenciales):
+Ver "Priorización (2026-09-29)" arriba para el orden actual. Resumen actualizado:
+
+1. **Integrar con el orquestador de Telegram, ahora `orchestrator/` en este mismo repo** — en curso,
+   ver Prioridad 1 arriba (ver [`docs/diseno/05-integracion.md`](docs/diseno/05-integracion.md)).
+2. **Verificar con sesión iniciada** (no se hizo: el motor no introduce credenciales):
    `npm run login` → iniciar sesión manualmente → `npm run prepare-bet -- examples/bet-ligamx-moneyline.json --keep-open`.
-   Revisar texto del botón final, saldo y aviso de cambio de cuota con una cuenta real.
-2. **Integrar con el proyecto principal** (otra máquina): mapear la salida del parser de Telegram al
-   `BetRequest` y llamar a `POST /v1/bets/prepare` (ver [`docs/diseno/05-integracion.md`](docs/diseno/05-integracion.md)).
-3. Ampliar el diccionario de alias con los nombres que usen los tipsters reales
+   Revisar texto del botón final, saldo y aviso de cambio de cuota con una cuenta real. Esto se hace
+   como parte de la prueba en vivo de la Prioridad 1.
+3. **Extender el motor a multi-selección (parlays)** — ver Prioridad 2 arriba. Nuevo, y es el mayor
+   hueco de cobertura real detectado en la fusión con betbot.
+4. Ampliar el diccionario de alias con los nombres que usen los tipsters reales
    (`npm run report` lista los `EVENT_NOT_FOUND`).
-4. Ampliar el catálogo de mercados si los tips usan otros (props de jugadores, córners, tarjetas…).
-5. Para confirmar manualmente desde la ventana del motor, arrancar con `QB_BLOCK_PLACEMENT=0`
-   (decisión explícita; por defecto está bloqueado).
+5. Ampliar el catálogo de mercados si los tips usan otros (props de jugadores, córners, tarjetas…).
+6. Para confirmar manualmente desde la ventana del motor, arrancar con `QB_BLOCK_PLACEMENT=0`
+   (decisión explícita; por defecto está bloqueado). Sigue sin resolver qué hace la automatización de
+   Telegram con apuestas de alta confianza que antes calificaban para auto-ejecución en betbot.
 
 > Riesgo: las casas de apuestas suelen prohibir herramientas automatizadas en sus términos. El motor
 > mantiene la confirmación humana, pero el riesgo para la cuenta existe.
