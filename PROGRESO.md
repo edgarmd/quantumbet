@@ -33,6 +33,37 @@ Pasos en la otra computadora (`git pull` primero):
   `qb telegram enable <id> <id>…`, `qb telegram test --chat <id> --no-llm` y `qb run`.
 - Anotar aquí el resultado: ¿aparecieron todos los canales? ¿alguno falló al resolver o no llegó en vivo?
 
+### Pendiente: probar el cupón en Ivibet y Betway (sin colocar nunca)
+
+Hasta hoy **no** se ha metido ninguna selección en el cupón de Ivibet ni de Betway: solo se observaron
+páginas, listas de eventos y catálogo de mercados (ver `docs/casas-de-apuestas.md`). No hay código de
+esas casas todavía. Riesgos por los que no se hizo sin preparar:
+
+1. **Apuesta rápida / "un clic"**: si está activa, tocar una cuota coloca la apuesta. Se revisa antes del
+   primer clic.
+2. **Endpoint de colocación desconocido**: en Playdoit se identificó y bloqueó antes de tocar el cupón;
+   en Ivibet y Betway falta.
+3. **Cuentas reales**: Ivibet tiene sesión con saldo y su cupón vive en el servidor
+   (`/api/v4/coupon/get`), así que agregar una selección cambia estado de la cuenta (aunque no apueste).
+
+Plan por casa (primero Ivibet, que ya tiene sesión; Betway requiere que el usuario inicie sesión):
+
+1. Abrir la casa en un navegador controlado (Playwright, perfil persistente propio) con un guardia de red
+   que **aborta** cualquier POST/PUT al API de apuestas que no sea de los ya vistos al agregar/quitar
+   selecciones, y que rechaza clics en el botón final (textos "Apostar", "Realizar apuesta", etc.).
+2. Revisar (sin cambiar) los ajustes de apuesta rápida; si están activos, el usuario los apaga a mano.
+3. **Buscar** un evento y agregar un **simple**: registrar la petición de agregar, la cuota, cómo se ve
+   el cupón y qué indica "listo"; vaciar el cupón.
+4. **Parlay** de 2–3 piernas de eventos distintos: cuota combinada contra el producto de cuotas, y qué
+   pasa al mezclar dos selecciones del mismo evento; vaciar el cupón.
+5. Con el botón final a la vista, **identificar la petición de colocación** por el código/bundle y la
+   red (sin pulsar), y añadirla a la lista bloqueada de la casa.
+6. Guardar todo como fixtures (`tests/fixtures/<casa>/`) y documentar en `docs/casas-de-apuestas.md`
+   (tabla §1, fila "Cupón").
+
+Criterio de éxito: simple y parlay READY en cada casa con **0** peticiones de colocación, cupón vaciado al
+terminar. Con eso se puede empezar F0/F1 del plan (`docs/casas-de-apuestas.md` §7).
+
 ## Fusión con el trabajo del 2026-09-29 (`orchestrator/`)
 
 El 2026-09-29 se subió a GitHub, desde otra sesión que no tenía los commits locales del 2026-09-24/25,
