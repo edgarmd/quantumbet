@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     draftea_storage_state: str = "data/draftea_storage_state.json"
     browser_headless: bool = True
 
+    # Motor de Playdoit (quantumbet, hermano de este repo bajo orchestrator/): resuelve evento/mercado/
+    # cupon via el SDK de Altenar en vez de selectores CSS manuales. Solo cubre apuestas de una
+    # seleccion (ver quantumbet/PROGRESO.md); Draftea sigue en el camino viejo (selectores manuales).
+    use_quantumbet_for_playdoit: bool = True
+    quantumbet_http_url: str = "http://127.0.0.1:8787"
+    quantumbet_http_token: str = ""
+
     # Bankroll / risk (hard limits, see staking.py — not bypassable by AUTO_EXECUTE)
     bankroll_fallback: float = 1000.0
     stake_pct_per_bet: float = 2.0

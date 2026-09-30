@@ -1,4 +1,7 @@
+from typing import Union
+
 from betbot.bookmakers.base import BookmakerAdapter, SelectorsNotConfigured, SessionExpiredError
+from betbot.bookmakers.quantumbet_adapter import QuantumbetPlaydoitAdapter
 from betbot.config import settings
 
 BOOKMAKER_URLS = {
@@ -9,10 +12,13 @@ BOOKMAKER_URLS = {
 }
 
 
-def get_adapter(bookmaker: str) -> BookmakerAdapter:
+def get_adapter(bookmaker: str) -> Union[BookmakerAdapter, QuantumbetPlaydoitAdapter]:
     bookmaker = bookmaker.lower()
     if bookmaker not in BOOKMAKER_URLS:
         raise ValueError(f"Casa de apuestas no soportada: {bookmaker!r} (validas: {list(BOOKMAKER_URLS)})")
+
+    if bookmaker == "playdoit" and settings.use_quantumbet_for_playdoit:
+        return QuantumbetPlaydoitAdapter()
 
     storage_state = settings.playdoit_storage_state if bookmaker == "playdoit" else settings.draftea_storage_state
 
@@ -24,4 +30,7 @@ def get_adapter(bookmaker: str) -> BookmakerAdapter:
     )
 
 
-__all__ = ["get_adapter", "BOOKMAKER_URLS", "BookmakerAdapter", "SessionExpiredError", "SelectorsNotConfigured"]
+__all__ = [
+    "get_adapter", "BOOKMAKER_URLS", "BookmakerAdapter", "QuantumbetPlaydoitAdapter",
+    "SessionExpiredError", "SelectorsNotConfigured",
+]
