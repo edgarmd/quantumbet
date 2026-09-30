@@ -52,9 +52,11 @@ Edita `.env` y completa:
 
 - **`TG_API_ID` / `TG_API_HASH`**: crea una app en https://my.telegram.org → API development tools.
 - **`TG_PHONE`**: tu número con lada (ej `+52...`).
-- **`TG_CHANNELS`**: canales a monitorear, separados por coma (username, ID numérico, o link de
-  invitación `t.me/+hash`). Si son links privados, la cuenta de Telegram debe unirse manualmente a
-  cada uno (desde la app) antes de correr el bot.
+- **`TG_CHANNELS`**: canales a monitorear, separados por coma. Usa el **ID numérico** (`-100…`):
+  no caduca y no requiere link de invitación. `python scripts/list_channels.py [texto]` lista los
+  canales de los que tu cuenta ya es miembro (archivados incluidos) e imprime la línea lista para
+  pegar. Un link `t.me/+hash` caducado falla aunque sigas siendo miembro: **nunca salgas y vuelvas a
+  unirte** para arreglarlo, usa el ID.
 - **`TG_ADMIN_CHAT`**: déjalo en `me` para recibir confirmaciones/alertas en tus Mensajes Guardados.
 - **`ANTHROPIC_API_KEY`**: tu API key de Anthropic.
 - Revisa los valores de banca/riesgo (`STAKE_PCT_PER_BET`, `DAILY_STOP_LOSS_PCT`,

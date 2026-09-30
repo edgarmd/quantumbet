@@ -1,8 +1,8 @@
 /**
  * qb telegram … — every command here is READ-ONLY on Telegram (Safety Boundary, docs/telegram.md).
  *   login                      create this app's own session (the only command allowed to authenticate)
- *   chats [--all]              list your chats (local cache refreshed with messages.GetDialogs)
- *   enable <id|@user> / disable <id|@user>   choose monitored chats (LOCAL flag only)
+ *   chats [--all] [--buscar TEXTO] [--limit N]   list your chats (local cache refreshed with messages.GetDialogs, archived included)
+ *   enable <id|@user>… / disable <id|@user>…    choose monitored chats (LOCAL flag only; several at once)
  *   test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--no-llm] [--no-resolve] [--slip] [--save-fixtures DIR]
  *   patterns [approve <id> | reject <id>]      tipster formats (detected → validated)
  *   safety                     print the allow-list
@@ -32,6 +32,7 @@ import { c, print, table } from './format.js';
 type Opts = Record<string, string | boolean | undefined>;
 const str = (v: string | boolean | undefined) => (typeof v === 'string' ? v : undefined);
 const num = (v: string | boolean | undefined, d: number) => (typeof v === 'string' && !Number.isNaN(Number(v)) ? Number(v) : d);
+const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const am = (d?: number) => (d && d > 1 ? `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})` : '—');
 
 function sinceArg(v: string | undefined): string | undefined {
@@ -75,20 +76,24 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
   if (sub === 'chats') {
     const src = await connectReadOnly();
     try {
-      tg.upsertChats(await src.dialogs(num(o.limit, 300)));
+      tg.upsertChats(await src.dialogs(typeof o.limit === 'string' ? num(o.limit, 0) || undefined : undefined));
     } finally {
       await src.close();
     }
-    const rows = tg.chats().filter((r) => o.all || r.type === 'channel' || r.type === 'group');
+    const q = str(o.buscar) ?? str(o.search);
+    const rows = tg.chats().filter((r) => (o.all || r.type === 'channel' || r.type === 'group') && (!q || fold(`${r.title ?? ''} ${r.username ?? ''}`).includes(fold(q))));
     print(table(rows.map((r) => [r.enabled ? '●' : ' ', r.chat_id, (r.title ?? '').slice(0, 40), r.type ?? '', r.username ? `@${r.username}` : '', r.messages_seen || '', r.bets_seen || '']), ['', 'id', 'chat', 'tipo', 'usuario', 'msgs', 'picks']));
-    print(c.dim('\n● = monitoreado. qb telegram enable <id> (solo marca local; nunca se une ni sale de nada)'));
+    print(c.dim(`\n${rows.length} chats${q ? ` que contienen "${q}"` : ''} · ● = monitoreado. qb telegram enable <id> [<id>…] (solo marca local; nunca se une ni sale de nada)`));
     return;
   }
 
   if (sub === 'enable' || sub === 'disable') {
-    if (!args[1]) throw new Error(`uso: qb telegram ${sub} <id|@usuario>`);
-    if (!tg.setEnabled(args[1], sub === 'enable')) throw new Error(`"${args[1]}" no está en tus chats conocidos: corre \`qb telegram chats\` primero`);
-    print(`✓ ${sub === 'enable' ? 'Monitoreando' : 'Sin monitorear'} ${args[1]} (cambio local)`);
+    const ids = args.slice(1).flatMap((a) => a.split(',')).map((a) => a.trim()).filter(Boolean);
+    if (!ids.length) throw new Error(`uso: qb telegram ${sub} <id|@usuario> [<id>…]`);
+    const missing = ids.filter((id) => !tg.setEnabled(id, sub === 'enable'));
+    const done = ids.filter((id) => !missing.includes(id));
+    if (done.length) print(`✓ ${sub === 'enable' ? 'Monitoreando' : 'Sin monitorear'} ${done.join(', ')} (cambio local)`);
+    if (missing.length) throw new Error(`no están en tus chats conocidos: ${missing.join(', ')} — corre \`qb telegram chats\` primero (usa el id numérico)`);
     return;
   }
 

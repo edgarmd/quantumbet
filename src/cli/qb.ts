@@ -4,7 +4,7 @@
  * needed); actions talk to the running `qb run` / `qb serve` over the local HTTP service, or start
  * the engine in-process when nothing is running. See docs/cli.md.
  */
-import { parseArgs } from 'node:util';
+import { parseCliArgs } from './args.js';
 import { commands } from './commands.js';
 
 const HELP = `qb — QuantumBet
@@ -15,7 +15,7 @@ Sistema
   qb status                      Salud del sistema, banca y resumen del día
   qb login                       Abre el navegador del motor para iniciar sesión en Playdoit
   qb telegram login              Crea la sesión de Telegram de QuantumBet (solo lectura)
-  qb telegram chats | enable <id> | disable <id>   Canales a monitorear (marca local)
+  qb telegram chats [--buscar X] | enable <id>… | disable <id>…   Canales a monitorear (marca local, por id)
   qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm]
                                  Práctica con historial: clasificación → contexto → OCR → apuesta → Playdoit (nunca coloca)
   qb telegram patterns [approve|reject <id>] · qb telegram safety
@@ -56,26 +56,14 @@ async function main() {
     process.stdout.write(HELP);
     return;
   }
-  const { values, positionals } = parseArgs({
-    args: rest,
-    allowPositionals: true,
-    strict: false,
-    options: {
-      date: { type: 'string' }, days: { type: 'string' }, league: { type: 'string' }, top: { type: 'string' }, all: { type: 'boolean' },
-      explain: { type: 'boolean' }, json: { type: 'boolean' }, csv: { type: 'boolean' }, ids: { type: 'boolean' }, text: { type: 'string' },
-      dry: { type: 'boolean' }, 'keep-open': { type: 'boolean' }, sport: { type: 'string' }, home: { type: 'string' }, away: { type: 'string' },
-      market: { type: 'string' }, parlay: { type: 'string' }, scope: { type: 'string' }, target: { type: 'string' }, live: { type: 'boolean' },
-      limit: { type: 'string' }, 'no-telegram': { type: 'boolean' }, 'no-browser': { type: 'boolean' },
-      chat: { type: 'string' }, since: { type: 'string' }, fixtures: { type: 'string' }, 'no-llm': { type: 'boolean' }, llm: { type: 'boolean' }, 'no-resolve': { type: 'boolean' }, slip: { type: 'boolean' }, 'save-fixtures': { type: 'string' },
-    },
-  });
+  const { positionals, values } = parseCliArgs(rest);
   const fn = commands[cmd];
   if (!fn) {
     process.stderr.write(`comando desconocido: ${cmd}\n\n${HELP}`);
     process.exitCode = 2;
     return;
   }
-  await fn(positionals, values as Record<string, string | boolean | undefined>);
+  await fn(positionals, values);
 }
 
 main().catch((e) => {

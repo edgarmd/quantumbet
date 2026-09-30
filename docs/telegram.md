@@ -236,9 +236,40 @@ normalización < 2 ms, motor 110–170 ms. El único tramo de segundos es la ext
 # .env: TG_API_ID, TG_API_HASH (my.telegram.org), ANTHROPIC_API_KEY, TG_BOT_TOKEN + TG_ADMIN_CHAT_ID
 qb telegram login                        # sesión propia, solo lectura
 qb telegram safety                       # revisa la lista blanca
-qb telegram chats                        # lista tus chats (solo lectura)
-qb telegram enable <id>                  # marca local de los canales de tipsters
+qb telegram chats [--buscar texto]       # lista tus chats (solo lectura, archivados incluidos)
+qb telegram enable <id> [<id>…]          # marca local de los canales de tipsters (id -100…)
 qb telegram test --chat <id> --no-llm    # ¿clasifica y agrupa bien? (sin costo)
 qb telegram test --chat <id> --limit 30  # interpretación + resolución en Playdoit (sin cupón)
 qb run                                   # en vivo
 ```
+
+## 15. Añadir más canales (sin links de invitación)
+
+**Problema.** El listener Python de betbot (`orchestrator/`) identificaba los canales por `@usuario` o por
+**link de invitación**. `get_entity("t.me/+hash")` usa `messages.CheckChatInvite`: si el link caducó o se
+revocó, falla **aunque la cuenta siga siendo miembro**. De ahí salió el consejo de "salir y volver a
+unirse", que es justo lo que no se debe hacer: si el link ya no sirve, no hay forma de volver a entrar.
+
+**Solución.** Un canal del que ya eres miembro se identifica por su **id numérico** (`-100…`), que no
+caduca. `messages.GetDialogs` (solo lectura) devuelve todos los chats de la cuenta, archivados incluidos,
+con el `access_hash` que la API necesita para leerlos. No hace falta ningún link.
+
+```bash
+qb telegram chats --buscar picks          # busca por nombre (sin acentos ni mayúsculas); lee TODOS los diálogos
+qb telegram enable -1001234567890 -1009876543210   # varios a la vez (marca local)
+qb telegram chats                         # ● = monitoreados
+```
+
+Con `qb run` en marcha, los canales nuevos se toman al reiniciar (la suscripción se arma al arrancar).
+`TG_CHANNELS` en `.env` también acepta ids y se aplica al arrancar.
+
+En `orchestrator/` (Python) es lo mismo: `python scripts/list_channels.py [texto]` lista los canales con su
+id e imprime la línea `TG_CHANNELS=…` lista para pegar. El listener lee los diálogos antes de resolver los
+canales, así que los ids funcionan sin link.
+
+| Situación | ¿Se puede leer? |
+|---|---|
+| Eres miembro (link viejo o privado) | Sí, por id |
+| Canal público del que saliste | Historial sí, por `@usuario` (no exige unirse); **en vivo no**: Telegram solo empuja mensajes de chats donde eres miembro y hoy no hay sondeo |
+| Privado del que saliste, link caducado | No: hace falta un link nuevo del admin; unirse es decisión tuya, en la app |
+

@@ -101,8 +101,9 @@ export class GramjsSource implements MessageSource {
     if (this.raw.size > 2000) this.raw.delete(this.raw.keys().next().value!);
   }
 
-  async dialogs(limit = 300): Promise<TgChat[]> {
-    const ds = await this.client.getDialogs({ limit });
+  /** All dialogs by default (archived folder included): a channel is identified by its id, never by an invite link. */
+  async dialogs(limit?: number): Promise<TgChat[]> {
+    const ds = await this.client.getDialogs(limit ? { limit } : {});
     const out: TgChat[] = [];
     for (const d of ds) {
       const e = d.entity;

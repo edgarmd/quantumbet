@@ -40,7 +40,7 @@ npm link                        # instala el comando `qb`
 
 qb login                        # inicia sesión en Playdoit en la ventana del motor (tú, manualmente)
 qb telegram login               # sesión propia de QuantumBet, SOLO LECTURA
-qb telegram chats               # tus chats; luego: qb telegram enable <id>
+qb telegram chats --buscar X    # tus chats; luego: qb telegram enable <id> [<id>…]
 qb telegram test --chat <id> --limit 30   # práctica con historial, sin colocar
 qb run                          # sistema completo 24/7
 ```

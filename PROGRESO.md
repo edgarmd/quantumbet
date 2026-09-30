@@ -2,6 +2,15 @@
 
 Última actualización: 2026-09-30
 
+## Varias casas y más canales (2026-09-30)
+
+- **Casas**: Ivibet (plataforma propia, mercados en estándar Sportradar UOF) y Betway (plataforma propia,
+  Next.js, mercados por slug) investigadas en solo lectura; diseño y plan F0–F5 en
+  [`docs/casas-de-apuestas.md`](docs/casas-de-apuestas.md). Pendiente: decidir cómo se enruta cada pick (§6).
+- **Canales de Telegram**: se añaden por **id numérico**, sin links de invitación (`qb telegram chats
+  --buscar X`, `qb telegram enable <id> <id>…`; en Python `scripts/list_channels.py`). Corregido: `qb`
+  descartaba en silencio los ids negativos (`-100…`) como si fueran opciones. Ver `docs/telegram.md` §15.
+
 ## Fusión con el trabajo del 2026-09-29 (`orchestrator/`)
 
 El 2026-09-29 se subió a GitHub, desde otra sesión que no tenía los commits locales del 2026-09-24/25,
@@ -55,7 +64,7 @@ mismo evento rechazada por la regla previa y por la red de seguridad contra el S
 
 | Suite | Cantidad |
 |---|---:|
-| Unitarios | 356 |
+| Unitarios | 359 |
 | Integración en vivo | 7 |
 | E2E navegador real | 7 |
 

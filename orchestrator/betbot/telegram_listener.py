@@ -51,6 +51,10 @@ class TelegramMonitor:
         me = await self.client.get_me()
         log.info(f"[telegram] conectado como {me.username or me.id}")
 
+        # Lectura de dialogos (solo lectura): llena la cache de entidades de la sesion para que los
+        # ids numericos (-100...) se resuelvan sin link de invitacion. Un link caducado falla aunque
+        # sigas siendo miembro; el id nunca caduca. NUNCA salir/volver a unirse para "arreglarlo".
+        await self.client.get_dialogs()
         for channel in settings.tg_channel_list:
             try:
                 entity = await self.client.get_entity(channel)
@@ -58,8 +62,8 @@ class TelegramMonitor:
             except Exception as e:
                 log.error(
                     f"[telegram] no se pudo resolver el canal '{channel}': {e}. "
-                    "Si es un link de invitacion privado, unete manualmente desde tu app de "
-                    "Telegram (con esta misma cuenta) antes de correr el bot."
+                    "Usa su id numerico en TG_CHANNELS: `python scripts/list_channels.py` lista "
+                    "todos los canales de los que ya eres miembro (no hace falta el link)."
                 )
 
         await self._notify_admin_startup()

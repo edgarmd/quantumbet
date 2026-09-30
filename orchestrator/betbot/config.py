@@ -52,8 +52,14 @@ class Settings(BaseSettings):
     images_dir: str = "data/images"
 
     @property
-    def tg_channel_list(self) -> list[str]:
-        return [c.strip() for c in self.tg_channels.split(",") if c.strip()]
+    def tg_channel_list(self) -> list[str | int]:
+        """@usuario, link o id numerico (-100...). El id no caduca: es la forma recomendada
+        (python scripts/list_channels.py lo muestra para cada canal del que ya eres miembro)."""
+        out: list[str | int] = []
+        for c in (x.strip() for x in self.tg_channels.split(",")):
+            if c:
+                out.append(int(c) if c.lstrip("-").isdigit() else c)
+        return out
 
     def ensure_dirs(self) -> None:
         for p in (self.log_dir, self.screenshot_dir, self.images_dir, Path(self.db_path).parent):
