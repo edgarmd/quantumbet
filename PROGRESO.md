@@ -76,6 +76,8 @@ presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
   las 3 casas logueadas en su Brave real; la automatización ahora abre ese mismo perfil
   (`chromium.launchPersistentContext` + `executablePath` de Brave), lo que exige que el usuario cierre
   Brave del todo (Cmd+Q) mientras se usa. Detalle en `docs/casas-de-apuestas.md` §1.2.
+  **Superado para las cuotas (2026-10-01, tarde):** Ivibet se lee por REST sin navegador (§1.4); el perfil
+  de Brave solo hará falta para el cupón real (F3).
 - **Ivibet: simple + parlay practicados con cuenta real, cero colocaciones** — con guardia de red
   deny-by-default (solo se permitió `coupon/add` tras identificarlo), se agregó un simple (Alcaraz ML
   @1.15) y un parlay de 3 piernas (cuota combinada 20.29, verificada contra el producto de cuotas); cupón
@@ -102,14 +104,16 @@ presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
 - **Intérprete arreglado**: los 21 picks del día fallaban con 400 de la API (enum anulable mal declarado y
   19 parámetros con unión, límite 16). Corregido y verificado contra la API real.
 - **Comparación Playdoit vs Ivibet en el flujo normal**: tras cada pick (preparado o "Revisar") llega un
-  segundo mensaje "⚖️ Comparación de cuotas" con el momio de cada casa (Ivibet en dryRun, sin tocar su
-  cupón) y cuál conviene. El cupón preparado sigue siendo el de Playdoit; en Ivibet se mete a mano (F3).
-  Requiere `QB_BOOKS=playdoit,ivibet` y **Brave cerrado** (perfil real con candado); si está abierto, la
-  comparación dice "Ivibet: no disponible — Brave está abierto". **Sin probar en vivo en esta máquina.**
+  segundo mensaje "⚖️ Comparación de cuotas" con el momio de cada casa, qué partido/selección encontró
+  cada una y cuál conviene. El cupón preparado sigue siendo el de Playdoit; en Ivibet se mete a mano (F3).
+- **Ivibet por REST, sin navegador** (reemplaza la lectura por DOM con el Brave real, que falló 3/3 en
+  vivo): API pública con eventos y cuotas, mismos ids Sportradar que Playdoit, mismos resolvedores.
+  Fútbol, básquet, tenis, béisbol. ~1.5 s por pick. Validado contra Playdoit: 266 comparaciones, mediana
+  2.4%, ningún lado invertido. Ya **no hace falta cerrar Brave**. Detalle: `docs/casas-de-apuestas.md` §1.4.
 - **`TG_FOLDER=Principal`**: los canales monitoreados siguen la carpeta de Telegram (al arrancar y cada
   5 min, sin reiniciar). Comandos `qb telegram folders` y `--carpeta`.
-- Pendiente a decidir: usar una **copia dedicada** del perfil de Brave para Ivibet (mismas cookies, mismo
-  llavero) para no tener que cerrar Brave mientras corre el bot.
+- Herramientas: `npx tsx tools/debug/compare-live.ts` (comparación en vivo) y
+  `npx tsx tools/debug/ivibet-validate.ts [n]` (validación cruzada de mercados contra Playdoit).
 
 ## Varias casas y más canales (2026-09-30)
 

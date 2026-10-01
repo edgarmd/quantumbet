@@ -146,7 +146,12 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const books = new Map<BookId, BookEngine>();
     for (const id of activeBookIds()) {
       if (id === 'playdoit') books.set('playdoit', engine);
-      else if (id === 'ivibet') books.set('ivibet', new IvibetEngine({}, log));
+      else if (id === 'ivibet') {
+        // REST only (no browser): the index of upcoming events is pre-loaded in the background
+        const iv = new IvibetEngine({}, log);
+        void iv.start();
+        books.set('ivibet', iv);
+      }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
     if (otherBooks.size) log.info(`[books] comparación de cuotas activa: playdoit + ${[...otherBooks.keys()].join(', ')} (solo lectura)`);

@@ -3,7 +3,7 @@
  * backed side EQUAL OR MORE margin than requested — never less, even if that means a worse price. Pure
  * and book-agnostic: works off `AvailabilityReport`/`MarketOption` (src/model/result.ts), which every
  * book's resolver already produces when a line isn't found (see src/resolver/market-resolver.ts for
- * Playdoit, src/books/ivibet/resolver.ts for Ivibet).
+ * Playdoit and — through the same resolver over converted data — Ivibet, src/books/ivibet/engine.ts).
  *
  * Direction of "more margin": a handicap always gets safer by going higher (the resolver already
  * normalizes the line's sign from the backed side's perspective — see market-resolver.ts `lineOf` —

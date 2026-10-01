@@ -45,6 +45,8 @@ $372.35 MXN visible):
 
 ### 1.1.1 Confirmado: marketId/outcomeId son globales; el feed de cuotas es por WebSocket, no REST
 
+> **Superado (2026-10-01, tarde) por §1.4** para la lectura de cuotas: sí hay REST con eventos y cuotas, y los `vendorMarketId` sí son Sportradar UOF (los mismos ids que Playdoit). Se conserva como historia.
+
 Verificado 2026-10-01 con 2 mercados distintos en 2+ partidos cada uno:
 
 - **Moneyline** ("Ganador"): `marketId:910, outcomeId:4` idéntico en 3 partidos de tenis distintos.
@@ -72,6 +74,8 @@ eventos y cuotas en tiempo real, no por REST. Esto es más complejo que Playdoit
 
 ### 1.2 Sesión por casa: perfil real de Brave, no un perfil dedicado de Playwright
 
+> **Superado (2026-10-01, tarde) por §1.4** para la lectura de cuotas: sí hay REST con eventos y cuotas, y los `vendorMarketId` sí son Sportradar UOF (los mismos ids que Playdoit). Se conserva como historia.
+
 Un perfil nuevo y vacío de Playwright/Chromium para Ivibet/Betway dispara la verificación
 anti-automatización de Cloudflare (se quedó en "Verificando... ¿Atascado?" indefinidamente en Betway).
 El perfil real de Brave del usuario (con historial/cookies reales) no la dispara. Decisión 2026-10-01:
@@ -92,6 +96,8 @@ Consecuencias para el diseño:
   nombres. Mientras tanto se cruza como hoy: equipos normalizados + hora de inicio.
 
 ### 1.3 Ivibet integrado al motor (F1, `dryRun`) — 2026-10-01
+
+> **Superado (2026-10-01, tarde) por §1.4** para la lectura de cuotas: sí hay REST con eventos y cuotas, y los `vendorMarketId` sí son Sportradar UOF (los mismos ids que Playdoit). Se conserva como historia.
 
 Implementado en paralelo bajo `src/books/ivibet/` (sin tocar `PlaydoitEngine`/`src/altenar/*`), siguiendo
 la decisión de §1.1.1 (opción 2 — leer la página real, no el protocolo WebSocket):
@@ -119,6 +125,49 @@ la decisión de §1.1.1 (opción 2 — leer la página real, no el protocolo Web
 unitarios con fixtures para el catálogo y el parseo de texto (`tests/unit/ivibet-{catalog,parse}.test.ts`).
 No hay todavía `tests/integration`/`tests/e2e` para Ivibet (pendiente, igual que lectura de saldo real y
 F3/cupón real) — ver PROGRESO.md 2026-10-01 para el resto.
+
+### 1.4 Cuotas de Ivibet por REST, sin navegador (vigente desde 2026-10-01)
+
+**Por qué se cambió.** La lectura por DOM (§1.3) abría el Brave real del usuario en cada pick: restauraba
+todas sus pestañas, tardaba de 54 s a más de 3 min o se colgaba, exigía tener Brave cerrado y solo
+cubría tenis. En la prueba en vivo falló 3 de 3 veces.
+
+**Lo que hay** (verificado desde Node, sin cookies ni sesión; solo GET):
+
+| Petición | Uso |
+|---|---|
+| `event/list?sportId_eq=1&status_in=0&time_gte=…&time_lte=…&limit=100&page=N&relations=competitors&relations=league&relations=sportCategories` | índice de partidos prematch de las próximas 48 h (fútbol ≈ 1060 en 11 páginas, ~14 s; básquet ≈ 290; tenis ≈ 350) |
+| `event/list?status_in=0&leagueId_in=L&competitor1Id_in=A&competitor2Id_in=B&relations=odds&main=0` | todas las cuotas de un partido (≈ 690 mercados, ~850 KB, ~1.5 s). Sin `main=0` solo llegan los ~54 principales (sin primer tiempo) |
+
+Reglas del API aprendidas: filtros `<campo>_<op>` (`_eq`, `_in`, `_gte`, `_lte`), fechas UTC
+`YYYY-MM-DD HH:MM:SS` **codificadas** (con `+` en vez de `%20` el filtro devuelve vacío), `limit` máximo
+100 (más da página vacía), filtros desconocidos se ignoran sin error (`id_in` no filtra nada) y el
+orden **no** es por hora.
+
+**Los ids son Sportradar UOF y coinciden con los de Playdoit/Altenar**: mercado 1 = 1X2, 10 = doble
+oportunidad, 11 = empate no acción, 16 = hándicap asiático, 18 = total, 19/20 = total por equipo,
+29 = ambos marcan, 60/68 = 1ª mitad, 166 = córners, 139 = tarjetas, 219/223/225 = básquet, 236 =
+cuarto (`quarternr`), 186–189 = tenis, 204 = set (`setnr`), 251/256/258 = béisbol; selecciones 1/2/3,
+12/13, 74/76, 9/10/11, 1714/1715, 1711/1712/1713, 70/72. Única diferencia: los ganadores a dos opciones
+usan 4/5 en UOF y 1/3 en Altenar (se traduce). Ivibet tiene además 10015 "Asian Handicap" y 10007
+"Asian total" (misma estructura que 16/18; se usan solo si el estándar no tiene la línea).
+
+**Implementación** (`src/books/ivibet/feed.ts`, `convert.ts`, `engine.ts`): el índice y las cuotas de
+Ivibet se convierten a la forma que ya leen `EventResolver` y `MarketResolver` de Playdoit, y se usan
+**esos mismos resolvedores**: igual puntuación de equipos, orientación, femenil/juvenil, margen de
+ambigüedad, catálogo y reglas de líneas. El índice se precarga al arrancar y se refresca cada 10 min.
+
+**Validación cruzada contra Playdoit** (`tools/debug/ivibet-validate.ts`, 2026-10-01): 266
+comparaciones en 23 partidos (fútbol, básquet, tenis, béisbol; 1X2, doble oportunidad, empate no
+acción, totales, hándicap, totales por equipo, 1ª mitad, córners, tarjetas, par/impar, líneas de básquet,
+tenis y béisbol). En las 137 que ambas casas ofrecen, la diferencia mediana es 2.4% (p90 6.7%) y **ningún
+lado invertido**. En partidos grandes (Dinamarca–Portugal, Alemania–Serbia, Grecia–Países Bajos): 87/90
+mercados en ambas, mediana 2.0%. Lo que no resuelve Ivibet es porque no lo ofrece (empate no acción en
+ligas menores, líneas enteras de hándicap de básquet como -3, dobles de tenis, un juego de béisbol sin
+cuotas). Tests con payloads reales: `tests/unit/ivibet-rest.test.ts`.
+
+**Sigue pendiente**: cupón real de Ivibet (F3), en vivo (`status_in=1`, no indexado), mercados por valor
+(marcador exacto, goleador, props de jugador: se reportan como no ofrecidos, nunca se adivinan).
 
 ## 2. Qué es de la casa y qué no
 

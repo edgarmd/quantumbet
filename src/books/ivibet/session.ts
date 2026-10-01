@@ -1,4 +1,7 @@
 /**
+ * NOT used for odds: dry-run resolution goes over the public REST feed (feed.ts, engine.ts). Kept for the
+ * future real cupón (F3), which will need a browser session.
+ *
  * On-demand browser session for Ivibet, over the user's REAL Brave profile (not a dedicated Playwright
  * profile — a blank one trips Cloudflare's bot check, see docs/casas-de-apuestas.md §1.2). Unlike
  * Playdoit's `BrowserSession` (one persistent process, open for the engine's whole lifetime), this one

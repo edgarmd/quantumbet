@@ -1,4 +1,6 @@
 /**
+ * NOT used for odds any more (REST feed: feed.ts/engine.ts). Kept for the future real cupón (F3).
+ *
  * DOM reading for ivibettnow.com — the live odds feed is pushed over a binary WebSocket (Centrifugo),
  * not plain REST (confirmed 2026-10-01, see docs/casas-de-apuestas.md §1.1.1), so resolution reads the
  * already-rendered page instead, the same way a human would. Read-only: nothing here clicks an odds

@@ -13,8 +13,10 @@ export interface BookPrice {
   book: BookId;
   /** Combined price for a parlay, the selection price for a single; undefined = not available there. */
   price?: number;
-  /** Why it isn't available (not found, Brave open, error…). */
+  /** Why it isn't available (not found, not offered, error…). */
   reason?: string;
+  /** What was matched in that book (single bets): "Dinamarca vs. Portugal · Más de 2.5". */
+  label?: string;
 }
 
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet' };
@@ -24,7 +26,9 @@ const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.t
 export function priceOf(book: BookId, r: BetResult): BookPrice {
   if (r.status === 'READY') {
     const price = r.combined?.priceDecimal ?? (r.legs.length === 1 ? r.legs[0]?.resolved?.selection.priceDecimal : undefined);
-    if (price && price > 1) return { book, price };
+    const one = r.legs.length === 1 ? r.legs[0]?.resolved : undefined;
+    const label = one?.event?.name ? `${one.event.name} · ${one.selection.name || one.market?.name || ''}`.replace(/\s+/g, ' ').replace(/ · $/, '').trim() : undefined;
+    if (price && price > 1) return { book, price, ...(label ? { label } : {}) };
   }
   const why = r.error?.message ?? r.legs.find((l) => l.status !== 'RESOLVED')?.error?.message ?? r.status;
   return { book, reason: why };
@@ -34,7 +38,7 @@ export function priceOf(book: BookId, r: BetResult): BookPrice {
 export function comparisonLines(bet: Bet, prices: BookPrice[]): string[] {
   const ok = prices.filter((p): p is BookPrice & { price: number } => !!p.price).sort((a, b) => b.price - a.price);
   const out = [`⚖️ Comparación de cuotas (${bet.requestId})`];
-  for (const p of ok) out.push(`${p === ok[0] && ok.length > 1 ? '✅' : '•'} ${bookName(p.book)}: ${am(p.price)}`);
+  for (const p of ok) out.push(`${p === ok[0] && ok.length > 1 ? '✅' : '•'} ${bookName(p.book)}: ${am(p.price)}${p.label ? ` — ${p.label}` : ''}`);
   for (const p of prices.filter((x) => !x.price)) out.push(`✗ ${bookName(p.book)}: no disponible — ${(p.reason ?? '').slice(0, 120)}`);
   if (ok.length >= 2) {
     const [best, second] = ok as [BookPrice & { price: number }, BookPrice & { price: number }];
