@@ -5,6 +5,11 @@
  * index, the details cache and the odds memory.
  */
 import http from 'node:http';
+import { BooksAdapter } from '../approve/adapter.js';
+import { TicketFlow } from '../approve/flow.js';
+import { activeBookIds } from '../books/registry.js';
+import type { BookEngine, BookId } from '../books/types.js';
+import { IvibetEngine } from '../books/ivibet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
 import { loadConfig, type EngineConfig } from '../config/config.js';
@@ -25,6 +30,7 @@ import { BetStore } from '../store/bets.js';
 import { Store } from '../store/db.js';
 import { EventStore } from '../store/events.js';
 import { TelegramStore } from '../store/telegram.js';
+import { TicketStore } from '../store/tickets.js';
 import { readSession } from '../telegram/listener.js';
 import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
 import { GramjsSource } from '../telegram/source.js';
@@ -129,8 +135,23 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     return out;
   };
 
+  // Remote confirmation tickets (Fase 2, 2026-10-01) — books beyond Playdoit (QB_BOOKS=playdoit,ivibet)
+  // compare in dryRun only; Fase 3 (the real click) stays unimplemented per book until its exact
+  // placement endpoint is identified, see docs/casas-de-apuestas.md §1.1.1 and PROGRESO.md.
+  const tickets = new TicketStore(stores.store);
+  let ticketFlow: TicketFlow | undefined;
+  if (engine) {
+    const books = new Map<BookId, BookEngine>();
+    for (const id of activeBookIds()) {
+      if (id === 'playdoit') books.set('playdoit', engine);
+      else if (id === 'ivibet') books.set('ivibet', new IvibetEngine({}, log));
+    }
+    const adapter = new BooksAdapter(books);
+    ticketFlow = new TicketFlow({ tickets, resolver: adapter, executor: adapter, staking: stores.staking, notifier, log });
+  }
+
   if (engine && telegram && ocr) {
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
@@ -144,6 +165,14 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log));
   await Promise.all(tasks);
   await notifier.start().catch((e) => log.warn(`notifier not started: ${e instanceof Error ? e.message : e}`));
+
+  let ticketSweep: ReturnType<typeof setInterval> | undefined;
+  if (ticketFlow) {
+    const flow = ticketFlow;
+    await flow.sweepExpired().catch((e) => log.warn(`ticket sweep (boot) failed: ${e}`)); // tickets that expired while the process was down
+    ticketSweep = setInterval(() => void flow.sweepExpired().catch((e) => log.warn(`ticket sweep failed: ${e}`)), 30_000);
+    ticketSweep.unref();
+  }
 
   let server: http.Server | undefined;
   if (engine && opts.http !== false) {
@@ -159,6 +188,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   return {
     ...stores, cfg, log, engine, interpreter, notifier, telegram, pipeline, orchestrator, server, statusLines,
     async stop() {
+      if (ticketSweep) clearInterval(ticketSweep);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);

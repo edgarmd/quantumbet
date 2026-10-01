@@ -1,6 +1,101 @@
 # Progreso · QuantumBet
 
-Última actualización: 2026-09-30
+Última actualización: 2026-10-01
+
+## Ivibet en el motor (F1) + bot de confirmación remota por Telegram (Fase 2) — 2026-10-01 noche
+
+**Estado del bot de Telegram: Fase 2 completa (comparar casas, elegir monto, vencer/regenerar,
+revalidar precio y pausa) · Fase 3 (el clic real de colocación) NO activada — ver más abajo por qué.**
+
+Plan completo en el archivo de plan aprobado esa noche; resumen de lo construido:
+
+**Ivibet, F1 (`dryRun`, sin cupón real)** — `src/books/ivibet/*`, detalle técnico en
+`docs/casas-de-apuestas.md` §1.3. Confirmado en vivo con la cuenta real (Alcaraz vs Michelsen): moneyline
+y total resuelven exacto contra lo visto manualmente, cupón nunca tocado. Falta: handicap sin confirmar
+en vivo (catálogo sí, outcome/specifiers no), lectura de saldo real, F3 (cupón real) — ver abajo.
+
+**Bot de confirmación remota (Fase 2)** — `src/approve/*` + `src/markets/safer-line.ts` +
+`src/store/tickets.ts` (migración #2) + cambios aditivos en `Notifier`/`BotApiNotifier`
+(`send` devuelve `message_id`, `edit()`, `onText()`) + `/remoto on|off` en `Orchestrator`. Construye
+exactamente lo que pediste la noche anterior:
+
+- Título del tipster exacto en cada ticket (`leg.raw.*`, nunca solo la descripción canónica).
+- Línea más segura (`src/markets/safer-line.ts`) cuando la línea exacta no está — nunca sustituye por una
+  que dé menos margen, y lo avisa explícitamente en el ticket.
+- Montos por botón 20/30/40/50/60/80 + "Otro monto" (texto libre).
+- Vencimiento + botón "🔄 Regenerar" que vuelve a resolver fresco en cualquier momento después.
+- Saldo real por casa mostrado siempre (o "no disponible aún", nunca el `BANKROLL_FALLBACK` de config).
+- `/pausar` y la revalidación de precio (`pricePolicy`) cortan la ejecución antes del clic, siempre.
+- Enchufado en `Orchestrator`/`system.ts`: con `/remoto on`, todo pick pasa por el ticket en vez de
+  auto-preparar; con `/remoto off` (default), cero cambio de comportamiento.
+- 404 tests pasan (`npm test` con Node ≥22 — ver nota abajo), incluida la integración real con
+  `Orchestrator` (`tests/unit/orchestrator.test.ts`, describe "Orchestrator + /remoto").
+
+**Deliberadamente NO hecho esta noche — Fase 3 (el clic real)**: ni Playdoit ni Ivibet tienen su endpoint
+exacto de colocación identificado (`SafetyGuard` de Playdoit bloquea todo el host del gateway, nunca se
+afinó a un endpoint específico; en Ivibet quedó pendiente). `BookExecutor.confirmPlacement()`
+(`src/approve/adapter.ts`) lanza explícitamente "Fase 3 no activada" para cualquier casa — el ticket llega
+hasta `EXECUTING`, lo intenta, y falla con ese mensaje + botón Regenerar, que es la misma ruta que seguiría
+un rechazo real por cambio de cuota. Esto fue una decisión deliberada (no una limitación de tiempo):
+identificar un endpoint de colocación con la cuenta real es trabajo que debería hacerse con el usuario
+presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
+
+**Pendientes explícitos para seguir**:
+1. Identificar el endpoint de colocación de Playdoit (más maduro, menor riesgo) y luego el de Ivibet, con
+   el usuario presente — recién ahí se activa Fase 3 (`src/approve/executor.ts` del plan original, todavía
+   no escrito: `permitExactPlacement`/`assertSafePlacementTarget` en `SafetyGuard`, `placeFinal` en
+   `BetslipDriver`).
+2. Lectura de saldo real: ni Playdoit ni Ivibet la tienen todavía (`BookQuote.balance` queda `undefined`
+   a propósito, nunca inventado).
+3. Confirmar en vivo el hándicap de Ivibet (outcomeId/specifiers) cuando algún partido lo ofrezca.
+4. `combine.ts` (combinar una pierna de parlay con la de otro tipster cuando no resuelve en ninguna casa)
+   no se construyó esta noche — es la única pieza del plan original que falta por completo.
+5. Betway: sesión no confirmada (pendiente desde antes, misma sesión del 2026-10-01) — ni con la llamada
+   de hidratación de sesión permitida la página mostró logueo; menor prioridad por no tener saldo todavía.
+   Confirmar manualmente en Brave antes de reintentar.
+6. **Nota de entorno**: este repo requiere Node ≥22 (`node:sqlite`). El `node`/`npx` por defecto en esta
+   máquina resuelve a v20 (sin `node:sqlite`) — usar `nvm use 22` (hay v22.23.3 instalada) antes de
+   `npm test`/`npm run serve`, o los tests de Store fallan con "No such built-in module: node:sqlite" (no
+   es un bug de este trabajo, es el entorno).
+
+## Canales por carpeta de Telegram + primera apuesta real preparada (2026-10-01)
+
+- **Regla no negociable del usuario**: nunca aceptar bonos/promociones de ninguna casa, en ninguna
+  circunstancia; siempre jugar con saldo en efectivo. Documentado en `docs/casas-de-apuestas.md` §5.1.
+- **Canales = carpeta de Telegram "Principal ⭐"** (id=2, verificado con `messages.GetDialogFilters` vía
+  la sesión de `orchestrator/`, solo lectura): 14 canales. `orchestrator/.env` `TG_CHANNELS` actualizado a
+  exactamente esos 14 ids (antes tenía 5 enlaces de invitación viejos, sin relación con la carpeta). El
+  sistema TS (`qb`) todavía no tiene sesión propia en esta máquina (`qb telegram login` pendiente, requiere
+  código que solo el usuario puede leer) — hasta entonces, la lista de "Principal ⭐" vive solo en
+  `TG_CHANNELS` del lado Python.
+- **Hallazgo de seguridad en `orchestrator/.env` — resuelto**: tenía `AUTO_EXECUTE=true` con
+  `MIN_CONFIDENCE_AUTO=0.9` (colocaría apuestas de alta confianza sin clic humano). El usuario confirmó
+  apagarlo; ya quedó en `AUTO_EXECUTE=false`.
+- **Ivibet y Betway: perfil real de Brave, no un perfil nuevo de Playwright** — un perfil Playwright en
+  blanco dispara la verificación anti-bot de Cloudflare (se quedó atascado en Betway). El usuario ya tenía
+  las 3 casas logueadas en su Brave real; la automatización ahora abre ese mismo perfil
+  (`chromium.launchPersistentContext` + `executablePath` de Brave), lo que exige que el usuario cierre
+  Brave del todo (Cmd+Q) mientras se usa. Detalle en `docs/casas-de-apuestas.md` §1.2.
+- **Ivibet: simple + parlay practicados con cuenta real, cero colocaciones** — con guardia de red
+  deny-by-default (solo se permitió `coupon/add` tras identificarlo), se agregó un simple (Alcaraz ML
+  @1.15) y un parlay de 3 piernas (cuota combinada 20.29, verificada contra el producto de cuotas); cupón
+  vaciado y confirmado vacío al final. Detalle, incluyendo lo que quedó pendiente (el endpoint de
+  colocación final no se llegó a capturar), en `docs/casas-de-apuestas.md` §1.1.
+- **Betway: sesión no confirmada todavía** — incluso permitiendo la llamada de hidratación de sesión
+  (`Account/v3/LoginFromCookie`, no mueve dinero), la página siguió mostrando "Iniciar sesión". Sin
+  saldo y de menor prioridad hoy; antes de reintentar, confirmar manualmente en Brave que la sesión de
+  Betway sigue activa.
+- **Primera apuesta real preparada (práctica, no colocada)**: tip de "Rey Analista" (Alcaraz vs
+  Michelsen, hándicap de juegos) leído en vivo de Telegram. El texto no traía la línea exacta — venía en
+  la imagen adjunta (+5.5 @ 1.60, de otra casa); ese mensaje también traía un enlace de "bono x4" que se
+  ignoró por completo. Playdoit solo ofrece +4.5 @ 1.90 para ese partido (línea distinta a la del
+  tipster) — se preparó igual en el cupón real ($100, confirmado con sesión logueada, captura de pantalla
+  verificada: "Apuesta total $100.00 / Ganancia Total $190.00"), pero el usuario la canceló él mismo
+  porque la línea no era exactamente la misma que la del tip original. Cero clics de colocación por el
+  sistema; el motor nunca tocó "Realizar apuesta". Hallazgo menor: el JSON que imprime `engine.prepare()`
+  trajo un `betslip.totals` obsoleto ($20/$420) que no coincidía con la captura real de la página —
+  revisar la lectura de `totals` en `src/engine/engine.ts`/`src/betslip` (posible condición de carrera
+  justo después de fijar el stake).
 
 ## Varias casas y más canales (2026-09-30)
 

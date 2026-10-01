@@ -7,6 +7,7 @@
  * in parallel with the engine (QB_VERIFY_MODE=parallel) and the READY card is sent only when both
  * finished — a failed verification empties the slip and asks for review.
  */
+import type { TicketFlow } from '../approve/flow.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
 import { InterpretationError, type Interpreter, type TipInput } from '../interpret/interpreter.js';
@@ -21,6 +22,7 @@ import { dayLog } from '../present/day-log.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import type { BetStore } from '../store/bets.js';
+import type { TicketStore } from '../store/tickets.js';
 import { looksLikeBetText } from '../telegram/bet-text.js';
 import type { TipUnit } from '../telegram/listener.js';
 
@@ -34,7 +36,14 @@ export interface OrchestratorDeps {
   cfg: AppConfig;
   log: Logger;
   status?: () => Promise<string[]>;
+  /** Remote-confirmation tickets (Fase 2, 2026-10-01) — both optional so existing callers/tests that
+   * don't pass them see zero behaviour change. With both set, `/remoto on` routes every pick through
+   * TicketFlow.propose() instead of the auto-prepare/NEEDS_REVIEW tree below. */
+  ticketFlow?: TicketFlow;
+  tickets?: TicketStore;
 }
+
+const REMOTE_FLAG = 'remote_mode';
 
 const card = (lines: string[]) => {
   const [head, ...rest] = lines;
@@ -49,6 +58,11 @@ export class Orchestrator {
     d.engine.events.on('slip', (e: SlipEvent) => void this.onSlip(e).catch((err) => d.log.warn(`slip event handling failed: ${err}`)));
     d.notifier.onCommand((c) => this.command(c.command, c.args, c.reply));
     d.notifier.onButton((b) => this.button(b.data, b.answer, b.reply));
+    if (d.ticketFlow) d.notifier.onText((t) => d.ticketFlow!.text(t.text, t.reply).catch((e) => d.log.warn(`[approve] text handler failed: ${e}`)));
+  }
+
+  private remoteModeOn(): boolean {
+    return !!this.d.ticketFlow && this.d.tickets?.getFlag(REMOTE_FLAG) === '1';
   }
 
   private async notify(lines: string[], buttons?: Button[][]): Promise<void> {
@@ -161,6 +175,14 @@ export class Orchestrator {
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
       return;
     }
+    if (this.remoteModeOn()) {
+      // the whole point of remote mode is that nobody is at the browser to click "Preparar" — every
+      // pick goes straight to a Telegram ticket (choose book → choose monto → the real click), instead
+      // of the auto-prepare/NEEDS_REVIEW tree below.
+      this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'REMOTE_PENDING', error_message: 'esperando confirmación remota por Telegram' });
+      await this.d.ticketFlow!.propose(bet, channel);
+      return;
+    }
     try {
       this.d.staking.checkGates();
       // no stake from the tip → flat stake; a stake that cannot be computed blocks the bet
@@ -248,6 +270,10 @@ export class Orchestrator {
 
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
     const [action, id] = data.split(':');
+    if (action?.startsWith('tk')) {
+      if (this.d.ticketFlow) await this.d.ticketFlow.button(data, answer, reply);
+      return;
+    }
     if (!id) return;
     if (action === 'prep' || action === 'retry') {
       const bet = this.loadBet(id);
@@ -271,14 +297,22 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar'].join('\n'));
+        await reply(['<b>QuantumBet</b>', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
+      case 'remoto': {
+        if (!this.d.ticketFlow || !this.d.tickets) { await reply('Modo remoto no configurado todavía'); return; }
+        const want = args[0]?.toLowerCase();
+        if (want !== 'on' && want !== 'off') { await reply(`Uso: /remoto on|off (actual: ${this.remoteModeOn() ? 'on' : 'off'})`); return; }
+        this.d.tickets.setFlag(REMOTE_FLAG, want === 'on' ? '1' : '0');
+        await reply(want === 'on' ? '📱 Modo remoto activado — cada pick te llegará como ticket para confirmar por Telegram' : '🖥️ Modo remoto desactivado — vuelve al flujo normal (preparar y hacer clic tú)');
+        return;
+      }
       case 'hoy':
         await pre(dayLog(this.d.bets.day(), { last: 20, ids: args[0] === 'ids' }));
         return;
       case 'estado': {
         const s = this.d.staking.status();
-        const lines = [...(this.d.status ? await this.d.status() : []), `Banca ${s.bookmaker}: ${s.balance.toFixed(2)} (${s.paused ? `PAUSADO: ${s.pausedReason}` : 'activo'})`, `PnL día ${s.dayPnlPct.toFixed(1)}% · semana ${s.weekPnlPct.toFixed(1)}%`];
+        const lines = [...(this.d.status ? await this.d.status() : []), `Banca ${s.bookmaker}: ${s.balance.toFixed(2)} (${s.paused ? `PAUSADO: ${s.pausedReason}` : 'activo'})`, `PnL día ${s.dayPnlPct.toFixed(1)}% · semana ${s.weekPnlPct.toFixed(1)}%`, `Remoto: ${this.remoteModeOn() ? 'ON' : 'off'}`];
         await pre(lines);
         return;
       }

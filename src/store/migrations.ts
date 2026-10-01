@@ -235,4 +235,43 @@ export const MIGRATIONS: string[] = [
     UNIQUE (chat_id, signature)
   );
   `,
+  // 2 — remote confirmation tickets (Telegram bot: compare books, choose stake, click for real once
+  // approved). See docs/casas-de-apuestas.md and PROGRESO.md 2026-10-01.
+  `
+  CREATE TABLE kv_flags (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE tickets (
+    id TEXT PRIMARY KEY,
+    bet_id TEXT NOT NULL,
+    combined_bet_id TEXT,
+    regenerated_from TEXT,
+    state TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    expires_at TEXT,
+    message_id TEXT,
+    chosen_book TEXT,
+    chosen_stake REAL,
+    chosen_price REAL,
+    quotes_json TEXT NOT NULL,
+    combine_json TEXT,
+    result_detail_json TEXT,
+    executed_at TEXT
+  );
+  CREATE INDEX tickets_bet ON tickets(bet_id);
+  CREATE INDEX tickets_state ON tickets(state);
+
+  CREATE TABLE ticket_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_id TEXT NOT NULL,
+    ts TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    detail_json TEXT
+  );
+  CREATE INDEX ticket_log_ticket ON ticket_log(ticket_id);
+  `,
 ];

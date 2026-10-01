@@ -12,12 +12,76 @@ encontró en cada casa y cómo separar el código para añadir Ivibet y Betway s
 | Id de evento | id Altenar | id propio **+ `vendorEventId: "sr:match:…"` (Sportradar)** | id propio numérico; no se vio un id externo |
 | Mercados | `typeId` Altenar + `odd.typeId` | **Sportradar UOF**: `vendorMarketId` + `specifiers` (`hcp=-1.5`) + `vendorOutcomeId` (verificado: 1 = 1x2, 18 = Total, 29 = Ambos marcan, 188 = hándicap de sets) | slugs: `marketCName` (`match-winner`) + `typeCName` (`to-win`) + `handicap`; selección `teamCName` (`1`/`2`), `oddsDecimal`, `handicapDecimal` |
 | Catálogo de mercados | capturado y validado (`markets/catalog`) | publicado por la casa: `/api/market-descriptions/get-all-markets/es` (5175 mercados con `vendorMarketId`) y `get-all-outcomes` | sin endpoint de catálogo visto; se captura de las páginas, como se hizo con Playdoit |
-| Cupón | SDK en la página (`set`/`toggleSelections`), resuelto | en el servidor (`/api/v4/coupon/get`); **sin investigar** | en la página (botones `data-outcomeid`); **sin investigar** |
-| Sesión | perfil persistente, login manual | la cuenta ya tenía sesión en Chrome | sin sesión en Chrome |
+| Cupón | SDK en la página (`set`/`toggleSelections`), resuelto | **agregar: `POST platform.ivibettnow.com/api/v2/coupon/add`** (verificado 2026-10-01, ver §1.1) | botones `data-outcomeid`; **endpoint de colocación aún sin identificar** |
+| Sesión | perfil persistente, login manual | perfil real de Brave del usuario (ver §1.2); **confirmada con saldo real** | perfil real de Brave; **no confirmó sesión activa pese a cookies — ver §1.2** |
 
-Lo que **no** se hizo a propósito: nada de cupón en Ivibet ni en Betway (agregar una selección cambia el
-estado de la cuenta) ni login. Antes de tocar un cupón hay que identificar el endpoint de colocación de
-cada casa y bloquearlo, como ya se hace con Playdoit (ver §5).
+Antes de tocar un cupón hay que identificar el endpoint de colocación de cada casa y bloquearlo, como ya
+se hace con Playdoit (ver §5). Para Ivibet ya se hizo la práctica de simple + parlay (§1.1); para Betway
+sigue pendiente (sin sesión confirmada todavía).
+
+### 1.1 Ivibet — práctica de cupón (2026-10-01, cuenta real, 0 colocaciones)
+
+Con un guardia de red **deny-by-default** para todo POST/PUT (solo se permitió explícitamente
+`coupon/add` tras identificarlo), usando el perfil real de Brave del usuario (ya logueado, saldo
+$372.35 MXN visible):
+
+- **Simple**: `Alcaraz, Carlos — Michelsen, Alex`, mercado moneyline (`marketId: 910`, `outcomeId: 4`,
+  `outcomeType: 1`), cuota 1.15. Agregado, visible en el cupón real, quitado sin tocar la red (el botón
+  de basura de una selección no generó ninguna petición bloqueada ni permitida — parece puramente del
+  lado del cliente).
+- **Parlay de 3 piernas** (eventos distintos: Etcheverry/Tsitsipas, Nishikori/Tiafoe, Alcaraz/Michelsen):
+  cuota combinada mostrada **20.29**, verificada contra el producto 3.6 × 4.9 × 1.15 = 20.286. Pestaña
+  "Apuesta Combinada" confirmada funcional.
+- Petición real capturada: `POST /api/v2/coupon/add?_trlang=mx` con body
+  `{"outcomeId":4,"eventId":...,"marketId":910,"specifiers":"","outcomeType":1,"eventType":0,"madeFrom":1}`.
+- **Pendiente**: identificar la petición real de colocación final (botón "APUESTA"). Los intentos con
+  clicks por coordenadas resultaron frágiles (el mismo click alterna agregar/quitar si la cuota ya
+  estaba seleccionada de una corrida anterior) y no llegaron a capturarla con el botón realmente
+  habilitado; no hubo ningún riesgo (todo lo no permitido quedó bloqueado), solo quedó sin resolver.
+  Repetir con selectores de Playwright basados en el DOM real (no coordenadas) en vez de adivinar.
+- El cupón terminó vacío y verificado (`"Tu hoja de apuestas está actualmente vacía"`) en cada corrida.
+- La página ofrece activamente bonos ("Bono de casino", "bono de bienvenida para deportes", "aumento
+  para combinadas" al armar un parlay) — ninguno fue tocado, por la regla de §5.1.
+
+### 1.1.1 Confirmado: marketId/outcomeId son globales; el feed de cuotas es por WebSocket, no REST
+
+Verificado 2026-10-01 con 2 mercados distintos en 2+ partidos cada uno:
+
+- **Moneyline** ("Ganador"): `marketId:910, outcomeId:4` idéntico en 3 partidos de tenis distintos.
+- **Totales** ("Partidos totales"): `marketId:711, outcomeId:13` idéntico en 2 partidos distintos
+  (la línea específica, ej. "20", va en `specifiers: "total=20"`, no en el id).
+
+Son los `id` del catálogo público `/api/market-descriptions/get-all-markets/es` (globales, uno por
+mercado lógico) — cada item también trae su `vendorMarketId` (Sportradar) para cruce externo si hace
+falta, ej. `910 → vendorMarketId "186"`, `711 → vendorMarketId "189"`. **Importante**: estos
+`vendorMarketId` NO coinciden con los ids que se habían anotado antes (§1, "1=1x2, 18=Total…") — esos
+números parecían ser una referencia genérica de Sportradar UOF, no verificada contra el catálogo real
+de Ivibet. Para construir el mapeo canónico, usar directamente `get-all-markets`/`get-all-outcomes` (ids
++ nombres en español parametrizados, ej. "Ganador", "Partidos totales", "{$competitor1} gana a cero"),
+no la tabla genérica UOF.
+
+**Hallazgo que cambia el diseño de `client.ts`**: el listado de eventos con cuotas en vivo NO viene por
+REST plano. `/api/v4/menu/line/es` solo da conteos de deportes/ligas (sin eventos ni cuotas);
+`/api/event/list` devuelve 400 sin params correctos (no se encontró la combinación correcta
+adivinando); `/api/v2/event/<id>` da metadata del evento (incluido `vendorEventId: "sr:match:…"`) pero
+`factors` (cuotas) viene vacío. Capturado en vivo: la página abre un WebSocket a
+`wss://centrifugo.sysplatform.net/connection/websocket` (protocolo Centrifugo) — ahí es donde llegan
+eventos y cuotas en tiempo real, no por REST. Esto es más complejo que Playdoit/Altenar (REST puro).
+
+**Decisión (usuario, 2026-10-01): opción 2.** Se implementó así — ver §1.3.
+
+### 1.2 Sesión por casa: perfil real de Brave, no un perfil dedicado de Playwright
+
+Un perfil nuevo y vacío de Playwright/Chromium para Ivibet/Betway dispara la verificación
+anti-automatización de Cloudflare (se quedó en "Verificando... ¿Atascado?" indefinidamente en Betway).
+El perfil real de Brave del usuario (con historial/cookies reales) no la dispara. Decisión 2026-10-01:
+usar `chromium.launchPersistentContext(<Brave user-data-dir>, { executablePath: <Brave binary> })`
+apuntando directo al perfil real de Brave — **requiere que Brave esté completamente cerrado** (Cmd+Q)
+mientras se usa, por el `SingletonLock` del perfil. Confirmado con Ivibet (sesión y saldo reales). Con
+Betway, incluso permitiendo explícitamente `Account/v3/LoginFromCookie` (la única llamada de
+"hidratación de sesión", no mueve dinero), la página siguió mostrando "Iniciar sesión" — no se investigó
+más a fondo porque Betway es de menor prioridad hoy (sin saldo); antes de repetir, confirmar manualmente
+en Brave que la sesión de Betway sigue activa.
 
 Consecuencias para el diseño:
 
@@ -26,6 +90,35 @@ Consecuencias para el diseño:
 - **Betway necesita su propio catálogo** (slugs), capturado con fixtures como el de Playdoit.
 - El id Sportradar de Ivibet permite, cuando exista en otra casa, cruzar el mismo partido sin comparar
   nombres. Mientras tanto se cruza como hoy: equipos normalizados + hora de inicio.
+
+### 1.3 Ivibet integrado al motor (F1, `dryRun`) — 2026-10-01
+
+Implementado en paralelo bajo `src/books/ivibet/` (sin tocar `PlaydoitEngine`/`src/altenar/*`), siguiendo
+la decisión de §1.1.1 (opción 2 — leer la página real, no el protocolo WebSocket):
+
+- `client.ts` — sí es REST puro (sin navegador) para el catálogo público
+  (`get-all-markets`/`get-all-outcomes`), que no necesita sesión.
+- `catalog.ts` — mapeo canónico ↔ Ivibet para tenis P0: `moneyline`→"Ganador" (marketId 910,
+  vendorMarketId 186), `total`→"Partidos totales" (711, 189), `handicap`→"Hándicap de juego" (1081, 187,
+  **sin confirmar en vivo** — no estaba ofrecido en el partido de prueba; el id del catálogo es correcto,
+  faltan los outcomeId/specifiers exactos).
+- `session.ts` — perfil real de Brave bajo demanda (abre, resuelve, cierra), con chequeo de
+  `SingletonLock` antes de abrir (mensaje claro si Brave sigue abierto) y deny-by-default para todo
+  POST/PUT (ni un solo endpoint de escritura permitido en modo `dryRun` — no hace falta ninguno, toda la
+  lectura es DOM).
+- `page-reader.ts` — busca el evento por el buscador del sitio (`searchFor`), navega al partido
+  (`openEventPage`, URL canónica `/mx/prematch/<deporte>/<liga>/<eventId>-<slug>`), y lee un mercado por
+  su nombre exacto en español (`readMarketSection`) parseando el `innerText` de su sección línea por
+  línea — no la estructura del DOM, que cambia entre la vista en línea y la página completa, mientras el
+  texto renderizado no.
+- `resolver.ts` + `engine.ts` — producen el mismo `BetResult`/`ResolvedBet`/`AvailabilityReport` que
+  Playdoit, así que el resto del sistema (incluido el bot de §1.4/Fase 2) no distingue de qué casa viene.
+
+**Confirmado en vivo** (Alcaraz vs Michelsen, misma cuenta real, cupón nunca tocado): `moneyline` away →
+`Michelsen, Alex @ 5.4` y `total under 20.5 → 1.88`, ambos exactos contra lo visto manualmente. Tests
+unitarios con fixtures para el catálogo y el parseo de texto (`tests/unit/ivibet-{catalog,parse}.test.ts`).
+No hay todavía `tests/integration`/`tests/e2e` para Ivibet (pendiente, igual que lectura de saldo real y
+F3/cupón real) — ver PROGRESO.md 2026-10-01 para el resto.
 
 ## 2. Qué es de la casa y qué no
 
@@ -103,6 +196,16 @@ y su `slip` no se activa hasta que:
 2. un test e2e prueba que el cupón queda READY con **0** peticiones de colocación, como con Playdoit.
 
 El principio no cambia: el sistema prepara el cupón y el clic final siempre es humano.
+
+### 5.1 Nunca bonos, siempre saldo en efectivo (no negociable)
+
+Regla del usuario (2026-09-30): el sistema **nunca** acepta, reclama ni activa un bono/promoción en
+ninguna casa, en ninguna circunstancia. Siempre se juega con saldo en efectivo propio. Esto aplica a
+cualquier interacción automatizada (navegación, cupón, registro) en Playdoit, Ivibet, Betway o cualquier
+casa futura: ningún flujo debe tocar un enlace, botón o checkbox de "bono de bienvenida", "freebet",
+"promoción", "x2/x4 tu depósito", etc. Los tips de Telegram frecuentemente incluyen estos enlaces (ver
+`src/telegram/classifier.ts`, categoría PROMO) — se ignoran siempre, incluso cuando el tipster los mezcla
+con una apuesta real válida.
 
 ## 6. ¿A qué casa va cada pick?
 

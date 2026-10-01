@@ -16,9 +16,12 @@ import { silentLogger } from '../../src/observability/logger.js';
 import { MetricsSink } from '../../src/observability/metrics.js';
 import { dayLog } from '../../src/present/day-log.js';
 import { parseStake, RiskBlocked, Staking, weekStart } from '../../src/risk/staking.js';
+import { TicketFlow } from '../../src/approve/flow.js';
+import type { BookQuote } from '../../src/approve/ports.js';
 import { AliasStore } from '../../src/store/aliases.js';
 import { BetStore } from '../../src/store/bets.js';
 import { Store } from '../../src/store/db.js';
+import { TicketStore } from '../../src/store/tickets.js';
 import { looksLikeBetText } from '../../src/telegram/bet-text.js';
 import type { TipUnit } from '../../src/telegram/listener.js';
 import { buildSnapshot } from '../../src/betslip/selection-builder.js';
@@ -300,5 +303,71 @@ describe('day log', () => {
     expect(lines[0]).toBe('QUANTUMBET — 25 SEP 2026');
     expect(lines).toContain('Apuestas recibidas    24');
     expect(lines).toContain('Parlays               15');
+  });
+});
+
+describe('Orchestrator + /remoto (2026-10-01)', () => {
+  function setupRemote(ex: Extraction, quotes: BookQuote[]) {
+    const store = Store.memory();
+    const aliases = new AliasStore(store);
+    aliases.seed(marketSeed());
+    const bets = new BetStore(store);
+    const tickets = new TicketStore(store);
+    const app = loadAppConfig({ QB_VERIFY_MODE: 'off', MIN_CONFIDENCE_AUTO: '0.9' });
+    const staking = new Staking(store, app.risk);
+    const client = new FixtureClient();
+    const index = buildIndex();
+    const driver = new FakeDriver();
+    const engine = new PlaydoitEngine(loadConfig({}, { optimisticAdd: false }), { client: client.asClient(), index, driver, logger: silentLogger, metrics: new MetricsSink(null), now, refresher: { warmUp: async () => {}, start() {}, stop() {}, ingestChamp: async () => 0 } });
+    engine.events.on('result', (r, bet) => bet && bets.recordResult(bet, r));
+    const notifier = new MemoryNotifier();
+    const interpreter = new FakeInterpreter(ex);
+    const resolver = { async resolveAll() { return quotes; } };
+    const executor = { async prepareReal() { return quotes[0]!.result; }, async confirmPlacement() { return { placed: true, betResult: quotes[0]!.result }; } };
+    const ticketFlow = new TicketFlow({ tickets, resolver, executor, staking, notifier, log: silentLogger });
+    const o = new Orchestrator({ engine, bets, normalizer: new MarketNormalizer(aliases), staking, notifier, interpreter, cfg: app, log: silentLogger, ticketFlow, tickets });
+    const unit = (text: string, id = 100): TipUnit => ({ channelId: '-1001234', channelName: 'Rey Analista', messageIds: [id], text, images: [], imagePaths: [], receivedAt: new Date().toISOString() });
+    return { o, bets, tickets, notifier, unit };
+  }
+
+  function quote(price: number): BookQuote {
+    return {
+      book: 'playdoit',
+      result: { requestId: 'r1', type: 'single', status: 'READY', legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { id: 1, name: 'Monterrey vs Atlante', league: '', category: '', sportId: 1, startTime: '', isLive: false, home: 'Atlante', away: 'Monterrey', confidence: 1 }, market: { id: 1, typeId: 1, name: 'moneyline', period: 'full_game' }, selection: { oddId: 1, name: 'Monterrey', side: 'away', priceDecimal: price, priceAmerican: 100, oddStatus: 0 }, source: { event: 'index', market: 'details' } } }], failedLegs: [], warnings: [], timings: { totalMs: 1, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() },
+    };
+  }
+
+  it('off by default: a high-confidence tip still auto-prepares as before (zero behaviour change)', async () => {
+    const t = setupRemote(extraction([MTY]), [quote(2.0)]);
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    expect(t.bets.day().rows[0]!.status).toBe('READY');
+    expect(t.notifier.last()).toMatch(/listo en el cupón/);
+  });
+
+  it('/remoto on: the same tip becomes a ticket instead of auto-preparing', async () => {
+    const t = setupRemote(extraction([MTY]), [quote(2.0)]);
+    await t.o.command('remoto', ['on'], async () => {});
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    expect(t.bets.day().rows[0]!.status).toBe('NEEDS_REVIEW');
+    expect(t.notifier.last()).toContain('¿Cuánto apostamos?'); // single book -> straight to amount
+    expect(t.notifier.last()).not.toMatch(/listo en el cupón/);
+  });
+
+  it('/remoto on, then the amount button routes through Orchestrator.button to TicketFlow and executes', async () => {
+    const t = setupRemote(extraction([MTY]), [quote(2.0)]);
+    await t.o.command('remoto', ['on'], async () => {});
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    const data = t.notifier.sent.at(-1)!.buttons?.flat().find((b) => b.data.startsWith('tkamt:'))?.data;
+    expect(data).toBeTruthy();
+    await t.notifier.press(data!); // success replies with a NEW message (the original ticket card is left as-is)
+    expect(t.notifier.last()).toMatch(/Apostado de verdad|No se pudo colocar/);
+  });
+
+  it('/remoto off again restores normal auto-prepare', async () => {
+    const t = setupRemote(extraction([MTY]), [quote(2.0)]);
+    await t.o.command('remoto', ['on'], async () => {});
+    await t.o.command('remoto', ['off'], async () => {});
+    await t.o.handleUnit(t.unit('Monterrey ML +100'));
+    expect(t.notifier.last()).toMatch(/listo en el cupón/);
   });
 });

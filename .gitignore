@@ -4,6 +4,7 @@ coverage/
 logs/*
 !logs/.gitkeep
 .profile/
+.profile-*/
 *.local.json
 .env
 .env.*

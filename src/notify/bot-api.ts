@@ -4,7 +4,7 @@
  * work. Only the configured admin chat is obeyed; other chats are told their id and ignored.
  */
 import type { Logger } from '../observability/logger.js';
-import type { Button, ButtonContext, CommandContext, Notifier } from './notifier.js';
+import type { Button, ButtonContext, CommandContext, Notifier, TextContext } from './notifier.js';
 
 interface Update {
   update_id: number;
@@ -19,6 +19,7 @@ export class BotApiNotifier implements Notifier {
   private abort?: AbortController;
   private cmd?: (c: CommandContext) => Promise<void> | void;
   private btn?: (b: ButtonContext) => Promise<void> | void;
+  private txt?: (t: TextContext) => Promise<void> | void;
 
   constructor(private readonly token: string, private adminChatId: string | undefined, private readonly log: Logger, private readonly fetchImpl: typeof fetch = fetch) {}
 
@@ -80,9 +81,12 @@ export class BotApiNotifier implements Notifier {
         return;
       }
       const text = u.message.text.trim();
-      if (!text.startsWith('/')) return;
+      if (!text.startsWith('/')) {
+        if (this.txt) await this.txt({ text, reply: (t) => this.send(t).then(() => undefined) });
+        return;
+      }
       const [c, ...args] = text.split(/\s+/);
-      await this.cmd?.({ command: c!.slice(1).split('@')[0]!.toLowerCase(), args, reply: (t) => this.send(t) });
+      await this.cmd?.({ command: c!.slice(1).split('@')[0]!.toLowerCase(), args, reply: (t) => this.send(t).then(() => undefined) });
     }
     if (u.callback_query) {
       const q = u.callback_query;
@@ -90,22 +94,42 @@ export class BotApiNotifier implements Notifier {
       await this.btn?.({
         data: q.data ?? '',
         answer: async (t) => { await this.api('answerCallbackQuery', { callback_query_id: q.id, text: t }).catch(() => undefined); },
-        reply: (t) => this.send(t),
+        reply: (t) => this.send(t).then(() => undefined),
       });
     }
   }
 
-  async send(html: string, buttons?: Button[][]): Promise<void> {
+  private markup(buttons?: Button[][]) {
+    return buttons?.length ? { reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data.slice(0, 64) }))) } } : {};
+  }
+
+  async send(html: string, buttons?: Button[][]): Promise<string | undefined> {
     if (!this.adminChatId) {
       this.log.warn('[bot] TG_ADMIN_CHAT_ID not set: notification not sent');
-      return;
+      return undefined;
     }
-    await this.api('sendMessage', {
+    const result = await this.api<{ message_id: number }>('sendMessage', {
       chat_id: this.adminChatId,
       text: html.slice(0, 4000),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
-      ...(buttons?.length ? { reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data.slice(0, 64) }))) } } : {}),
+      ...this.markup(buttons),
+    });
+    return String(result.message_id);
+  }
+
+  async edit(messageId: string, html: string, buttons?: Button[][]): Promise<void> {
+    if (!this.adminChatId) {
+      this.log.warn('[bot] TG_ADMIN_CHAT_ID not set: edit not sent');
+      return;
+    }
+    await this.api('editMessageText', {
+      chat_id: this.adminChatId,
+      message_id: Number(messageId),
+      text: html.slice(0, 4000),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      ...this.markup(buttons),
     });
   }
 
@@ -115,5 +139,9 @@ export class BotApiNotifier implements Notifier {
 
   onButton(fn: (b: ButtonContext) => Promise<void> | void): void {
     this.btn = fn;
+  }
+
+  onText(fn: (t: TextContext) => Promise<void> | void): void {
+    this.txt = fn;
   }
 }
