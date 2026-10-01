@@ -1,21 +1,25 @@
 /**
  * What the interpreter asks the model to return. Kept close to the raw tip: the model transcribes and
  * structures; the deterministic normalizer (src/markets) decides the canonical market. Every field is
- * required-but-nullable so the JSON schema works with strict structured outputs.
+ * required (nullable, or "" for optional free text) so the JSON schema works with strict structured
+ * outputs, which also caps union-typed parameters at 16 per schema (tests/unit/interpreter.test.ts).
  */
 import { z } from 'zod';
 import { MARKET_KINDS, PERIODS, SIDES, SPORTS } from '../model/market.js';
 
 const n = <T extends z.ZodTypeAny>(t: T) => t.nullable();
+/** Optional free text sent as a plain string ("" when absent) to stay under the API's limit of 16
+ *  union-typed parameters per schema; "" is read back as null, so callers see the same type. */
+const blank = () => z.preprocess((v) => (v === '' ? null : v), z.string().nullable());
 
 export const ExtractedLegSchema = z.object({
   sport: n(z.enum(SPORTS)),
-  league: n(z.string()),
+  league: blank(),
   home: n(z.string()),
   away: n(z.string()),
   participants: z.array(z.string()),
-  event_text: n(z.string()),
-  event_time_raw: n(z.string()),
+  event_text: blank(),
+  event_time_raw: blank(),
   market_text: n(z.string()),
   selection_text: n(z.string()),
   line: n(z.number()),
@@ -34,8 +38,8 @@ export const ExtractionSchema = z.object({
   is_bet: z.boolean(),
   bet_type: z.enum(['single', 'parlay', 'unknown']),
   legs: z.array(ExtractedLegSchema),
-  combined_odds_raw: n(z.string()),
-  stake_raw: n(z.string()),
+  combined_odds_raw: blank(),
+  stake_raw: blank(),
   units: n(z.number()),
   separate_singles: z.boolean().default(false),
   overall_confidence: z.number(),
@@ -55,7 +59,10 @@ export type Verification = z.infer<typeof VerificationSchema>;
 const str = { type: 'string' } as const;
 const nstr = { type: ['string', 'null'] } as const;
 const nnum = { type: ['number', 'null'] } as const;
-const nenum = (values: readonly string[]) => ({ type: ['string', 'null'], enum: [...values, null] });
+// nullable enum as anyOf: the API rejects `type: ['string','null']` together with `enum` (400 "Enum value … does not match declared type")
+/** Plain string, "" when absent (see `blank`). */
+const ostr = (description?: string) => ({ type: 'string', description: `${description ? `${description}; ` : ''}"" if absent` });
+const nenum = (values: readonly string[]) => ({ anyOf: [{ type: 'string', enum: [...values] }, { type: 'null' }] });
 
 /** JSON Schema for output_config.format (structured outputs). */
 export const EXTRACTION_JSON_SCHEMA = {
@@ -73,12 +80,12 @@ export const EXTRACTION_JSON_SCHEMA = {
         required: ['sport', 'league', 'home', 'away', 'participants', 'event_text', 'event_time_raw', 'market_text', 'selection_text', 'line', 'odds_raw', 'team', 'player', 'suggested_kind', 'suggested_period', 'suggested_side', 'suggested_value', 'confidence', 'ambiguity_reasons'],
         properties: {
           sport: nenum(SPORTS),
-          league: nstr,
+          league: ostr(),
           home: { ...nstr, description: 'home team/player exactly as written (first in "A vs B")' },
           away: nstr,
           participants: { type: 'array', items: str, description: 'teams/players named when home/away order is unknown' },
-          event_text: { ...nstr, description: 'event as written' },
-          event_time_raw: nstr,
+          event_text: ostr('event as written'),
+          event_time_raw: ostr(),
           market_text: { ...nstr, description: 'market wording EXACTLY as written ("Total de goles", "ML", "Hándicap asiático")' },
           selection_text: { ...nstr, description: 'selection wording EXACTLY as written ("Más de 2.5", "Monterrey", "Sí")' },
           line: { ...nnum, description: 'line/handicap as a signed number from the selection point of view' },
@@ -94,8 +101,8 @@ export const EXTRACTION_JSON_SCHEMA = {
         },
       },
     },
-    combined_odds_raw: { ...nstr, description: 'total parlay odds exactly as written, if shown' },
-    stake_raw: { ...nstr, description: 'stake/units exactly as written ("2u", "$200", "stake 3")' },
+    combined_odds_raw: ostr('total parlay odds exactly as written, if shown'),
+    stake_raw: ostr('stake/units exactly as written ("2u", "$200", "stake 3")'),
     units: nnum,
     separate_singles: { type: 'boolean', description: 'true when the message lists several INDEPENDENT singles (not a parlay)' },
     overall_confidence: { type: 'number' },
