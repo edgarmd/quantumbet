@@ -1,0 +1,20 @@
+import { Api } from 'telegram';
+import { Raw } from 'telegram/events/index.js';
+import { NewMessage } from 'telegram/events/index.js';
+import { GramjsSource } from '../../src/telegram/source.js';
+import { readSession } from '../../src/telegram/listener.js';
+import { loadAppConfig } from '../../src/config/app-config.js';
+try { process.loadEnvFile('.env'); } catch {}
+const app = loadAppConfig();
+const src = new GramjsSource(readSession(app.telegram.sessionFile), app.telegram.apiId!, app.telegram.apiHash!);
+await src.connect();
+const ds = await src.dialogs();
+console.log('connected; dialogs', ds.length);
+const counts: Record<string, number> = {};
+src.client.addEventHandler((u: unknown) => { const n = (u as { className?: string }).className ?? 'unknown'; counts[n] = (counts[n] ?? 0) + 1; if (/Channel|Message/.test(n)) console.log(new Date().toISOString().slice(11, 19), 'RAW', n); }, new Raw({}));
+src.client.addEventHandler((e: any) => console.log(new Date().toISOString().slice(11, 19), 'NEWMSG chat', String(e.message?.chatId), (e.message?.message ?? '').slice(0, 50)), new NewMessage({}));
+const t0 = Date.now();
+while (Date.now() - t0 < 120_000) await new Promise((r) => setTimeout(r, 5000));
+console.log('updates in 120 s:', JSON.stringify(counts), 'guard refused:', JSON.stringify(src.guard.refused), 'allowed:', JSON.stringify(src.guard.allowed));
+await src.close();
+process.exit(0);

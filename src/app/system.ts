@@ -34,6 +34,9 @@ import { TicketStore } from '../store/tickets.js';
 import { readSession } from '../telegram/listener.js';
 import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
 import { findFolder, folderSyncPlan } from '../telegram/folders.js';
+import { TelegramPoller } from '../telegram/poller.js';
+import { localTime } from '../store/db.js';
+import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { Orchestrator } from './orchestrator.js';
@@ -121,6 +124,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     else log.warn('[telegram] TG_BOT_TOKEN not set: notifications only on the console (the user account never sends messages)');
   }
 
+  const startedAt = Date.now();
+  let poller: TelegramPoller | undefined;
   const statusLines = async (): Promise<string[]> => {
     const h = engine ? await engine.health() : undefined;
     const page = h?.page as { ready?: boolean; loggedIn?: boolean; blocked?: boolean; error?: string } | null | undefined;
@@ -129,7 +134,10 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       `Navegador: ${page ? (page.error ? `error (${page.error})` : `${page.ready ? 'listo' : 'no listo'} · sesión ${page.loggedIn === true ? 'iniciada' : page.loggedIn === false ? 'NO iniciada' : '?'}${page.blocked ? ' · BLOQUEADO' : ''}`) : 'no iniciado'}`,
       `Cupón: ${h?.held ? `retenido por ${h.held.requestId} hasta ${h.held.until.slice(11, 19)}` : 'libre'} · colocación ${cfg.blockPlacement ? 'BLOQUEADA en la ventana del motor (QB_BLOCK_PLACEMENT=1)' : 'manual permitida'}`,
     ];
+    out.push(`Encendido hace ${formatUptime(Date.now() - startedAt)}`);
     if (opts.telegram) {
+      const ps = poller?.stats;
+      out.push(`Lectura de canales: cada ${Math.round(app.telegram.pollMs / 1000)} s · ${ps?.lastOkAt ? `última ${localTime(ps.lastOkAt)}` : 'aún sin completar'} · ${ps?.fetched ?? 0} leídos${ps?.errors ? ` · ${ps.errors} errores` : ''}`);
       const refused = Object.values(telegram?.guard.refused ?? {}).reduce((x, y) => x + y, 0);
       out.push(`Telegram: ${telegram?.client.connected ? 'conectado (solo lectura)' : 'desconectado'} · ${tgStore.chats({ enabled: true }).length} canales · ${pipeline?.stats.messages ?? 0} mensajes · avisos por ${notifier.kind} · intérprete ${interpreter ? app.llm.model : 'NO configurado'}${refused ? ` · ⛔ ${refused} escrituras bloqueadas` : ''}`);
     }
@@ -171,7 +179,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   const tasks: Promise<unknown>[] = [];
   if (engine) tasks.push(engine.start({ browser: opts.browser !== false, index: opts.index !== false }));
-  if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log));
+  if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log).then((p) => (poller = p)));
   await Promise.all(tasks);
   await notifier.start().catch((e) => log.warn(`notifier not started: ${e instanceof Error ? e.message : e}`));
 
@@ -194,6 +202,40 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   }
   if (opts.telegram) await notifier.send('🟢 <b>QuantumBet</b> conectado y monitoreando. /ayuda').catch(() => undefined);
 
+  // 24/7: alert through the bot when something stays broken, and say "still alive" once a day
+  let watchdog: Watchdog | undefined;
+  if (opts.telegram) {
+    const minute = 60_000;
+    const probes: WatchProbe[] = [
+      {
+        key: 'telegram', label: 'Lectura de Telegram', graceMs: 2 * minute,
+        check: () => {
+          if (!telegram?.client.connected) return 'desconectado de Telegram';
+          const ok = poller?.stats.lastOkAt;
+          if (!ok) return Date.now() - startedAt > 3 * minute ? 'todavía no completa una lectura de los canales' : undefined;
+          return Date.now() - ok > 3 * app.telegram.pollMs + minute ? `sin leer canales desde ${localTime(ok)}${poller?.stats.lastError ? ` (${poller.stats.lastError.slice(0, 120)})` : ''}` : undefined;
+        },
+      },
+    ];
+    if (engine && opts.browser !== false) {
+      probes.push({
+        key: 'playdoit', label: 'Navegador de Playdoit', graceMs: 10 * minute,
+        check: async () => {
+          const pg = (await engine!.health()).page as { ready?: boolean; error?: string } | null | undefined;
+          return !pg ? 'no iniciado' : pg.error ? pg.error : pg.ready ? undefined : 'la página no está lista';
+        },
+      });
+    }
+    watchdog = new Watchdog({
+      probes,
+      send: (t) => notifier.send(t),
+      heartbeat: async () => ['🟢 <b>QuantumBet sigue activo</b>', ...(await statusLines())],
+      heartbeatHour: Number.isFinite(Number(process.env.QB_HEARTBEAT_HOUR)) && process.env.QB_HEARTBEAT_HOUR !== '' && process.env.QB_HEARTBEAT_HOUR !== undefined ? Number(process.env.QB_HEARTBEAT_HOUR) : 9,
+      timeZone: app.timeZone,
+    });
+    watchdog.start();
+  }
+
   // TG_FOLDER: follow the folder while running — added channels start being watched, removed ones stop
   let folderSync: ReturnType<typeof setInterval> | undefined;
   if (telegram && app.telegram.folder) {
@@ -214,6 +256,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     async stop() {
       if (ticketSweep) clearInterval(ticketSweep);
       if (folderSync) clearInterval(folderSync);
+      poller?.stop();
+      watchdog?.stop();
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);
@@ -241,7 +285,7 @@ async function prepareViaOrchestrator(o: Orchestrator, engine: PlaydoitEngine, b
  * Connect read-only, refresh the chat list (local), catch up each monitored chat INCREMENTALLY from
  * the last processed message id, then subscribe to server-pushed updates.
  */
-async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store: TelegramStore, app: AppConfig, log: Logger): Promise<void> {
+async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store: TelegramStore, app: AppConfig, log: Logger): Promise<TelegramPoller> {
   await tg.connect();
   log.info(`[telegram] connected (read-only) as ${await tg.me()}`);
   store.upsertChats(await tg.dialogs());
@@ -258,6 +302,11 @@ async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store
     log.info(`[telegram] watching "${c.title}" (${c.chat_id}) · caught up ${msgs.length} messages`);
   }
   await tg.subscribe(chats.map((c) => c.chat_id), (m, edited) => void pipeline.push(m, edited));
+  // pushed updates for channels are not guaranteed: poll every monitored chat as well (read-only, deduplicated)
+  const poller = new TelegramPoller({ history: (c, o) => tg.history(c, o), chats: () => tg.watchedIds(), lastId: (c) => store.lastMessageId(c), push: (m) => pipeline.push(m), intervalMs: app.telegram.pollMs, log });
+  poller.start();
+  log.info(`[telegram] poll every ${Math.round(app.telegram.pollMs / 1000)} s over ${chats.length} chats (safety net for push)`);
+  return poller;
 }
 
 /**

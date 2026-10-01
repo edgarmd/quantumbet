@@ -71,6 +71,29 @@ function setup(ex: Extraction, env: Record<string, string> = {}) {
   return { o, engine, driver, bets, notifier, interpreter, staking, aliases, unit, store };
 }
 
+describe('Orchestrator — channel and catch-up', () => {
+  it('every pick message says which channel it came from', async () => {
+    const t = setup(extraction([MTY, XOL, GB], { combined_odds_raw: '+590', stake_raw: '1u' }));
+    await t.o.handleUnit(t.unit('PARLAY 🔥 Monterrey ML +100 / Xolos-Atlas over 2.5 -125 / Packers ML @ +590 1u'));
+    expect(t.notifier.last()).toMatch(/📢 Canal: Tips VIP/);
+  });
+
+  it('a pick recovered after downtime is announced for review (never prepared) while recent', async () => {
+    const t = setup(extraction([MTY]));
+    const old = new Date(Date.now() - 25 * 60_000).toISOString();
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 300), receivedAt: old, stale: true });
+    expect(t.driver.state.selections).toHaveLength(0);
+    expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
+    expect(t.notifier.last()).toMatch(/publicado hace 25 min/);
+    expect(t.notifier.last()).toMatch(/📢 Canal: Tips VIP/);
+    expect(t.notifier.sent.at(-1)!.buttons?.[0]?.map((b) => b.text)).toEqual(['✅ Preparar', '❌ Descartar']);
+    const veryOld = new Date(Date.now() - 5 * 3600_000).toISOString();
+    const before = t.notifier.sent.length;
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 301), channelId: '-1009999', channelName: 'Otro canal', receivedAt: veryOld, stale: true });
+    expect(t.notifier.sent.slice(before).map((x) => x.text)).toEqual([]);
+  });
+});
+
 describe('Orchestrator — Telegram tip to prepared betslip', () => {
   it('a parlay tip is interpreted, normalized, prepared (verification in parallel) and recorded', async () => {
     const t = setup(extraction([MTY, XOL, GB], { combined_odds_raw: '+590', stake_raw: '1u' }));

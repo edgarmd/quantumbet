@@ -175,6 +175,10 @@ export class GramjsSource implements MessageSource {
     this.watched = new Set(chatIds);
   }
 
+  watchedIds(): string[] {
+    return [...this.watched];
+  }
+
   async subscribe(chatIds: string[], onMessage: (m: TgMessage, edited: boolean) => void): Promise<void> {
     this.setWatched(chatIds);
     const handle = (edited: boolean) => (e: NewMessageEvent | EditedMessageEvent) => {

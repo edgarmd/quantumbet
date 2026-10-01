@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { AltenarClient } from '../altenar/client.js';
 import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
@@ -46,8 +47,33 @@ function dayArg(a: string | undefined): string {
   throw new Error(`fecha inválida: ${a} (YYYY-MM-DD, today, yesterday)`);
 }
 
+/**
+ * macOS: keep the Mac from idle-sleeping while this process lives (`caffeinate -w <pid>` ends with it).
+ * A locked screen or a sleeping display does not stop the process; system sleep (lid closed on battery)
+ * does — see docs/operacion-24-7.md. QB_CAFFEINATE=0 disables it.
+ */
+function keepAwake(log: { info: (m: string) => void; warn: (m: string) => void }): void {
+  if (process.platform !== 'darwin' || process.env.QB_CAFFEINATE === '0') return;
+  try {
+    const child = spawn('/usr/bin/caffeinate', ['-ims', '-w', String(process.pid)], { stdio: 'ignore', detached: false });
+    child.on('error', (e) => log.warn(`caffeinate not available: ${e.message}`));
+    child.unref();
+    log.info('caffeinate: idle/system sleep prevented while QuantumBet runs');
+  } catch (e) {
+    log.warn(`caffeinate failed: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
 async function runForever(opts: Parameters<typeof buildSystem>[0]): Promise<void> {
   const sys = await buildSystem(opts);
+  keepAwake(sys.log);
+  // a 24/7 process must not die silently: log every stray rejection; on a real crash exit non-zero so the
+  // service manager (launchd, tools/service.sh) restarts it and the bot announces the restart
+  process.on('unhandledRejection', (e) => sys.log.error(`unhandled rejection: ${e instanceof Error ? e.stack : e}`));
+  process.on('uncaughtException', (e) => {
+    sys.log.error(`uncaught exception, exiting for restart: ${e.stack ?? e}`);
+    process.exit(1);
+  });
   print([c.bold('QuantumBet en marcha'), ...(await sys.statusLines()), c.dim('Ctrl+C para detener')]);
   const stop = async () => {
     sys.log.info('stopping');

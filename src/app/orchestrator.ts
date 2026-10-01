@@ -49,6 +49,8 @@ export interface OrchestratorDeps {
 }
 
 const REMOTE_FLAG = 'remote_mode';
+/** Picks recovered after downtime are announced (not prepared) while younger than this. */
+const STALE_NOTIFY_MAX_MIN = 180;
 
 const card = (lines: string[]) => {
   const [head, ...rest] = lines;
@@ -70,7 +72,10 @@ export class Orchestrator {
     return !!this.d.ticketFlow && this.d.tickets?.getFlag(REMOTE_FLAG) === '1';
   }
 
-  private async notify(lines: string[], buttons?: Button[][]): Promise<void> {
+  /** Every message about a pick says which channel it came from (second line, under the title). */
+  private async notify(lines: string[], buttons?: Button[][], ctx: { betId?: string; channel?: string } = {}): Promise<void> {
+    const channel = ctx.channel ?? (ctx.betId ? this.d.bets.get(ctx.betId)?.bet.source_channel ?? undefined : undefined);
+    if (channel && lines.length) lines = [lines[0]!, `📢 Canal: ${channel}`, ...lines.slice(1)];
     try {
       await this.d.notifier.send(card(lines), buttons);
     } catch (e) {
@@ -109,7 +114,7 @@ export class Orchestrator {
     } catch (e) {
       this.d.log.error(`[orchestrator] unexpected error on ${id}: ${e instanceof Error ? e.stack : e}`);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Error procesando mensaje', rawText: u.text, error: { code: 'INTERNAL', message: String(e) }, receivedAt: u.receivedAt });
-      await this.notify([`✗ Error procesando un mensaje (${id})`, String(e instanceof Error ? e.message : e)]);
+      await this.notify([`✗ Error procesando un mensaje (${id})`, String(e instanceof Error ? e.message : e)], undefined, { channel: u.channelName ?? u.channelId });
       return 'FAILED';
     }
   }
@@ -119,7 +124,7 @@ export class Orchestrator {
     this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: 'Interpretando…', rawText: u.text, channel, receivedAt: u.receivedAt });
     if (!this.d.interpreter) {
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'ANTHROPIC_API_KEY not configured' }, receivedAt: u.receivedAt });
-      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (ANTHROPIC_API_KEY)']);
+      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (ANTHROPIC_API_KEY)'], undefined, { channel });
       return 'FAILED';
     }
     const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript };
@@ -131,7 +136,7 @@ export class Orchestrator {
     } catch (e) {
       const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
-      await this.notify(['✗ No se pudo interpretar un mensaje', msg]);
+      await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
       return 'FAILED';
     }
     const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x), sourceText: u.transcript ?? u.text };
@@ -171,13 +176,18 @@ export class Orchestrator {
     }
     if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
       this.d.bets.upsertRaw(id, { status: ib.status === 'UNRECOGNIZED' ? 'UNRECOGNIZED' : 'NEEDS_REVIEW', type: extraction.legs.length > 1 ? 'parlay' : 'single', legs: extraction.legs.length, summary: `${extraction.legs.length > 1 ? `Parlay ${extraction.legs.length} selecciones` : 'Single'} — no reconocida`, rawText: u.text, channel, error: { code: 'MARKET_UNRECOGNIZED', message: ib.reasons.join('; ') }, receivedAt: u.receivedAt, data: { extraction } });
-      await this.notify(reviewLines(undefined, ib.reasons, `✗ No se reconoció la apuesta (${id})`));
+      await this.notify(reviewLines(undefined, ib.reasons, `✗ No se reconoció la apuesta (${id})`), undefined, { channel });
       return;
     }
     const bet = ib.bet;
     if (u.stale) {
-      // catch-up after downtime: too old to prepare automatically; kept for review and statistics
+      // catch-up after downtime: too old to prepare automatically; kept for review and statistics, and
+      // announced (with buttons) while it may still be actionable — the human decides, never automatic
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
+      const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
+      if (ageMin <= STALE_NOTIFY_MAX_MIN) {
+        await this.notify(reviewLines(bet, [`publicado hace ${ageMin} min, mientras QuantumBet no estaba leyendo: revisa que el partido no haya empezado y la cuota siga vigente`], `🕒 Pick atrasado (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
+      }
       return;
     }
     if (this.remoteModeOn()) {
@@ -195,14 +205,14 @@ export class Orchestrator {
     } catch (e) {
       if (!(e instanceof RiskBlocked)) throw e;
       this.d.bets.upsert(bet, 'RISK_BLOCKED', { error_code: 'RISK_BLOCKED', error_message: e.reason });
-      await this.notify([`⛔ Apuesta NO preparada — gestión de riesgo: ${e.reason}`, ...reviewLines(bet, []).slice(1)]);
+      await this.notify([`⛔ Apuesta NO preparada — gestión de riesgo: ${e.reason}`, ...reviewLines(bet, []).slice(1)], undefined, { channel });
       return;
     }
     const auto = ib.status === 'OK' && this.d.cfg.risk.autoPrepare && ib.confidence >= this.d.cfg.risk.minConfidenceAuto;
     if (!auto) {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
-      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], `🟡 Revisar antes de preparar (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
+      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], `🟡 Revisar antes de preparar (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
       this.compareLater(bet);
       return;
     }
@@ -237,7 +247,7 @@ export class Orchestrator {
     const warn = (v?.warnings ?? []).map((w) => `⚠ ${w}`);
     const lines = [...resultLines(bet, result), ...warn];
     const buttons: Button[][] | undefined = result.status === 'READY' ? [[{ text: '⏭ Liberar cupón', data: `rel:${bet.requestId}` }]] : result.status !== 'FAILED' ? undefined : [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }]];
-    await this.notify(lines, buttons);
+    await this.notify(lines, buttons, { betId: bet.requestId });
     this.compareLater(bet, result);
     return result;
   }
@@ -254,14 +264,14 @@ export class Orchestrator {
       ]);
       const prices = [pd, ...rest];
       this.d.bets.log(bet.requestId, 'books_compared', { prices });
-      await this.notify(comparisonLines(bet, prices));
+      await this.notify(comparisonLines(bet, prices), undefined, { betId: bet.requestId });
     })().catch((e) => this.d.log.warn(`[compare] ${bet.requestId}: ${e instanceof Error ? e.message : e}`));
   }
 
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
     this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
     this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
-    await this.notify(reviewLines(bet, discrepancies, `🟠 La verificación encontró diferencias — cupón vaciado (${bet.requestId})`), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]]);
+    await this.notify(reviewLines(bet, discrepancies, `🟠 La verificación encontró diferencias — cupón vaciado (${bet.requestId})`), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]], { betId: bet.requestId });
     return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
   }
 
@@ -269,14 +279,14 @@ export class Orchestrator {
     if (e.type === 'held') return;
     if (e.type === 'odds_changed') {
       this.d.bets.log(e.requestId, 'odds_changed', e.changes);
-      await this.notify([`↕ Cambio de cuota en el cupón (${e.requestId})`, ...e.changes.map((c) => `${c.leg !== undefined ? `pierna ${c.leg + 1}: ` : ''}${c.name} ${c.from.toFixed(2)} → ${c.to.toFixed(2)}`)]);
+      await this.notify([`↕ Cambio de cuota en el cupón (${e.requestId})`, ...e.changes.map((c) => `${c.leg !== undefined ? `pierna ${c.leg + 1}: ` : ''}${c.name} ${c.from.toFixed(2)} → ${c.to.toFixed(2)}`)], undefined, { betId: e.requestId });
       return;
     }
     const row = this.d.bets.get(e.requestId)?.bet;
     if (!row || row.status === 'NEEDS_REVIEW') return;
     this.d.bets.setStatus(e.requestId, e.reason === 'RELEASED' ? 'RELEASED' : e.reason);
-    if (e.reason === 'PLACED') await this.notify([`✓ Apuesta colocada (${e.requestId})`, row.summary ?? '']);
-    if (e.reason === 'EXPIRED') await this.notify([`⏱ El cupón de ${e.requestId} expiró sin colocarse; se libera para la siguiente apuesta`]);
+    if (e.reason === 'PLACED') await this.notify([`✓ Apuesta colocada (${e.requestId})`, row.summary ?? ''], undefined, { betId: e.requestId });
+    if (e.reason === 'EXPIRED') await this.notify([`⏱ El cupón de ${e.requestId} expiró sin colocarse; se libera para la siguiente apuesta`], undefined, { betId: e.requestId });
   }
 
   private loadBet(id: string): Bet | undefined {
