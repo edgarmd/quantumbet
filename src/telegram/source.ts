@@ -168,17 +168,26 @@ export class GramjsSource implements MessageSource {
     return out.sort((a, b) => a.messageId - b.messageId);
   }
 
+  /** Chats whose updates reach the pipeline; replaceable while running (folder sync) without re-subscribing. */
+  private watched = new Set<string>();
+
+  setWatched(chatIds: string[]): void {
+    this.watched = new Set(chatIds);
+  }
+
   async subscribe(chatIds: string[], onMessage: (m: TgMessage, edited: boolean) => void): Promise<void> {
-    const chats = chatIds.map((c) => (/^-?\d+$/.test(c) ? BigInt(c) : c)) as never;
+    this.setWatched(chatIds);
     const handle = (edited: boolean) => (e: NewMessageEvent | EditedMessageEvent) => {
       const msg = e.message;
       if (!(msg instanceof Api.Message)) return;
+      // filtered here (not with NewMessage({ chats })) so the set can change at runtime
+      if (!this.watched.has(String(msg.chatId ?? utils.getPeerId(msg.peerId)))) return;
       this.remember(msg);
       onMessage(toTgMessage(msg, this.titles.get(String(msg.chatId))), edited);
     };
     // server-pushed updates over the persistent connection: no polling
-    this.client.addEventHandler(handle(false), new NewMessage({ chats }));
-    this.client.addEventHandler(handle(true), new EditedMessage({ chats }));
+    this.client.addEventHandler(handle(false), new NewMessage({}));
+    this.client.addEventHandler(handle(true), new EditedMessage({}));
   }
 
   async image(m: TgMessage, messageId = m.messageId): Promise<Buffer | undefined> {

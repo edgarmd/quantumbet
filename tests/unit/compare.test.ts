@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { comparisonLines, priceOf, quoteOtherBooks } from '../../src/app/compare.js';
+import type { BookEngine } from '../../src/books/types.js';
+import type { Bet } from '../../src/model/bet.js';
+import type { BetResult } from '../../src/model/result.js';
+
+const bet = { requestId: 'tg1-5', type: 'single', legs: [{}], stake: { amount: 100 } } as unknown as Bet;
+const ready = (price: number): BetResult => ({ requestId: 'x', type: 'single', status: 'READY', legs: [{ index: 0, status: 'RESOLVED', resolved: { selection: { priceDecimal: price } } }], failedLegs: [] } as unknown as BetResult);
+const notFound: BetResult = { requestId: 'x', type: 'single', status: 'UNAVAILABLE', legs: [{ index: 0, status: 'NOT_FOUND', error: { message: 'evento no encontrado' } }], failedLegs: [0] } as unknown as BetResult;
+
+describe('odds comparison across books', () => {
+  it('reads the selection price, or the combined price of a parlay', () => {
+    expect(priceOf('playdoit', ready(1.83)).price).toBe(1.83);
+    expect(priceOf('ivibet', { ...ready(1.5), type: 'parlay', combined: { priceDecimal: 3.2, priceAmerican: 220 } } as BetResult).price).toBe(3.2);
+    expect(priceOf('ivibet', notFound)).toEqual({ book: 'ivibet', reason: 'evento no encontrado' });
+  });
+
+  it('recommends the book that pays more, with the extra payout for the stake', () => {
+    const lines = comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, { book: 'ivibet', price: 1.9 }]);
+    expect(lines[1]).toMatch(/^✅ Ivibet/);
+    expect(lines.join('\n')).toContain('Conviene Ivibet: +3.8% sobre Playdoit · con $100.00 pagaría $7.00 más');
+    expect(lines.join('\n')).toContain('en Ivibet se mete a mano');
+  });
+
+  it('says when a book does not have it, and never invents a price', () => {
+    const lines = comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, { book: 'ivibet', reason: 'Brave está abierto' }]).join('\n');
+    expect(lines).toContain('✗ Ivibet: no disponible — Brave está abierto');
+    expect(lines).toContain('Solo disponible en Playdoit.');
+    expect(lines).not.toContain('Conviene');
+  });
+
+  it('quotes other books in dryRun only and turns errors into reasons', async () => {
+    const seen: unknown[] = [];
+    const engine = { prepareBet: async (_b: unknown, o: unknown) => { seen.push(o); throw new Error('timeout'); } } as unknown as BookEngine;
+    expect(await quoteOtherBooks(bet, new Map([['ivibet', engine]]))).toEqual([{ book: 'ivibet', reason: 'timeout' }]);
+    expect(seen).toEqual([{ dryRun: true }]);
+  });
+});

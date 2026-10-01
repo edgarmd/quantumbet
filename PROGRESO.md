@@ -97,6 +97,20 @@ presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
   revisar la lectura de `totals` en `src/engine/engine.ts`/`src/betslip` (posible condición de carrera
   justo después de fijar el stake).
 
+## 2026-10-01 · Primera corrida real en esta computadora
+
+- **Intérprete arreglado**: los 21 picks del día fallaban con 400 de la API (enum anulable mal declarado y
+  19 parámetros con unión, límite 16). Corregido y verificado contra la API real.
+- **Comparación Playdoit vs Ivibet en el flujo normal**: tras cada pick (preparado o "Revisar") llega un
+  segundo mensaje "⚖️ Comparación de cuotas" con el momio de cada casa (Ivibet en dryRun, sin tocar su
+  cupón) y cuál conviene. El cupón preparado sigue siendo el de Playdoit; en Ivibet se mete a mano (F3).
+  Requiere `QB_BOOKS=playdoit,ivibet` y **Brave cerrado** (perfil real con candado); si está abierto, la
+  comparación dice "Ivibet: no disponible — Brave está abierto". **Sin probar en vivo en esta máquina.**
+- **`TG_FOLDER=Principal`**: los canales monitoreados siguen la carpeta de Telegram (al arrancar y cada
+  5 min, sin reiniciar). Comandos `qb telegram folders` y `--carpeta`.
+- Pendiente a decidir: usar una **copia dedicada** del perfil de Brave para Ivibet (mismas cookies, mismo
+  llavero) para no tener que cerrar Brave mientras corre el bot.
+
 ## Varias casas y más canales (2026-09-30)
 
 - **Casas**: Ivibet (plataforma propia, mercados en estándar Sportradar UOF) y Betway (plataforma propia,

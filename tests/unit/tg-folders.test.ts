@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findFolder, inFolder, type FolderRule } from '../../src/telegram/folders.js';
+import { findFolder, folderSyncPlan, inFolder, type FolderRule } from '../../src/telegram/folders.js';
 import { isAllowed } from '../../src/telegram/safety.js';
 
 const rule = (r: Partial<FolderRule>): FolderRule => ({ id: 2, title: 'Principal', include: [], exclude: [], flags: {}, ...r });
@@ -33,5 +33,23 @@ describe('telegram folders (read-only)', () => {
     expect(findFolder(fs, 'futbol')?.id).toBe(2);
     expect(findFolder(fs, 'prin')?.id).toBe(1);
     expect(findFolder(fs, 'fut')).toBeUndefined(); // ambiguous prefix: never guess a folder
+  });
+});
+
+describe('TG_FOLDER sync plan', () => {
+  const chats = [
+    { chat_id: '-1001', type: 'channel', enabled: 1 },              // stays (in folder)
+    { chat_id: '-1002', type: 'channel', enabled: 0 },              // added to the folder → enable
+    { chat_id: '-1003', type: 'channel', enabled: 1 },              // removed from the folder → disable
+    { chat_id: '-1004', type: 'channel', enabled: 1, username: 'fijo' }, // pinned by TG_CHANNELS → kept
+    { chat_id: '42', type: 'user', enabled: 0 },                    // private chat in the folder → never enabled
+  ];
+
+  it('enables what was added and disables what was removed', () => {
+    expect(folderSyncPlan(['-1001', '-1002', '42'], chats, ['@fijo'])).toEqual({ enable: ['-1002'], disable: ['-1003'] });
+  });
+
+  it('is a no-op when nothing changed', () => {
+    expect(folderSyncPlan(['-1001', '-1003', '-1004'], chats)).toEqual({ enable: [], disable: [] });
   });
 });

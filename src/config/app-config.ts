@@ -20,6 +20,10 @@ export interface AppConfig {
     phone?: string;
     sessionFile: string;
     channels: string[];
+    /** Telegram folder that defines the monitored channels (TG_FOLDER): synced at start-up and every
+     *  folderSyncMs while running — channels added to the folder are watched, removed ones dropped. */
+    folder?: string;
+    folderSyncMs: number;
     /** Bot API token (BotFather) for notifications with buttons. */
     botToken?: string;
     /** Chat id the bot writes to (your user id). Discovered with `qb telegram whoami` / first /start. */
@@ -68,6 +72,8 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       phone: env.TG_PHONE || undefined,
       sessionFile: path.resolve(env.TG_SESSION_FILE || path.join(dataDir, 'telegram.session')),
       channels: list(env.TG_CHANNELS),
+      folder: env.TG_FOLDER || undefined,
+      folderSyncMs: num(env.TG_FOLDER_SYNC_MS, 5 * 60_000),
       botToken: env.TG_BOT_TOKEN || undefined,
       adminChatId: env.TG_ADMIN_CHAT_ID || undefined,
       adminChat: env.TG_ADMIN_CHAT || 'me',

@@ -43,3 +43,18 @@ export function findFolder(folders: FolderRule[], name: string): FolderRule | un
   const q = fold(name);
   return folders.find((f) => fold(f.title) === q) ?? (folders.filter((f) => fold(f.title).startsWith(q)).length === 1 ? folders.find((f) => fold(f.title).startsWith(q)) : undefined);
 }
+
+/**
+ * What to change so the monitored set equals the folder: enable its channels/groups, disable monitored
+ * chats that left it (unless pinned by TG_CHANNELS). Local flags only — Telegram itself is untouched.
+ */
+export function folderSyncPlan(folderIds: Iterable<string>, chats: Array<{ chat_id: string; username?: string | null; type?: string | null; enabled?: number | boolean | null }>, keep: Iterable<string> = []): { enable: string[]; disable: string[] } {
+  const inFolder = new Set(folderIds);
+  const pinned = new Set([...keep].map((k) => k.replace(/^@/, '')));
+  const isPinned = (c: { chat_id: string; username?: string | null }) => pinned.has(c.chat_id) || (!!c.username && pinned.has(c.username));
+  const watchable = (c: { type?: string | null }) => c.type === 'channel' || c.type === 'group';
+  return {
+    enable: chats.filter((c) => inFolder.has(c.chat_id) && watchable(c) && !c.enabled).map((c) => c.chat_id),
+    disable: chats.filter((c) => c.enabled && !inFolder.has(c.chat_id) && !isPinned(c)).map((c) => c.chat_id),
+  };
+}

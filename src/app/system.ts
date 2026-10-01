@@ -21,7 +21,7 @@ import { OddsMemory } from '../memory/odds-memory.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
 import { BotApiNotifier } from '../notify/bot-api.js';
-import { ConsoleNotifier, type Notifier } from '../notify/notifier.js';
+import { ConsoleNotifier, escapeHtml, type Notifier } from '../notify/notifier.js';
 import { createLogger, type Logger } from '../observability/logger.js';
 import { Staking } from '../risk/staking.js';
 import { startHttpServer } from '../service/http-server.js';
@@ -33,6 +33,7 @@ import { TelegramStore } from '../store/telegram.js';
 import { TicketStore } from '../store/tickets.js';
 import { readSession } from '../telegram/listener.js';
 import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
+import { findFolder, folderSyncPlan } from '../telegram/folders.js';
 import { GramjsSource } from '../telegram/source.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { Orchestrator } from './orchestrator.js';
@@ -140,18 +141,21 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   // placement endpoint is identified, see docs/casas-de-apuestas.md §1.1.1 and PROGRESO.md.
   const tickets = new TicketStore(stores.store);
   let ticketFlow: TicketFlow | undefined;
+  const otherBooks = new Map<BookId, BookEngine>();
   if (engine) {
     const books = new Map<BookId, BookEngine>();
     for (const id of activeBookIds()) {
       if (id === 'playdoit') books.set('playdoit', engine);
       else if (id === 'ivibet') books.set('ivibet', new IvibetEngine({}, log));
     }
+    for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
+    if (otherBooks.size) log.info(`[books] comparación de cuotas activa: playdoit + ${[...otherBooks.keys()].join(', ')} (solo lectura)`);
     const adapter = new BooksAdapter(books);
     ticketFlow = new TicketFlow({ tickets, resolver: adapter, executor: adapter, staking: stores.staking, notifier, log });
   }
 
   if (engine && telegram && ocr) {
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
@@ -185,10 +189,26 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   }
   if (opts.telegram) await notifier.send('🟢 <b>QuantumBet</b> conectado y monitoreando. /ayuda').catch(() => undefined);
 
+  // TG_FOLDER: follow the folder while running — added channels start being watched, removed ones stop
+  let folderSync: ReturnType<typeof setInterval> | undefined;
+  if (telegram && app.telegram.folder) {
+    const tg = telegram;
+    folderSync = setInterval(() => void (async () => {
+      const plan = await syncFolder(tg, tgStore, app, log);
+      if (!plan || (!plan.enable.length && !plan.disable.length)) return;
+      tg.setWatched(tgStore.chats({ enabled: true }).map((c) => c.chat_id));
+      const title = (id: string) => escapeHtml(tgStore.chat(id)?.title ?? id);
+      log.info(`[telegram] carpeta "${app.telegram.folder}": +${plan.enable.length} −${plan.disable.length}`, { enable: plan.enable, disable: plan.disable });
+      await notifier.send([`📁 Carpeta <b>${escapeHtml(app.telegram.folder!)}</b> actualizada`, ...plan.enable.map((id) => `+ ${title(id)}`), ...plan.disable.map((id) => `− ${title(id)}`)].join('\n')).catch(() => undefined);
+    })().catch((e) => log.warn(`[telegram] folder sync failed: ${e}`)), app.telegram.folderSyncMs);
+    folderSync.unref();
+  }
+
   return {
     ...stores, cfg, log, engine, interpreter, notifier, telegram, pipeline, orchestrator, server, statusLines,
     async stop() {
       if (ticketSweep) clearInterval(ticketSweep);
+      if (folderSync) clearInterval(folderSync);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);
@@ -221,6 +241,8 @@ async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store
   log.info(`[telegram] connected (read-only) as ${await tg.me()}`);
   store.upsertChats(await tg.dialogs());
   for (const c of app.telegram.channels) if (!store.setEnabled(c, true)) log.warn(`[telegram] TG_CHANNELS entry "${c}" is not one of your chats (chats are never joined automatically)`);
+  const plan = await syncFolder(tg, store, app, log, false).catch((e) => { log.warn(`[telegram] folder sync failed: ${e}`); return undefined; });
+  if (plan) log.info(`[telegram] carpeta "${app.telegram.folder}": ${plan.enable.length} añadidos, ${plan.disable.length} quitados`);
   const chats = store.chats({ enabled: true });
   if (!chats.length) log.warn('[telegram] no monitored chats: `qb telegram chats` then `qb telegram enable <id>`');
   for (const c of chats) {
@@ -231,4 +253,23 @@ async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store
     log.info(`[telegram] watching "${c.title}" (${c.chat_id}) · caught up ${msgs.length} messages`);
   }
   await tg.subscribe(chats.map((c) => c.chat_id), (m, edited) => void pipeline.push(m, edited));
+}
+
+/**
+ * TG_FOLDER: make the monitored chats equal to the Telegram folder (local flags only; READ requests:
+ * GetDialogs + GetDialogFilters). Returns the changes, or undefined when TG_FOLDER is not set/found.
+ */
+async function syncFolder(tg: GramjsSource, store: TelegramStore, app: AppConfig, log: Logger, refresh = true): Promise<{ enable: string[]; disable: string[] } | undefined> {
+  if (!app.telegram.folder) return undefined;
+  if (refresh) store.upsertChats(await tg.dialogs());
+  const folders = await tg.folders();
+  const f = findFolder(folders, app.telegram.folder);
+  if (!f) {
+    log.warn(`[telegram] TG_FOLDER "${app.telegram.folder}" no existe; tus carpetas: ${folders.map((x) => `"${x.title}"`).join(', ') || '(ninguna)'}`);
+    return undefined;
+  }
+  const plan = folderSyncPlan((f as typeof f & { chatIds: string[] }).chatIds, store.chats(), app.telegram.channels);
+  for (const id of plan.enable) store.setEnabled(id, true);
+  for (const id of plan.disable) store.setEnabled(id, false);
+  return plan;
 }

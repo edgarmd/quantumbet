@@ -8,6 +8,8 @@
  * finished — a failed verification empties the slip and asks for review.
  */
 import type { TicketFlow } from '../approve/flow.js';
+import type { BookEngine, BookId } from '../books/types.js';
+import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
 import { InterpretationError, type Interpreter, type TipInput } from '../interpret/interpreter.js';
@@ -41,6 +43,9 @@ export interface OrchestratorDeps {
    * TicketFlow.propose() instead of the auto-prepare/NEEDS_REVIEW tree below. */
   ticketFlow?: TicketFlow;
   tickets?: TicketStore;
+  /** Other active books (QB_BOOKS minus playdoit), quoted in dryRun after each pick to say where it
+   * pays more. Optional: without it the normal flow is Playdoit-only, as before. */
+  otherBooks?: Map<BookId, BookEngine>;
 }
 
 const REMOTE_FLAG = 'remote_mode';
@@ -198,6 +203,7 @@ export class Orchestrator {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
       await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], `🟡 Revisar antes de preparar (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
+      this.compareLater(bet);
       return;
     }
     await this.prepare(bet, { input, extraction, warnings: ib.warnings });
@@ -232,7 +238,24 @@ export class Orchestrator {
     const lines = [...resultLines(bet, result), ...warn];
     const buttons: Button[][] | undefined = result.status === 'READY' ? [[{ text: '⏭ Liberar cupón', data: `rel:${bet.requestId}` }]] : result.status !== 'FAILED' ? undefined : [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }]];
     await this.notify(lines, buttons);
+    this.compareLater(bet, result);
     return result;
+  }
+
+  /** Fire-and-forget: quote the other books (dryRun) and send the comparison as a second message, so
+   * the Playdoit cupón is never held up waiting for another book's browser. */
+  private compareLater(bet: Bet, playdoit?: BetResult): void {
+    const others = this.d.otherBooks;
+    if (!others?.size) return;
+    void (async () => {
+      const [pd, rest] = await Promise.all([
+        playdoit ? Promise.resolve(priceOf('playdoit', playdoit)) : this.d.engine.prepareBet(bet, { dryRun: true }).then((r) => priceOf('playdoit', r)),
+        quoteOtherBooks(bet, others),
+      ]);
+      const prices = [pd, ...rest];
+      this.d.bets.log(bet.requestId, 'books_compared', { prices });
+      await this.notify(comparisonLines(bet, prices));
+    })().catch((e) => this.d.log.warn(`[compare] ${bet.requestId}: ${e instanceof Error ? e.message : e}`));
   }
 
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {

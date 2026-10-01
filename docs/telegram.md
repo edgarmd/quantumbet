@@ -263,6 +263,12 @@ qb telegram chats --carpeta Principal     # los canales/grupos de una carpeta
 qb telegram enable --carpeta Principal    # activa todos los canales/grupos de esa carpeta (marca local)
 ```
 
+**Seguir una carpeta automáticamente** (recomendado si cambias seguido los canales): `TG_FOLDER=Principal`
+en `.env`. Al arrancar y cada `TG_FOLDER_SYNC_MS` (5 min) el sistema iguala los monitoreados a la carpeta:
+activa los canales/grupos nuevos y desactiva los que sacaste (los de `TG_CHANNELS` nunca se quitan), y el bot
+avisa "📁 Carpeta … actualizada". No hace falta reiniciar: la escucha filtra por un conjunto que se actualiza
+en caliente. Un canal añadido en marcha empieza con los mensajes nuevos (no se lee su historial).
+
 Las carpetas se leen con `messages.GetDialogFilters` (solo lectura, en la lista blanca); la pertenencia
 se calcula localmente como lo hacen las apps (chats explícitos, reglas por tipo y exclusiones). Activar
 una carpeta es una foto del momento: un canal que agregues después a la carpeta se activa repitiendo el
