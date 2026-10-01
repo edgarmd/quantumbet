@@ -274,4 +274,14 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX ticket_log_ticket ON ticket_log(ticket_id);
   `,
+  // 3 — bet settlement and placement bookkeeping (for the `apuestas` menu / listados). `placed_book`
+  // is the house the bot actually placed in (null = not placed by the bot). `result` is won/lost/void
+  // once settled; `starts_at` is the event kickoff (first leg) to split "se puede apostar" vs "ya no".
+  `
+  ALTER TABLE bets ADD COLUMN placed_book TEXT;
+  ALTER TABLE bets ADD COLUMN result TEXT;
+  ALTER TABLE bets ADD COLUMN result_source TEXT;
+  ALTER TABLE bets ADD COLUMN settled_at TEXT;
+  ALTER TABLE bets ADD COLUMN starts_at TEXT;
+  `,
 ];

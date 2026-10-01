@@ -22,8 +22,10 @@ import type { BetResult } from '../model/result.js';
 import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
 import type { Logger } from '../observability/logger.js';
 import { dayLog } from '../present/day-log.js';
+import { dayListCard, menuCard, rangeListCard } from '../present/bet-list.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
+import { localDay } from '../store/db.js';
 import type { BetStore } from '../store/bets.js';
 import type { TicketStore } from '../store/tickets.js';
 import { looksLikeBetText } from '../telegram/bet-text.js';
@@ -68,16 +70,17 @@ export class Orchestrator {
     d.engine.events.on('slip', (e: SlipEvent) => void this.onSlip(e).catch((err) => d.log.warn(`slip event handling failed: ${err}`)));
     d.notifier.onCommand((c) => this.command(c.command, c.args, c.reply));
     d.notifier.onButton((b) => this.button(b.data, b.answer, b.reply));
-    if (d.ticketFlow || d.decision) {
-      d.notifier.onText(async (t) => {
-        try {
-          if (d.decision && (await d.decision.text(t.text, t.reply))) return;
-          await d.ticketFlow?.text(t.text, t.reply);
-        } catch (e) {
-          d.log.warn(`[approve] text handler failed: ${e}`);
-        }
-      });
-    }
+    d.notifier.onText(async (t) => {
+      try {
+        // a pending amount / 2FA code is consumed first; otherwise bare words open the menu
+        if (d.decision && (await d.decision.text(t.text, t.reply))) return;
+        const word = t.text.trim().toLowerCase();
+        if (word === 'apuestas' || word === 'menu' || word === 'menú') { const m = menuCard(); await d.notifier.send(m.html, m.buttons); return; }
+        await d.ticketFlow?.text(t.text, t.reply);
+      } catch (e) {
+        d.log.warn(`[approve] text handler failed: ${e}`);
+      }
+    });
   }
 
   private remoteModeOn(): boolean {
@@ -305,6 +308,15 @@ export class Orchestrator {
     if (e.reason === 'EXPIRED') await this.notify([`⏱ El cupón de ${e.requestId} expiró sin colocarse; se libera para la siguiente apuesta`], undefined, { betId: e.requestId });
   }
 
+  /** `apuestas` menu selections (ab:day|month|all). Read-only over the bet store. */
+  private async betsMenu(which: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    await answer('…');
+    const today = localDay();
+    if (which === 'day') { await reply(dayListCard(this.d.bets.listView(today), Date.now())); return; }
+    if (which === 'month') { await reply(rangeListCard('Listado del mes', this.d.bets.listView(today.slice(0, 7) + '-01', today))); return; }
+    if (which === 'all') { await reply(rangeListCard('Historial completo', this.d.bets.listView('0000-00-00', today))); return; }
+  }
+
   private loadBet(id: string): Bet | undefined {
     const g = this.d.bets.get(id);
     if (!g) return undefined;
@@ -318,6 +330,7 @@ export class Orchestrator {
   }
 
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    if (data.startsWith('ab:')) { await this.betsMenu(data.slice(3), answer, reply); return; }
     if (this.d.decision && (await this.d.decision.button(data, answer, reply))) return;
     const [action, id] = data.split(':');
     if (action?.startsWith('tk')) {
@@ -352,7 +365,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'remoto': {
         if (!this.d.ticketFlow || !this.d.tickets) { await reply('Modo remoto no configurado todavía'); return; }
@@ -365,6 +378,12 @@ export class Orchestrator {
       case 'hoy':
         await pre(dayLog(this.d.bets.day(), { last: 20, ids: args[0] === 'ids' }));
         return;
+      case 'apuestas':
+      case 'menu': {
+        const m = menuCard();
+        await this.d.notifier.send(m.html, m.buttons);
+        return;
+      }
       case 'estado': {
         const s = this.d.staking.status();
         const lines = [...(this.d.status ? await this.d.status() : []), `Banca ${s.bookmaker}: ${s.balance.toFixed(2)} (${s.paused ? `PAUSADO: ${s.pausedReason}` : 'activo'})`, `PnL día ${s.dayPnlPct.toFixed(1)}% · semana ${s.weekPnlPct.toFixed(1)}%`, `Remoto: ${this.remoteModeOn() ? 'ON' : 'off'}`];

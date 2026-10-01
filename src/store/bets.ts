@@ -40,6 +40,23 @@ export interface BetRow {
   closed_at: string | null;
   summary: string | null;
   data_json: string;
+  placed_book: string | null;
+  result: string | null;
+  result_source: string | null;
+  settled_at: string | null;
+  starts_at: string | null;
+}
+
+/** One bet as the `apuestas` listado shows it. */
+export interface BetListRow {
+  id: string;
+  channel: string;
+  title: string;
+  price: number | null;
+  startsAt: string | null;
+  status: BetRecordStatus;
+  placedBook: string | null;
+  result: 'won' | 'lost' | 'void' | null;
 }
 
 export interface LegRow {
@@ -95,6 +112,12 @@ export function betSummary(bet: Pick<Bet, 'type' | 'legs'>): string {
   return `Single — ${sel}`;
 }
 
+/** Short title of a bet for the listados: the resolved event when we have it, else the tipster text. */
+export function betTitle(b: Pick<BetRow, 'summary' | 'type' | 'legs_count'>, legEvent?: string | null): string {
+  if (legEvent) return b.type === 'parlay' ? `Parlay ${b.legs_count} — ${legEvent}…` : legEvent;
+  return b.summary ?? 'Apuesta';
+}
+
 export class BetStore {
   constructor(private readonly store: Store) {}
 
@@ -143,6 +166,8 @@ export class BetStore {
       r.error?.code ?? null, r.error?.message ?? null, r.error?.leg ?? (r.failedLegs.length === 1 && r.legs.length > 1 ? r.failedLegs[0] : null),
       r.timings.totalMs, e2e, status, now, r.stake ?? null, JSON.stringify(data), bet.requestId,
     );
+    const start = r.legs.map((l) => l.resolved?.event.startTime).find((x) => x && Date.parse(x) > 0);
+    if (start) this.store.run('UPDATE bets SET starts_at = COALESCE(starts_at, ?) WHERE id = ?', start, bet.requestId);
     this.writeLegs(bet, r);
   }
 
@@ -213,6 +238,60 @@ export class BetStore {
     this.store.flush();
     const bets = this.store.all<BetRow>("SELECT * FROM bets WHERE day = ? AND status IN ('UNAVAILABLE','REJECTED','FAILED','UNRECOGNIZED','NEEDS_REVIEW','RISK_BLOCKED') ORDER BY created_at", day);
     return bets.map((bet) => ({ bet, legs: this.store.all<LegRow>('SELECT * FROM bet_legs WHERE bet_id = ? ORDER BY idx', bet.id) }));
+  }
+
+  /** Bets between two local days (inclusive), ordered by channel then time — for the listados. */
+  listView(fromDay: string, toDay: string = fromDay): BetListRow[] {
+    this.store.flush();
+    const rows = this.store.all<BetRow & { leg_event: string | null; leg_price: number | null; leg_start: string | null }>(
+      `SELECT b.*, l.event_name AS leg_event, l.price AS leg_price, e.start_time AS leg_start
+         FROM bets b
+         LEFT JOIN bet_legs l ON l.bet_id = b.id AND l.idx = 0
+         LEFT JOIN events e ON e.event_id = l.event_id
+        WHERE b.day >= ? AND b.day <= ? AND b.status != 'IGNORED'
+        ORDER BY COALESCE(b.source_channel, ''), b.created_at`,
+      fromDay, toDay,
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      channel: r.source_channel ?? 'sin canal',
+      title: betTitle(r, r.leg_event),
+      price: r.combined_odds ?? r.leg_price ?? r.tip_odds ?? null,
+      startsAt: r.starts_at ?? r.leg_start ?? null,
+      status: r.status,
+      placedBook: r.placed_book ?? (r.status === 'PLACED' ? 'playdoit' : null),
+      result: (r.result as BetListRow['result']) ?? null,
+    }));
+  }
+
+  /** Mark a bet as really placed by the bot in a book (idempotent). */
+  setPlaced(id: string, book: string): void {
+    this.store.run('UPDATE bets SET placed_book = ?, status = ?, updated_at = ?, closed_at = COALESCE(closed_at, ?) WHERE id = ?', book, 'PLACED', nowIso(), nowIso(), id);
+  }
+
+  /** Record a settled result (won/lost/void) and where it came from (e.g. "web"). */
+  setResult(id: string, result: 'won' | 'lost' | 'void', source: string): void {
+    this.store.run('UPDATE bets SET result = ?, result_source = ?, settled_at = ? WHERE id = ?', result, source, nowIso(), id);
+  }
+
+  setStartsAt(id: string, startsAt: string): void {
+    this.store.run('UPDATE bets SET starts_at = COALESCE(starts_at, ?) WHERE id = ?', startsAt, id);
+  }
+
+  /** Bets whose event already ended, not placed by the bot and not yet settled — to verify externally. */
+  pendingVerification(beforeIso: string, limit = 50): BetListRow[] {
+    this.store.flush();
+    const rows = this.store.all<BetRow & { leg_event: string | null; leg_price: number | null; leg_start: string | null }>(
+      `SELECT b.*, l.event_name AS leg_event, l.price AS leg_price, e.start_time AS leg_start
+         FROM bets b
+         LEFT JOIN bet_legs l ON l.bet_id = b.id AND l.idx = 0
+         LEFT JOIN events e ON e.event_id = l.event_id
+        WHERE b.status != 'IGNORED' AND b.result IS NULL AND b.placed_book IS NULL
+          AND COALESCE(b.starts_at, e.start_time) IS NOT NULL AND COALESCE(b.starts_at, e.start_time) < ?
+        ORDER BY COALESCE(b.starts_at, e.start_time) DESC LIMIT ?`,
+      beforeIso, limit,
+    );
+    return rows.map((r) => ({ id: r.id, channel: r.source_channel ?? 'sin canal', title: betTitle(r, r.leg_event), price: r.combined_odds ?? r.leg_price ?? null, startsAt: r.starts_at ?? r.leg_start ?? null, status: r.status, placedBook: null, result: null }));
   }
 
   recent(limit = 20): BetRow[] {
