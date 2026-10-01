@@ -36,6 +36,7 @@ import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
 import { findFolder, folderSyncPlan } from '../telegram/folders.js';
 import { TelegramPoller } from '../telegram/poller.js';
 import { localTime } from '../store/db.js';
+import { PickDecision } from './decision.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
@@ -168,7 +169,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   }
 
   if (engine && telegram && ocr) {
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks }));
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, notifier, bets, log });
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });

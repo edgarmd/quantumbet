@@ -10,6 +10,7 @@
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
+import type { PickDecision } from './decision.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
 import { InterpretationError, type Interpreter, type TipInput } from '../interpret/interpreter.js';
@@ -46,6 +47,8 @@ export interface OrchestratorDeps {
   /** Other active books (QB_BOOKS minus playdoit), quoted in dryRun after each pick to say where it
    * pays more. Optional: without it the normal flow is Playdoit-only, as before. */
   otherBooks?: Map<BookId, BookEngine>;
+  /** Decision card per pick (comparison → which book → amount). Without it: the old two messages. */
+  decision?: PickDecision;
 }
 
 const REMOTE_FLAG = 'remote_mode';
@@ -65,7 +68,16 @@ export class Orchestrator {
     d.engine.events.on('slip', (e: SlipEvent) => void this.onSlip(e).catch((err) => d.log.warn(`slip event handling failed: ${err}`)));
     d.notifier.onCommand((c) => this.command(c.command, c.args, c.reply));
     d.notifier.onButton((b) => this.button(b.data, b.answer, b.reply));
-    if (d.ticketFlow) d.notifier.onText((t) => d.ticketFlow!.text(t.text, t.reply).catch((e) => d.log.warn(`[approve] text handler failed: ${e}`)));
+    if (d.ticketFlow || d.decision) {
+      d.notifier.onText(async (t) => {
+        try {
+          if (d.decision && (await d.decision.text(t.text, t.reply))) return;
+          await d.ticketFlow?.text(t.text, t.reply);
+        } catch (e) {
+          d.log.warn(`[approve] text handler failed: ${e}`);
+        }
+      });
+    }
   }
 
   private remoteModeOn(): boolean {
@@ -244,6 +256,10 @@ export class Orchestrator {
       await this.verificationFailed(bet, ver.discrepancies, result);
       return result;
     }
+    if (this.d.decision) {
+      const channel = this.d.bets.get(bet.requestId)?.bet.source_channel ?? undefined;
+      if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings })) return result;
+    }
     const warn = (v?.warnings ?? []).map((w) => `⚠ ${w}`);
     const lines = [...resultLines(bet, result), ...warn];
     const buttons: Button[][] | undefined = result.status === 'READY' ? [[{ text: '⏭ Liberar cupón', data: `rel:${bet.requestId}` }]] : result.status !== 'FAILED' ? undefined : [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }]];
@@ -302,6 +318,7 @@ export class Orchestrator {
   }
 
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    if (this.d.decision && (await this.d.decision.button(data, answer, reply))) return;
     const [action, id] = data.split(':');
     if (action?.startsWith('tk')) {
       if (this.d.ticketFlow) await this.d.ticketFlow.button(data, answer, reply);
