@@ -99,6 +99,36 @@ presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
   revisar la lectura de `totals` en `src/engine/engine.ts`/`src/betslip` (posible condición de carrera
   justo después de fijar el stake).
 
+## 2026-10-01 (tarde) · 24/7, tarjeta de decisión, lectura periódica
+
+- **Bug crítico corregido — la escucha en vivo no recibía mensajes de canales**: 4 picks reales de MODO
+  TRATO (12:14–12:15) nunca llegaron por push con el proceso corriendo. Ahora además de push hay
+  **lectura periódica** de cada canal cada 20 s (`GetHistory(min_id)`, solo lectura, deduplicada).
+- **Servicio 24/7** (`tools/service.sh install`, LaunchAgent con KeepAlive): arranca al iniciar sesión, se
+  reinicia solo (probado: `kill -9` → de vuelta en ~3 s), evita el reposo por inactividad (caffeinate).
+  Pantalla bloqueada sí; tapa cerrada sin monitor no (ver `docs/operacion-24-7.md`). Vigilante: alerta por
+  el bot si la lectura de Telegram o el navegador de Playdoit se quedan rotos y "sigue activo" diario 9:00.
+- **Tarjeta de decisión por pick**: comparación + `📢 Canal` + Playdoit / Ivibet / Ambas / Dejar pasar →
+  se libera lo no elegido → monto (sugerido, fijos u otro) → cupón re-preparado con monto y cuota fresca.
+  Probado por el usuario (Playdoit, $10). El clic final sigue siendo humano.
+- `📢 Canal:` en todos los avisos de apuestas; picks recuperados tras un apagado (< 3 h) llegan como
+  `🕒 Pick atrasado` con botones (nunca se preparan solos).
+- **Caída corregida**: una cuota cerrada (0) en el timeout de preparación tumbaba el proceso.
+- Alias `Holanda` ↔ `Países Bajos` (pick real de MK BETS no encontrado).
+
+### Pendiente: cupón automático de Ivibet (requiere al usuario presente)
+
+Confirmado: agregar = `POST /api/v2/coupon/add` `{outcomeId, eventId, marketId, specifiers, outcomeType,
+eventType:0, madeFrom:1}` (los ids ya los guarda `convert.ts` en `ivibetRefs`). El cupón vive en el
+servidor (`/api/v4/coupon/get`), así que lo preparado se vería en la app del celular. El código del sitio
+tiene `betSlip.getCoupon / addValue / addMany / removeValue({eventId,eventType}) / clearCoupon`, pero sus
+rutas de quitar/vaciar/monto y la de **colocación** solo se cargan con sesión. Plan:
+1. Perfil de navegador dedicado para Ivibet (no el Brave personal) y `qb login` de Ivibet: el usuario inicia
+   sesión una vez (tiene captcha).
+2. Con guardia de red **deny-by-default** (solo GET + las rutas de cupón confirmadas), capturar en vivo las
+   rutas de quitar/vaciar/monto; la de colocación queda bloqueada siempre.
+3. Conectar a la tarjeta: "Ivibet" agrega al cupón real con el monto; "Playdoit" lo quita.
+
 ## 2026-10-01 · Primera corrida real en esta computadora
 
 - **Intérprete arreglado**: los 21 picks del día fallaban con 400 de la API (enum anulable mal declarado y
