@@ -37,6 +37,8 @@ import { findFolder, folderSyncPlan } from '../telegram/folders.js';
 import { TelegramPoller } from '../telegram/poller.js';
 import { localTime } from '../store/db.js';
 import { PickDecision } from './decision.js';
+import { ResultVerifier } from '../verify/results.js';
+import { buildWebLookup } from '../verify/web-lookup.js';
 import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
@@ -129,6 +131,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   const startedAt = Date.now();
   let poller: TelegramPoller | undefined;
+  let verifier: ResultVerifier | undefined;
   const statusLines = async (): Promise<string[]> => {
     const h = engine ? await engine.health() : undefined;
     const page = h?.page as { ready?: boolean; loggedIn?: boolean; blocked?: boolean; error?: string } | null | undefined;
@@ -177,7 +180,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, notifier, bets, log });
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision }));
+    verifier = app.llm.apiKey || process.env.ANTHROPIC_AUTH_TOKEN ? new ResultVerifier(bets, buildWebLookup(app.llm), log) : undefined;
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
@@ -210,6 +214,19 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health)`);
   }
   if (opts.telegram) await notifier.send('🟢 <b>QuantumBet</b> conectado y monitoreando. /ayuda').catch(() => undefined);
+
+  // settle finished non-bot bets in the background (web lookup), hourly; QB_VERIFY_MS=0 turns it off
+  let verifySweep: ReturnType<typeof setInterval> | undefined;
+  if (verifier && opts.telegram) {
+    const v = verifier;
+    const everyMs = process.env.QB_VERIFY_MS ? Number(process.env.QB_VERIFY_MS) : 60 * 60_000;
+    if (everyMs > 0) {
+      const tick = () => void v.run({ limit: 30 }).catch((e) => log.warn(`[verify] ${e instanceof Error ? e.message : e}`));
+      setTimeout(tick, 5 * 60_000).unref(); // first pass a few minutes after boot
+      verifySweep = setInterval(tick, everyMs);
+      verifySweep.unref();
+    }
+  }
 
   // 24/7: alert through the bot when something stays broken, and say "still alive" once a day
   let watchdog: Watchdog | undefined;
@@ -267,6 +284,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       if (folderSync) clearInterval(folderSync);
       poller?.stop();
       watchdog?.stop();
+      if (verifySweep) clearInterval(verifySweep);
       await ivibetSlip?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);

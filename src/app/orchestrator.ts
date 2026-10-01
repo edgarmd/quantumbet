@@ -51,6 +51,8 @@ export interface OrchestratorDeps {
   otherBooks?: Map<BookId, BookEngine>;
   /** Decision card per pick (comparison → which book → amount). Without it: the old two messages. */
   decision?: PickDecision;
+  /** Settles non-bot bets whose event ended (web lookup). Optional. */
+  verifier?: { run: (o?: { limit?: number }) => Promise<{ checked: number; settled: number }> };
 }
 
 const REMOTE_FLAG = 'remote_mode';
@@ -365,7 +367,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'remoto': {
         if (!this.d.ticketFlow || !this.d.tickets) { await reply('Modo remoto no configurado todavía'); return; }
@@ -382,6 +384,13 @@ export class Orchestrator {
       case 'menu': {
         const m = menuCard();
         await this.d.notifier.send(m.html, m.buttons);
+        return;
+      }
+      case 'verificar': {
+        if (!this.d.verifier) { await reply('La verificación de resultados no está configurada (falta ANTHROPIC_API_KEY).'); return; }
+        await reply('Buscando resultados de las apuestas terminadas…');
+        const r = await this.d.verifier.run({ limit: 30 }).catch((e) => { this.d.log.warn(`[verify] ${e}`); return { checked: 0, settled: 0 }; });
+        await reply(r.checked ? `Verificadas ${r.settled} de ${r.checked} apuestas terminadas (las demás quedan para el próximo intento).` : 'No hay apuestas terminadas pendientes de verificar.');
         return;
       }
       case 'estado': {
