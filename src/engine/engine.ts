@@ -339,7 +339,14 @@ export class PlaydoitEngine {
       timer = setTimeout(() => {
         // the run stops at its next checkpoint and clears anything it put in the slip
         trace.cancelled = true;
-        resolve(this.finish(trace, bet, works, new EngineError('TIMEOUT', `prepare exceeded ${this.cfg.prepareTimeoutMs} ms`, { stage: trace.current }), [], undefined, undefined));
+        const err = new EngineError('TIMEOUT', `prepare exceeded ${this.cfg.prepareTimeoutMs} ms`, { stage: trace.current });
+        // this runs on a timer: an exception here would be uncaught and take the whole process down
+        try {
+          resolve(this.finish(trace, bet, works, err, [], undefined, undefined));
+        } catch (e) {
+          this.log.error(`finish after timeout failed: ${e instanceof Error ? e.message : e}`);
+          resolve(this.finish(trace, bet, [], err, [], undefined, undefined));
+        }
       }, this.cfg.prepareTimeoutMs);
     });
     const result = await Promise.race([runP, timeoutP]);

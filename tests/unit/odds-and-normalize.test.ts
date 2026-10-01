@@ -31,6 +31,9 @@ describe('odds conversion', () => {
   it('rejects invalid odds', () => {
     expect(() => americanToDecimal(50)).toThrow();
     expect(() => decimalToAmerican(1)).toThrow();
+    // display helper: a closed selection (price 0) must never throw
+    expect(decimalToAmericanDisplay(0)).toBe(0);
+    expect(decimalToAmericanDisplay(1)).toBe(0);
   });
 });
 

@@ -11,8 +11,13 @@ export function decimalToAmerican(decimal: number): number {
   return decimal >= 2 ? (decimal - 1) * 100 : -100 / (decimal - 1);
 }
 
-/** American value as displayed by Playdoit (truncated toward zero): 3.6667 → +266, 1.4 → -250. */
+/**
+ * American value as displayed by Playdoit (truncated toward zero): 3.6667 → +266, 1.4 → -250.
+ * Display only: a closed/removed selection comes with price 0 — that is 0 here, never an exception
+ * (on 2026-10-01 a closed odd reaching this through a prepare timeout crashed the 24/7 process).
+ */
 export function decimalToAmericanDisplay(decimal: number): number {
+  if (!(decimal > 1)) return 0;
   return Math.trunc(Number(decimalToAmerican(decimal).toFixed(6)));
 }
 

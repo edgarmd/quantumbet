@@ -330,7 +330,12 @@ export class Orchestrator {
       if (!bet) { await answer('No encontré esa apuesta'); return; }
       await answer('Preparando…');
       this.d.bets.log(id, 'human_approved', {});
-      await this.prepare({ ...bet, receivedAt: bet.receivedAt });
+      try {
+        await this.prepare({ ...bet, receivedAt: bet.receivedAt });
+      } catch (e) {
+        this.d.log.warn(`[orchestrator] prepare from button ${id} failed: ${e instanceof Error ? e.stack : e}`);
+        await this.notify([`✗ No se pudo preparar (${id})`, e instanceof Error ? e.message : String(e)], undefined, { betId: id });
+      }
     } else if (action === 'drop') {
       this.d.bets.setStatus(id, 'DISMISSED', 'dismissed by user');
       await answer('Descartada');
