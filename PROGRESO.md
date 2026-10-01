@@ -99,6 +99,32 @@ presente, no solo de madrugada. Pendiente explícito para la próxima sesión.
   revisar la lectura de `totals` en `src/engine/engine.ts`/`src/betslip` (posible condición de carrera
   justo después de fijar el stake).
 
+## 2026-10-02 · Cupón de Ivibet, menú de apuestas, verificación de resultados, 2FA
+
+- **Cupón automático de Ivibet** (prepara, no apuesta): login una vez en un perfil dedicado de Brave
+  (`npx tsx tools/ivibet-session.ts`, `.profile-ivibet` fuera de git); `src/books/ivibet/slip.ts` mete la
+  selección en el cupón REAL vía `POST /api/v2/coupon/add` desde la página logueada (el token no sale del
+  navegador). Se ve en la app del celular. Guardia deny-by-default: solo `coupon/add`/`coupon/del`.
+  Probado en vivo (agregar/leer/quitar).
+- **Menú `apuestas`**: Apuestas del día (se pueden / ya no), Listado del mes, Historial completo. Formato:
+  título · canal (encabezado) · cuota · resultado · estado (apostada por el bot / no), agrupado por canal.
+  Emojis solo los del canal + ✅/❌.
+- **Verificación de resultados** por web (Claude + web_search), en lote, cada hora y con `/verificar`:
+  settlea las apuestas terminadas que el bot no apostó. Verificado en vivo.
+- **Tarjeta de decisión**: montos 20–120 sin "sugerido", sin ids en los mensajes, botones Otro monto /
+  Apostar, Regenerar al expirar, aviso si Playdoit no tiene sesión.
+- **2FA para "Apostar"** (TOTP/Google Authenticator, `qb 2fa setup`) + seguro anti-doble-toque
+  (idempotente: muchos taps o mala señal nunca colocan doble).
+
+### Pendiente — colocación real de Playdoit (el único paso que gasta dinero)
+
+El botón "Apostar" ya pide el 2FA y es idempotente, pero la colocación real está **inyectada y APAGADA**
+(`DecisionDeps.placeBet` ausente): sin ella, Apostar verifica el 2FA y avisa que el clic final queda
+pendiente. Falta, con el usuario presente y con un monto mínimo la primera vez: (1) identificar la
+petición exacta de colocación de Playdoit y permitir SOLO esa (una vez) en `SafetyGuard`; (2) implementar
+el clic único en `page-helper`/driver; (3) inyectar `placeBet` que llama a `bets.setPlaced`. Ivibet: su
+colocación final queda igual, pendiente del mismo trabajo.
+
 ## 2026-10-01 (tarde) · 24/7, tarjeta de decisión, lectura periódica
 
 - **Bug crítico corregido — la escucha en vivo no recibía mensajes de canales**: 4 picks reales de MODO
