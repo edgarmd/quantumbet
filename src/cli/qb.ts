@@ -15,7 +15,7 @@ Sistema
   qb status                      Salud del sistema, banca y resumen del día
   qb login                       Abre el navegador del motor para iniciar sesión en Playdoit
   qb telegram login              Crea la sesión de Telegram de QuantumBet (solo lectura)
-  qb telegram chats [--buscar X] | enable <id>… | disable <id>…   Canales a monitorear (marca local, por id)
+  qb telegram chats [--buscar X] [--carpeta X] | folders | enable <id>… | enable --carpeta X   Canales a monitorear (marca local, por id)
   qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm]
                                  Práctica con historial: clasificación → contexto → OCR → apuesta → Playdoit (nunca coloca)
   qb telegram patterns [approve|reject <id>] · qb telegram safety

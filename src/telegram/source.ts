@@ -4,6 +4,7 @@
  *
  * GramjsSource wraps the user's MTProto session behind the read-only Safety Boundary. Operations:
  *   dialogs()   messages.GetDialogs           (READ)
+ *   folders()   messages.GetDialogFilters     (READ — folder definitions; membership computed locally)
  *   history()   messages.GetHistory (min_id)  (READ — incremental, never "all history")
  *   subscribe() server-pushed updates         (READ — no polling)
  *   image()     upload.GetFile                (READ)
@@ -18,6 +19,7 @@ import { NewMessage, type NewMessageEvent } from 'telegram/events/index.js';
 import { StringSession } from 'telegram/sessions/index.js';
 import type { Logger } from '../observability/logger.js';
 import { silentLogger } from '../observability/logger.js';
+import { inFolder, type FolderDialog, type FolderRule } from './folders.js';
 import { extractUrls, type TgChat, type TgMedia, type TgMessage } from './model.js';
 import { assertBoundaryIntegrity, guardTelegramClient, type GuardStats } from './safety.js';
 
@@ -114,6 +116,38 @@ export class GramjsSource implements MessageSource {
       out.push({ chatId, title, username: (e as { username?: string } | undefined)?.username ?? undefined, type, lastMessageAt: d.message?.date ? new Date(d.message.date * 1000).toISOString() : undefined });
     }
     return out;
+  }
+
+  /** Chat folders with their member chat ids (archived dialogs included in the evaluation). */
+  async folders(): Promise<Array<FolderRule & { chatIds: string[] }>> {
+    const res = (await this.client.invoke(new Api.messages.GetDialogFilters())) as unknown;
+    const list = (Array.isArray(res) ? res : ((res as { filters?: unknown[] }).filters ?? [])) as unknown[];
+    const peerId = (p: Api.TypeInputPeer) => { try { return String(utils.getPeerId(p)); } catch { return ''; } };
+    const rules: FolderRule[] = [];
+    for (const f of list) {
+      if (!(f instanceof Api.DialogFilter || f instanceof Api.DialogFilterChatlist)) continue; // DialogFilterDefault = "Todos"
+      const raw = (f as { title: unknown }).title;
+      const title = typeof raw === 'string' ? raw : String((raw as { text?: string })?.text ?? '');
+      const include = [...f.pinnedPeers, ...f.includePeers].map(peerId).filter(Boolean);
+      const exclude = f instanceof Api.DialogFilter ? f.excludePeers.map(peerId).filter(Boolean) : [];
+      const flags = f instanceof Api.DialogFilter ? { contacts: f.contacts, nonContacts: f.nonContacts, groups: f.groups, broadcasts: f.broadcasts, bots: f.bots, excludeMuted: f.excludeMuted, excludeRead: f.excludeRead, excludeArchived: f.excludeArchived } : {};
+      rules.push({ id: f.id, title, include, exclude, flags });
+    }
+    if (!rules.length) return [];
+    const now = Math.floor(Date.now() / 1000);
+    const dialogs: FolderDialog[] = (await this.client.getDialogs({})).map((d) => {
+      const e = d.entity;
+      const raw = d.dialog as Api.Dialog;
+      return {
+        chatId: String(d.id),
+        type: e instanceof Api.Channel ? (e.megagroup ? 'group' : 'channel') : e instanceof Api.Chat ? 'group' : e instanceof Api.User ? (e.bot ? 'bot' : 'user') : 'group',
+        contact: e instanceof Api.User ? !!e.contact : undefined,
+        archived: d.archived,
+        muted: (raw?.notifySettings?.muteUntil ?? 0) > now,
+        unread: (d.unreadCount ?? 0) > 0 || !!raw?.unreadMark,
+      };
+    });
+    return rules.map((r) => ({ ...r, chatIds: dialogs.filter((d) => inFolder(r, d)).map((d) => d.chatId) }));
   }
 
   async history(chatId: string, opts: HistoryOptions): Promise<TgMessage[]> {

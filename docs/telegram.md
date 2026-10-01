@@ -255,10 +255,18 @@ caduca. `messages.GetDialogs` (solo lectura) devuelve todos los chats de la cuen
 con el `access_hash` que la API necesita para leerlos. No hace falta ningún link.
 
 ```bash
-qb telegram chats --buscar picks          # busca por nombre (sin acentos ni mayúsculas); lee TODOS los diálogos
+qb telegram chats --buscar "picks vip"    # busca por nombre (con comillas si son varias palabras) (sin acentos ni mayúsculas); lee TODOS los diálogos
 qb telegram enable -1001234567890 -1009876543210   # varios a la vez (marca local)
 qb telegram chats                         # ● = monitoreados
+qb telegram folders                       # tus carpetas de Telegram ("Principal", …)
+qb telegram chats --carpeta Principal     # los canales/grupos de una carpeta
+qb telegram enable --carpeta Principal    # activa todos los canales/grupos de esa carpeta (marca local)
 ```
+
+Las carpetas se leen con `messages.GetDialogFilters` (solo lectura, en la lista blanca); la pertenencia
+se calcula localmente como lo hacen las apps (chats explícitos, reglas por tipo y exclusiones). Activar
+una carpeta es una foto del momento: un canal que agregues después a la carpeta se activa repitiendo el
+comando.
 
 Con `qb run` en marcha, los canales nuevos se toman al reiniciar (la suscripción se arma al arrancar).
 `TG_CHANNELS` en `.env` también acepta ids y se aplica al arrancar.

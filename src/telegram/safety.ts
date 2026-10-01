@@ -20,7 +20,7 @@ export const READ_ONLY_REQUESTS = new Set<string>([
   'users.GetUsers', 'users.GetFullUser', 'contacts.ResolveUsername', 'messages.CheckChatInvite',
   'channels.GetChannels', 'channels.GetFullChannel', 'messages.GetChats', 'messages.GetFullChat',
   // reading chats and messages
-  'messages.GetDialogs', 'messages.GetPeerDialogs', 'messages.GetHistory', 'messages.GetMessages', 'channels.GetMessages',
+  'messages.GetDialogs', 'messages.GetPeerDialogs', 'messages.GetDialogFilters', 'messages.GetHistory', 'messages.GetMessages', 'channels.GetMessages',
   'messages.Search', 'messages.GetReplies', 'messages.GetDiscussionMessage', 'channels.GetForumTopics',
   // downloading media (photos of tips)
   'upload.GetFile', 'upload.GetCdnFile', 'upload.GetFileHashes', 'upload.GetCdnFileHashes', 'upload.ReuploadCdnFile', 'auth.ExportAuthorization',

@@ -18,7 +18,7 @@ qb --help
 | `qb status` | Motor, navegador, sesión de Playdoit, cupón retenido, Telegram, banca, resumen del día |
 | `qb login` | Abre el perfil del navegador para que inicies sesión en Playdoit |
 | `qb telegram login` | Crea la sesión propia de QuantumBet en Telegram (solo lectura; ver [telegram](telegram.md)) |
-| `qb telegram chats [--buscar X]` · `enable <id>…` · `disable <id>…` | Lista tus chats (todos, archivados incluidos) y elige los monitoreados por id (marca local) |
+| `qb telegram chats [--buscar X] [--carpeta X]` · `folders` · `enable <id>…` · `enable --carpeta X` · `disable <id>…` | Lista tus chats (todos, archivados incluidos) y elige los monitoreados por id (marca local) |
 | `qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm] [--save-fixtures DIR]` | Práctica con historial: MESSAGE → CLASSIFICATION → BET → PLAYDOIT, sin colocar |
 | `qb telegram patterns [approve\|reject <id>]` · `qb telegram safety` | Formatos de tipster · lista blanca de operaciones |
 

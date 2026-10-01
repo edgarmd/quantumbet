@@ -8,7 +8,7 @@ const OPTIONS = {
   market: { type: 'string' }, parlay: { type: 'string' }, scope: { type: 'string' }, target: { type: 'string' }, live: { type: 'boolean' },
   limit: { type: 'string' }, 'no-telegram': { type: 'boolean' }, 'no-browser': { type: 'boolean' },
   chat: { type: 'string' }, since: { type: 'string' }, fixtures: { type: 'string' }, 'no-llm': { type: 'boolean' }, llm: { type: 'boolean' }, 'no-resolve': { type: 'boolean' }, slip: { type: 'boolean' }, 'save-fixtures': { type: 'string' },
-  buscar: { type: 'string' }, search: { type: 'string' },
+  buscar: { type: 'string' }, search: { type: 'string' }, carpeta: { type: 'string' },
 } as const;
 
 // Telegram channel ids are negative numbers (-100…): parseArgs would read them as short flags and drop them

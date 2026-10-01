@@ -2,7 +2,10 @@
  * qb telegram … — every command here is READ-ONLY on Telegram (Safety Boundary, docs/telegram.md).
  *   login                      create this app's own session (the only command allowed to authenticate)
  *   chats [--all] [--buscar TEXTO] [--limit N]   list your chats (local cache refreshed with messages.GetDialogs, archived included)
+ *   folders                    list your chat folders (messages.GetDialogFilters, READ)
+ *   chats … [--carpeta NOMBRE] only the chats of one folder
  *   enable <id|@user>… / disable <id|@user>…    choose monitored chats (LOCAL flag only; several at once)
+ *   enable --carpeta NOMBRE    every channel/group of a folder (LOCAL flag only)
  *   test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--no-llm] [--no-resolve] [--slip] [--save-fixtures DIR]
  *   patterns [approve <id> | reject <id>]      tipster formats (detected → validated)
  *   safety                     print the allow-list
@@ -22,6 +25,7 @@ import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { legLabel } from '../present/describe.js';
 import { localTime } from '../store/db.js';
 import { TelegramStore } from '../store/telegram.js';
+import { findFolder, type FolderRule } from '../telegram/folders.js';
 import { RecordedInterpreter, runDryRun, type DryRunReport, type DryRunRow } from '../telegram/dry-run.js';
 import { readSession, telegramLogin } from '../telegram/listener.js';
 import type { TgMessage } from '../telegram/model.js';
@@ -73,26 +77,64 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
     return;
   }
 
-  if (sub === 'chats') {
+  if (sub === 'folders') {
     const src = await connectReadOnly();
     try {
+      tg.upsertChats(await src.dialogs());
+      const folders = await src.folders();
+      if (!folders.length) return print('No tienes carpetas de chats en Telegram (solo "Todos").');
+      const known = new Map(tg.chats().map((r) => [r.chat_id, r]));
+      print(table(folders.map((f) => {
+        const rows = f.chatIds.map((id) => known.get(id)).filter((r) => r && (r.type === 'channel' || r.type === 'group'));
+        return [f.title, rows.length, rows.filter((r) => r!.enabled).length];
+      }), ['carpeta', 'canales/grupos', 'monitoreados']));
+      print(c.dim('\nqb telegram chats --carpeta "<nombre>" · qb telegram enable --carpeta "<nombre>"'));
+    } finally {
+      await src.close();
+    }
+    return;
+  }
+
+  if (sub === 'chats') {
+    const src = await connectReadOnly();
+    let folderIds: Set<string> | undefined;
+    const carpeta = str(o.carpeta);
+    try {
       tg.upsertChats(await src.dialogs(typeof o.limit === 'string' ? num(o.limit, 0) || undefined : undefined));
+      if (carpeta) folderIds = await folderChatIds(src, carpeta);
     } finally {
       await src.close();
     }
     const q = str(o.buscar) ?? str(o.search);
-    const rows = tg.chats().filter((r) => (o.all || r.type === 'channel' || r.type === 'group') && (!q || fold(`${r.title ?? ''} ${r.username ?? ''}`).includes(fold(q))));
+    const rows = tg.chats().filter((r) => (o.all || r.type === 'channel' || r.type === 'group') && (!q || fold(`${r.title ?? ''} ${r.username ?? ''}`).includes(fold(q))) && (!folderIds || folderIds.has(r.chat_id)));
     print(table(rows.map((r) => [r.enabled ? '●' : ' ', r.chat_id, (r.title ?? '').slice(0, 40), r.type ?? '', r.username ? `@${r.username}` : '', r.messages_seen || '', r.bets_seen || '']), ['', 'id', 'chat', 'tipo', 'usuario', 'msgs', 'picks']));
-    print(c.dim(`\n${rows.length} chats${q ? ` que contienen "${q}"` : ''} · ● = monitoreado. qb telegram enable <id> [<id>…] (solo marca local; nunca se une ni sale de nada)`));
+    print(c.dim(`\n${rows.length} chats${q ? ` que contienen "${q}"` : ''}${carpeta ? ` en la carpeta "${carpeta}"` : ''} · ● = monitoreado. qb telegram enable <id> [<id>…] (solo marca local; nunca se une ni sale de nada)`));
     return;
   }
 
   if (sub === 'enable' || sub === 'disable') {
     const ids = args.slice(1).flatMap((a) => a.split(',')).map((a) => a.trim()).filter(Boolean);
-    if (!ids.length) throw new Error(`uso: qb telegram ${sub} <id|@usuario> [<id>…]`);
+    const carpeta = str(o.carpeta);
+    if (carpeta) {
+      // whole folder: only channels and groups (never private chats or bots)
+      const src = await connectReadOnly();
+      try {
+        tg.upsertChats(await src.dialogs());
+        const inFolder = await folderChatIds(src, carpeta);
+        const known = new Map(tg.chats().map((r) => [r.chat_id, r]));
+        ids.push(...[...inFolder].filter((id) => ['channel', 'group'].includes(known.get(id)?.type ?? '')));
+      } finally {
+        await src.close();
+      }
+      if (!ids.length) throw new Error(`la carpeta "${carpeta}" no tiene canales ni grupos`);
+    }
+    if (!ids.length) throw new Error(`uso: qb telegram ${sub} <id|@usuario> [<id>…]  ·  qb telegram ${sub} --carpeta "<nombre>"`);
     const missing = ids.filter((id) => !tg.setEnabled(id, sub === 'enable'));
     const done = ids.filter((id) => !missing.includes(id));
-    if (done.length) print(`✓ ${sub === 'enable' ? 'Monitoreando' : 'Sin monitorear'} ${done.join(', ')} (cambio local)`);
+    if (done.length) {
+      const titles = new Map(tg.chats().map((r) => [r.chat_id, r.title ?? r.chat_id]));
+      print([`✓ ${sub === 'enable' ? 'Monitoreando' : 'Sin monitorear'} ${done.length} chat(s) (cambio local):`, ...done.map((id) => `  ${id}  ${titles.get(id) ?? ''}`)]);
+    }
     if (missing.length) throw new Error(`no están en tus chats conocidos: ${missing.join(', ')} — corre \`qb telegram chats\` primero (usa el id numérico)`);
     return;
   }
@@ -112,7 +154,14 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
   }
 
   if (sub === 'test') return testCommand(o, tg);
-  throw new Error('uso: qb telegram login | chats | enable | disable | test | patterns | safety');
+  throw new Error('uso: qb telegram login | chats | folders | enable | disable | test | patterns | safety');
+}
+
+async function folderChatIds(src: GramjsSource, name: string): Promise<Set<string>> {
+  const folders = await src.folders();
+  const f = findFolder(folders, name);
+  if (!f) throw new Error(`no encontré la carpeta "${name}". Tus carpetas: ${folders.map((x) => `"${x.title}"`).join(', ') || '(ninguna)'}`);
+  return new Set((f as FolderRule & { chatIds: string[] }).chatIds);
 }
 
 async function testCommand(o: Opts, tg: TelegramStore): Promise<void> {
