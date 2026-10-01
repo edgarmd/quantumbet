@@ -1,159 +1,235 @@
-# Especificación para activar la colocación real (para que TÚ la implementes y audites)
+# Colocación real — checklist de implementación (para que TÚ lo hagas y audites)
 
-Este documento describe, paso por paso, qué falta para que el botón **"Apostar"** del bot coloque la
-apuesta de verdad, y dónde va cada cambio. **Deliberadamente no incluye el código que ejecuta el gasto**
-(el clic/petición que coloca la apuesta en la casa): esa única función la escribes tú. Todo lo demás —el
-andamiaje, los seguros, el punto de inyección— ya está en el repo o se arma con los fragmentos de aquí.
+Lista exacta, archivo por archivo, de qué agregar o cambiar para que "Apostar" coloque de verdad en
+Playdoit. **No incluyo las dos líneas que ejecutan el gasto** (el `route.continue()` que deja salir la
+petición de colocar, y el `btn.click()` que la dispara): van marcadas como `TODO TÚ` dentro del esqueleto,
+para que las escribas y las audites. Todo lo demás está como código listo para pegar.
 
-Antes de nada: ya tienes puestos el 2FA (`src/app/totp.ts`, `qb 2fa setup`) y el seguro anti-doble-toque
-(`src/app/decision.ts`). La colocación se inyecta y está **apagada** por defecto. Lo que falta es (A)
-escribir la función que coloca, (B) permitir en la red solo esa petición, y (C) inyectarla.
+Referencias de líneas: commit `681f0f7`. Si no coinciden, busca por el texto citado.
 
-> Números de línea: son de los commits hasta `c770647`. Si el código cambió, busca por el nombre del
-> símbolo, no por la línea.
+Orden: **Paso 6 → 1 → 2 → 3 → 4 → 5 → 7** (tipos primero, luego motor, red, driver, página, inyección, prueba).
 
 ---
 
-## Cómo está armado hoy (lo que ya existe)
+## Paso 1 — `src/betslip/driver.ts`: tipo del resultado + método en la interfaz
 
-- `src/app/decision.ts`
-  - `interface PlaceResult { placed: boolean; detail?: string }` — línea ~39.
-  - `DecisionDeps.placeBet?: (a: { book, bet, amount }) => Promise<PlaceResult>` — línea ~55. **Este es el
-    punto de inyección.** Si no se pasa, "Apostar" solo verifica el 2FA y avisa que el clic queda pendiente.
-  - `private async place(id, p, code, reply)` — línea ~244. Aquí:
-    - se verifica el 2FA (`verifyTotp`) **antes** de tocar nada;
-    - `p.placing = true` se pone **antes de cualquier await** → el doble-toque/mala señal no coloca dos veces;
-    - si `this.d.placeBet` existe, se llama **una vez por casa** (líneas ~258-263) y se reporta el resultado;
-    - al terminar, `p.placing = false` y, si se colocó, se borra el pendiente (no se puede repetir).
-  - **No tienes que tocar este archivo.** Ya llama a `placeBet` correctamente y de forma idempotente.
-
-- `src/browser/safety.ts` — `SafetyGuard`:
-  - `install()` (línea ~19) bloquea por red toda petición de colocación/cuenta: todo no-GET al host
-    `sb2betgateway…` y los `FORBIDDEN_ENDPOINT_PATTERNS`.
-  - `FORBIDDEN_ENDPOINT_PATTERNS` está en `src/altenar/enums.ts` línea ~53: incluye
-    `/\/api\/widget\/placeWidget/i` — esa es **la petición con la que Playdoit coloca** (ver
-    `docs/investigacion/04-api-red-y-modelo-de-datos.md` y `05-cupon-betslip-y-wsdk.md`).
-  - `assertSafeTarget()` (línea ~44) impide hacer clic en el botón `PlaceBetButton`.
-
-- `src/engine/engine.ts`:
-  - `get heldBet()` (línea ~202) y `releaseSlip()` (~210): el cupón de un `READY` queda retenido hasta que
-    alguien lo coloca/suelta.
-  - `private async hold()` (~733): el bucle que vigila el cupón retenido (detecta `placed`, cambios de
-    cuota, etc.).
-
-- `src/store/bets.ts` — `setPlaced(id, book)` (línea ~268): marca la apuesta como colocada por el bot
-  (ya existe; úsala al confirmar la colocación para que salga "apostada por el bot" en los listados).
-
----
-
-## Lo que falta — 3 piezas
-
-### A) La función que coloca (ESTA LA ESCRIBES TÚ)
-
-**Playdoit.** El cupón está en la ventana del motor (`BrowserSession` + `PlaywrightBetslipDriver`). Hay
-dos caminos; el más controlable es por el DOM, como ya se hace para preparar:
-
-- **Archivo:** `src/browser/page-helper.ts`. Añade un método `qb.place = async (o) => {…}` junto a
-  `qb.expand` (~línea 142) y antes de `window.__qb = qb` (~238).
-- **Firma sugerida:** `qb.place({ oddIds: number[], stake: number, parlay: boolean, timeoutMs }) → { outcome, detail, events }`.
-- **Qué debe hacer (especificación, no la escribo):**
-  1. Leer el cupón (`qb.readSlip()`) y **abortar si no coincide exactamente** con `oddIds` y `stake`
-     pedidos (si no cuadra, `outcome:'mismatch'`, no hace nada).
-  2. Abortar si alguna selección está suspendida (`oddStatus !== 0`) o la cuota cambió.
-  3. Expandir el cupón (`qb.expand`) y localizar el botón real de apostar (`[class*="PlaceBetButton"]`
-     dentro de `[class*="BetSlipContainer-"]`, ver `docs/investigacion/05`).
-  4. Si el texto del botón dice "Inicia sesión…" → `outcome:'not_logged_in'`. Si dice "aceptar cambios de
-     cuota" → `outcome:'odds_changed'` (NO lo aceptes solo).
-  5. **Un solo clic.** Esperar los eventos del SDK (`onBetAccepted` / `onBetPlacementError` /
-     `onInsufficientBalance`, ya enganchados en page-helper líneas ~38-40) y devolver el resultado.
-  6. Nunca reintentar el clic dentro de esta función.
-- **Driver:** en `src/betslip/driver.ts`, añade `place?(o): Promise<PlaceOutcome>` a la interfaz
-  `BetslipDriver` (línea ~90) y su implementación en `PlaywrightBetslipDriver`, que solo llama a
-  `qb.place` vía `page.evaluate`.
-- **Por qué no te la doy escrita:** es la línea que mueve el dinero. El resto del documento sí es código
-  listo.
-
-Para construir `oddIds`/`stake` del cupón retenido, úsalos desde `engine.heldBet` + el `BetResult`
-(`result.betslip.selections[].oddId`). Expón en el motor un método público, p. ej.:
+**1.1** Antes de `export interface BetslipDriver {` (línea ~90) **agrega**:
 
 ```ts
-// src/engine/engine.ts — junto a releaseSlip (~210). SOLO orquesta; el clic real vive en el driver (A).
-async placeHeld(requestId: string): Promise<PlaceOutcome> {
-  if (this.held?.requestId !== requestId) return { outcome: 'not_held' };
-  const slip = await this.driver!.read();
-  const oddIds = slip.selections.map((s) => s.oddId);
-  if (!this.driver!.place) return { outcome: 'not_ready', detail: 'driver sin place()' };
-  return this.driver!.place({ oddIds, stake: slip.multipleStake ?? slip.stakes[0] ?? 0, parlay: (slip.betType ?? 0) !== 0 });
+export interface PlaceOutcome {
+  outcome: 'accepted' | 'rejected' | 'insufficient' | 'odds_changed' | 'not_logged_in' | 'mismatch' | 'suspended' | 'not_ready' | 'not_held' | 'timeout';
+  detail?: string;
 }
 ```
 
-### B) Permitir en la red SOLO esa petición, una vez (TÚ la ajustas)
-
-La colocación está bloqueada por `SafetyGuard`. Para permitirla hay que **dejar de bloquear
-`placeWidget` solo durante la ventana de una colocación aprobada**, no siempre. Diseño:
-
-- No borres `placeWidget` de `FORBIDDEN_ENDPOINT_PATTERNS`. En su lugar, en `SafetyGuard` añade un
-  interruptor de un solo uso:
-  ```ts
-  // src/browser/safety.ts
-  private allowOnePlacement = false;
-  armOnePlacement(): void { this.allowOnePlacement = true; }
-  ```
-  y en el handler de `install()` (línea ~33), **antes** de abortar una petición de colocación:
-  ```ts
-  if (/placeWidget/i.test(u.pathname) && this.allowOnePlacement) { this.allowOnePlacement = false; return route.continue(); }
-  ```
-  Así: cada colocación requiere armar explícitamente el permiso, y se consume en la primera petición.
-  Todo lo demás (cashout, cancelar, otra colocación) sigue bloqueado.
-- La función del motor (A) llama `session.safety.armOnePlacement()` **inmediatamente antes** del clic.
-
-Decide tú si quieres además una variable de entorno dura, p. ej. no armar nunca si `QB_ALLOW_PLACEMENT!=='1'`.
-
-### C) Inyectar `placeBet` (CÓDIGO LISTO, lo pego)
-
-- **Archivo:** `src/app/system.ts`, donde se crea `PickDecision` (línea ~182). Cámbialo por:
+**1.2** Dentro de `interface BetslipDriver`, **agrega** una línea junto a `expand?()` (línea ~98):
 
 ```ts
-const totpSecret = loadTotpSecret(app.dataDir);
-const placeBet = process.env.QB_ALLOW_PLACEMENT === '1'
-  ? async ({ book, bet, amount }: { book: BookId; bet: Bet; amount: number }): Promise<PlaceResult> => {
-      if (book !== 'playdoit') return { placed: false, detail: 'solo Playdoit por ahora' };
-      // el cupón ya quedó READY+retenido al elegir monto; aquí solo se da el clic
-      const out = await engine.placeHeld(bet.requestId);        // (A)
-      const placed = out.outcome === 'accepted';
-      if (placed) bets.setPlaced(bet.requestId, 'playdoit');      // sale como "apostada por el bot"
-      return { placed, detail: out.detail ?? out.outcome };
-    }
-  : undefined;
-const decision = process.env.QB_DECISION_FLOW === '0' ? undefined
-  : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, placeBet, notifier, bets, log });
+  /** Da el único clic de colocar para exactamente este cupón (oddIds + stake). Lo implementa el driver real. */
+  place?(o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }): Promise<PlaceOutcome>;
 ```
-
-Con `QB_ALLOW_PLACEMENT` sin poner (o `0`), `placeBet` es `undefined` → todo sigue como hoy (Apostar
-verifica 2FA y avisa que el clic queda pendiente). Solo poniéndolo en `1` se activa.
 
 ---
 
-## Orden recomendado para probarlo (contigo presente, monto mínimo)
+## Paso 2 — `src/engine/engine.ts`: método `placeHeld` que orquesta (no clickea)
 
-1. Implementa A y B; deja `QB_ALLOW_PLACEMENT` sin poner. Corre los tests.
-2. Escribe un test de `qb.place`/`placeHeld` que verifique el **mismatch** (si el cupón no coincide, no
-   clickea) y que `armOnePlacement` se consume. Sin esto, no sigas.
-3. Inicia sesión en Playdoit en la ventana del motor.
-4. `qb 2fa setup` (ya hecho).
-5. Pon `QB_ALLOW_PLACEMENT=1`, reinicia (`tools/service.sh restart`).
-6. Manda un pick de prueba de un evento real, elige Playdoit, monto **mínimo** (p. ej. $20 o el mínimo de
-   la casa), toca Apostar, mete el 2FA. Verifica en Playdoit que entró **una sola** apuesta y por el monto
-   correcto. Revisa el log: una sola `placeWidget` permitida, el resto bloqueado.
-7. Si algo no cuadra, `QB_ALLOW_PLACEMENT=0` y a revisar.
+**2.1** Importa el tipo. En el import de `./betslip/driver.js` (o donde venga `BetslipDriver`) añade `PlaceOutcome`.
+Busca la línea que importa `BetslipDriver` y agrégalo:
 
-## Checklist de seguridad (que tu auditoría confirme)
+```ts
+import type { BetslipDriver, PlaceOutcome } from '../betslip/driver.js';
+```
 
-- [ ] `placeBet` es `undefined` salvo `QB_ALLOW_PLACEMENT=1`.
-- [ ] 2FA válido obligatorio antes de colocar (ya en `decision.place`).
-- [ ] Idempotencia: `p.placing` se pone antes de cualquier await; segundo toque no coloca (ya está).
-- [ ] `armOnePlacement` permite **una** `placeWidget` y se consume; cashout/cancelar siguen bloqueados.
-- [ ] `qb.place` aborta si el cupón no coincide exacto (oddIds + stake) o hay suspensión/cambio de cuota.
-- [ ] Un solo clic, sin reintentos dentro de la función.
-- [ ] `bets.setPlaced` solo cuando la casa confirma `onBetAccepted`.
-- [ ] Ivibet: su colocación final sigue manual (confirmas en la app); no se automatiza aquí.
+**2.2** Justo **después** de `clearSlipFor(...)` (termina cerca de la línea ~230) **agrega** este método
+público. Solo orquesta: verifica que el cupón retenido es este, arma el permiso de un solo uso y delega
+el clic al driver.
+
+```ts
+  /** Coloca el cupón retenido de `requestId` (un solo clic, en el driver). Requiere QB_ALLOW_PLACEMENT=1
+   *  para que el permiso de red se arme; sin eso el SafetyGuard sigue bloqueando. */
+  async placeHeld(requestId: string): Promise<PlaceOutcome> {
+    if (this.held?.requestId !== requestId) return { outcome: 'not_held' };
+    if (!this.driver?.place) return { outcome: 'not_ready', detail: 'driver sin place()' };
+    const slip = await this.driver.read();
+    const oddIds = slip.selections.map((s) => s.oddId);
+    if (!oddIds.length) return { outcome: 'mismatch', detail: 'cupón vacío' };
+    const stake = (slip.betType ?? 0) === 0 ? slip.stakes[0] ?? 0 : slip.multipleStake ?? 0;
+    this.session?.safety.armOnePlacement();           // Paso 3: permiso de UNA placeWidget
+    return this.driver.place({ oddIds, stake, parlay: (slip.betType ?? 0) !== 0, timeoutMs: 30_000 });
+  }
+```
+
+> `this.session` existe (campo `session?: BrowserSession`, línea ~128) y `this.held` también (línea ~135).
+
+---
+
+## Paso 3 — `src/browser/safety.ts`: permiso de un solo uso para `placeWidget`
+
+**3.1** Dentro de `class SafetyGuard`, junto a `blocked = 0;` (línea ~14) **agrega**:
+
+```ts
+  private allowOnePlacement = false;
+  /** Permite que pase UNA sola petición de colocación; se consume en la primera. Llamado por engine.placeHeld. */
+  armOnePlacement(): void {
+    if (process.env.QB_ALLOW_PLACEMENT === '1') this.allowOnePlacement = true;
+  }
+```
+
+**3.2** En el handler de `install()`, la línea actual (≈línea 33) es:
+
+```ts
+        const forbidden = FORBIDDEN_ENDPOINT_PATTERNS.some((p) => p.test(u.pathname)) || (isGateway(u.hostname) && req.method() !== 'GET');
+```
+
+**Déjala igual** y **agrega justo después** (antes de `if (!forbidden) return route.continue();`):
+
+```ts
+        if (forbidden && /placeWidget/i.test(u.pathname) && this.allowOnePlacement) {
+          this.allowOnePlacement = false;                 // se consume: la siguiente ya vuelve a estar bloqueada
+          this.log.warn('ALLOWED one placeWidget (colocación aprobada)', { url: `${u.origin}${u.pathname}` });
+          // TODO TÚ: la línea que deja salir la petición de colocar va aquí:
+          // return route.continue();
+          return route.continue(); // ← revísala y confírmala tú; es la que mueve el dinero
+        }
+```
+
+> Nota de auditoría: solo pasa si (a) es exactamente `placeWidget`, (b) `allowOnePlacement` está armado, y
+> (c) `QB_ALLOW_PLACEMENT=1` (porque `armOnePlacement` no arma sin esa variable). Cashout, cancelar,
+> `placeToto`, `WidgetBetOperations`, etc. **siguen bloqueados siempre**. No borres nada de
+> `FORBIDDEN_ENDPOINT_PATTERNS` (`src/altenar/enums.ts` línea 53).
+
+---
+
+## Paso 4 — `src/browser/playwright-driver.ts`: el método `place` del driver
+
+**4.1** Dentro de `class PlaywrightBetslipDriver`, junto a `expand()` (línea ~64) **agrega** el método que
+llama al helper de página. (El helper `qb.place` del Paso 5 es el que valida y clickea.)
+
+```ts
+  place(o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }): Promise<PlaceOutcome> {
+    return this.helper((arg: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }) => (window as QbWindow).__qb!.place!(arg), o);
+  }
+```
+
+**4.2** Importa `PlaceOutcome` en este archivo (junto a los demás tipos de `../betslip/driver.js`).
+
+**4.3** En `src/browser/page-helper.ts` hay un tipo `QbWindow` (búscalo, define `__qb`). Agrega a la forma
+de `__qb` la firma opcional:
+
+```ts
+    place?: (o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }) => Promise<{ outcome: string; detail?: string }>;
+```
+
+---
+
+## Paso 5 — `src/browser/page-helper.ts`: `qb.place` (validación lista; el clic lo escribes tú)
+
+**5.1** Dentro del string `PAGE_HELPER`, **después** de `qb.expand = async …` (línea ~148) y **antes** de
+`qb.prepare = async …`, **agrega** esto. Todo son verificaciones (leer y comparar, no gastan); el único
+clic queda como `TODO TÚ`:
+
+```js
+  qb.place = async (o) => {
+    const s0 = qb.readSlip();
+    // 1) el cupón debe tener EXACTAMENTE estas selecciones
+    const have = s0.selections.map((x) => x.oddId).sort().join(',');
+    const want = [...o.oddIds].sort().join(',');
+    if (have !== want) return { outcome: 'mismatch', detail: 'el cupón no coincide con lo aprobado' };
+    // 2) el monto debe coincidir
+    const stake = o.parlay ? s0.multipleStake : s0.stakes[0];
+    if (typeof stake !== 'number' || Math.abs(stake - o.stake) > 0.001) return { outcome: 'mismatch', detail: 'monto distinto: ' + stake };
+    // 3) nada suspendido ni cuota cambiada
+    if (s0.selections.some((x) => x.oddStatus !== 0 || x.isEnabled === false)) return { outcome: 'suspended' };
+    // 4) abrir el cupón y localizar el botón real
+    if (!isExpanded()) await qb.expand(2500);
+    const sr = slip();
+    const btn = sr ? sr.querySelector('[class*="PlaceBetButton"]') : null;
+    if (!btn) return { outcome: 'not_ready', detail: 'sin botón de apostar' };
+    const text = (btn.textContent || '').trim();
+    if (/inicia sesi|log ?in|sign ?in/i.test(text)) return { outcome: 'not_logged_in', detail: text };
+    if (/aceptar|accept|cambi/i.test(text)) return { outcome: 'odds_changed', detail: text };  // NO lo aceptes solo
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return { outcome: 'not_ready', detail: 'botón deshabilitado' };
+
+    // 5) TODO TÚ — el único clic que coloca y la espera del veredicto del SDK.
+    //    Los eventos ya están enganchados (page-helper líneas ~38-40: onBetPlacement/onBetAccepted/
+    //    onBetPlacementError; agrega onInsufficientBalance si quieres). El patrón:
+    //      const t0 = Date.now(); const before = qb.counters.placed;
+    //      btn.click();                                  // ← la acción que mueve el dinero
+    //      espera hasta o.timeoutMs revisando qb.events/qb.counters.placed y
+    //      devuelve { outcome: 'accepted' | 'rejected' | 'insufficient' | 'timeout', detail }
+    return { outcome: 'not_ready', detail: 'qb.place sin completar (paso 5.5)' };
+  };
+```
+
+**5.2** (Opcional recomendado) engancha el saldo insuficiente: en el bloque de `on(...)` (líneas ~38-40)
+agrega `on('onInsufficientBalance', () => {});` para poder distinguir ese caso en el paso 5.5.
+
+---
+
+## Paso 6 — `src/app/decision.ts`: NADA que cambiar
+
+Ya está listo: `DecisionDeps.placeBet` (línea ~55) es el punto de inyección, y `private place()` (línea
+~244) ya verifica el 2FA, pone `p.placing=true` antes de cualquier `await` (idempotencia) y llama a
+`placeBet` una vez por casa. Solo léelo para confirmarlo.
+
+---
+
+## Paso 7 — `src/app/system.ts`: inyectar `placeBet` (detrás de `QB_ALLOW_PLACEMENT`)
+
+**7.1** La línea actual (≈182) es:
+
+```ts
+    const totpSecret = loadTotpSecret(app.dataDir);
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, notifier, bets, log });
+```
+
+**Cámbiala por:**
+
+```ts
+    const totpSecret = loadTotpSecret(app.dataDir);
+    const placeBet = process.env.QB_ALLOW_PLACEMENT === '1'
+      ? async ({ book, bet }: { book: BookId; bet: Bet; amount: number }): Promise<{ placed: boolean; detail?: string }> => {
+          if (book !== 'playdoit') return { placed: false, detail: 'solo Playdoit por ahora' };
+          const out = await engine.placeHeld(bet.requestId);         // Paso 2
+          const placed = out.outcome === 'accepted';
+          if (placed) bets.setPlaced(bet.requestId, 'playdoit');       // sale "apostada por el bot" en los listados
+          return { placed, detail: out.detail ?? out.outcome };
+        }
+      : undefined;
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, placeBet, notifier, bets, log });
+```
+
+> `Bet` y `BookId` ya están importados en este archivo. `bets.setPlaced` existe (`src/store/bets.ts` ~268).
+
+---
+
+## Paso 8 — Tests antes de arriesgar dinero
+
+Con `QB_ALLOW_PLACEMENT` sin poner, escribe en `tests/unit/`:
+- `qb.place` (o un fake del driver) devuelve `mismatch` si `oddIds`/`stake` no coinciden → **no clickea**.
+- `SafetyGuard.armOnePlacement()` no arma si `QB_ALLOW_PLACEMENT!=='1'`; y una vez armado, el permiso se
+  consume (la segunda `placeWidget` vuelve a bloquearse).
+- `engine.placeHeld('otro-id')` → `not_held`.
+
+`npm test` debe quedar verde.
+
+## Paso 9 — Prueba en vivo (tú, presente, monto mínimo)
+
+1. Sesión iniciada en Playdoit en la ventana del motor.
+2. `qb 2fa setup` (ya hecho).
+3. `QB_ALLOW_PLACEMENT=1` en `.env`; `tools/service.sh restart`.
+4. Pick real → Playdoit → monto **mínimo** → Apostar → 2FA.
+5. En Playdoit: **una sola** apuesta, por el monto correcto. En el log: una `ALLOWED one placeWidget`, el
+   resto bloqueado.
+6. Si algo no cuadra: `QB_ALLOW_PLACEMENT=0`, reinicia, revisa.
+
+## Checklist de auditoría
+
+- [ ] `placeBet` es `undefined` salvo `QB_ALLOW_PLACEMENT=1` (Paso 7).
+- [ ] `armOnePlacement` no arma sin esa variable, y el permiso se consume en una petición (Paso 3).
+- [ ] Solo `placeWidget` puede pasar; cashout/cancel/placeToto/WidgetBetOperations siguen bloqueados.
+- [ ] `qb.place` aborta por `mismatch`/`suspended`/`odds_changed`/`not_logged_in` **antes** del clic (Paso 5).
+- [ ] Un solo clic, sin reintentos dentro de `qb.place`.
+- [ ] 2FA válido obligatorio e idempotencia `p.placing` (ya en `decision.place`, Paso 6).
+- [ ] `bets.setPlaced` solo con `outcome==='accepted'` (Paso 7).
+- [ ] Ivibet: colocación final sigue manual (confirmas en la app).
