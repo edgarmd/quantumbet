@@ -52,6 +52,12 @@ const ALIASES: Record<string, string[]> = {
   usa: ['estados unidos'],
   'united states': ['estados unidos'],
   eeuu: ['estados unidos'],
+  // seen in real tips (2026-10-01): "Grecia / Holanda" → the feeds say "Países Bajos"
+  holanda: ['paises bajos'],
+  netherlands: ['paises bajos'],
+  'paises bajos': ['holanda'],
+  inglaterra: ['england'],
+  alemania: ['germany'],
 };
 
 /** Validated team aliases loaded from the database (qb aliases approve). Normalized keys/values. */
