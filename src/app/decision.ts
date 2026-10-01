@@ -1,16 +1,22 @@
 /**
- * The decision card for every pick (normal flow, 2026-10-01):
+ * The decision card for every pick (normal flow):
  *
  *   1. comparison of the pick in every book + the channel it came from;
- *   2. "¿Dónde la quieres?"  → Playdoit · Ivibet · Ambas · Dejar pasar
- *   3. the book(s) NOT chosen are released at once (Playdoit's held cupón is emptied);
- *   4. "¿Cuánto?" → fixed amounts, the tip's suggestion, or a typed amount;
- *   5. the chosen cupón(es) are prepared again WITH that amount and a fresh price.
+ *   2. "¿Dónde la quieres?"  → Playdoit · Ivibet · Ambas · Dejar pasar;
+ *   3. the book(s) NOT chosen are released at once (Playdoit's held cupón emptied; the selections this
+ *      bot added to Ivibet are removed — the user's own stay);
+ *   4. "¿Cuánto?" → 20…120 or a typed amount, changeable afterwards with "Otro monto";
+ *   5. the chosen cupón(es) are prepared with that amount and a fresh price (Ivibet's cupón is filled
+ *      server-side, so it shows in the phone app);
+ *   6. "Apostar" asks for the 2FA code (Google Authenticator) and then places ONCE — guarded so that
+ *      repeated taps or a bad connection can never place twice. "Regenerar" when the pick expires.
  *
- * The final "Apostar" click stays human (placement is blocked in the engine window; Ivibet's cupón is
- * not automated yet — it says exactly what to enter). Nothing here can place a bet.
+ * Placing is injected (`placeBet`) and OFF unless the user turns it on; without it "Apostar" verifies
+ * the 2FA and reports that the final click is pending — nothing here spends money on its own.
  */
 import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { ivibetRefsOf } from '../books/ivibet/engine.js';
+import type { IvibetSlip } from '../books/ivibet/slip.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
 import type { Bet } from '../model/bet.js';
@@ -19,21 +25,34 @@ import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
 import type { Logger } from '../observability/logger.js';
 import { legLabel } from '../present/describe.js';
 import type { BetStore } from '../store/bets.js';
-import { priceOf, quoteOtherBooks, type BookPrice } from './compare.js';
+import { verifyTotp } from './totp.js';
+import { priceOf, type BookPrice } from './compare.js';
 
 export type Choice = 'playdoit' | 'ivibet' | 'both' | 'skip';
-const STAKES = [50, 100, 200, 300, 500] as const;
+export const STAKES = [20, 40, 60, 80, 100, 120] as const;
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet' };
 const name = (b: string) => NAMES[b] ?? b;
 const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
+const failedResult = (e: unknown) => ({ status: 'FAILED', legs: [], error: { message: e instanceof Error ? e.message : String(e) } }) as unknown as BetResult;
+
+/** Result of a single real placement (injected via DecisionDeps.placeBet). */
+export interface PlaceResult {
+  placed: boolean;
+  detail?: string;
+}
 
 export interface DecisionDeps {
   engine: Pick<PlaydoitEngine, 'prepareBet' | 'releaseSlip' | 'clearSlipFor'>;
   otherBooks?: Map<BookId, BookEngine>;
+  /** Ivibet's real cupón (adds selections server-side). Without it Ivibet stays quote-only ("métela tú"). */
+  ivibetSlip?: Pick<IvibetSlip, 'add' | 'remove'>;
   notifier: Notifier;
   bets: Pick<BetStore, 'log' | 'setStatus'>;
   log: Logger;
-  /** Decisions are kept this long; a button pressed later says it expired. */
+  /** Base32 TOTP secret; when set, "Apostar" requires the current 6-digit code. */
+  totpSecret?: string;
+  /** The ONE real placement. Absent = placing is off: "Apostar" verifies 2FA and reports it is pending. */
+  placeBet?: (a: { book: BookId; bet: Bet; amount: number }) => Promise<PlaceResult>;
   ttlMs?: number;
   now?: () => number;
 }
@@ -41,12 +60,19 @@ export interface DecisionDeps {
 interface Pending {
   bet: Bet;
   channel?: string;
-  prices: BookPrice[];
+  results: Map<BookId, BetResult>;
   playdoitReady: boolean;
   messageId?: string;
   card: string;
   choice?: Choice;
+  amount?: number;
   awaitingAmount?: boolean;
+  awaiting2fa?: boolean;
+  /** Ivibet event ids this bot added to the cupón (removed if the choice changes / is skipped). */
+  ivibetAdded?: number[];
+  /** Idempotency: set the instant "Apostar" is pressed, before any await — blocks double taps. */
+  placing?: boolean;
+  placed?: boolean;
   at: number;
 }
 
@@ -62,10 +88,10 @@ export class PickDecision {
   /** Sends the comparison card with the choice buttons. `playdoit` is the real preparation already run. */
   async propose(bet: Bet, playdoit: BetResult, ctx: { channel?: string; warnings?: string[] } = {}): Promise<boolean> {
     this.gc();
-    const others = this.d.otherBooks?.size ? await quoteOtherBooks(bet, this.d.otherBooks).catch(() => []) : [];
-    const prices = [priceOf('playdoit', playdoit), ...others];
+    const results = new Map<BookId, BetResult>([['playdoit', playdoit]]);
+    await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
+    const prices = [...results.entries()].map(([book, r]) => priceOf(book, r));
     this.d.bets.log(bet.requestId, 'books_compared', { prices });
-    const playdoitReady = playdoit.status === 'READY';
     const card = proposalText(bet, playdoit, prices, ctx);
     const available = prices.filter((p) => p.price !== undefined).map((p) => p.book);
     if (!available.length) return false; // no book has it: the caller sends the detailed "not available" report
@@ -75,45 +101,53 @@ export class PickDecision {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;
     });
-    this.pending.set(bet.requestId, { bet, channel: ctx.channel, prices, playdoitReady, messageId, card, at: this.now() });
+    this.pending.set(bet.requestId, { bet, channel: ctx.channel, results, playdoitReady: playdoit.status === 'READY', messageId, card, at: this.now() });
     return true;
   }
 
-  /** Handles dc:/da:/do: buttons. Returns false when the data is not ours. */
+  /** Handles dc:/da:/do:/dp:/dreg: buttons. Returns false when the data is not ours. */
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<boolean> {
-    const [action, a, b] = data.split(':');
-    if (action !== 'dc' && action !== 'da' && action !== 'do') return false;
-    const id = action === 'do' ? a! : b!;
+    const parts = data.split(':');
+    const action = parts[0];
+    if (!['dc', 'da', 'do', 'dp', 'dreg'].includes(action ?? '')) return false;
+    const id = action === 'dc' || action === 'da' ? parts[2]! : parts[1]!;
     const p = this.pending.get(id);
-    if (!p || this.now() - p.at > this.ttl()) {
-      await answer('Este pick ya expiró: las cuotas pueden haber cambiado');
+    if (!p) {
+      await answer('Este pick ya no está disponible');
       return true;
     }
-    if (action === 'dc') await this.choose(id, p, a as Choice, answer, reply);
-    else if (action === 'da') await this.amount(id, p, Number(a), answer, reply);
-    else {
-      p.awaitingAmount = true;
-      this.lastAsked = id;
-      await answer('Escribe el monto');
-      await reply('Escribe el monto (solo el número), ej: 150');
+    if (action !== 'dreg' && this.now() - p.at > this.ttl()) {
+      await this.expire(id, p, answer);
+      return true;
     }
+    if (action === 'dc') await this.choose(id, p, parts[1] as Choice, answer);
+    else if (action === 'da') await this.amount(id, p, Number(parts[1]), answer);
+    else if (action === 'do') { p.awaitingAmount = true; this.lastAsked = id; await answer('Escribe el monto'); await reply('Escribe el monto (solo el número), ej: 150'); }
+    else if (action === 'dp') await this.apostar(id, p, answer, reply);
+    else if (action === 'dreg') await this.regenerate(id, p, answer);
     return true;
   }
 
-  /** A typed amount after "Otro monto". Returns false when nothing was waiting for one. */
+  /** Free text: a typed stake after "Otro monto", or the 2FA code after "Apostar". */
   async text(line: string, reply: (t: string) => Promise<void>): Promise<boolean> {
     const id = this.lastAsked;
     const p = id ? this.pending.get(id) : undefined;
-    if (!id || !p?.awaitingAmount) return false;
-    const n = Number(line.trim().replace(/[$\s]/g, '').replace(',', '.'));
-    if (!Number.isFinite(n) || n <= 0) {
-      await reply('Ese monto no es válido: escribe solo el número, ej: 150');
+    if (!id || !p) return false;
+    if (p.awaiting2fa) {
+      p.awaiting2fa = false;
+      this.lastAsked = undefined;
+      await this.place(id, p, line.trim(), reply);
       return true;
     }
-    p.awaitingAmount = false;
-    this.lastAsked = undefined;
-    await this.amount(id, p, n, async () => {}, reply);
-    return true;
+    if (p.awaitingAmount) {
+      const n = Number(line.trim().replace(/[$\s]/g, '').replace(',', '.'));
+      if (!Number.isFinite(n) || n <= 0) { await reply('Ese monto no es válido: escribe solo el número, ej: 150'); return true; }
+      p.awaitingAmount = false;
+      this.lastAsked = undefined;
+      await this.amount(id, p, n, async () => {}, reply);
+      return true;
+    }
+    return false;
   }
 
   private ttl(): number {
@@ -121,20 +155,18 @@ export class PickDecision {
   }
 
   private gc(): void {
-    for (const [id, p] of this.pending) if (this.now() - p.at > this.ttl()) this.pending.delete(id);
+    for (const [id, p] of this.pending) if (this.now() - p.at > this.ttl() && !p.placing) this.pending.delete(id);
   }
 
-  private async choose(id: string, p: Pending, choice: Choice, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
-    if (p.choice) {
-      await answer(`Ya elegiste: ${label(p.choice)}`);
-      return;
-    }
+  private async choose(id: string, p: Pending, choice: Choice, answer: (t: string) => Promise<void>): Promise<void> {
+    if (p.choice) { await answer(`Ya elegiste: ${label(p.choice)}`); return; }
     p.choice = choice;
-    // release what was not chosen, right away
-    if (choice !== 'playdoit' && choice !== 'both') await this.d.engine.clearSlipFor(id).catch(() => false);
     this.d.bets.log(id, 'decision', { choice });
-    const done = `${p.card}\n\n➡️ <b>${label(choice)}</b>${choice !== 'playdoit' && choice !== 'both' && p.playdoitReady ? ' · cupón de Playdoit liberado' : ''}`;
-    if (p.messageId) await this.d.notifier.edit(p.messageId, done).catch(() => undefined);
+    // release what was NOT chosen, right away
+    if (choice === 'ivibet' || choice === 'skip') await this.d.engine.clearSlipFor(id).catch(() => false);
+    if ((choice === 'playdoit' || choice === 'skip') && p.ivibetAdded?.length) await this.d.ivibetSlip?.remove(p.ivibetAdded).catch(() => undefined);
+    const releasedNote = (choice === 'ivibet' || choice === 'skip') && p.playdoitReady ? ' · cupón de Playdoit liberado' : '';
+    if (p.messageId) await this.d.notifier.edit(p.messageId, `${p.card}\n\n➡️ <b>${label(choice)}</b>${releasedNote}`).catch(() => undefined);
     if (choice === 'skip') {
       this.d.bets.setStatus(id, 'DISMISSED', 'dejado pasar por el usuario');
       this.pending.delete(id);
@@ -142,45 +174,116 @@ export class PickDecision {
       return;
     }
     await answer(label(choice));
-    const suggested = p.bet.stake?.amount;
-    const amounts = [...new Set([...(suggested ? [Math.round(suggested)] : []), ...STAKES])];
-    const rows: Button[][] = [];
-    for (let i = 0; i < amounts.length; i += 3) rows.push(amounts.slice(i, i + 3).map((v) => ({ text: v === suggested ? `$${v} (sugerido)` : `$${v}`, data: `da:${v}:${id}` })));
-    rows.push([{ text: 'Otro monto', data: `do:${id}` }]);
-    await this.d.notifier.send([`💵 <b>¿Cuánto apostamos?</b> (${escapeHtml(id)})`, ...(p.channel ? [`📢 Canal: ${escapeHtml(p.channel)}`] : []), `En: ${label(choice)}`].join('\n'), rows).catch(() => undefined);
-    void reply;
+    await this.askAmount(id, p);
   }
 
-  private async amount(id: string, p: Pending, amount: number, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
-    if (!p.choice || p.choice === 'skip') {
-      await answer('Primero elige dónde');
-      return;
-    }
-    if (!Number.isFinite(amount) || amount <= 0) {
-      await answer('Monto inválido');
-      return;
-    }
+  private async askAmount(id: string, p: Pending): Promise<void> {
+    const rows: Button[][] = [];
+    for (let i = 0; i < STAKES.length; i += 3) rows.push(STAKES.slice(i, i + 3).map((v) => ({ text: `$${v}`, data: `da:${v}:${id}` })));
+    rows.push([{ text: 'Otro monto', data: `do:${id}` }]);
+    await this.d.notifier.send([`💵 <b>¿Cuánto apostamos?</b>`, ...(p.channel ? [`📢 ${escapeHtml(p.channel)}`] : []), `En: ${label(p.choice!)}`].join('\n'), rows).catch(() => undefined);
+  }
+
+  private async amount(id: string, p: Pending, amount: number, answer: (t: string) => Promise<void>, reply?: (t: string) => Promise<void>): Promise<void> {
+    if (!p.choice || p.choice === 'skip') { await answer('Primero elige dónde'); return; }
+    if (!Number.isFinite(amount) || amount <= 0) { await answer('Monto inválido'); return; }
     await answer(`Preparando $${amount}…`);
+    p.amount = amount;
     const bet: Bet = { ...p.bet, stake: { ...(p.bet.stake ?? {}), amount } };
-    const lines = [`✅ <b>Monto $${amount}</b> (${escapeHtml(id)})`, ...(p.channel ? [`📢 Canal: ${escapeHtml(p.channel)}`] : [])];
+    const lines = [`💵 <b>Monto $${amount}</b>`, ...(p.channel ? [`📢 ${escapeHtml(p.channel)}`] : [])];
+    let anyReady = false;
     if (p.choice === 'playdoit' || p.choice === 'both') {
-      // the held slip must be released first, or the new preparation would wait for its hold to expire
-      this.d.engine.releaseSlip('RELEASED', { requestId: id });
-      const r = await this.d.engine.prepareBet(bet, { hold: true }).catch((e) => ({ status: 'FAILED', error: { message: String(e) } }) as unknown as BetResult);
+      this.d.engine.releaseSlip('RELEASED', { requestId: id }); // free the hold so the re-preparation doesn't wait
+      const r = await this.d.engine.prepareBet(bet, { hold: true }).catch(failedResult);
       const pr = priceOf('playdoit', r);
-      lines.push(pr.price ? `🟢 Playdoit: cupón listo con $${amount} @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}` : `✗ Playdoit: no se pudo preparar — ${escapeHtml(pr.reason ?? '')}`);
+      const notLogged = /sesión|session|inicia/i.test(pr.reason ?? '') || /NOT_LOGGED/i.test(r.error?.code ?? '');
+      if (pr.price) { anyReady = true; lines.push(`🟢 Playdoit: cupón listo con $${amount} @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}`); }
+      else lines.push(`✗ Playdoit: no se pudo preparar — ${escapeHtml(pr.reason ?? '')}`);
+      if (notLogged) lines.push('⚠ Tu cuenta de Playdoit no está con sesión iniciada en la ventana del motor: inicia sesión ahí para poder apostar.');
     }
     if (p.choice === 'ivibet' || p.choice === 'both') {
       const iv = this.d.otherBooks?.get('ivibet');
-      const fresh = iv ? priceOf('ivibet', await iv.prepareBet(bet, { dryRun: true }).catch((e) => ({ status: 'FAILED', error: { message: String(e) } }) as unknown as BetResult)) : undefined;
-      if (fresh?.price) lines.push(`📲 Ivibet: métela tú — ${escapeHtml(fresh.label ?? legLabel(bet.legs[0]!))} @ ${am(fresh.price)} · $${amount} · pago $${(amount * fresh.price).toFixed(2)}`);
-      else lines.push(`✗ Ivibet: ya no está disponible — ${escapeHtml(fresh?.reason ?? 'sin respuesta')}`);
+      const r = iv ? await iv.prepareBet(bet, { dryRun: true }).catch(failedResult) : failedResult('ivibet no activo');
+      const pr = priceOf('ivibet', r);
+      const refs = ivibetRefsOf(r);
+      if (pr.price && this.d.ivibetSlip && refs.length) {
+        try {
+          const view = await this.d.ivibetSlip.add(refs);
+          p.ivibetAdded = [...new Set([...(p.ivibetAdded ?? []), ...refs.map((x) => x.eventId)])];
+          anyReady = true;
+          lines.push(`🟢 Ivibet: ${view.count} selección(es) en tu cupón (se ve en la app) @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}`);
+        } catch (e) {
+          lines.push(`✗ Ivibet: no se pudo poner en el cupón — ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
+        }
+      } else if (pr.price) lines.push(`📲 Ivibet: métela tú — ${escapeHtml(pr.label ?? legLabel(bet.legs[0]!))} @ ${am(pr.price)} · $${amount}`);
+      else lines.push(`✗ Ivibet: ya no está disponible — ${escapeHtml(pr.reason ?? 'sin respuesta')}`);
     }
-    lines.push('', '<i>El clic final de “Apostar” es tuyo: la colocación automática sigue desactivada.</i>');
     this.d.bets.log(id, 'amount', { amount, choice: p.choice });
-    this.pending.delete(id);
-    await this.d.notifier.send(lines.join('\n')).catch(() => undefined);
-    void reply;
+    const buttons: Button[][] = [[{ text: '✏️ Otro monto', data: `do:${id}` }, ...(anyReady ? [{ text: '✅ Apostar', data: `dp:${id}` }] : [])]];
+    await (reply ? reply : (t: string) => this.d.notifier.send(t, buttons).then(() => undefined))(lines.join('\n'));
+    if (reply) await this.d.notifier.send('¿Confirmas?', buttons).catch(() => undefined);
+    else void 0;
+  }
+
+  /** "Apostar": guarded against double taps, then 2FA, then a single placement. */
+  private async apostar(id: string, p: Pending, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    if (p.placed) { await answer('Esta apuesta ya se colocó'); return; }
+    if (p.placing) { await answer('Ya la estoy colocando, espera…'); return; }
+    if (p.amount === undefined || !p.choice || p.choice === 'skip') { await answer('Primero elige casa y monto'); return; }
+    if (this.d.totpSecret) {
+      p.awaiting2fa = true;
+      this.lastAsked = id;
+      await answer('Código de seguridad');
+      await reply('🔐 Escribe el código de 6 dígitos de Google Authenticator para confirmar la apuesta.');
+      return;
+    }
+    await this.place(id, p, undefined, reply);
+    void answer;
+  }
+
+  private async place(id: string, p: Pending, code: string | undefined, reply: (t: string) => Promise<void>): Promise<void> {
+    if (p.placed || p.placing) { await reply('Esa apuesta ya está en proceso o colocada.'); return; }
+    if (this.d.totpSecret && !verifyTotp(this.d.totpSecret, code ?? '')) {
+      await reply('❌ Código incorrecto o vencido. Vuelve a tocar “Apostar” y escribe el código actual.');
+      return;
+    }
+    p.placing = true; // set before any await: a second tap now hits the guard above
+    try {
+      const books: BookId[] = p.choice === 'both' ? ['playdoit', 'ivibet'] : [p.choice as BookId];
+      if (!this.d.placeBet) {
+        await reply(`🔒 Confirmación verificada. La colocación automática aún no está habilitada: da el clic final de “Apostar” en ${books.map(name).join(' y ')} (monto $${p.amount}).`);
+        return;
+      }
+      const bet: Bet = { ...p.bet, stake: { ...(p.bet.stake ?? {}), amount: p.amount! } };
+      const out: string[] = [];
+      for (const book of books) {
+        const r = await this.d.placeBet({ book, bet, amount: p.amount! });
+        this.d.bets.log(id, 'placed_attempt', { book, placed: r.placed, detail: r.detail });
+        out.push(r.placed ? `✅ ${name(book)}: apostado $${p.amount}` : `❌ ${name(book)}: ${r.detail ?? 'no se colocó'}`);
+      }
+      p.placed = out.some((l) => l.startsWith('✅'));
+      await reply(out.join('\n'));
+    } catch (e) {
+      await reply(`❌ No se pudo colocar: ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
+    } finally {
+      p.placing = false;
+      if (p.placed) this.pending.delete(id);
+    }
+  }
+
+  private async expire(id: string, p: Pending, answer: (t: string) => Promise<void>): Promise<void> {
+    await answer('Este pick expiró');
+    if (p.messageId) await this.d.notifier.edit(p.messageId, `${p.card}\n\n⏱ Expiró (las cuotas pueden haber cambiado).`, [[{ text: '🔄 Regenerar', data: `dreg:${id}` }]]).catch(() => undefined);
+  }
+
+  private async regenerate(id: string, p: Pending, answer: (t: string) => Promise<void>): Promise<void> {
+    await answer('Actualizando…');
+    const r = await this.d.engine.prepareBet(p.bet, { hold: true }).catch(failedResult);
+    p.at = this.now();
+    p.choice = undefined;
+    p.amount = undefined;
+    await this.propose(p.bet, r, { channel: p.channel });
+    this.pending.delete(id); // propose created a fresh pending under the same requestId
   }
 }
 
@@ -190,8 +293,8 @@ function label(c: Choice): string {
 
 /** The card text (HTML). Exported for tests. */
 export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[], ctx: { channel?: string; warnings?: string[] } = {}): string {
-  const lines = [`🎯 <b>${bet.type === 'parlay' ? `Parlay ${bet.legs.length}` : 'Pick'}</b> (${escapeHtml(bet.requestId)})`];
-  if (ctx.channel) lines.push(`📢 Canal: <b>${escapeHtml(ctx.channel)}</b>`);
+  const lines = [`🎯 <b>${bet.type === 'parlay' ? `Parlay ${bet.legs.length}` : 'Pick'}</b>`];
+  if (ctx.channel) lines.push(`📢 <b>${escapeHtml(ctx.channel)}</b>`);
   bet.legs.forEach((leg, i) => {
     const r = playdoit.legs[i]?.resolved;
     lines.push(`• ${escapeHtml(r ? `${r.event.name} — ${r.market.name.replace(/\s+/g, ' ')}: ${r.selection.name}` : legLabel(leg))}`);

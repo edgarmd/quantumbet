@@ -21,10 +21,13 @@ import type { IvibetCategory, IvibetCompetitor, IvibetEvent, IvibetLeague, Ivibe
 
 /** Where an Altenar-shaped odd came from in Ivibet (needed later to build a real cupón, F3). */
 export interface IvibetOddRef {
+  /** Ivibet event id (the one coupon/add expects). */
+  eventId: number;
   marketId: number;
   vendorMarketId: number;
   specifiers: string | null;
   outcomeId: number;
+  outcomeType: number;
 }
 
 export type IvibetDetails = AEventDetails & { ivibetRefs: Record<number, IvibetOddRef> };
@@ -155,7 +158,7 @@ export function toEventDetails(ev: IndexedEvent, markets: IvibetMarket[], market
       const t = outcomeTypeId(oid, siblings);
       const id = nextOdd++;
       odds.push({ id, typeId: t, name: oddName(t, spec, ev.home.name, ev.away.name), price: o.odds, oddStatus: m.status === 1 && o.active === 1 ? OddStatus.Open : OddStatus.Suspended });
-      refs[id] = { marketId: m.id, vendorMarketId: vendor(m), specifiers: m.specifiers, outcomeId: oid };
+      refs[id] = { eventId: ev.id, marketId: m.id, vendorMarketId: vendor(m), specifiers: m.specifiers, outcomeId: oid, outcomeType: o.type ?? 1 };
       ids.push(id);
     }
     if (ids.length) outMarkets.push({ id: nextMarket++, typeId, name, desktopOddIds: ids, ...(sv !== undefined ? { sv } : {}) });

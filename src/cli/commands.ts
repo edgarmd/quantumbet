@@ -186,6 +186,28 @@ export const commands: Record<string, Cmd> = {
     process.exitCode = r.status === 'READY' ? 0 : 1;
   },
 
+  async ['2fa'](a: string[]) {
+    const { generateSecret, otpauthUri, totp } = await import('../app/totp.js');
+    const { loadTotpSecret, saveTotpSecret } = await import('../app/totp-store.js');
+    const app = loadAppConfig();
+    if (a[0] === 'setup') {
+      const existing = loadTotpSecret(app.dataDir);
+      if (existing && a[1] !== '--force') { print(c.yellow('Ya hay un 2FA configurado. Repite con `qb 2fa setup --force` para reemplazarlo (invalidará el anterior).')); return; }
+      const secret = generateSecret();
+      const file = saveTotpSecret(app.dataDir, secret);
+      print([c.bold('2FA configurado para "Apostar".'), '', 'En Google Authenticator → + → "Introducir clave de configuración":', `  Cuenta: QuantumBet`, `  Clave:  ${secret}`, '  Tipo:   Basado en tiempo', '', 'O escanea este otpauth:// (pégalo en un generador de QR):', `  ${otpauthUri(secret)}`, '', `Código ahora mismo (para probar): ${totp(secret)}`, c.dim(`Guardado en ${file} (0600). Reinicia el servicio para que tome efecto.`)]);
+      return;
+    }
+    if (a[0] === 'code') {
+      const secret = loadTotpSecret(app.dataDir);
+      if (!secret) { print('No hay 2FA configurado: `qb 2fa setup`.'); return; }
+      print(`Código actual: ${totp(secret)}`);
+      return;
+    }
+    const on = !!loadTotpSecret(app.dataDir);
+    print([`2FA para apostar: ${on ? c.green('ACTIVADO') : c.yellow('no configurado')}`, 'qb 2fa setup   · qb 2fa code   · qb 2fa setup --force']);
+  },
+
   async next() {
     const r = await service<{ released: boolean }>('/v2/betslip/release', { method: 'POST', body: '{}' });
     print(r ? (r.released ? '✓ Cupón liberado' : 'No había cupón retenido') : '⚠ ningún proceso en marcha');

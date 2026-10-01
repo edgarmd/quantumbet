@@ -52,6 +52,8 @@ export interface IvibetOutcome {
   vendorOutcomeId?: string;
   odds: number;
   active: number;
+  /** Sent back as `outcomeType` when adding the selection to the cupón. */
+  type?: number;
 }
 
 export interface IvibetMarket {

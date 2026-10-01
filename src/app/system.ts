@@ -37,6 +37,8 @@ import { findFolder, folderSyncPlan } from '../telegram/folders.js';
 import { TelegramPoller } from '../telegram/poller.js';
 import { localTime } from '../store/db.js';
 import { PickDecision } from './decision.js';
+import { loadTotpSecret } from './totp-store.js';
+import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
@@ -151,6 +153,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   const tickets = new TicketStore(stores.store);
   let ticketFlow: TicketFlow | undefined;
   const otherBooks = new Map<BookId, BookEngine>();
+  let ivibetSlip: IvibetSlip | undefined;
   if (engine) {
     const books = new Map<BookId, BookEngine>();
     for (const id of activeBookIds()) {
@@ -160,6 +163,9 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         const iv = new IvibetEngine({}, log);
         void iv.start();
         books.set('ivibet', iv);
+        ivibetSlip = new IvibetSlip({ log });
+        if (ivibetSlip.configured()) log.info('[ivibet] cupón automático disponible (perfil dedicado con sesión)');
+        else { log.warn('[ivibet] cupón automático NO disponible: falta `npx tsx tools/ivibet-session.ts` (login una vez)'); ivibetSlip = undefined; }
       }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
@@ -169,7 +175,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   }
 
   if (engine && telegram && ocr) {
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, notifier, bets, log });
+    const totpSecret = loadTotpSecret(app.dataDir);
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, notifier, bets, log });
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
@@ -260,6 +267,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       if (folderSync) clearInterval(folderSync);
       poller?.stop();
       watchdog?.stop();
+      await ivibetSlip?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);

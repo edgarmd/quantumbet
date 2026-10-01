@@ -28,8 +28,11 @@ import { EventResolver } from '../../resolver/event-resolver.js';
 import { MarketResolver } from '../../resolver/market-resolver.js';
 import type { BookEngine, PrepareOpts } from '../types.js';
 import { IvibetClient } from './client.js';
-import { toEventDetails, toIndexedEvent } from './convert.js';
+import { toEventDetails, toIndexedEvent, type IvibetDetails, type IvibetOddRef } from './convert.js';
 import { IVIBET_SPORT_IDS, IvibetFeed, type IvibetEvent, type IvibetSportKey } from './feed.js';
+
+/** A resolved Ivibet leg carries the cupón reference of its selection. */
+export const ivibetRefsOf = (r: BetResult): IvibetOddRef[] => r.legs.map((l) => (l as LegOutcome & { ivibet?: IvibetOddRef }).ivibet).filter((x): x is IvibetOddRef => !!x);
 
 export interface IvibetEngineOptions {
   feed?: IvibetFeed;
@@ -222,7 +225,10 @@ export class IvibetEngine implements BookEngine {
           source: { event: m.source, market: s.source },
         };
         if (s.odd.oddStatus !== 0) return { index, status: 'SUSPENDED', event, resolved, error: { code: 'SELECTION_SUSPENDED', message: 'ivibet: la selección está suspendida', stage: 'ivibet', retryable: true } };
-        return { index, status: 'RESOLVED', event, resolved };
+        // what Ivibet's cupón needs to add exactly this selection (src/books/ivibet/slip.ts)
+        const details = (await this.marketResolver.eventDetails(ev)) as IvibetDetails;
+        const ref = details.ivibetRefs?.[s.odd.id];
+        return { index, status: 'RESOLVED', event, resolved, ...(ref ? { ivibet: ref } : {}) } as LegOutcome;
       } catch (e) {
         return this.legError(index, e, event);
       }
