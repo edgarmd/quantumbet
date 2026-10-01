@@ -211,7 +211,7 @@ export class PickDecision {
           const view = await this.d.ivibetSlip.add(refs);
           p.ivibetAdded = [...new Set([...(p.ivibetAdded ?? []), ...refs.map((x) => x.eventId)])];
           anyReady = true;
-          lines.push(`🟢 Ivibet: ${view.count} selección(es) en tu cupón (se ve en la app) @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}`);
+          lines.push(`🟢 Ivibet: ${view.count} selección(es) en tu cupón (se ve en la app) @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}`, 'Abre y confirma tú en la app: https://ivibettnow.com/mx/');
         } catch (e) {
           lines.push(`✗ Ivibet: no se pudo poner en el cupón — ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
         }
