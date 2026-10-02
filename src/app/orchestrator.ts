@@ -153,7 +153,9 @@ export class Orchestrator {
     } catch (e) {
       const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
-      await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
+      // Fallas de la API de Claude (p. ej. saldo agotado): solo al log, sin avisar por Telegram.
+      if (e instanceof InterpretationError && e.kind === 'api') this.d.log.error(`[orchestrator] ${id}: ${msg}`);
+      else await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
       return 'FAILED';
     }
     const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x), sourceText: u.transcript ?? u.text };
