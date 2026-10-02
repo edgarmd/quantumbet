@@ -24,6 +24,7 @@
 ## Plan
 
 - [Plan de integración betbot + QuantumBet](plan/00-plan-de-integracion.md) — análisis, decisiones, arquitectura unificada, hitos
+- [Migración del intérprete a Gemini 2.5 Flash-Lite](plan/01-migracion-a-gemini-flash-lite.md) — pendiente: ahorrar créditos de Anthropic, tope en MXN
 
 ## Diseño (fases 4–5, 7–9)
 
