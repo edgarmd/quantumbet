@@ -30,7 +30,7 @@ import { priceOf, type BookPrice } from './compare.js';
 
 export type Choice = 'playdoit' | 'ivibet' | 'both' | 'skip';
 export const STAKES = [20, 40, 60, 80, 100, 120] as const;
-const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet' };
+const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet' };
 const name = (b: string) => NAMES[b] ?? b;
 const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
 const failedResult = (e: unknown) => ({ status: 'FAILED', legs: [], error: { message: e instanceof Error ? e.message : String(e) } }) as unknown as BetResult;

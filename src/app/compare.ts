@@ -19,7 +19,7 @@ export interface BookPrice {
   label?: string;
 }
 
-const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet' };
+const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet' };
 const bookName = (b: string) => NAMES[b] ?? b;
 const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
 

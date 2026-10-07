@@ -10,6 +10,7 @@ import { TicketFlow } from '../approve/flow.js';
 import { activeBookIds } from '../books/registry.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
+import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
 import { loadConfig, type EngineConfig } from '../config/config.js';
@@ -173,6 +174,12 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         ivibetSlip = new IvibetSlip({ log });
         if (ivibetSlip.configured()) log.info('[ivibet] cupón automático disponible (perfil dedicado con sesión)');
         else { log.warn('[ivibet] cupón automático NO disponible: falta `npx tsx tools/ivibet-session.ts` (login una vez)'); ivibetSlip = undefined; }
+      }
+      else if (id === 'onexbet') {
+        // 1xBet México (draft only): public REST feed, the event index is pre-loaded in the background
+        const ob = new OneXBetEngine({}, log);
+        void ob.start();
+        books.set('onexbet', ob);
       }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);

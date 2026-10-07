@@ -1,0 +1,490 @@
+[
+ {
+  "id": 756849632,
+  "constId": 374284468,
+  "startTs": 1791594000,
+  "countryId": 120,
+  "sport": {
+   "id": 1,
+   "nameEng": "Football"
+  },
+  "liga": {
+   "id": 2306111,
+   "name": "Mexico. Liga MX",
+   "nameEng": "Mexico. Liga MX",
+   "countryName": "México"
+  },
+  "opponent1": {
+   "fullName": "Puebla",
+   "fullNameEng": "Puebla",
+   "opps": [
+    {
+     "id": 4124
+    }
+   ]
+  },
+  "opponent2": {
+   "fullName": "Leon",
+   "fullNameEng": "Leon",
+   "opps": [
+    {
+     "id": 4126
+    }
+   ]
+  },
+  "eventGroups": [
+   {
+    "groupId": 1,
+    "shortGroupId": 1,
+    "events": [
+     [
+      {
+       "type": 1,
+       "cf": 2.877,
+       "cfView": "+188"
+      }
+     ],
+     [
+      {
+       "type": 2,
+       "cf": 3.24,
+       "cfView": "+224"
+      }
+     ],
+     [
+      {
+       "type": 3,
+       "cf": 2.36,
+       "cfView": "+136"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 8,
+    "shortGroupId": 2,
+    "events": [
+     [
+      {
+       "type": 4,
+       "cf": 1.52,
+       "cfView": "-192"
+      }
+     ],
+     [
+      {
+       "type": 5,
+       "cf": 1.29,
+       "cfView": "-345"
+      }
+     ],
+     [
+      {
+       "type": 6,
+       "cf": 1.363,
+       "cfView": "-275"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 19,
+    "shortGroupId": 21,
+    "events": [
+     [
+      {
+       "type": 180,
+       "cf": 1.66,
+       "cfView": "-152"
+      }
+     ],
+     [
+      {
+       "type": 181,
+       "cf": 2.09,
+       "cfView": "+109"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 17,
+    "shortGroupId": 4,
+    "events": [
+     [
+      {
+       "type": 9,
+       "parameter": 2.5,
+       "cf": 1.86,
+       "cfView": "-116",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(2.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 10,
+       "parameter": 2.5,
+       "cf": 1.87,
+       "cfView": "-115",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(2.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 2,
+    "shortGroupId": 3,
+    "events": [
+     [
+      {
+       "type": 7,
+       "cf": 2.06,
+       "cfView": "+106",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(0)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 8,
+       "cf": 1.69,
+       "cfView": "-145",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(0)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 15,
+    "shortGroupId": 5,
+    "events": [
+     [
+      {
+       "type": 11,
+       "parameter": 1.5,
+       "cf": 2.38,
+       "cfView": "+138",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 12,
+       "parameter": 1.5,
+       "cf": 1.51,
+       "cfView": "-196",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 62,
+    "shortGroupId": 6,
+    "events": [
+     [
+      {
+       "type": 13,
+       "parameter": 1.5,
+       "cf": 2.1,
+       "cfView": "+110",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 14,
+       "parameter": 1.5,
+       "cf": 1.66,
+       "cfView": "-152",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": 756849629,
+  "constId": 374287132,
+  "startTs": 1791601200,
+  "countryId": 120,
+  "sport": {
+   "id": 1,
+   "nameEng": "Football"
+  },
+  "liga": {
+   "id": 2306111,
+   "name": "Mexico. Liga MX",
+   "nameEng": "Mexico. Liga MX",
+   "countryName": "México"
+  },
+  "opponent1": {
+   "fullName": "Tigres de la UANL",
+   "fullNameEng": "Tigres de la UANL",
+   "opps": [
+    {
+     "id": 4098
+    }
+   ]
+  },
+  "opponent2": {
+   "fullName": "Deportivo Toluca",
+   "fullNameEng": "Deportivo Toluca",
+   "opps": [
+    {
+     "id": 4120
+    }
+   ]
+  },
+  "eventGroups": [
+   {
+    "groupId": 1,
+    "shortGroupId": 1,
+    "events": [
+     [
+      {
+       "type": 1,
+       "cf": 2.843,
+       "cfView": "+184"
+      }
+     ],
+     [
+      {
+       "type": 2,
+       "cf": 3.44,
+       "cfView": "+244"
+      }
+     ],
+     [
+      {
+       "type": 3,
+       "cf": 2.29,
+       "cfView": "+129"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 8,
+    "shortGroupId": 2,
+    "events": [
+     [
+      {
+       "type": 4,
+       "cf": 1.56,
+       "cfView": "-179"
+      }
+     ],
+     [
+      {
+       "type": 5,
+       "cf": 1.26,
+       "cfView": "-385"
+      }
+     ],
+     [
+      {
+       "type": 6,
+       "cf": 1.37,
+       "cfView": "-270"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 19,
+    "shortGroupId": 21,
+    "events": [
+     [
+      {
+       "type": 180,
+       "cf": 1.55,
+       "cfView": "-182"
+      }
+     ],
+     [
+      {
+       "type": 181,
+       "cf": 2.297,
+       "cfView": "+130"
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 17,
+    "shortGroupId": 4,
+    "events": [
+     [
+      {
+       "type": 9,
+       "parameter": 2.5,
+       "cf": 1.68,
+       "cfView": "-147",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(2.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 10,
+       "parameter": 2.5,
+       "cf": 2.09,
+       "cfView": "+109",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(2.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 2,
+    "shortGroupId": 3,
+    "events": [
+     [
+      {
+       "type": 7,
+       "cf": 2.07,
+       "cfView": "+107",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(0)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 8,
+       "cf": 1.68,
+       "cfView": "-147",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(0)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 15,
+    "shortGroupId": 5,
+    "events": [
+     [
+      {
+       "type": 11,
+       "parameter": 1.5,
+       "cf": 2.22,
+       "cfView": "+122",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 12,
+       "parameter": 1.5,
+       "cf": 1.58,
+       "cfView": "-172",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "groupId": 62,
+    "shortGroupId": 6,
+    "events": [
+     [
+      {
+       "type": 13,
+       "parameter": 1.5,
+       "cf": 1.95,
+       "cfView": "-105",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ],
+     [
+      {
+       "type": 14,
+       "parameter": 1.5,
+       "cf": 1.76,
+       "cfView": "-132",
+       "isCenter": true,
+       "eventParams": {
+        "params": [
+         "(1.5)"
+        ]
+       }
+      }
+     ]
+    ]
+   }
+  ]
+ }
+]

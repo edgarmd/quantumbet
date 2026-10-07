@@ -10,6 +10,38 @@ Estado (2026-10-07): **F1, F2 y F3 implementadas y probadas con un cliente falso
 Planificado el 2026-10-02.
 Decisión del usuario: modelo **Gemini 2.5 Flash-Lite**, presupuesto de **50–150 MXN al mes**.
 
+## Registro de lo hecho el 2026-10-07
+
+**Migración del intérprete (código listo, falta la key para probar contra la API real)**
+- Gemini 2.5 Flash-Lite: F1 (intérprete + fábrica de proveedores), F2 (resultados con Google Search grounding) y
+  F3 (registro de gasto y tope mensual en MXN, avisos al 80 % y 100 %) implementadas y probadas con cliente falso.
+- Qwen3.8-Flash como segundo proveedor, por un adaptador compatible con OpenAI (`QB_LLM_PROVIDER=qwen`,
+  `QWEN_API_KEY`; `QWEN_BASE_URL` apunta a Alibaba por omisión, a OpenRouter o a NVIDIA si se prefiere).
+  Qwen3-VL-Flash se descartó porque Alibaba lo desactiva el 2026-10-10. Sin cambio automático entre proveedores.
+- Estado: 484 tests de la suite pasaban al subir el intérprete; con 1xBet son 498 (ver abajo).
+
+**Cotización (tipo de cambio ~18 MXN/USD; FIX 17.97 el 2026-10-07, con comisión de tarjeta ~18.5)**
+- Prepago mínimo de la API de Gemini: $5 USD ≈ 90–93 MXN (se cobra en USD; tope duro del gasto con la recarga
+  automática apagada; los créditos caducan a los 12 meses). Enlace: https://aistudio.google.com/projects → "Set up billing".
+- Google AI Pro: 395 MXN/mes (incluye $10 USD/mes de crédito de API que se reclama cada mes en developers.google.com
+  y solo aplica con un prepago activo). Google AI Plus: 99 MXN/mes (sin crédito de API). No se necesita AI Pro para el bot.
+- Costo estimado (sin medir; 2 llamadas por pick, 6k tokens de entrada y 2k de salida): Gemini 2.5 Flash-Lite ≈ 25 MXN
+  por 1.000 picks; Qwen3.8-Flash ≈ 35 MXN por 1.000 picks.
+
+**1xBet México (borrador)** — ver `docs/onexbet.md`. Premisa corregida: sí tiene web (`1xbet.com` → `1-x.mx`), no hizo falta
+emulador (el Simulador de iOS tampoco puede instalar apps de la App Store). API pública sin sesión descubierta con
+Playwright; motor `OneXBetEngine` solo lectura de cuotas; búsqueda de ticket en vivo con `tools/onexbet-ticket.ts`.
+Lección: la API exige los parámetros en orden alfabético y un rastreo agresivo hizo que el sitio dejara de responder unos
+minutos; el rastreo ahora es amable.
+
+**Pendiente**
+1. Pago de los $5 USD en AI Studio y `GEMINI_API_KEY` (el usuario avisa) → F4 (repetir mensajes guardados contra lo que
+   extrajo Claude, sin costo de Claude) y F5 (cambiar `.env` y reiniciar).
+2. Reinstalar el servicio 24/7 desde la ruta nueva (`tools/service.sh install` en `~/Documents/quantumbet`; el LaunchAgent
+   aún apunta a la ruta vieja).
+3. 1xBet: opción en el menú de decisión de Telegram, validar nombres de mercados de básquet/tenis/béisbol, más mercados.
+4. Confirmar condiciones de datos del tier de pago de Gemini y que el crédito de AI Pro aplique en AI Studio.
+
 ## Por qué
 
 Los créditos de Anthropic son de uso personal y tareas pesadas; no deben gastarse en interpretar picks.

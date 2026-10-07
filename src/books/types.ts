@@ -9,7 +9,7 @@
 import type { EventEmitter } from 'node:events';
 import type { BetResult } from '../model/result.js';
 
-export type BookId = 'playdoit' | 'ivibet';
+export type BookId = 'playdoit' | 'ivibet' | 'onexbet';
 
 export interface PrepareOpts {
   hold?: boolean;
