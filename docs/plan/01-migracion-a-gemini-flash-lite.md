@@ -1,6 +1,13 @@
 # Plan · Migrar el intérprete de Claude a Gemini 2.5 Flash-Lite
 
-Estado: **pendiente de implementar** (planificado el 2026-10-02, a ejecutar la semana siguiente).
+Estado (2026-10-07): **F1, F2 y F3 implementadas y probadas con un cliente falso (sin commit aún); F4 y F5 esperan la `GEMINI_API_KEY`.**
+- F1: `src/interpret/gemini.ts` (+ `factory.ts`, `errors.ts`), `QB_LLM_PROVIDER` / `GEMINI_API_KEY` / `GEMINI_MODEL`.
+- F2: `src/verify/gemini-lookup.ts` (Google Search grounding).
+- F3: `src/interpret/budget.ts`, `pricing.ts`, `src/store/llm-usage.ts` (migración 4), tope `QB_LLM_BUDGET_MXN` (150 por omisión), avisos al 80% y 100%.
+- Tests: `tests/unit/gemini.test.ts` (14). Suite completa: 473 pasan.
+- Pago recomendado: Google AI Pro 395 MXN/mes (incluye $10 USD/mes de crédito de API, se reclama cada mes en developers.google.com) + $5 USD de prepago en AI Studio (requisito para que el crédito aplique y tope duro del gasto).
+- Proveedor alternativo **Qwen** (2026-10-07): `src/interpret/qwen.ts` + `src/verify/qwen-lookup.ts`, endpoint compatible con OpenAI (Alibaba por omisión; OpenRouter/NVIDIA cambiando `QWEN_BASE_URL`). Modelo **qwen3.8-flash** ($0.15 entrada / $0.47 salida por millón; imagen; OCR 88–91%). Se descartó qwen3-vl-flash porque Alibaba lo desactiva el 2026-10-10. `QB_LLM_PROVIDER=qwen` + `QWEN_API_KEY`; sin cambio automático entre proveedores. 11 tests nuevos (484 en total). Sin probar contra la API real (falta key).
+Planificado el 2026-10-02.
 Decisión del usuario: modelo **Gemini 2.5 Flash-Lite**, presupuesto de **50–150 MXN al mes**.
 
 ## Por qué

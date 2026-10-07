@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { AppConfig } from '../config/app-config.js';
 import type { LookupFn, VerdictRow, VerifyItem } from './results.js';
 
-const SYSTEM = `Eres un verificador de resultados deportivos. Para cada apuesta terminada, busca en la web el
+export const LOOKUP_SYSTEM = `Eres un verificador de resultados deportivos. Para cada apuesta terminada, busca en la web el
 resultado final del evento y decide si la apuesta GANÓ o PERDIÓ según su selección exacta (mercado, línea,
 lado). Reglas:
 - "won" si la selección se cumplió, "lost" si no, "void" si el evento se canceló/pospuso o la apuesta sería
@@ -31,16 +31,20 @@ function parseVerdicts(text: string): VerdictRow[] {
   }
 }
 
+export const lookupPrompt = (items: VerifyItem[]): string => {
+  const list = items.map((it) => `- id ${it.id}: ${it.sport} · ${it.event}${it.startsAt ? ` (${it.startsAt.slice(0, 10)})` : ''} · ${it.parlay ? 'PARLAY ' : ''}${it.selection}`).join('\n');
+  return `Verifica estas ${items.length} apuestas ya terminadas:\n${list}`;
+};
+
 export function buildWebLookup(cfg: AppConfig['llm'], client?: Anthropic): LookupFn {
   const c = client ?? new Anthropic({ apiKey: cfg.apiKey, timeout: Math.max(cfg.timeoutMs, 120_000), maxRetries: 2 });
   return async (items: VerifyItem[]): Promise<VerdictRow[]> => {
-    const list = items.map((it) => `- id ${it.id}: ${it.sport} · ${it.event}${it.startsAt ? ` (${it.startsAt.slice(0, 10)})` : ''} · ${it.parlay ? 'PARLAY ' : ''}${it.selection}`).join('\n');
     const response = await c.messages.create({
       model: cfg.model,
       max_tokens: 8000,
-      system: SYSTEM,
+      system: LOOKUP_SYSTEM,
       tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: Math.min(items.length + 3, 20) } as unknown as Anthropic.Messages.ToolUnion],
-      messages: [{ role: 'user', content: `Verifica estas ${items.length} apuestas ya terminadas:\n${list}` }],
+      messages: [{ role: 'user', content: lookupPrompt(items) }],
     });
     const text = response.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('\n');
     return parseVerdicts(text);

@@ -284,4 +284,24 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE bets ADD COLUMN settled_at TEXT;
   ALTER TABLE bets ADD COLUMN starts_at TEXT;
   `,
+  // 4 — LLM usage ledger: one row per model call (tokens + estimated cost) so the monthly spend can be
+  // capped in pesos. `month` is the operator-local month (YYYY-MM).
+  `
+  CREATE TABLE llm_usage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    month TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    cached_tokens INTEGER NOT NULL DEFAULT 0,
+    thought_tokens INTEGER NOT NULL DEFAULT 0,
+    searches INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0,
+    cost_mxn REAL NOT NULL DEFAULT 0
+  );
+  CREATE INDEX llm_usage_month ON llm_usage(month);
+  `,
 ];

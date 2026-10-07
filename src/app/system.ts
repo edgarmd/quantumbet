@@ -14,7 +14,8 @@ import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
 import { loadConfig, type EngineConfig } from '../config/config.js';
 import { PlaydoitEngine } from '../engine/engine.js';
-import { ClaudeInterpreter, type Interpreter } from '../interpret/interpreter.js';
+import { buildLlm, llmConfigured, type LlmWiring } from '../interpret/factory.js';
+import type { Interpreter } from '../interpret/interpreter.js';
 import { marketSeed } from '../markets/dictionary.js';
 import { MarketNormalizer } from '../markets/normalizer.js';
 import { OddsMemory } from '../memory/odds-memory.js';
@@ -28,6 +29,7 @@ import { startHttpServer } from '../service/http-server.js';
 import { AliasStore } from '../store/aliases.js';
 import { BetStore } from '../store/bets.js';
 import { Store } from '../store/db.js';
+import { LlmUsageStore } from '../store/llm-usage.js';
 import { EventStore } from '../store/events.js';
 import { TelegramStore } from '../store/telegram.js';
 import { TicketStore } from '../store/tickets.js';
@@ -38,7 +40,6 @@ import { TelegramPoller } from '../telegram/poller.js';
 import { localTime } from '../store/db.js';
 import { PickDecision } from './decision.js';
 import { ResultVerifier } from '../verify/results.js';
-import { buildWebLookup } from '../verify/web-lookup.js';
 import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
@@ -64,7 +65,7 @@ export function openStores(app: AppConfig = loadAppConfig()) {
   aliases.seed(marketSeed());
   registerTeamAliases(aliases.validated('team').map((r) => ({ phrase: r.phrase_norm, target: String((r.target as { name?: string }).name ?? '') })).filter((x) => x.target));
   const events = new EventStore(store);
-  return { app, store, aliases, events, bets: new BetStore(store), memory: new OddsMemory(store, events, { historySampleMs: app.oddsHistorySampleMs }), staking: new Staking(store, app.risk), normalizer: new MarketNormalizer(aliases) };
+  return { app, store, aliases, events, llmUsage: new LlmUsageStore(store, app.timeZone), bets: new BetStore(store), memory: new OddsMemory(store, events, { historySampleMs: app.oddsHistorySampleMs }), staking: new Staking(store, app.risk), normalizer: new MarketNormalizer(aliases) };
 }
 
 export type Stores = ReturnType<typeof openStores>;
@@ -107,8 +108,11 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   }
 
   let interpreter: Interpreter | undefined;
+  let llm: LlmWiring | undefined;
   if (opts.telegram) {
-    try { interpreter = new ClaudeInterpreter(app.llm); } catch (e) { log.warn(`interpreter disabled: ${e instanceof Error ? e.message : e}`); }
+    // budget alerts go out through the notifier, which is created below (late-bound on purpose)
+    const alert = (m: string) => { log.warn(m); void notifier.send(escapeHtml(m)).catch(() => undefined); };
+    try { llm = buildLlm(app.llm, stores.llmUsage, alert); interpreter = llm.interpreter; } catch (e) { log.warn(`interpreter disabled: ${e instanceof Error ? e.message : e}`); }
   }
 
   let telegram: GramjsSource | undefined;
@@ -145,7 +149,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       const ps = poller?.stats;
       out.push(`Lectura de canales: cada ${Math.round(app.telegram.pollMs / 1000)} s · ${ps?.lastOkAt ? `última ${localTime(ps.lastOkAt)}` : 'aún sin completar'} · ${ps?.fetched ?? 0} leídos${ps?.errors ? ` · ${ps.errors} errores` : ''}`);
       const refused = Object.values(telegram?.guard.refused ?? {}).reduce((x, y) => x + y, 0);
-      out.push(`Telegram: ${telegram?.client.connected ? 'conectado (solo lectura)' : 'desconectado'} · ${tgStore.chats({ enabled: true }).length} canales · ${pipeline?.stats.messages ?? 0} mensajes · avisos por ${notifier.kind} · intérprete ${interpreter ? app.llm.model : 'NO configurado'}${refused ? ` · ⛔ ${refused} escrituras bloqueadas` : ''}`);
+      out.push(`Telegram: ${telegram?.client.connected ? 'conectado (solo lectura)' : 'desconectado'} · ${tgStore.chats({ enabled: true }).length} canales · ${pipeline?.stats.messages ?? 0} mensajes · avisos por ${notifier.kind} · intérprete ${interpreter ? `${llm?.label ?? app.llm.model}${llm?.guard ? ` · gasto del mes ~${llm.guard.spentMxn().toFixed(2)}${app.llm.budgetMxn > 0 ? ` de ${app.llm.budgetMxn}` : ''} MXN` : ''}` : 'NO configurado'}${refused ? ` · ⛔ ${refused} escrituras bloqueadas` : ''}`);
     }
     return out;
   };
@@ -180,7 +184,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, notifier, bets, log });
-    verifier = app.llm.apiKey || process.env.ANTHROPIC_AUTH_TOKEN ? new ResultVerifier(bets, buildWebLookup(app.llm), log) : undefined;
+    verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet

@@ -8,6 +8,16 @@ import path from 'node:path';
 const bool = (v: string | undefined, d: boolean) => (v === undefined || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(v.toLowerCase()));
 const num = (v: string | undefined, d: number) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 const list = (v: string | undefined) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
+/** QB_LLM_PROVIDER wins; otherwise Gemini when its key is present (keeps the Anthropic default for existing setups). */
+const llmProvider = (env: NodeJS.ProcessEnv): 'gemini' | 'qwen' | 'anthropic' => {
+  const v = (env.QB_LLM_PROVIDER ?? '').toLowerCase();
+  if (v === 'gemini' || v === 'qwen' || v === 'anthropic') return v;
+  return env.GEMINI_API_KEY ? 'gemini' : env.QWEN_API_KEY ? 'qwen' : 'anthropic';
+};
+const json = (v: string | undefined, d: Record<string, unknown>): Record<string, unknown> => {
+  if (!v) return d;
+  try { const x = JSON.parse(v); return x && typeof x === 'object' && !Array.isArray(x) ? x : d; } catch { return d; }
+};
 
 export interface AppConfig {
   dbPath: string;
@@ -37,8 +47,28 @@ export interface AppConfig {
     supplementWindowMs: number;
   };
   llm: {
+    /** Which model API interprets the tips. Default: gemini when GEMINI_API_KEY is set, else anthropic. */
+    provider: 'gemini' | 'qwen' | 'anthropic';
+    /** Anthropic key (provider anthropic). */
     apiKey?: string;
+    /** Anthropic model (provider anthropic). */
     model: string;
+    geminiApiKey?: string;
+    geminiModel: string;
+    /** Qwen (or any OpenAI-compatible endpoint: OpenRouter, NVIDIA…): key, base URL, model. */
+    qwenApiKey?: string;
+    qwenBaseUrl: string;
+    qwenModel: string;
+    /** Extra JSON merged into the request body (e.g. {"enable_thinking":false}); default turns thinking off. */
+    qwenExtraBody: Record<string, unknown>;
+    /** json_object (schema in the prompt, Zod validates) | json_schema (strict structured output, if the endpoint supports it). */
+    qwenJsonMode: 'json_object' | 'json_schema';
+    /** Let the result lookup use the provider's built-in web search (billing not verified, so off by default). */
+    qwenSearch: boolean;
+    /** Peso value of one US dollar, to estimate the Gemini spend in pesos. */
+    usdMxn: number;
+    /** Monthly cap of the estimated interpreter spend, in pesos (0 = no cap). */
+    budgetMxn: number;
     effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
     /** parallel: verify while the engine prepares (READY only after verification) · sequential · off */
     verifyMode: 'parallel' | 'sequential' | 'off';
@@ -85,8 +115,19 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       supplementWindowMs: num(env.TG_SUPPLEMENT_WINDOW_MS, 180_000),
     },
     llm: {
+      provider: llmProvider(env),
       apiKey: env.ANTHROPIC_API_KEY || undefined,
       model: env.ANTHROPIC_MODEL || 'claude-opus-5',
+      geminiApiKey: env.GEMINI_API_KEY || undefined,
+      geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+      qwenApiKey: env.QWEN_API_KEY || undefined,
+      qwenBaseUrl: (env.QWEN_BASE_URL || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1').replace(/\/+$/, ''),
+      qwenModel: env.QWEN_MODEL || 'qwen3.8-flash',
+      qwenExtraBody: json(env.QWEN_EXTRA_BODY, { enable_thinking: false }),
+      qwenJsonMode: env.QWEN_JSON_MODE === 'json_schema' ? 'json_schema' : 'json_object',
+      qwenSearch: bool(env.QWEN_SEARCH, false),
+      usdMxn: num(env.QB_USD_MXN, 19),
+      budgetMxn: num(env.QB_LLM_BUDGET_MXN, 150),
       effort: (env.QB_LLM_EFFORT as AppConfig['llm']['effort']) || 'medium',
       verifyMode: (env.QB_VERIFY_MODE as AppConfig['llm']['verifyMode']) || 'parallel',
       timeoutMs: num(env.QB_LLM_TIMEOUT_MS, 60_000),

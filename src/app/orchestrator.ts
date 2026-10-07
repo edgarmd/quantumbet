@@ -140,8 +140,8 @@ export class Orchestrator {
     const channel = u.channelName ?? u.channelId;
     this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: 'Interpretando…', rawText: u.text, channel, receivedAt: u.receivedAt });
     if (!this.d.interpreter) {
-      this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'ANTHROPIC_API_KEY not configured' }, receivedAt: u.receivedAt });
-      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (ANTHROPIC_API_KEY)'], undefined, { channel });
+      this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'LLM provider not configured (GEMINI_API_KEY / ANTHROPIC_API_KEY)' }, receivedAt: u.receivedAt });
+      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (GEMINI_API_KEY, QWEN_API_KEY o ANTHROPIC_API_KEY)'], undefined, { channel });
       return 'FAILED';
     }
     const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript };
@@ -153,8 +153,9 @@ export class Orchestrator {
     } catch (e) {
       const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
-      // Fallas de la API de Claude (p. ej. saldo agotado): solo al log, sin avisar por Telegram.
-      if (e instanceof InterpretationError && e.kind === 'api') this.d.log.error(`[orchestrator] ${id}: ${msg}`);
+      // Fallas de la API del modelo (p. ej. saldo agotado) y tope de presupuesto alcanzado: solo al log, sin
+      // avisar por Telegram en cada mensaje (el aviso del presupuesto lo envía una sola vez el BudgetGuard).
+      if (e instanceof InterpretationError && (e.kind === 'api' || e.kind === 'budget')) this.d.log.error(`[orchestrator] ${id}: ${msg}`);
       else await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
       return 'FAILED';
     }
@@ -389,7 +390,7 @@ export class Orchestrator {
         return;
       }
       case 'verificar': {
-        if (!this.d.verifier) { await reply('La verificación de resultados no está configurada (falta ANTHROPIC_API_KEY).'); return; }
+        if (!this.d.verifier) { await reply('La verificación de resultados no está configurada (necesita GEMINI_API_KEY, ANTHROPIC_API_KEY, o QWEN_SEARCH=1 con Qwen).'); return; }
         await reply('Buscando resultados de las apuestas terminadas…');
         const r = await this.d.verifier.run({ limit: 30 }).catch((e) => { this.d.log.warn(`[verify] ${e}`); return { checked: 0, settled: 0 }; });
         await reply(r.checked ? `Verificadas ${r.settled} de ${r.checked} apuestas terminadas (las demás quedan para el próximo intento).` : 'No hay apuestas terminadas pendientes de verificar.');

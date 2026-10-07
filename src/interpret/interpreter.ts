@@ -5,6 +5,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import type { AppConfig } from '../config/app-config.js';
+import { InterpretationError } from './errors.js';
 import { EXTRACT_SYSTEM, extractConversation, extractUser, VERIFY_SYSTEM, verifyUser } from './prompts.js';
 import { EXTRACTION_JSON_SCHEMA, ExtractionSchema, VERIFICATION_JSON_SCHEMA, VerificationSchema, type Extraction, type Verification } from './schema.js';
 
@@ -26,11 +27,7 @@ export interface Interpreter {
   verify(input: TipInput, extraction: Extraction): Promise<{ verification: Verification; ms: number }>;
 }
 
-export class InterpretationError extends Error {
-  constructor(message: string, readonly kind: 'refusal' | 'invalid_output' | 'api' | 'config') {
-    super(message);
-  }
-}
+export { InterpretationError };
 
 export class ClaudeInterpreter implements Interpreter {
   private readonly client: Anthropic;
