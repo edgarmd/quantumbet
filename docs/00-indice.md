@@ -25,6 +25,7 @@
 
 - [Plan de integración betbot + QuantumBet](plan/00-plan-de-integracion.md) — análisis, decisiones, arquitectura unificada, hitos
 - [Migración del intérprete a Gemini 2.5 Flash-Lite](plan/01-migracion-a-gemini-flash-lite.md) — pendiente: ahorrar créditos de Anthropic, tope en MXN
+- [Gemini: pago y pasos para activarlo](gemini-pago-y-pasos.md) — link de pago ($5 USD), key, `.env` y qué hago después
 - [Plan 02: terminar 1xBet, Betway y automatizar Draftea](plan/02-plan-1xbet-betway-draftea.md) — arquitectura, carpetas, paquetes paralelos, spikes y decisiones pendientes
 
 ## Diseño (fases 4–5, 7–9)
