@@ -30,7 +30,6 @@ import { createLogger } from '../observability/logger.js';
 import { localDay, localTime } from '../store/db.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { normalizeName, teamSimilarity } from '../catalog/normalize.js';
-import type { IndexedEvent } from '../catalog/event-index.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import { KNOWN_SCORE, rankTeams, replaceTeam, teamTexts, type TeamGuess } from './team-fix.js';
 import { buildTicket, parseTicketType, type TicketBuild, type TicketType } from './ticket-text.js';
@@ -66,15 +65,44 @@ function lineReader() {
   };
 }
 
-/** ¿Hay un `qb run`/`qb serve` en marcha? Comparte el perfil del navegador de Playdoit: no pueden convivir. */
-async function serviceRunning(): Promise<boolean> {
-  const cfg = loadConfig();
-  try {
-    const r = await fetch(`http://${cfg.http.host}:${cfg.http.port}/v1/health`, { signal: AbortSignal.timeout(1500) });
-    return r.ok || r.status < 500;
-  } catch {
-    return false;
+/** Lo mínimo de un partido que `bet` necesita del índice de Playdoit (el motor local o el servicio lo entregan igual). */
+interface EventLike {
+  startMs: number;
+  champName: string;
+  isLive: boolean;
+  flags: { women: boolean; youth: boolean; reserve: boolean };
+  home: { name: string };
+  away: { name: string };
+}
+
+/**
+ * Playdoit a través del servicio 24/7 (`qb run`/`qb serve`) cuando ya está en marcha: comparte su ventana de navegador,
+ * así que `bet` no abre otra; usa su HTTP local (vista previa, cupón y lista de partidos).
+ */
+class ServicePlaydoit {
+  private readonly base: string;
+  constructor(private readonly cfg: { host: string; port: number; token?: string }) {
+    this.base = `http://${cfg.host}:${cfg.port}`;
   }
+  private async call<T>(path: string, method: 'GET' | 'POST' = 'GET', body?: unknown, timeoutMs = 60_000): Promise<T> {
+    const res = await fetch(this.base + path, { method, headers: { 'content-type': 'application/json', ...(this.cfg.token ? { authorization: `Bearer ${this.cfg.token}` } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) throw new Error(`servicio ${path}: HTTP ${res.status}`);
+    return (await res.json()) as T;
+  }
+  /** ¿Está en marcha? */
+  async running(): Promise<boolean> {
+    try { await this.call('/v1/health', 'GET', undefined, 1500); return true; } catch { return false; }
+  }
+  /** ¿Es una versión que entiende lo que `bet` pide (lista de partidos, vista previa)? Las anteriores responden 404. */
+  async supported(): Promise<boolean> {
+    try { await this.events('soccer'); return true; } catch { return false; }
+  }
+  async events(sport: SportKey): Promise<EventLike[]> {
+    return (await this.call<{ events: EventLike[] }>(`/v2/events?sport=${sport}`, 'GET', undefined, 10_000)).events;
+  }
+  dryRun(bet: Bet): Promise<BetResult> { return this.call<BetResult>('/v2/bets/prepare?dryRun=1', 'POST', bet); }
+  arm(bet: Bet): Promise<BetResult> { return this.call<BetResult>('/v2/bets/prepare', 'POST', bet, 120_000); }
+  async clear(): Promise<void> { await this.call('/v1/betslip/clear', 'POST', {}, 30_000); }
 }
 
 /**
@@ -176,8 +204,8 @@ const FMT_DAY = (ms: number) => `${localDay(ms)} ${localTime(ms)}`;
  * Un equipo sin rival ("Fluminense …") puede tener varios partidos próximos: se pregunta cuál (por omisión el más próximo) y
  * se fija el partido en las piernas (equipos + hora) SIN cambiar lo que se apuesta (el total del equipo sigue siendo del equipo).
  */
-async function chooseEvents(bet: Bet, events: IndexedEvent[], io: ReturnType<typeof lineReader>, tty: boolean): Promise<Bet> {
-  const pick = new Map<string, IndexedEvent>();
+async function chooseEvents(bet: Bet, events: EventLike[], io: ReturnType<typeof lineReader>, tty: boolean): Promise<Bet> {
+  const pick = new Map<string, EventLike>();
   const now = Date.now();
   for (const text of new Set(bet.legs.filter((l) => !(l.event.home && l.event.away) && (l.event.participants?.length ?? 0) === 1).map((l) => l.event.participants![0]!))) {
     const wantsWomen = /femenil|femenino|women|\(f\)|\bsub[- ]?\d{2}\b|\bu[- ]?\d{2}\b/i.test(text);
@@ -187,7 +215,7 @@ async function chooseEvents(bet: Bet, events: IndexedEvent[], io: ReturnType<typ
       .sort((a, b) => a.startMs - b.startMs);
     if (cands.length < 2) continue;
     let chosen = cands[0]!;
-    const rival = (e: IndexedEvent) => (teamSimilarity(text, e.home.name) >= teamSimilarity(text, e.away.name) ? `${e.home.name} vs ${e.away.name}` : `${e.away.name} @ ${e.home.name}`);
+    const rival = (e: EventLike) => (teamSimilarity(text, e.home.name) >= teamSimilarity(text, e.away.name) ? `${e.home.name} vs ${e.away.name}` : `${e.away.name} @ ${e.home.name}`);
     if (tty) {
       const shown = cands.slice(0, 6);
       print(['', `«${text}» juega varios partidos próximos. ¿Cuál?`, ...shown.map((e, i) => `  ${i + 1}) ${rival(e)} · ${FMT_DAY(e.startMs)} · ${e.champName}`)]);
@@ -216,6 +244,17 @@ async function fixTeams(lines: string[], bet: Bet, pool: string[], sport: SportK
   let changed = false;
   if (!pool.length) return { lines: cur, changed };
   for (const text of teamTexts(bet)) {
+    // "santos flamengo" (dos equipos sin "vs"): si se parte en dos equipos conocidos, es ese partido
+    const words = text.split(/\s+/);
+    const split = words.length >= 2 && !rankTeams(text, pool).some((r) => r.score >= KNOWN_SCORE)
+      ? words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')] as const).find(([l, r]) => (rankTeams(l, pool)[0]?.score ?? 0) >= KNOWN_SCORE && (rankTeams(r, pool)[0]?.score ?? 0) >= KNOWN_SCORE)
+      : undefined;
+    if (split) {
+      cur = replaceTeam(cur, text, `${split[0]} vs ${split[1]}`);
+      changed = true;
+      print(c.dim(`Entendí «${text}» como el partido ${split[0]} vs ${split[1]}.`));
+      continue;
+    }
     const ranked = rankTeams(text, pool);
     if (ranked[0] && ranked[0].score >= KNOWN_SCORE) continue;
     if (!ranked.length) return { lines: cur, changed, abort: `no encontré ningún equipo parecido a "${text}" entre los partidos próximos: revisa cómo lo escribiste` };
@@ -313,20 +352,29 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
   const casa = typeof o.casa === 'string' ? o.casa.toLowerCase() : undefined;
   const wanted = parseCasas(casa);
   const armNow = casa && !['todas', 'ambas', 'ambos', 'ver', 'ninguna'].includes(casa) ? wanted : casa === 'todas' || casa === 'ambas' || casa === 'ambos' ? wanted : undefined;
-  if (wanted.includes('playdoit') && (await serviceRunning())) {
-    print([c.red('✗ Hay un `qb run`/`qb serve` en marcha: usa la misma ventana de Playdoit y no pueden convivir.'), '  Detenlo (`tools/service.sh stop`), corre esto y vuélvelo a arrancar (`tools/service.sh start`).']);
-    process.exitCode = 1;
-    return;
-  }
-  print(c.dim('\nBuscando en las casas (solo lectura)…'));
   const cfg = loadConfig();
+  // si el servicio 24/7 ya está en marcha tiene la ventana de Playdoit: se usa a través de él (no se abre otra)
+  let remote: ServicePlaydoit | undefined;
+  if (wanted.includes('playdoit')) {
+    const svc = new ServicePlaydoit(cfg.http);
+    if (await svc.running()) {
+      if (await svc.supported()) { remote = svc; print(c.dim('El servicio de QuantumBet está activo: Playdoit se usa a través de él (en su ventana).')); }
+      else print(c.yellow('⚠ El servicio en marcha es de una versión anterior y no deja usar Playdoit desde aquí: sigo sin Playdoit. (`tools/service.sh restart` lo actualiza.)'));
+    }
+  }
+  const useLocalPlaydoit = wanted.includes('playdoit') && !remote && !(await new ServicePlaydoit(cfg.http).running());
+  const hasPlaydoit = !!remote || useLocalPlaydoit;
+  const books = wanted.filter((b) => b !== 'playdoit' || hasPlaydoit);
+  if (!books.length) { print(c.red('✗ Solo pediste Playdoit y no está disponible ahora (servicio en marcha de una versión anterior).')); process.exitCode = 1; return; }
+  print(c.dim('\nBuscando en las casas (solo lectura)…'));
   // el detalle del motor va al archivo de log (logs/engine-*.log), no a la terminal
-  const sys = await buildSystem({ telegram: false, http: false, engine: wanted.includes('playdoit'), log: createLogger({ level: cfg.logLevel, dir: cfg.logDir, console: false }) });
-  const slip = wanted.includes('ivibet') ? new IvibetSlip({ log: sys.log }) : undefined;
-  const bslip = wanted.includes('betway') ? new BetwaySlip({ log: sys.log }) : undefined;
+  const sys = await buildSystem({ telegram: false, http: false, engine: useLocalPlaydoit, log: createLogger({ level: cfg.logLevel, dir: cfg.logDir, console: false }) });
+  const slip = books.includes('ivibet') ? new IvibetSlip({ log: sys.log }) : undefined;
+  const bslip = books.includes('betway') ? new BetwaySlip({ log: sys.log }) : undefined;
   let iv: IvibetEngine | undefined;
   let bw: BetwayEngine | undefined;
   let heldPlaydoit = false;
+  let armedInService = false;
   let heldBetway = false;
   const ivibetAdded: number[] = [];
   const betwayAdded: Array<{ eventId: number; outcomeId: number }> = [];
@@ -339,8 +387,9 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
   };
   try {
     // nombres mal escritos: proponer los equipos que sí juegan pronto (índice de Playdoit) y confirmar
-    if (sys.engine) {
-      const pool = sys.engine.index.bySport(SPORT_IDS[sport]).flatMap((e) => [e.home.name, e.away.name]);
+    const upcoming: EventLike[] = remote ? await remote.events(sport).catch(() => []) : sys.engine ? sys.engine.index.bySport(SPORT_IDS[sport]) : [];
+    if (hasPlaydoit) {
+      const pool = upcoming.flatMap((e) => [e.home.name, e.away.name]);
       const fix = await fixTeams(lines, bet, pool, sport, io, tty, stores);
       if (fix.abort) { print(['', c.yellow(`✗ ${fix.abort}`)]); process.exitCode = 1; return; }
       if (fix.changed) {
@@ -352,23 +401,22 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
         showInterpretation(bet, t, stake);
       }
     }
-    if (sys.engine) {
-      const all = sys.engine.index.bySport(SPORT_IDS[sport]);
-      const chosen = await chooseEvents(bet, all, io, tty);
+    if (hasPlaydoit) {
+      const chosen = await chooseEvents(bet, upcoming, io, tty);
       if (chosen !== bet) { bet = chosen; print(''); print(c.dim('Partido fijado: ' + [...new Set(bet.legs.filter((l) => l.event.home && l.event.away).map((l) => `${l.event.home} vs ${l.event.away}${l.event.startTime ? ` · ${FMT_DAY(Date.parse(l.event.startTime))}` : ''}`))].join(' · '))); }
     }
-    const pd = sys.engine ? await sys.engine.prepareBet(bet, { dryRun: true }).catch(failed) : undefined;
+    const pd = remote ? await remote.dryRun(bet).catch(failed) : sys.engine ? await sys.engine.prepareBet(bet, { dryRun: true }).catch(failed) : undefined;
     let ivr: BetResult | undefined;
     let bwr: BetResult | undefined;
     // el índice de las otras casas solo cubre una ventana de horas: ajustarla al partido que halló Playdoit
     // (sin Playdoit, una semana) para que un partido de la próxima semana no salga "no encontrado"
     const starts = (pd?.legs ?? []).map((l) => Date.parse(l.resolved?.event.startTime ?? l.event?.startTime ?? '')).filter(Number.isFinite);
-    const hours = starts.length ? Math.min(24 * 14, Math.max(48, Math.ceil((Math.max(...starts) - Date.now()) / 3_600_000) + 6)) : wanted.includes('playdoit') ? 48 : 24 * 7;
-    if (wanted.includes('ivibet')) {
+    const hours = starts.length ? Math.min(24 * 14, Math.max(48, Math.ceil((Math.max(...starts) - Date.now()) / 3_600_000) + 6)) : hasPlaydoit ? 48 : 24 * 7;
+    if (books.includes('ivibet')) {
       iv = new IvibetEngine({ windowHours: hours, refreshMs: 0 }, sys.log);
       ivr = await iv.prepareBet(withEventsFrom(bet, pd), { dryRun: true }).catch(failed);
     }
-    if (wanted.includes('betway')) {
+    if (books.includes('betway')) {
       // una casa tras otra, sin ráfagas: Betway limita si se le pide mucho de golpe
       bw = new BetwayEngine({ windowHours: hours, warmSports: [], refreshMs: 0 }, sys.log);
       bwr = await bw.prepareBet(withEventsFrom(bet, pd), { dryRun: true }).catch(failed);
@@ -407,10 +455,10 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
     if (!chosen.length) { print(c.dim('Listo: no se tocó ningún cupón.')); return; }
 
     const out: string[] = [''];
-    if (chosen.includes('playdoit') && sys.engine) {
-      const r = await sys.engine.prepareBet(bet).catch(failed);
+    if (chosen.includes('playdoit') && hasPlaydoit) {
+      const r = remote ? await remote.arm(bet).catch(failed) : await sys.engine!.prepareBet(bet).catch(failed);
       const p = priceOf('playdoit', r);
-      if (p.price) { heldPlaydoit = true; out.push(`🟢 Playdoit: cupón listo en la ventana del motor${stake ? ` con $${stake}` : ''} @ ${price(p.price)}`); }
+      if (p.price) { if (remote) armedInService = true; else heldPlaydoit = true; out.push(`🟢 Playdoit: cupón listo en la ventana ${remote ? 'del servicio' : 'del motor'}${stake ? ` con $${stake}` : ''} @ ${price(p.price)}`); }
       else out.push(`✗ Playdoit: no se pudo preparar — ${p.reason ?? r.status}`);
       if (/sesión|session|inicia|NOT_LOGGED/i.test(`${p.reason} ${r.error?.code}`)) out.push('⚠ Inicia sesión en la ventana de Playdoit (`qb login`) para poder apostar.');
     }
@@ -450,7 +498,7 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
         }
       }
     }
-    print([...out, '', c.dim('No se apostó nada: el clic final de "Apostar" lo das tú en cada casa.')]);
+    print([...out, '', c.dim('No se apostó nada: el clic final de "Apostar" lo das tú en cada casa.'), ...(armedInService ? [c.dim('El cupón de Playdoit quedó en la ventana del servicio (`qb next` lo libera).')] : [])]);
 
     // 7) mantener la ventana de Playdoit viva mientras confirmas
     if (heldPlaydoit || heldBetway) {
@@ -458,7 +506,7 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
       print(c.dim(tty ? `Deja esta terminal abierta mientras confirmas en ${where}. Enter = vaciar los cupones y salir · Ctrl+C = salir (Ivibet se queda en tu cupón).` : 'Ctrl+C para salir.'));
       await new Promise<void>((resolve) => {
         process.once('SIGINT', () => resolve());
-        if (tty) void io.next().then((l) => { if (l !== undefined) { void (async () => { await sys.engine?.clearSlipFor(bet.requestId).catch(() => false); if (ivibetAdded.length) await slip?.remove(ivibetAdded).catch(() => undefined); if (betwayAdded.length) await bslip?.remove(betwayAdded).catch(() => undefined); print('Cupones vaciados.'); resolve(); })(); } });
+        if (tty) void io.next().then((l) => { if (l !== undefined) { void (async () => { await Promise.resolve(remote ? remote.clear() : sys.engine?.clearSlipFor(bet.requestId)).catch(() => false); if (ivibetAdded.length) await slip?.remove(ivibetAdded).catch(() => undefined); if (betwayAdded.length) await bslip?.remove(betwayAdded).catch(() => undefined); print('Cupones vaciados.'); resolve(); })(); } });
       });
     }
   } finally {

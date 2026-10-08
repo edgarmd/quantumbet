@@ -69,6 +69,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  process.stderr.write(`${e instanceof Error ? e.message : e}\n`);
+  process.stderr.write(`${e instanceof Error ? (process.env.QB_DEBUG ? e.stack : e.message) : e}\n`);
   process.exitCode = 1;
 });

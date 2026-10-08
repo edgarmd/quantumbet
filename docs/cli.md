@@ -72,7 +72,11 @@ También sin preguntas: `qb apostar parlay "Palmeiras más de 0.5 goles" "Atlas 
   - **Nunca confirma ni gasta**: el clic final de "Apostar" es tuyo.
 - **Mismo partido en un parlay**: ninguna casa lo combina; se avisa y no se arma nada a medias
   (haz sencillas, o combina partidos distintos).
-- No puede convivir con `qb run`/`qb serve` (comparten la ventana de Playdoit): detén el servicio con `tools/service.sh stop`.
+- **Convive con el servicio 24/7** (`qb run`/`qb serve`): como comparten la ventana de Playdoit, `bet` no abre otra; usa el HTTP
+  local del servicio (`POST /v2/bets/prepare?dryRun=1` para la vista previa, `GET /v2/events` para los partidos próximos,
+  `POST /v2/bets/prepare` para el cupón y `POST /v1/betslip/clear` para vaciarlo). El cupón queda en la ventana del servicio
+  (`qb next` lo libera). Si el servicio es de una versión anterior (sin esas rutas) se sigue sin Playdoit y se avisa:
+  `tools/service.sh restart` lo actualiza. `QB_DEBUG=1` muestra el detalle de un error.
 
 ## Mercados, cuotas, alias
 

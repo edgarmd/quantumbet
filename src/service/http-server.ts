@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { zodToJsonSchemaLite } from './json-schema.js';
+import { SPORT_IDS } from '../altenar/enums.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
 import type { BetResult } from '../model/result.js';
 
@@ -43,6 +44,8 @@ function readBody(req: http.IncomingMessage): Promise<string> {
  *   GET  /v1/schema         JSON Schema of BetRequest
  *   POST /v2/bets/prepare   Bet v2 (single | parlay) or BetRequest v1 → BetResult
  *   POST /v2/betslip/release  release the betslip held by a READY bet
+ *   POST /v2/bets/prepare?dryRun=1  resolve and price only (the betslip is never touched)
+ *   GET  /v2/events?sport=soccer    upcoming events of the warm index (teams, start, league) — lets `bet` run next to the service
  */
 export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
@@ -67,8 +70,14 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
           return send(res, 400, { error: 'invalid JSON', message: e instanceof Error ? e.message : String(e) });
         }
         const hold = url.searchParams.get('hold') === '1';
-        const result = await (opts.prepare ? opts.prepare(body, { hold }) : engine.prepareBet(body, { hold }));
+        const dryRun = url.searchParams.get('dryRun') === '1';
+        const result = await (dryRun ? engine.prepareBet(body, { dryRun: true }) : opts.prepare ? opts.prepare(body, { hold }) : engine.prepareBet(body, { hold }));
         return send(res, result.error?.code === 'INVALID_REQUEST' ? 400 : 200, result);
+      }
+      if (req.method === 'GET' && url.pathname === '/v2/events') {
+        const sport = (url.searchParams.get('sport') ?? 'soccer') as keyof typeof SPORT_IDS;
+        if (!(sport in SPORT_IDS)) return send(res, 400, { error: 'unknown sport' });
+        return send(res, 200, { events: engine.index.bySport(SPORT_IDS[sport]).map((e) => ({ id: e.id, name: e.name, home: { name: e.home.name }, away: { name: e.away.name }, startMs: e.startMs, champName: e.champName, isLive: e.isLive, flags: e.flags })) });
       }
       if (req.method === 'POST' && url.pathname === '/v2/betslip/release') return send(res, 200, { released: engine.releaseSlip('RELEASED') });
       if (req.method === 'GET' && url.pathname === '/v2/status' && opts.status) return send(res, 200, await opts.status());
