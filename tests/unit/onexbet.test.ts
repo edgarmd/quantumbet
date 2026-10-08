@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildMarkets } from '../../src/books/onexbet/convert.js';
+import { buildMarkets, subGameContext, toEventDetails, toIndexedEvent } from '../../src/books/onexbet/convert.js';
 import { onexInfoOf, OneXBetEngine } from '../../src/books/onexbet/engine.js';
 import { columns, eventUrl, OneXBetFeed, query, type OneXEvent, type OneXGameEvents, type OneXGroup, type UpcomingOptions } from '../../src/books/onexbet/feed.js';
 
@@ -34,12 +34,12 @@ describe('1xBet feed client', () => {
 
   it('requests with the site constants, GET only, and turns failures into typed errors', async () => {
     const urls: string[] = [];
-    const feed = new OneXBetFeed({ fetchImpl: (async (u: string, init?: RequestInit) => { urls.push(u); expect(init?.method).toBeUndefined(); return new Response('[]', { status: 200 }); }) as typeof fetch });
+    const feed = new OneXBetFeed({ fetchImpl: (async (u: string, init?: RequestInit) => { urls.push(u); expect(init?.method).toBe('GET'); return new Response('[]', { status: 200 }); }) as typeof fetch });
     await feed.eventMarkets(756849632);
-    expect(urls[0]).toBe('https://1-x.mx/service-api/main-line-feed/v3/gameEvents?cfView=2&countEvents=250&fcountry=120&gameId=756849632&gr=669&grMode=4&lng=mx&marketType=1&ref=235');
-    const bad = new OneXBetFeed({ fetchImpl: (async () => new Response('x', { status: 400 })) as typeof fetch });
+    expect(urls[0]).toBe('https://1-x.mx/service-api/main-line-feed/v3/gameEvents?cfView=2&countEvents=1200&fcountry=120&gameId=756849632&gr=669&grMode=4&lng=mx&marketType=1&ref=235');
+    const bad = new OneXBetFeed({ fetchImpl: (async () => new Response('x', { status: 400 })) as typeof fetch, sleep: async () => {} });
     await expect(bad.eventMarkets(1)).rejects.toMatchObject({ code: 'NETWORK_ERROR', message: expect.stringContaining('400') });
-    const down = new OneXBetFeed({ fetchImpl: (async () => { throw new Error('boom'); }) as typeof fetch });
+    const down = new OneXBetFeed({ fetchImpl: (async () => { throw new Error('boom'); }) as typeof fetch, sleep: async () => {} });
     await expect(down.topGames(1)).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
   });
 
@@ -54,10 +54,10 @@ describe('1xBet feed client', () => {
       active++; peak = Math.max(peak, active);
       await new Promise((r) => setTimeout(r, 5));
       active--;
-      if (u.includes('.1.12')) return new Response('nope', { status: 500 });
+      if (u.includes('.1.12')) return new Response('nope', { status: 404 }); // not retried
       return new Response(JSON.stringify([{ id: u.includes('.1.10') ? 1 : 2 }]), { status: 200 });
     }) as typeof fetch;
-    const feed = new OneXBetFeed({ fetchImpl, concurrency: 2, delayMs: 0 });
+    const feed = new OneXBetFeed({ fetchImpl, concurrency: 2, delayMs: 0, sleep: async () => {} });
     expect((await feed.leagues(1)).map((l) => l.id)).toEqual([10, 12]);
     expect((await feed.leagues(3)).map((l) => l.id)).toEqual([99]);
     const skipped: number[] = [];
@@ -115,6 +115,52 @@ describe('1xBet markets → resolver shapes', () => {
     expect(markets.some((m) => m.typeId === 20)).toBe(true);
     expect(buildMarkets('tennis', [{ groupId: 8, events: [[{ type: 4, cf: 1.5 }]] }, { groupId: 1, events: [[{ type: 1, cf: 1.4 }], [{ type: 3, cf: 3 }]] }]).map((m) => m.typeId)).toEqual([186]);
     expect(buildMarkets('basketball', [{ groupId: 101, events: [[{ type: 401, cf: 2 }], [{ type: 402, cf: 1.8 }]] }])[0]).toMatchObject({ typeId: 219, odds: [{ typeId: 1 }, { typeId: 3 }] });
+  });
+});
+
+describe('1xBet sub-games: halves and corners', () => {
+  const sub = (name: string) => game.subGamesForMainGame!.find((s) => s.subGameName === name)!;
+  const subPrice = (name: string, gid: number, type: number, parameter?: number) => price(sub(name).eventGroups.find((g) => g.groupId === gid)!, type, parameter);
+
+  it('reads the sub-game by its explicit name, never by guessing', () => {
+    expect(subGameContext({ period: 1, subGameName: '1.ª mitad' })).toEqual({ period: 'h1' });
+    expect(subGameContext({ period: 2, subGameName: '2.ª mitad' })).toEqual({ period: 'h2' });
+    expect(subGameContext({ subGameName: 'Tirnos de esquina' })).toEqual({ period: 'full', corners: true });
+    expect(subGameContext({ period: 1, subGameName: 'Tirnos de esquina. 1.ª mitad' })).toEqual({ period: 'h1', corners: true });
+    expect(subGameContext({ subGameName: 'Estadísticas de los jugadores' })).toBeUndefined();
+    expect(subGameContext({ period: 1, subGameName: 'Primeros en ocurrir' })).toBeUndefined();
+  });
+
+  it('the same groups map to the half-time type ids inside a half', () => {
+    const h1 = buildMarkets('soccer', sub('1.ª mitad').eventGroups, { period: 'h1' });
+    for (const t of [60, 63, 75, 68, 66, 69, 70]) expect(h1.map((m) => m.typeId), `type ${t}`).toContain(t);
+    const h2 = buildMarkets('soccer', sub('2.ª mitad').eventGroups, { period: 'h2' });
+    for (const t of [83, 85, 95, 90, 88, 91, 92]) expect(h2.map((m) => m.typeId), `type ${t}`).toContain(t);
+    expect(buildMarkets('basketball', sub('1.ª mitad').eventGroups, { period: 'h1' })).toEqual([]);
+  });
+
+  it('corner totals come only from G17 of the corners sub-games (full match 166, first half 177)', () => {
+    const c = buildMarkets('soccer', sub('Tirnos de esquina').eventGroups, { period: 'full', corners: true });
+    expect(c.every((m) => m.typeId === 166)).toBe(true);
+    expect(c.find((m) => m.sv === '9.5')!.odds[0]!.cf).toBe(subPrice('Tirnos de esquina', 17, 9, 9.5));
+    expect(buildMarkets('soccer', sub('Tirnos de esquina. 1.ª mitad').eventGroups, { period: 'h1', corners: true })[0]!.typeId).toBe(177);
+    expect(buildMarkets('soccer', sub('Tirnos de esquina').eventGroups, { period: 'h2', corners: true })).toEqual([]);
+  });
+
+  it('toEventDetails joins the main game and the named sub-games and ignores the rest', () => {
+    const d = toEventDetails(toIndexedEvent(puebla, 'soccer', NOW)!, game, 'soccer');
+    const ids = new Set(d.markets.map((m) => m.typeId));
+    for (const t of [1, 18, 60, 68, 83, 90, 166, 177]) expect(ids.has(t), `type ${t}`).toBe(true);
+    expect(d.odds.length).toBeGreaterThan(80);
+  });
+
+  it('the engine resolves a first-half total and a corners total with their own prices', async () => {
+    const f = fakeFeed();
+    const e = new OneXBetEngine({ feed: f.feed, warmSports: [], refreshMs: 0, now: () => NOW });
+    const priceOf = async (b: Record<string, unknown>) => (await e.prepareBet(b, { dryRun: true })).legs[0]!.resolved?.selection.priceDecimal;
+    expect(await priceOf(bet({ market: { kind: 'total', period: 'first_half' }, selection: { side: 'over', line: 0.5 } }))).toBe(subPrice('1.ª mitad', 17, 9, 0.5));
+    expect(await priceOf(bet({ market: { kind: 'btts', period: 'first_half' }, selection: { side: 'yes' } }))).toBe(subPrice('1.ª mitad', 19, 180));
+    expect(await priceOf(bet({ market: { kind: 'corners_total' }, selection: { side: 'over', line: 9.5 } }))).toBe(subPrice('Tirnos de esquina', 17, 9, 9.5));
   });
 });
 

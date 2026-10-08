@@ -67,6 +67,7 @@ const card = (lines: string[]) => {
 export class Orchestrator {
   private recent = new Map<string, { betId: string; at: number; unit: TipUnit }>();
   readonly timings = new Map<string, Record<string, number>>();
+  private warnedNoInterpreter = false;
 
   constructor(private readonly d: OrchestratorDeps) {
     d.engine.events.on('slip', (e: SlipEvent) => void this.onSlip(e).catch((err) => d.log.warn(`slip event handling failed: ${err}`)));
@@ -141,7 +142,11 @@ export class Orchestrator {
     this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: 'Interpretando…', rawText: u.text, channel, receivedAt: u.receivedAt });
     if (!this.d.interpreter) {
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Intérprete no configurado', rawText: u.text, channel, error: { code: 'INTERNAL', message: 'LLM provider not configured (GEMINI_API_KEY / ANTHROPIC_API_KEY)' }, receivedAt: u.receivedAt });
-      await this.notify(['✗ Llegó una apuesta pero el intérprete no está configurado (GEMINI_API_KEY, QWEN_API_KEY o ANTHROPIC_API_KEY)'], undefined, { channel });
+      // one notice (not one per channel message): without an interpreter every bet-looking message would repeat it
+      if (!this.warnedNoInterpreter) {
+        this.warnedNoInterpreter = true;
+        await this.notify(['✗ Llegan picks pero el intérprete no está configurado (GEMINI_API_KEY, QWEN_API_KEY o ANTHROPIC_API_KEY): no se interpretarán hasta configurarlo. Aviso único; los demás quedan en el log.'], undefined, { channel });
+      } else this.d.log.warn(`[orchestrator] ${id}: intérprete no configurado`);
       return 'FAILED';
     }
     const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript };

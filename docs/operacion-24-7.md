@@ -44,3 +44,15 @@ cada canal monitoreado cada `TG_POLL_MS` (20 s) con `messages.GetHistory(min_id)
 petición/s). La lectura periódica existe porque el 2026-10-01 cuatro picks de un canal nunca llegaron por
 las actualizaciones empujadas. Un pick que se lee con más de 15 min de antigüedad (sistema apagado o
 reiniciando) no se prepara solo: si tiene menos de 3 h llega como `🕒 Pick atrasado` con botones.
+
+## Si el repositorio vive en `~/Documents` (o `~/Desktop`) — 2026-10-08
+
+macOS protege esas carpetas (TCC). Un servicio de launchd que lee el código ahí:
+
+1. **No puede abrir sus archivos de log dentro de esa carpeta** (el propio `launchd` los abre y falla con `EX_CONFIG`/78): por eso
+   `tools/service.sh` ahora escribe `service.out.log` y `service.err.log` en `~/Library/Logs/quantumbet/` (`tools/service.sh logs` los sigue).
+2. **`node` se queda bloqueado en el primer acceso** hasta que alguien le concede permiso: aparece un aviso de macOS ("«node» quiere
+   acceder a archivos de la carpeta Documentos") o se le da *Acceso total al disco* a
+   `~/.nvm/versions/node/v22.22.2/bin/node` en Ajustes del Sistema → Privacidad y seguridad. Es una sola vez. Un servicio "corriendo" sin
+   escribir nada en el log casi siempre es esto.
+3. La alternativa que lo evita todo: dejar el repositorio fuera de esas carpetas (p. ej. `~/quantumbet`).

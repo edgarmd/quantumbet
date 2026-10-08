@@ -35,7 +35,7 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     expect(card.text).not.toMatch(/tg44-52/);
     expect(card.text).toMatch(/✅ Ivibet: \+114 \(2\.14\)/);
     expect(card.text).toMatch(/• Playdoit: \+105 \(2\.05\) · cupón listo/);
-    expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:both:tg44-52', 'dc:skip:tg44-52']);
+    expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
   });
 
   it('stake buttons are 20..120 with no "sugerido" label and no id', async () => {
@@ -130,5 +130,129 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     now = 31 * 60_000;
     await t.press('dc:playdoit:tg44-52');
     expect(t.notifier.sent.find((s) => s.buttons?.flat().some((b) => b.data === 'dreg:tg44-52'))).toBeTruthy();
+  });
+});
+
+// ── four houses: Playdoit · Ivibet · 1xBet · Betway ──────────────────────────────────────────────
+const leg = (price: number, extra: Record<string, unknown> = {}): BetResult => ({ requestId: 'tg44-52', type: 'single', status: 'READY', failedLegs: [], warnings: [], legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'Grecia vs. Países Bajos' }, market: { name: '1x2' }, selection: { name: 'Países Bajos', priceDecimal: price } }, ...extra }] } as unknown as BetResult);
+const notFound = { requestId: 'tg44-52', type: 'single', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'NOT_FOUND', error: { message: 'evento no encontrado' } }] } as unknown as BetResult;
+
+function four(opts: { betway?: BetResult; onex?: BetResult; betwaySlip?: 'ok' | 'fail' | 'none'; place?: (a: unknown) => Promise<PlaceResult>; totp?: string } = {}) {
+  const calls: Array<[string, unknown]> = [];
+  const engine = {
+    prepareBet: async (b: unknown, o: unknown) => { calls.push(['prepare', { stake: (b as Bet).stake?.amount, o }]); return ready(2.05); },
+    releaseSlip: () => true,
+    clearSlipFor: async () => { calls.push(['clear', null]); return true; },
+  } as unknown as PickDecision['d']['engine'];
+  const book = (r: BetResult) => ({ prepareBet: async () => r }) as unknown as BookEngine;
+  const bw = opts.betway ?? leg(2.1, { betway: { ref: { eventId: 17, marketId: 9, outcomeId: 4242, marketCName: 'money-line', odds: 2.1 }, url: 'https://betway.mx/mx/es-mx/sports/event/17' } });
+  const ox = opts.onex ?? leg(2.2, { onexbet: { ref: { gameId: 5, groupId: 1, type: 3, cf: 2.2 }, url: 'https://1-x.mx/mx/line/football/1-liga/5-a-b' } });
+  const betwaySlip = opts.betwaySlip === 'none' ? undefined : {
+    add: async (picks: unknown[]) => { calls.push(['bw.add', picks]); if (opts.betwaySlip === 'fail') throw new Error('navegador cerrado'); return { selected: [], text: '' }; },
+    remove: async (picks: unknown[]) => { calls.push(['bw.remove', picks]); },
+    setStake: async (amount: number, mode: string) => { calls.push(['bw.stake', { amount, mode }]); return true; },
+  };
+  const notifier = new MemoryNotifier();
+  const d = new PickDecision({
+    engine, notifier, betwaySlip, totpSecret: opts.totp, placeBet: opts.place as never, log: silentLogger,
+    otherBooks: new Map<BookId, BookEngine>([['ivibet', book(leg(2.14, { ivibet: { eventId: 777, marketId: 621, vendorMarketId: 1, specifiers: null, outcomeId: 5, outcomeType: 1 } }))], ['onexbet', book(ox)], ['betway', book(bw)]]),
+    ivibetSlip: { add: async (refs: unknown[]) => { calls.push(['iv.add', refs]); return { count: refs.length, eventIds: [777] }; }, remove: async () => ({ count: 0, eventIds: [] }) } as never,
+    bets: { log: (id: string, st: string, x: unknown) => calls.push(['log', { id, st, x }]), setStatus: () => {} } as never,
+  });
+  const press = (data: string) => d.button(data, async () => {}, async (t) => { await notifier.send(t); });
+  const typ = (t: string) => d.text(t, async (x) => { await notifier.send(x); });
+  return { d, notifier, calls, press, typ };
+}
+
+describe('PickDecision — the four houses', () => {
+  it('the card lists every house with its price and offers one button per house + Todas + Dejar pasar', async () => {
+    const t = four();
+    expect(await t.d.propose(bet, ready(2.05), { channel: 'SM Apuestas' })).toBe(true);
+    const card = t.notifier.sent[0]!;
+    for (const n of ['Playdoit', 'Ivibet', '1xBet', 'Betway']) expect(card.text).toContain(n);
+    expect(card.text).toMatch(/✅ 1xBet: \+120 \(2\.20\)/);
+    expect(card.text).toMatch(/Conviene 1xBet/);
+    expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:onexbet:tg44-52', 'dc:betway:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
+    expect(card.buttons!.flat().map((b) => b.text)).toEqual(['Playdoit 2.05', 'Ivibet 2.14', '1xBet 2.20', 'Betway 2.10', 'Todas', 'Dejar pasar']);
+    // every callback fits Telegram's 64-byte limit with a realistic request id
+    expect(Math.max(...card.buttons!.flat().map((b) => `${b.data}`.length))).toBeLessThan(64);
+  });
+
+  it('a house without the pick gets no button and says why', async () => {
+    const t = four({ betway: notFound });
+    await t.d.propose(bet, ready(2.05));
+    const card = t.notifier.sent[0]!;
+    expect(card.text).toMatch(/✗ Betway: no disponible — evento no encontrado/);
+    expect(card.buttons!.flat().map((b) => b.data)).not.toContain('dc:betway:tg44-52');
+  });
+
+  it('choosing Betway arms the cupón in the browser, types the stake, releases Playdoit and shows the ticket with the link', async () => {
+    const t = four();
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:betway:tg44-52');
+    expect(t.calls).toContainEqual(['clear', null]);
+    await t.press('da:100:tg44-52');
+    expect(t.calls).toContainEqual(['bw.add', [{ eventId: 17, outcomeId: 4242 }]]);
+    expect(t.calls).toContainEqual(['bw.stake', { amount: 100, mode: 'single' }]);
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toMatch(/🟢 Cupón de Betway armado en la ventana de tu Mac con \$100/);
+    expect(text).toMatch(/🎫 Ticket Betway · sencilla/);
+    expect(text).toContain('https://betway.mx/mx/es-mx/sports/event/17');
+    expect(text).toMatch(/pago estimado \$210/);
+    expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).toEqual(['✏️ Otro monto', '✅ Apostar']);
+  });
+
+  it('if the browser cupón cannot be armed, Betway falls back to the ticket and says so', async () => {
+    const t = four({ betwaySlip: 'fail' });
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:betway:tg44-52');
+    await t.press('da:60:tg44-52');
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toMatch(/⚠ No se pudo armar el cupón de Betway \(navegador cerrado\)/);
+    expect(text).toContain('🎫 Ticket Betway');
+    expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).toEqual(['✏️ Otro monto']); // nothing to place from here
+  });
+
+  it('choosing 1xBet gives a ready-to-place ticket with the event link and no Apostar button', async () => {
+    const t = four();
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:onexbet:tg44-52');
+    expect(t.calls).toContainEqual(['clear', null]);
+    await t.press('da:80:tg44-52');
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toMatch(/🎫 Ticket 1xBet · sencilla \(borrador: la colocas tú\)/);
+    expect(text).toMatch(/Grecia vs\. Países Bajos — 1x2: Países Bajos @ \+120 \(2\.20\)/);
+    expect(text).toMatch(/Monto \$80 · pago estimado \$176 \(ganancia \$96\)/);
+    expect(text).toContain('https://1-x.mx/mx/line/football/1-liga/5-a-b');
+    expect(t.calls.find(([k]) => k === 'bw.add')).toBeUndefined();
+    expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).toEqual(['✏️ Otro monto']);
+  });
+
+  it('"Todas" prepares every house, and Apostar places only Playdoit/Ivibet — Betway and 1xBet are left to the user', async () => {
+    const placed: unknown[] = [];
+    const t = four({ place: async (a) => { placed.push(a); return { placed: true }; } });
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:all:tg44-52');
+    expect(t.notifier.sent.map((m) => m.text).join('\n')).toMatch(/Todas \(Playdoit \+ Ivibet \+ 1xBet \+ Betway\)/);
+    await t.press('da:100:tg44-52');
+    expect(t.calls.some(([k]) => k === 'prepare')).toBe(true);
+    expect(t.calls.some(([k]) => k === 'iv.add')).toBe(true);
+    expect(t.calls.some(([k]) => k === 'bw.add')).toBe(true);
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toContain('Ticket 1xBet');
+    await t.press('dp:tg44-52');
+    expect(placed.map((x) => (x as { book: string }).book)).toEqual(['playdoit', 'ivibet']);
+    const last = t.notifier.sent.at(-1)!.text;
+    expect(last).toMatch(/✅ Playdoit: apostado \$100/);
+    expect(last).toMatch(/✅ Ivibet: apostado \$100/);
+    expect(last).toMatch(/✋ Betway: colócala tú/);
+    expect(last).toMatch(/✋ 1xBet: colócala tú/);
+  });
+
+  it('with the same price everywhere the card says so', async () => {
+    const same = (r: BetResult) => r;
+    const t = four({ betway: same(leg(2.05, { betway: { ref: { eventId: 1, marketId: 1, outcomeId: 1, marketCName: 'x', odds: 2.05 }, url: 'u' } })), onex: leg(2.05, { onexbet: { url: 'v' } }) });
+    await t.d.propose(bet, ready(2.05));
+    expect(t.notifier.sent[0]!.text).toMatch(/Conviene|Misma cuota/);
   });
 });

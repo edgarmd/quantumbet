@@ -10,13 +10,16 @@
 #   tools/service.sh uninstall  stop and remove the LaunchAgent
 #
 # The process itself keeps the Mac from idle-sleeping (caffeinate -w <pid>, see src/cli/commands.ts).
-# A locked screen does not stop it. Closing the lid on battery DOES put the Mac to sleep: see
+# Needs the repo to be readable by node under launchd: if the repo lives in ~/Documents, macOS asks ONCE to let `node` access it
+# (or grant Full Disk Access to node). A locked screen does not stop it. Closing the lid on battery DOES put the Mac to sleep: see
 # docs/operacion-24-7.md.
 set -euo pipefail
 
 LABEL="com.quantumbet.run"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+# launchd itself opens these files: it is not allowed inside ~/Documents / ~/Desktop (macOS privacy), so they live here
+SVC_LOGS="$HOME/Library/Logs/quantumbet"
 DOMAIN="gui/$(id -u)"
 NODE="$(command -v node || true)"
 
@@ -31,7 +34,7 @@ write_plist() {
   [[ -n "$NODE" ]] || die "node no está en el PATH (nvm use 22)"
   local major; major="$("$NODE" -p 'process.versions.node.split(".")[0]')"
   (( major >= 22 )) || die "se necesita Node 22+ (actual $("$NODE" -v))"
-  mkdir -p "$HOME/Library/LaunchAgents" "$REPO/logs"
+  mkdir -p "$HOME/Library/LaunchAgents" "$REPO/logs" "$SVC_LOGS"
   cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -55,8 +58,8 @@ write_plist() {
   <key>ThrottleInterval</key><integer>30</integer>
   <key>ProcessType</key><string>Interactive</string>
   <key>LimitLoadToSessionType</key><string>Aqua</string>
-  <key>StandardOutPath</key><string>$REPO/logs/service.out.log</string>
-  <key>StandardErrorPath</key><string>$REPO/logs/service.err.log</string>
+  <key>StandardOutPath</key><string>$SVC_LOGS/service.out.log</string>
+  <key>StandardErrorPath</key><string>$SVC_LOGS/service.err.log</string>
 </dict>
 </plist>
 EOF
@@ -103,7 +106,7 @@ case "${1:-status}" in
     cd "$REPO" && "$NODE" bin/qb.mjs status 2>/dev/null || true
     ;;
   logs)
-    cd "$REPO" && tail -n 40 -F logs/service.out.log logs/service.err.log "logs/engine-$(date +%F).log"
+    cd "$REPO" && tail -n 40 -F "$SVC_LOGS/service.out.log" "$SVC_LOGS/service.err.log" "logs/engine-$(date +%F).log"
     ;;
   *)
     die "uso: tools/service.sh install|start|stop|restart|status|logs|uninstall"

@@ -10,10 +10,11 @@
  *    `<marketColumn>.<sportId>[.<leagueId>]` (columns 1..10); passing the columns of ONE sport returns that sport,
  *    adding the league id narrows it to one league. `leftMenuSports` with the same `selectedMs` expands the
  *    leagues of that sport (football: `subLigas`, other sports: a flat list).
- *  - `gameEvents` returns EVERY market of one event (group id + type + parameter + decimal price).
+ *  - `gameEvents` returns every market of one event (group id + type + parameter + decimal price) — with `countEvents=1200`;
+ *    the sub-games (halves, corners) come in `subGamesForMainGame` with explicit names.
  *  - `fcountry`, `gr` and `ref` are the site's own constants for 1xBet México (bff-api/config).
  */
-import { EngineError } from '../../engine/errors.js';
+import { HttpTransport, type AllowRule } from '../kit/http.js';
 
 export const ONEXBET_HOST = 'https://1-x.mx';
 export const ONEXBET_API = `${ONEXBET_HOST}/service-api/main-line-feed/v3`;
@@ -56,10 +57,20 @@ export interface OneXEvent {
   centralBlockEventGroups?: OneXGroup[];
 }
 
+/** A sub-game of an event: "1.ª mitad", "2.ª mitad", "Tiros de esquina", "Tiros de esquina. 1.ª mitad"… with its own groups. */
+export interface OneXSubGame {
+  id: number;
+  /** 1 / 2 for halves; absent for the whole-match sub-games (corners, player stats…). */
+  period?: number;
+  subGameName?: string;
+  eventGroups: OneXGroup[];
+}
+
 export interface OneXGameEvents {
   id: number;
   constId: number;
   eventGroups: OneXGroup[];
+  subGamesForMainGame?: OneXSubGame[];
   eventsCount?: number;
 }
 
@@ -69,10 +80,16 @@ export interface OneXLeague {
   gamesCount: number;
 }
 
+/** The only 1xBet routes this system may call (all read-only GETs of the public line feed). */
+export const ONEXBET_ALLOW: AllowRule[] = [{ method: 'GET', path: /^\/service-api\/main-line-feed\/v3\/(games1x2|gameEvents|leftMenuSports|topChamps|gameInfo)$/ }];
+
 export interface OneXFeedOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Retries after the first attempt (429/5xx/network). */
+  retries?: number;
+  sleep?: (ms: number) => Promise<void>;
   /** The site's constants for 1xBet México. */
   fcountry?: number;
   gr?: number;
@@ -104,28 +121,22 @@ export function columns(sportId: number, leagueId?: number): string {
 
 export class OneXBetFeed {
   private readonly baseUrl: string;
-  private readonly timeoutMs: number;
-  private readonly fetchImpl: typeof fetch;
+  private readonly http: HttpTransport;
   private readonly site: Record<string, string | number>;
   readonly concurrency: number;
   private readonly delayMs: number;
 
   constructor(opts: OneXFeedOptions = {}) {
     this.baseUrl = opts.baseUrl ?? ONEXBET_API;
-    this.timeoutMs = opts.timeoutMs ?? 8000;
-    this.fetchImpl = opts.fetchImpl ?? fetch;
-    this.site = { fcountry: opts.fcountry ?? 120, gr: opts.gr ?? 669, ref: opts.ref ?? 235, lng: opts.lng ?? 'mx' };
     this.concurrency = opts.concurrency ?? 3;
     this.delayMs = opts.delayMs ?? 150;
+    this.site = { fcountry: opts.fcountry ?? 120, gr: opts.gr ?? 669, ref: opts.ref ?? 235, lng: opts.lng ?? 'mx' };
+    // shared safe transport: allow-list, bounded concurrency, pauses and retries. leftMenuSports is ~170 KB, so 20 s, not 8
+    this.http = new HttpTransport({ book: 'onexbet', allow: ONEXBET_ALLOW, concurrency: this.concurrency, delayMs: this.delayMs, timeoutMs: opts.timeoutMs ?? 20_000, retries: opts.retries ?? 2 }, opts.fetchImpl, opts.sleep);
   }
 
-  private async get<T>(path: string, params: Record<string, string | number>): Promise<T> {
-    const url = `${this.baseUrl}/${path}?${query({ ...this.site, ...params })}`;
-    const res = await this.fetchImpl(url, { signal: AbortSignal.timeout(this.timeoutMs), headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' } }).catch((e) => {
-      throw new EngineError('NETWORK_ERROR', `onexbet ${path} failed: ${e instanceof Error ? e.message : e}`, { stage: 'onexbet.feed' });
-    });
-    if (!res.ok) throw new EngineError('NETWORK_ERROR', `onexbet ${path} returned ${res.status}`, { stage: 'onexbet.feed' });
-    return (await res.json()) as T;
+  private get<T>(path: string, params: Record<string, string | number>): Promise<T> {
+    return this.http.get<T>(`${this.baseUrl}/${path}?${query({ ...this.site, ...params })}`);
   }
 
   /** Leagues of a sport that have events (the menu expands only the sport whose columns are selected). */
@@ -157,7 +168,8 @@ export class OneXBetFeed {
 
   /** Every market of one event. */
   eventMarkets(gameId: number): Promise<OneXGameEvents> {
-    return this.get<OneXGameEvents>('gameEvents', { cfView: 2, countEvents: 250, gameId, grMode: 4, marketType: 1 });
+    // countEvents=250 (the site's default) returns only the 14 most popular groups; 1200 returns all 169 of a league match
+    return this.get<OneXGameEvents>('gameEvents', { cfView: 2, countEvents: 1200, gameId, grMode: 4, marketType: 1 });
   }
 
   /** Every upcoming event of a sport: the league menu, then each league (low concurrency, paced). A failing league is skipped. */
@@ -174,7 +186,6 @@ export class OneXBetFeed {
         } catch (e) {
           o.onError?.(l, e);
         }
-        if (this.delayMs > 0) await new Promise((r) => setTimeout(r, this.delayMs));
       }
     };
     await Promise.all(Array.from({ length: Math.min(this.concurrency, leagues.length) }, worker));

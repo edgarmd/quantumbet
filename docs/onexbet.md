@@ -1,4 +1,4 @@
-# 1xBet México (modo borrador) — 2026-10-07
+# 1xBet México (modo borrador) — 2026-10-07 (actualizado 2026-10-08)
 
 Integración de 1xBet como tercera casa, **solo borrador**: resuelve un pick a evento, mercado y selección con
 su cuota actual y un enlace a la página del partido. **No inicia sesión, no coloca y no agrega nada a ningún
@@ -56,6 +56,21 @@ emparejan con líneas opuestas. **No se pudo leer el nombre de los mercados desd
 que los nombres que muestra el borrador salen de esta tabla; el enlace al partido permite cotejarlos en la web.
 Pendiente de validar contra la web: básquet (G101), tenis y béisbol.
 
+## Actualización 2026-10-08 (ejecución del plan 02)
+
+- **Todos los mercados:** `gameEvents` con `countEvents=250` (el valor de la web) devuelve solo los 14 grupos más populares;
+  con `countEvents=1200` devuelve los **169** de un partido de liga.
+- **Tiempos y córners desde los subjuegos con nombre:** `subGamesForMainGame` trae "1.ª mitad", "2.ª mitad", "Tirnos de esquina"
+  (sic), "Tirnos de esquina. 1.ª mitad"… Dentro de cada uno los mismos grupos (1, 8, 19, 17, 2, 15, 62) significan lo mismo, así que
+  se mapean a los type ids de 1ª/2ª mitad (60/63/75/68/66/69/70 y 83/85/95/90/88/91/92) y los córners (G17 → 166 / 177). Verificado
+  contra Betway (1X2, doble oportunidad, ambos anotan y totales de la 1ª mitad; córners 9.5/10.5/11.5) y en vivo.
+- **Los nombres de mercado siguen sin leerse**: la lista de mercados de la web se dibuja en `<canvas>` (no hay texto en el DOM),
+  aunque una captura de pantalla sí los muestra. Por eso no se mapean aún DNB, par/impar, marcador exacto, HT/FT, hándicap de 3
+  vías, victoria sin recibir gol ni los combinados: la identificación por precios es ambigua. **Lección:** un grupo (G10051) que en el
+  primer partido cumplía la prueba matemática del DNB (proporción 0.820 = 0.820) **no** la cumplía en el segundo (0.897 contra
+  0.740): una sola coincidencia no basta, hay que validar en al menos dos partidos.
+- Motor migrado a `BaseBookEngine` (`src/books/kit/`), 19 tests.
+
 ## Código
 
 - `src/books/onexbet/feed.ts` — cliente (solo GET), consulta ordenada, rastreo amable por ligas, enlace al partido.
@@ -66,7 +81,7 @@ Pendiente de validar contra la web: básquet (G101), tenis y béisbol.
 - Registro: `BookId` `'onexbet'`, `QB_BOOKS=playdoit,ivibet,onexbet` (entra en la comparación de cuotas de Telegram).
   **Todavía no es una opción del menú "¿Dónde la quieres?"** (`src/app/decision.ts` solo conoce Playdoit/Ivibet).
 - `tools/onexbet-ticket.ts` — búsqueda de ticket en vivo.
-- Tests: `tests/unit/onexbet.test.ts` (14) con fixtures reales recortados en `tests/fixtures/onexbet/`.
+- Tests: `tests/unit/onexbet.test.ts` (19) con fixtures reales recortados en `tests/fixtures/onexbet/`.
 
 ## Búsqueda de ticket en vivo
 
@@ -88,3 +103,11 @@ Muchova ML @ 1.382.
 - Opción "1xBet" en el flujo de decisión de Telegram.
 - Validar nombres de mercados de básquet/tenis/béisbol contra la web y agregar más mercados (periodos, jugadores).
 - Cuenta/KYC, legalidad y términos de 1xBet México: decisión del usuario; el código no usa cuenta.
+
+## En el bot de Telegram (2026-10-08)
+
+1xBet es una opción del menú "¿Dónde la quieres?" junto a Playdoit, Ivibet y Betway. Al elegirla y poner el monto, el bot manda un
+**ticket borrador**: evento, mercado, selección, cuota (americana y decimal), monto, pago estimado y el **enlace al partido** en
+1xBet. No hay cupón que llenar por nosotros: el boleto de la web vive en memoria de la página, no admite enlaces para precargarlo, su
+lista de mercados es un `<canvas>` donde un clic automático no agrega la cuota, y guardar un código de reserva requiere cuenta. La
+apuesta la colocas tú; "Apostar" no aplica a 1xBet.

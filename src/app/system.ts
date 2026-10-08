@@ -10,6 +10,8 @@ import { TicketFlow } from '../approve/flow.js';
 import { activeBookIds } from '../books/registry.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
+import { BetwayEngine } from '../books/betway/engine.js';
+import { BetwaySlip } from '../books/betway/slip.js';
 import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
@@ -162,6 +164,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   let ticketFlow: TicketFlow | undefined;
   const otherBooks = new Map<BookId, BookEngine>();
   let ivibetSlip: IvibetSlip | undefined;
+  let betwaySlip: BetwaySlip | undefined;
   if (engine) {
     const books = new Map<BookId, BookEngine>();
     for (const id of activeBookIds()) {
@@ -181,6 +184,14 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         void ob.start();
         books.set('onexbet', ob);
       }
+      else if (id === 'betway') {
+        // Betway México (draft only): public content API, the event index is pre-loaded in the background
+        const bw = new BetwayEngine({}, log);
+        void bw.start();
+        books.set('betway', bw);
+        // the cupón is armed in a visible browser window on this Mac (selections only, never placed); lazy: nothing opens until used
+        if (process.env.QB_BETWAY_SLIP !== '0') betwaySlip = new BetwaySlip({ log });
+      }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
     if (otherBooks.size) log.info(`[books] comparación de cuotas activa: playdoit + ${[...otherBooks.keys()].join(', ')} (solo lectura)`);
@@ -190,7 +201,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, totpSecret, notifier, bets, log });
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
@@ -297,6 +308,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       watchdog?.stop();
       if (verifySweep) clearInterval(verifySweep);
       await ivibetSlip?.close().catch(() => undefined);
+      await betwaySlip?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);

@@ -672,5 +672,1549 @@
     ]
    ]
   }
+ ],
+ "subGamesForMainGame": [
+  {
+   "id": 756849633,
+   "period": 1,
+   "subGameName": "1.ª mitad",
+   "eventGroups": [
+    {
+     "groupId": 1,
+     "shortGroupId": 1,
+     "events": [
+      [
+       {
+        "type": 1,
+        "cf": 3.605,
+        "cfView": "+261"
+       }
+      ],
+      [
+       {
+        "type": 2,
+        "cf": 2.08,
+        "cfView": "+108"
+       }
+      ],
+      [
+       {
+        "type": 3,
+        "cf": 2.93,
+        "cfView": "+193"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 8,
+     "shortGroupId": 2,
+     "events": [
+      [
+       {
+        "type": 4,
+        "cf": 1.31,
+        "cfView": "-323"
+       }
+      ],
+      [
+       {
+        "type": 5,
+        "cf": 1.59,
+        "cfView": "-169"
+       }
+      ],
+      [
+       {
+        "type": 6,
+        "cf": 1.22,
+        "cfView": "-455"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 19,
+     "shortGroupId": 21,
+     "events": [
+      [
+       {
+        "type": 180,
+        "cf": 4.05,
+        "cfView": "+305"
+       }
+      ],
+      [
+       {
+        "type": 181,
+        "cf": 1.2,
+        "cfView": "-500"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 17,
+     "shortGroupId": 4,
+     "events": [
+      [
+       {
+        "type": 9,
+        "parameter": 0.5,
+        "cf": 1.34,
+        "cfView": "-294",
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 1,
+        "cf": 1.78,
+        "cfView": "-128",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 1.5,
+        "cf": 2.54,
+        "cfView": "+154",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 2,
+        "cf": 4.7,
+        "cfView": "+370",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 2.5,
+        "cf": 5.5,
+        "cfView": "+450",
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 3.5,
+        "cf": 19,
+        "cfView": "+1800",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 10,
+        "parameter": 0.5,
+        "cf": 2.92,
+        "cfView": "+192",
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 1,
+        "cf": 1.94,
+        "cfView": "-106",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 1.5,
+        "cf": 1.44,
+        "cfView": "-227",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 2,
+        "cf": 1.127,
+        "cfView": "-787",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 2.5,
+        "cf": 1.083,
+        "cfView": "-1205",
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 3.5,
+        "cf": 1.015,
+        "cfView": "-6667",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 2,
+     "shortGroupId": 3,
+     "events": [
+      [
+       {
+        "type": 7,
+        "parameter": -1.5,
+        "cf": 9.8,
+        "cfView": "+880",
+        "eventParams": {
+         "params": [
+          "(-1.5)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": -1,
+        "cf": 8.7,
+        "cfView": "+770",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "cf": 2,
+        "cfView": "+100",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1,
+        "cf": 1.052,
+        "cfView": "-1923",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1.5,
+        "cf": 1.018,
+        "cfView": "-5556",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 8,
+        "parameter": 1.5,
+        "cf": 1.002,
+        "cfView": "-50000",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": 1,
+        "cf": 1.022,
+        "cfView": "-4545",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "cf": 1.72,
+        "cfView": "-139",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1,
+        "cf": 7,
+        "cfView": "+600",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1.5,
+        "cf": 8.1,
+        "cfView": "+710",
+        "eventParams": {
+         "params": [
+          "(-1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 15,
+     "shortGroupId": 5,
+     "events": [
+      [
+       {
+        "type": 11,
+        "parameter": 0.5,
+        "cf": 2.13,
+        "cfView": "+113",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 11,
+        "parameter": 1,
+        "cf": 5.2,
+        "cfView": "+420",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 11,
+        "parameter": 1.5,
+        "cf": 7.1,
+        "cfView": "+610",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 12,
+        "parameter": 0.5,
+        "cf": 1.62,
+        "cfView": "-161",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 12,
+        "parameter": 1,
+        "cf": 1.125,
+        "cfView": "-800",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 12,
+        "parameter": 1.5,
+        "cf": 1.063,
+        "cfView": "-1587",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 62,
+     "shortGroupId": 6,
+     "events": [
+      [
+       {
+        "type": 13,
+        "parameter": 0.5,
+        "cf": 1.95,
+        "cfView": "-105",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 1,
+        "cf": 4.3,
+        "cfView": "+330",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 1.5,
+        "cf": 6.05,
+        "cfView": "+505",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 14,
+        "parameter": 0.5,
+        "cf": 1.74,
+        "cfView": "-135",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 1,
+        "cf": 1.177,
+        "cfView": "-565",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 1.5,
+        "cf": 1.091,
+        "cfView": "-1099",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 756849634,
+   "period": 2,
+   "subGameName": "2.ª mitad",
+   "eventGroups": [
+    {
+     "groupId": 1,
+     "shortGroupId": 1,
+     "events": [
+      [
+       {
+        "type": 1,
+        "cf": 3.22,
+        "cfView": "+222"
+       }
+      ],
+      [
+       {
+        "type": 2,
+        "cf": 2.44,
+        "cfView": "+144"
+       }
+      ],
+      [
+       {
+        "type": 3,
+        "cf": 2.63,
+        "cfView": "+163"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 8,
+     "shortGroupId": 2,
+     "events": [
+      [
+       {
+        "type": 4,
+        "cf": 1.38,
+        "cfView": "-263"
+       }
+      ],
+      [
+       {
+        "type": 5,
+        "cf": 1.43,
+        "cfView": "-233"
+       }
+      ],
+      [
+       {
+        "type": 6,
+        "cf": 1.27,
+        "cfView": "-370"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 19,
+     "shortGroupId": 21,
+     "events": [
+      [
+       {
+        "type": 180,
+        "cf": 3.04,
+        "cfView": "+204"
+       }
+      ],
+      [
+       {
+        "type": 181,
+        "cf": 1.332,
+        "cfView": "-301"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 17,
+     "shortGroupId": 4,
+     "events": [
+      [
+       {
+        "type": 9,
+        "parameter": 0.5,
+        "cf": 1.2,
+        "cfView": "-500",
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 1,
+        "cf": 1.4,
+        "cfView": "-250",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 1.5,
+        "cf": 2.06,
+        "cfView": "+106",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 2,
+        "cf": 3.32,
+        "cfView": "+232",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 2.5,
+        "cf": 4.2,
+        "cfView": "+320",
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 3.5,
+        "cf": 10,
+        "cfView": "+900",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 10,
+        "parameter": 0.5,
+        "cf": 3.74,
+        "cfView": "+274",
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 1,
+        "cf": 2.67,
+        "cfView": "+167",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 1.5,
+        "cf": 1.69,
+        "cfView": "-145",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 2,
+        "cf": 1.27,
+        "cfView": "-370",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 2.5,
+        "cf": 1.159,
+        "cfView": "-629",
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 3.5,
+        "cf": 1.04,
+        "cfView": "-2500",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 2,
+     "shortGroupId": 3,
+     "events": [
+      [
+       {
+        "type": 7,
+        "parameter": -1.5,
+        "cf": 7.9,
+        "cfView": "+690",
+        "eventParams": {
+         "params": [
+          "(-1.5)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": -1,
+        "cf": 6.95,
+        "cfView": "+595",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "cf": 2,
+        "cfView": "+100",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1,
+        "cf": 1.098,
+        "cfView": "-1020",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1.5,
+        "cf": 1.05,
+        "cfView": "-2000",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 8,
+        "parameter": 1.5,
+        "cf": 1.021,
+        "cfView": "-4762",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": 1,
+        "cf": 1.053,
+        "cfView": "-1887",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "cf": 1.72,
+        "cfView": "-139",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1,
+        "cf": 5.5,
+        "cfView": "+450",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1.5,
+        "cf": 6.55,
+        "cfView": "+555",
+        "eventParams": {
+         "params": [
+          "(-1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 15,
+     "shortGroupId": 5,
+     "events": [
+      [
+       {
+        "type": 11,
+        "parameter": 0.5,
+        "cf": 1.81,
+        "cfView": "-123",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 11,
+        "parameter": 1,
+        "cf": 3.55,
+        "cfView": "+255",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 11,
+        "parameter": 1.5,
+        "cf": 5.15,
+        "cfView": "+415",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 12,
+        "parameter": 0.5,
+        "cf": 1.87,
+        "cfView": "-115",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 12,
+        "parameter": 1,
+        "cf": 1.25,
+        "cfView": "-400",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 12,
+        "parameter": 1.5,
+        "cf": 1.127,
+        "cfView": "-787",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 62,
+     "shortGroupId": 6,
+     "events": [
+      [
+       {
+        "type": 13,
+        "parameter": 0.5,
+        "cf": 1.68,
+        "cfView": "-147",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 1,
+        "cf": 2.93,
+        "cfView": "+193",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 1.5,
+        "cf": 4.4,
+        "cfView": "+340",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 2,
+        "cf": 11.2,
+        "cfView": "+1020",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 14,
+        "parameter": 0.5,
+        "cf": 2.03,
+        "cfView": "+103",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0.5)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 1,
+        "cf": 1.35,
+        "cfView": "-286",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 1.5,
+        "cf": 1.17,
+        "cfView": "-588",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 2,
+        "cf": 1.008,
+        "cfView": "-12500",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 759608718,
+   "subGameName": "Tirnos de esquina",
+   "eventGroups": [
+    {
+     "groupId": 1,
+     "shortGroupId": 1,
+     "events": [
+      [
+       {
+        "type": 1,
+        "cf": 2.22,
+        "cfView": "+122"
+       }
+      ],
+      [
+       {
+        "type": 2,
+        "cf": 6.4,
+        "cfView": "+540"
+       }
+      ],
+      [
+       {
+        "type": 3,
+        "cf": 1.98,
+        "cfView": "-102"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 8,
+     "shortGroupId": 2,
+     "events": [
+      [
+       {
+        "type": 4,
+        "cf": 1.74,
+        "cfView": "-135"
+       }
+      ],
+      [
+       {
+        "type": 5,
+        "cf": 1.08,
+        "cfView": "-1250"
+       }
+      ],
+      [
+       {
+        "type": 6,
+        "cf": 1.59,
+        "cfView": "-169"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 17,
+     "shortGroupId": 4,
+     "events": [
+      [
+       {
+        "type": 9,
+        "parameter": 9.5,
+        "cf": 1.55,
+        "cfView": "-182",
+        "eventParams": {
+         "params": [
+          "(9.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 10.5,
+        "cf": 1.94,
+        "cfView": "-106",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(10.5)"
+         ]
+        }
+       },
+       {
+        "type": 9,
+        "parameter": 11.5,
+        "cf": 2.5,
+        "cfView": "+150",
+        "eventParams": {
+         "params": [
+          "(11.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 10,
+        "parameter": 9.5,
+        "cf": 2.26,
+        "cfView": "+126",
+        "eventParams": {
+         "params": [
+          "(9.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 10.5,
+        "cf": 1.77,
+        "cfView": "-130",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(10.5)"
+         ]
+        }
+       },
+       {
+        "type": 10,
+        "parameter": 11.5,
+        "cf": 1.46,
+        "cfView": "-217",
+        "eventParams": {
+         "params": [
+          "(11.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 2,
+     "shortGroupId": 3,
+     "events": [
+      [
+       {
+        "type": 7,
+        "parameter": -1,
+        "cf": 2.6,
+        "cfView": "+160",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "cf": 1.96,
+        "cfView": "-104",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1,
+        "cf": 1.54,
+        "cfView": "-185",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 7,
+        "parameter": 1.5,
+        "cf": 1.44,
+        "cfView": "-227",
+        "eventParams": {
+         "params": [
+          "(1.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 8,
+        "parameter": 1,
+        "cf": 1.42,
+        "cfView": "-238",
+        "eventParams": {
+         "params": [
+          "(1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "cf": 1.75,
+        "cfView": "-133",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1,
+        "cf": 2.28,
+        "cfView": "+128",
+        "eventParams": {
+         "params": [
+          "(-1)"
+         ]
+        }
+       },
+       {
+        "type": 8,
+        "parameter": -1.5,
+        "cf": 2.55,
+        "cfView": "+155",
+        "eventParams": {
+         "params": [
+          "(-1.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 15,
+     "shortGroupId": 5,
+     "events": [
+      [
+       {
+        "type": 11,
+        "parameter": 3.5,
+        "cf": 1.3,
+        "cfView": "-333",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 12,
+        "parameter": 3.5,
+        "cf": 3.2,
+        "cfView": "+220",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 62,
+     "shortGroupId": 6,
+     "events": [
+      [],
+      []
+     ]
+    }
+   ]
+  },
+  {
+   "id": 759608719,
+   "period": 1,
+   "subGameName": "Tirnos de esquina. 1.ª mitad",
+   "eventGroups": [
+    {
+     "groupId": 1,
+     "shortGroupId": 1,
+     "events": [
+      [
+       {
+        "type": 1,
+        "cf": 2.32,
+        "cfView": "+132"
+       }
+      ],
+      [
+       {
+        "type": 2,
+        "cf": 4.7,
+        "cfView": "+370"
+       }
+      ],
+      [
+       {
+        "type": 3,
+        "cf": 2.13,
+        "cfView": "+113"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 8,
+     "shortGroupId": 2,
+     "events": [
+      [
+       {
+        "type": 4,
+        "cf": 1.64,
+        "cfView": "-156"
+       }
+      ],
+      [
+       {
+        "type": 5,
+        "cf": 1.15,
+        "cfView": "-667"
+       }
+      ],
+      [
+       {
+        "type": 6,
+        "cf": 1.54,
+        "cfView": "-185"
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 17,
+     "shortGroupId": 4,
+     "events": [
+      [
+       {
+        "type": 9,
+        "parameter": 3.5,
+        "cf": 1.3,
+        "cfView": "-333",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 10,
+        "parameter": 3.5,
+        "cf": 3.1,
+        "cfView": "+210",
+        "eventParams": {
+         "params": [
+          "(3.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 2,
+     "shortGroupId": 3,
+     "events": [
+      [
+       {
+        "type": 7,
+        "cf": 1.93,
+        "cfView": "-108",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 8,
+        "cf": 1.77,
+        "cfView": "-130",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(0)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 15,
+     "shortGroupId": 5,
+     "events": [
+      [
+       {
+        "type": 11,
+        "parameter": 2,
+        "cf": 1.58,
+        "cfView": "-172",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 11,
+        "parameter": 2.5,
+        "cf": 2.03,
+        "cfView": "+103",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 12,
+        "parameter": 2,
+        "cf": 2.2,
+        "cfView": "+120",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 12,
+        "parameter": 2.5,
+        "cf": 1.68,
+        "cfView": "-147",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "groupId": 62,
+     "shortGroupId": 6,
+     "events": [
+      [
+       {
+        "type": 13,
+        "parameter": 2,
+        "cf": 1.49,
+        "cfView": "-204",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 13,
+        "parameter": 2.5,
+        "cf": 1.89,
+        "cfView": "-112",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       }
+      ],
+      [
+       {
+        "type": 14,
+        "parameter": 2,
+        "cf": 2.4,
+        "cfView": "+140",
+        "eventParams": {
+         "params": [
+          "(2)"
+         ]
+        }
+       },
+       {
+        "type": 14,
+        "parameter": 2.5,
+        "cf": 1.79,
+        "cfView": "-127",
+        "isCenter": true,
+        "eventParams": {
+         "params": [
+          "(2.5)"
+         ]
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 759051274,
+   "subGameName": "Estadísticas de los jugadores",
+   "eventGroups": []
+  }
  ]
 }

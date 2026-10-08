@@ -5,6 +5,7 @@
  *   npx tsx tools/onexbet-ticket.ts --sport basketball --home "Indiana Pacers" --away "Minnesota Timberwolves" --market moneyline --side home
  *   npx tsx tools/onexbet-ticket.ts examples/bet-soccer-total.json
  *
+ * Also: --period first_half|second_half|… · --value "2-1" (correct score) | home/draw (ht_ft) | away&yes (result_btts) | over&yes (total_btts).
  * Flags: --sport soccer|basketball|tennis|baseball (default soccer) · --home/--away · --market total|moneyline|
  * match_result|double_chance|btts|handicap · --side over|under|home|away|draw|yes|no|home_or_draw|home_or_away|
  * draw_or_away · --line N · --team NAME (moneyline/handicap) · --league TEXT (index only leagues whose name contains
@@ -13,6 +14,7 @@
 import fs from 'node:fs';
 import { decimalToAmericanDisplay, formatAmerican } from '../src/altenar/odds.js';
 import { onexInfoOf, OneXBetEngine } from '../src/books/onexbet/engine.js';
+import { parseAnyBet } from '../src/model/bet.js';
 import { createLogger } from '../src/observability/logger.js';
 
 const args = process.argv.slice(2);
@@ -27,16 +29,21 @@ else {
   const side = flag('side') ?? 'over';
   const line = flag('line');
   const team = flag('team');
+  const period = flag('period');
+  const value = flag('value');
   if (!flag('home') || !flag('away')) { console.error('uso: --home X --away Y [--sport] [--market] [--side] [--line] (ver cabecera del archivo)'); process.exit(2); }
   bet = {
     version: 1, requestId: `onexbet-demo-${Date.now()}`, sport,
     event: { home: flag('home'), away: flag('away') },
-    market: { kind: market },
-    selection: { side, ...(line !== undefined ? { line: Number(line) } : {}), ...(team ? { team } : {}) },
+    market: { kind: market, ...(period ? { period } : {}) },
+    selection: { side: value ? 'yes' : side, ...(line !== undefined ? { line: Number(line) } : {}), ...(team ? { team } : {}), ...(value ? { value } : {}) },
     odds: { format: 'decimal', value: Number(flag('odds') ?? 1.85) },
     stake: { amount: 10 },
   };
 }
+
+// the simple v1 input drops selection.value: inject it into the parsed bet (value markets: score, ht_ft, result_btts…)
+if (flag('value')) { const parsed = parseAnyBet(bet); parsed.legs[0]!.selection.value = flag('value'); bet = parsed; }
 
 const sport = (bet as { sport: 'soccer' | 'basketball' | 'tennis' | 'baseball' }).sport;
 const log = createLogger({ level: 'warn' });
