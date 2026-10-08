@@ -186,6 +186,11 @@ export const commands: Record<string, Cmd> = {
     process.exitCode = r.status === 'READY' ? 0 : 1;
   },
 
+  async apostar(a, o) {
+    const { apostarCommand } = await import('./apostar.js');
+    await apostarCommand(a, o);
+  },
+
   async ['2fa'](a: string[]) {
     const { generateSecret, otpauthUri, totp } = await import('../app/totp.js');
     const { loadTotpSecret, saveTotpSecret } = await import('../app/totp-store.js');

@@ -24,35 +24,55 @@ qb --help
 
 ## Apuestas
 
+### `bet` / `qb apostar` — escribir una apuesta a mano
+
 ```text
-$ qb bets
-QUANTUMBET — 25 SEP 2026
+$ bet                                  (equivale a `qb apostar`; `npm link` instala el comando `bet`)
 
-Apuestas recibidas    24
-Preparadas            19
-Parlays               15
-Singles                9
-No disponibles         3
-Errores                2
-
-────────────────────────────
-
-Últimas apuestas
-
-✓ 10:31  Parlay 3 selecciones  142 ms
-✓ 10:34  Single — Over 2.5  96 ms
-⚠ 10:41  Single — Over 3.5 — no disponible
-✓ 10:45  Parlay 2 selecciones — colocada  131 ms
+QuantumBet · armar una apuesta
+  1) Apuesta sencilla
+  2) Parlay (combinada)
+  0) Salir
+Opción: 2
+Escribe cada selección y Enter… Línea vacía para terminar:
+  - Fluminense vs Palmeiras más de 0.5 goles
+  - Atlas +0.5
+  -
+Monto en MXN (Enter = sin monto): 100
 ```
 
-| Comando | Qué hace |
-|---|---|
-| `qb bets [today\|yesterday\|YYYY-MM-DD] [--ids]` | Registro del día |
-| `qb bet <id>` | Detalle: texto original, piernas, cuotas, alternativas, tiempos por etapa, historial |
-| `qb failed [fecha]` | No disponibles, en revisión y errores, con las alternativas |
-| `qb prepare <bet.json> [--keep-open]` | Prepara una apuesta v1/v2 |
-| `qb prepare --text "…" [--dry]` | Interpreta un texto de tipster (Claude) y lo prepara; `--dry` solo interpreta |
-| `qb next` | Libera el cupón retenido |
+También sin preguntas: `qb apostar parlay "Palmeiras más de 0.5 goles" "Atlas +0.5" --monto 100 --casa todas`.
+`--casa playdoit|ivibet|betway` (o varias separadas por coma) limita dónde buscar/armar; `--casa ver` solo mira.
+
+- **Sin modelo de lenguaje** (sin costo ni API key): el equipo es lo que va antes de la primera palabra de mercado
+  (`más/menos/over/under/gana/total/goles/córners/+1.5`…) y toda la línea pasa por el normalizador de siempre
+  (`src/markets`). Con un solo equipo se busca su partido más próximo; con `A vs B` el partido es explícito.
+  El código está en `src/cli/ticket-text.ts`.
+- **Formas de escribir que entiende** (todo determinista, sin modelo): `Fluminense rango 1-3 goles` / `entre 1 y 3 goles`
+  (= más de 0.5 y menos de 3.5 del equipo) · `Fluminense over 0.5 y under 3.5 goles` · la misma apuesta dicha dos veces con
+  `o bien` (se comprueba que coincidan; si no, se rechaza). Una línea puede traer varias piernas; se muestra de qué línea salió cada una.
+  Errores de tipeo en equipos (`aranaense`): propone los equipos que sí juegan pronto y pregunta; lo confirmado se recuerda como alias.
+  Si el equipo tiene varios partidos próximos (Fluminense: hoy y el 14), pregunta cuál (Enter = el más próximo).
+  Si en el monto pegas otra selección en vez de un número, la agrega y sigue (ya no se rompe).
+- **Qué se entiende**: `Palmeiras menos de 3.5 goles` = total de goles *del equipo*; `Palmeiras vs Flamengo más de 2.5 goles`
+  = total del partido. Lo que se entendió se imprime antes de buscar nada.
+- **Lo que el catálogo no tiene no se sustituye**: córners/tarjetas *por equipo* no existen (solo del partido), así que
+  `Palmeiras más de 4.5 córners` se rechaza con la razón; escribe `Palmeiras vs <rival> más de 9.5 córners`.
+- **Busca en las tres casas (solo lectura)** — una tras otra, sin ráfagas — y muestra partido, fecha, mercado, cuota y pago con
+  el monto, y cuál conviene. El partido se resuelve una vez en Playdoit y a Ivibet y Betway se les pide ESE partido (equipos + hora).
+- **Cupón**: tras ver la comparación pregunta `Enter = todas · p · i · b · n`.
+  - *Playdoit*: queda en la ventana del motor.
+  - *Betway*: se abre una ventana del navegador con perfil propio (`.profile-betway`), se hace clic en las cuotas
+    (`button[data-outcomeid]`) y se escribe el monto (en "Individual" o en "Múltiples" según el tipo). Sin sesión, el cupón
+    muestra "Conéctate para hacer tu apuesta": inicia sesión ahí tú, una vez. Guarda de red deny-by-default
+    (`betwayRequestBlocked`, con pruebas): solo puede salir `generatebets`; cualquier otro POST de `/betting/` o ruta de
+    colocar/confirmar/retirar se aborta mientras se arma, y se levanta después para que TU clic final funcione.
+  - *Ivibet*: queda en tu cupón real, visible en la app.
+  - Deja la terminal abierta mientras confirmas; `Enter` vacía los cupones y sale, `Ctrl+C` sale.
+  - **Nunca confirma ni gasta**: el clic final de "Apostar" es tuyo.
+- **Mismo partido en un parlay**: ninguna casa lo combina; se avisa y no se arma nada a medias
+  (haz sencillas, o combina partidos distintos).
+- No puede convivir con `qb run`/`qb serve` (comparten la ventana de Playdoit): detén el servicio con `tools/service.sh stop`.
 
 ## Mercados, cuotas, alias
 

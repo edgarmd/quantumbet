@@ -25,6 +25,15 @@ const ALIASES: Record<string, string[]> = {
   aguilas: ['america'],
   'aguilas america': ['america'],
   'santos laguna': ['santos'],
+  // Brasil (Brasileirão): apodos y nombres largos → nombre corto del feed
+  paranaense: ['athletico pr'],
+  'athletico paranaense': ['athletico pr'],
+  'atletico paranaense': ['athletico pr'],
+  furacao: ['athletico pr'],
+  galo: ['atletico mg'],
+  'atletico mineiro': ['atletico mg'],
+  mengao: ['flamengo'],
+  verdao: ['palmeiras'],
   // Europe
   'man city': ['manchester city'],
   'man utd': ['manchester united'],

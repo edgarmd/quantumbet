@@ -21,6 +21,8 @@ Sistema
   qb telegram patterns [approve|reject <id>] · qb telegram safety
 
 Apuestas
+  qb apostar [apuesta|parlay] ["selección" …] [--monto N] [--casa playdoit|ivibet|ambas|ver] [--sport soccer]
+                                 Arma a mano una apuesta sencilla o parlay en Playdoit e Ivibet (sin modelo; nunca confirma)
   qb bets [today|DATE] [--ids]   Registro del día
   qb bet <id>                    Detalle: piernas, cuotas, alternativas, tiempos
   qb failed [DATE]               No disponibles, en revisión y errores (con alternativas)
