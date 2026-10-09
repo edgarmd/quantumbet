@@ -20,6 +20,9 @@ export const RATES_USD_PER_MTOK: Record<string, Rates> = {
   'qwen/qwen3.8-flash': { input: 0.15, output: 0.47, cached: 0.016 },
   'qwen-vl-ocr': { input: 0.07, output: 0.16, cached: 0.007 },
   'qwen3.7-plus': { input: 0.4, output: 1.6, cached: 0.04 },
+  // NVIDIA Build (build.nvidia.com, NIM API catalog): free trial, $0 while it lasts. See docs/nvidia-llm-gratis.md.
+  'deepseek-ai/deepseek-v4.1-flash': { input: 0, output: 0, cached: 0 },
+  'moonshotai/kimi-k3': { input: 0, output: 0, cached: 0 },
 };
 
 const MOST_EXPENSIVE: Rates = Object.values(RATES_USD_PER_MTOK).reduce((a, r) => (r.output > a.output ? r : a));

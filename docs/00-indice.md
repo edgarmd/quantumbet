@@ -3,7 +3,7 @@
 ## Sistema (vigente)
 
 - [Arquitectura](architecture.md) · [Parlays](parlays.md) · [Mercados](markets.md) · [Normalización de mercados](market-normalization.md)
-- [Operación 24/7](operacion-24-7.md) · [Colocación real: especificación para implementar/auditar](colocacion-real-spec.md) · [Varias casas: Playdoit, Ivibet, Betway](casas-de-apuestas.md) · [1xBet México (borrador)](onexbet.md) · [Betway México (borrador)](betway.md) · [Telegram (solo lectura)](telegram.md) · [Memoria de cuotas](odds-memory.md) · [Explorador de fútbol](football-events.md) · [CLI](cli.md) · [Rendimiento](performance.md)
+- [Operación 24/7](operacion-24-7.md) · [Colocación real: especificación para implementar/auditar](colocacion-real-spec.md) · [Varias casas: Playdoit, Ivibet, Betway](casas-de-apuestas.md) · [1xBet México (borrador)](onexbet.md) · [Betway México (borrador)](betway.md) · [Novibet México (investigación inicial)](novibet.md) · [Telegram (solo lectura)](telegram.md) · [Memoria de cuotas](odds-memory.md) · [Explorador de fútbol](football-events.md) · [CLI](cli.md) · [Rendimiento](performance.md)
 
 > Los documentos de `diseno/` describen el motor v1 (una selección por apuesta); el modelo vigente es
 > `Bet` v2 (ver [parlays](parlays.md)) y la integración ya no es entre dos proyectos (ver [arquitectura](architecture.md)).
@@ -26,6 +26,7 @@
 - [Plan de integración betbot + QuantumBet](plan/00-plan-de-integracion.md) — análisis, decisiones, arquitectura unificada, hitos
 - [Migración del intérprete a Gemini 2.5 Flash-Lite](plan/01-migracion-a-gemini-flash-lite.md) — pendiente: ahorrar créditos de Anthropic, tope en MXN
 - [Gemini: pago y pasos para activarlo](gemini-pago-y-pasos.md) — link de pago ($5 USD), key, `.env` y qué hago después
+- [Intérprete gratis mientras Gemini está en pausa: NVIDIA Build (NIM)](nvidia-llm-gratis.md) — modelo recomendado, cuenta, key y `.env`
 - [Plan 02: terminar 1xBet, Betway y automatizar Draftea](plan/02-plan-1xbet-betway-draftea.md) — arquitectura, carpetas, paquetes paralelos, spikes y decisiones pendientes
 
 ## Diseño (fases 4–5, 7–9)
