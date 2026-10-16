@@ -51,6 +51,7 @@ class FormaEquipo:
     xg: float | None = None
     con_dato: dict[str, int] = field(default_factory=dict)
     descanso_dias: int | None = None
+    completos_90d: int = 0  # partidos de los últimos 90 días con tiros, a puerta y córners
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Bajas:
     local: list[tuple[str, str]] = field(default_factory=list)  # (nombre, "lesión/duda/…")
     visita: list[tuple[str, str]] = field(default_factory=list)
     alineacion_confirmada: bool | None = None
+    alineacion_prevista: bool | None = None  # ambos equipos con 11 titulares listados (previstos o confirmados)
     h2h: dict[str, int] | None = None  # homeWins / awayWins / draws, tal como los da la fuente
     posicion_local: int | None = None
     posicion_visita: int | None = None
@@ -170,6 +172,8 @@ class SofaScore:
             gf += float((e["homeScore"] if local else e["awayScore"]).get("current", 0))
             ga += float((e["awayScore"] if local else e["homeScore"]).get("current", 0))
             stats = self._estadisticas(e["id"])
+            if (antes_de - _ts(e["startTimestamp"])) <= timedelta(days=90) and all(_num((stats.get(c) or (None, None))[0 if local else 1]) is not None for c in (CLAVES["tiros"], CLAVES["a_puerta"], CLAVES["corners"])):
+                out.completos_90d += 1
             for k, clave in CLAVES.items():
                 par = stats.get(clave)
                 if not par:
@@ -207,6 +211,7 @@ class SofaScore:
                 destino.append((m["player"]["name"], tipo.get(m.get("type"), str(m.get("type") or "baja"))))
         if lu:
             out.alineacion_confirmada = lu.get("confirmed")
+            out.alineacion_prevista = all(len((lu.get(l) or {}).get("players", [])) >= 11 for l in ("home", "away"))
         h = (self._get(f"/api/v1/event/{ev.id}/h2h") or {}).get("teamDuel")
         if h:
             out.h2h = {k: int(h[k]) for k in ("homeWins", "draws", "awayWins") if k in h}

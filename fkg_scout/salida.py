@@ -9,6 +9,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from .casas import Match, MatchMarkets
+from .criterios import NIVELES, Evaluacion
 from .estadisticas import EstadisticasPartido
 from .filtro import ResultadoFiltro
 
@@ -21,12 +22,14 @@ class PartidoProcesado:
     filtro: ResultadoFiltro
     mercados: MatchMarkets
     stats: EstadisticasPartido
+    criterios: Evaluacion | None = None
 
 
 @dataclass
 class PartidoDescartado:
     match: Match
     motivo: str
+    criterios: Evaluacion | None = None
 
 
 @dataclass
@@ -74,6 +77,48 @@ def _bloque_mercados(mm: MatchMarkets) -> list[str]:
     return lineas
 
 
+
+def _linea_partido(m: Match, ev: Evaluacion, estado: str) -> list[str]:
+    return [
+        f"* **{m.region or 'N/D'} - {m.competition or 'N/D'}** — Partido: {m.nombre} — Hora (CDMX): {_hora_cdmx(m.start_utc)} — Puntaje de criterios: **{ev.resumen}**{estado}",
+        f"    * ¿Por qué?: {ev.porque()}",
+    ]
+
+
+def _resumen_niveles(resultado: "CorridaResultado") -> list[str]:
+    """El resumen en el formato de tu filtro: Nivel 1 / Nivel 2 / descartados, cada partido con su puntaje X/6."""
+    filas: list[tuple[Match, Evaluacion, str]] = []
+    for p in resultado.procesados:
+        if p.criterios:
+            filas.append((p.match, p.criterios, " — procesado a fondo ↓"))
+    for d in resultado.descartados:
+        if d.criterios:
+            filas.append((d.match, d.criterios, " — no procesado (fuera del tope)" if d.criterios.nivel != "descartar" else ""))
+    if not filas:
+        return []
+    cuenta = {n: sum(1 for _, e, _ in filas if e.nivel == n) for n in NIVELES}
+    out = ["", "## Resumen de criterios (tu filtro de 6 puntos)", f"* Evaluados: **{len(filas)}** · 🟢 Nivel 1: **{cuenta['profundo']}** · 🟡 Nivel 2: **{cuenta['cautela']}** · 🔴 Descartados: **{cuenta['descartar']}**"]
+    titulos = {"profundo": "### 🟢 Nivel 1: Vale la pena analizar en profundidad (cumplen ≥5/6 criterios)", "cautela": "### 🟡 Nivel 2: Analizar con cautela (cumplen 3-4/6 criterios)", "descartar": "### 🔴 Descartados (cumplen ≤2/6 criterios)"}
+    for nivel in ("profundo", "cautela", "descartar"):
+        grupo = sorted([f for f in filas if f[1].nivel == nivel], key=lambda f: (-f[1].puntaje, f[0].start_utc.timestamp() if f[0].start_utc else float("inf")))
+        if not grupo:
+            continue
+        out += ["", titulos[nivel]]
+        for m, ev, estado in grupo:
+            out += _linea_partido(m, ev, estado) if nivel != "descartar" else [f"* {m.region or 'N/D'} - {m.competition or 'N/D'} — {m.nombre} — **{ev.resumen}** — {ev.porque()}"]
+    return out
+
+
+def _tabla_criterios(ev: Evaluacion) -> list[str]:
+    out = ["### Evaluación de criterios (tu filtro)", f"**Puntaje de criterios: {ev.resumen} — {ev.veredicto}**", "", "| Criterio | ¿Cumple? | Nota |", "| :--- | :--- | :--- |"]
+    for c in ev.criterios:
+        out.append(f"| {c.nombre} | {'✅' if c.cumple else '❌'} | {c.nota} |")
+    nomedibles = [q for c in ev.criterios for q, v in c.preguntas if v is None]
+    if nomedibles:
+        out += ["", "_No medible con los datos disponibles (no cuenta a favor ni en contra): " + "; ".join(q.strip("¿?") for q in nomedibles) + "._"]
+    return out
+
+
 def render_markdown(resultado: CorridaResultado) -> str:
     out: list[str] = []
     out.append(f"# FKG Scout — corrida {resultado.fecha.astimezone(CDMX).strftime('%Y-%m-%d %H:%M')} CDMX")
@@ -82,11 +127,12 @@ def render_markdown(resultado: CorridaResultado) -> str:
     out.append(f"* Partidos listados: **{resultado.partidos_listados}**")
     out.append(f"* Partidos procesados: **{len(resultado.procesados)}**")
     out.append(f"* Partidos descartados: **{len(resultado.descartados)}**")
+    out.extend(_resumen_niveles(resultado))
     if resultado.descartados:
         out.append("")
         out.append("## No procesados (descartados por el filtro o fuera del tope)")
         for d in resultado.descartados:
-            out.append(f"* {d.match.nombre} ({d.match.competition or 'N/D'}) — {d.motivo}")
+            out.append(f"* {d.match.nombre} ({d.match.competition or 'N/D'}) — " + (f"{d.criterios.resumen}: " if d.criterios else "") + d.motivo)
     out.append("")
     out.append("---")
 
@@ -97,8 +143,12 @@ def render_markdown(resultado: CorridaResultado) -> str:
         jornada_txt = st.contexto.jornada or mm.tournament_round
         jornada = f", {jornada_txt}" if jornada_txt else ""
         out.append("")
-        out.append(f"## {m.nombre} [{pais_liga}{jornada}] | Hora: {_hora_cdmx(m.start_utc)} | Clasificación filtro: {f.clasificacion}")
+        punt = f" | Puntaje de criterios: {p.criterios.resumen} — {p.criterios.veredicto}" if p.criterios else f" | Clasificación filtro: {f.clasificacion}"
+        out.append(f"## {m.nombre} [{pais_liga}{jornada}] | Hora: {_hora_cdmx(m.start_utc)}{punt}")
         out.append(f"> {f.motivo}")
+        if p.criterios:
+            out.append("")
+            out.extend(_tabla_criterios(p.criterios))
 
         out.append("")
         out.append("### 1. DATOS DE EQUIPOS (últimos 10 partidos)")

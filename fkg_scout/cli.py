@@ -10,6 +10,8 @@ Solo lectura: todo pasa por ScoutClient (HTTP) contra el boundary de solo lectur
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -21,7 +23,9 @@ from rich.table import Table
 from .casas import Match, MatchMarkets, ScoutClient, ScoutServerError
 from .config import get_settings, load_filtro_config
 from .proveedores import crear_proveedor
-from .filtro import ResultadoFiltro, clasificar
+from .criterios import NIVELES, Evaluacion, evaluacion_cortada, evaluar, evaluar_mercados, sin_mercados_minimos
+from .estadisticas import EstadisticasPartido
+from .filtro import ResultadoFiltro, _descarte_por_patron, nivel_de_liga
 from .salida import CorridaResultado, PartidoDescartado, PartidoProcesado, escribir_salida
 
 app = typer.Typer(add_completion=False, help="FKG Scout — recopilación de datos para apuestas de fútbol (solo lectura, nunca coloca).")
@@ -78,20 +82,6 @@ def _pool_candidatos(matches: list[Match]) -> list[Match]:
     return sorted(pool, key=lambda m: (m.competition_ordering if m.competition_ordering is not None else 999999, m.start_utc or datetime.max.replace(tzinfo=timezone.utc)))
 
 
-def _tabla_clasificados(clasificados: list[tuple[Match, ResultadoFiltro]]) -> None:
-    t = Table(title="Partidos clasificados (Fase 2)")
-    t.add_column("#", justify="right")
-    t.add_column("Partido")
-    t.add_column("Liga")
-    t.add_column("Score", justify="right")
-    t.add_column("Clasificación")
-    t.add_column("Motivo", overflow="fold")
-    for i, (m, f) in enumerate(clasificados, 1):
-        color = {"profundo": "green", "cautela": "yellow", "descartar": "red"}[f.clasificacion]
-        t.add_row(str(i), m.nombre, f"{m.region or '?'} - {m.competition or '?'}", f"{f.score:.0f}", f"[{color}]{f.clasificacion}[/{color}]", f.motivo)
-    console.print(t)
-
-
 @app.command()
 def listar(ventana: str = typer.Option("hoy", help=f"una de: {', '.join(MENU_ORDEN)}")) -> None:
     """Lista los partidos de la ventana, ordenados por popularidad real de Novibet."""
@@ -100,7 +90,7 @@ def listar(ventana: str = typer.Option("hoy", help=f"una de: {', '.join(MENU_ORD
     with ScoutClient(settings) as client:
         matches = client.partidos_novibet(dia)
     vigentes = _partidos_vigentes(matches, cutoff)
-    pool = _pool_candidatos(vigentes)
+    pool, _ = _candidatos(vigentes, load_filtro_config(settings.filtro_path), "destacados", 10**6)  # sin los excluidos por patrón (femenil, juveniles, virtuales SRL…)
     t = Table(title=f"Novibet — fútbol — ventana '{ventana}' ({len(vigentes)} partidos vigentes, {len(pool)} destacados por Novibet)")
     t.add_column("#", justify="right")
     t.add_column("Partido")
@@ -112,18 +102,104 @@ def listar(ventana: str = typer.Option("hoy", help=f"una de: {', '.join(MENU_ORD
     console.print(t)
 
 
+@dataclass
+class Evaluado:
+    """Un partido ya medido contra los 6 criterios: lo que se leyó de Novibet y de las fuentes de estadísticas, y el veredicto."""
+
+    match: Match
+    mercados: MatchMarkets
+    stats: EstadisticasPartido
+    evaluacion: Evaluacion
+
+
+def _candidatos(vigentes: list[Match], cfg: dict, modo: str, max_evaluar: int) -> tuple[list[Match], list[tuple[Match, str]]]:
+    """(a evaluar, excluidos por patrón). Los excluidos (femenil, juveniles, amateur…) no gastan ninguna llamada."""
+    excluidos: list[tuple[Match, str]] = []
+    pool: list[Match] = []
+    for m in vigentes:
+        patron = _descarte_por_patron(f"{m.region or ''} {m.competition or ''} {m.home} {m.away}", cfg)  # también equipos: «(SRL)», «Sub 19»…
+        if patron:
+            excluidos.append((m, f'excluido por patrón de liga: "{patron}"'))
+        else:
+            pool.append(m)
+    if modo == "destacados":
+        pool = _pool_candidatos(pool)
+    else:  # todos, por popularidad nativa de Novibet y luego por hora
+        pool = sorted(pool, key=lambda m: (m.competition_ordering if m.competition_ordering is not None else 999999, m.start_utc or datetime.max.replace(tzinfo=timezone.utc)))
+    return pool[:max_evaluar], excluidos
+
+
+def _evaluar_uno(client: ScoutClient, proveedor, m: Match, cfg_criterios: dict) -> Evaluado:
+    """Mercados de Novibet → (si hay goles o córners) estadísticas → los 6 criterios. Un fallo no tumba la corrida."""
+    try:
+        mm = client.mercados_novibet(str(m.event_id))
+    except ScoutServerError as e:
+        vacio = MatchMarkets(fuente="novibet", event_id=str(m.event_id))
+        return Evaluado(m, vacio, EstadisticasPartido(), evaluacion_cortada(vacio, cfg_criterios, f"error al leer mercados: {e}"))
+    _, tiene = evaluar_mercados(mm, cfg_criterios)
+    if sin_mercados_minimos(tiene):
+        return Evaluado(m, mm, EstadisticasPartido(), evaluacion_cortada(mm, cfg_criterios, "Novibet no ofrece mercados de goles ni de córners: no se piden estadísticas"))
+    inicio = (m.start_utc or datetime.now(timezone.utc)).isoformat()
+    try:
+        st = proveedor.obtener(m.home, m.away, m.competition or "", inicio)
+    except Exception as e:  # noqa: BLE001 — una fuente rota no debe parar la jornada
+        st = EstadisticasPartido(notas=[f"el proveedor de estadísticas falló ({type(e).__name__}: {str(e)[:120]})"])
+    return Evaluado(m, mm, st, evaluar(m.home, m.away, mm, st, cfg_criterios, m.competition or ""))
+
+
+def _evaluar_todos(client: ScoutClient, proveedor, candidatos: list[Match], cfg_criterios: dict, hilos: int = 3) -> list[Evaluado]:
+    """Evalúa en paralelo (el servidor atiende una petición a la vez POR SITIO, así que Novibet, SofaScore y FotMob avanzan a la vez)."""
+    resultados: dict[int, Evaluado] = {}
+    hecho = 0
+    with ThreadPoolExecutor(max_workers=hilos) as ex:
+        futuros = {ex.submit(_evaluar_uno, client, proveedor, m, cfg_criterios): i for i, m in enumerate(candidatos)}
+        for f in as_completed(futuros):
+            i = futuros[f]
+            resultados[i] = f.result()
+            hecho += 1
+            e = resultados[i]
+            console.print(f"[dim]{hecho}/{len(candidatos)} · {e.match.nombre}: {e.evaluacion.resumen}[/dim]")
+    return [resultados[i] for i in range(len(candidatos))]
+
+
+def _orden_seleccion(e: Evaluado, cfg: dict) -> tuple:
+    _, pts_liga = nivel_de_liga(e.match.region or "", e.match.competition or "", e.match.competition_ordering, cfg)
+    return (-e.evaluacion.puntaje, -pts_liga, e.match.competition_ordering if e.match.competition_ordering is not None else 999999, e.match.start_utc or datetime.max.replace(tzinfo=timezone.utc))
+
+
+def _tabla_evaluados(evaluados: list[Evaluado]) -> None:
+    t = Table(title="Partidos evaluados con tus 6 criterios")
+    t.add_column("#", justify="right")
+    t.add_column("Partido")
+    t.add_column("Liga")
+    t.add_column("Criterios", justify="right")
+    t.add_column("Nivel")
+    t.add_column("Motivo", overflow="fold")
+    for i, e in enumerate(evaluados, 1):
+        color = {"profundo": "green", "cautela": "yellow", "descartar": "red"}[e.evaluacion.nivel]
+        t.add_row(str(i), e.match.nombre, f"{e.match.region or '?'} - {e.match.competition or '?'}", e.evaluacion.resumen, f"[{color}]{NIVELES[e.evaluacion.nivel][2].title() if e.evaluacion.nivel != 'descartar' else 'descartar'}[/{color}]", e.evaluacion.porque())
+    console.print(t)
+
+
 @app.command()
 def run(
     ventana: Optional[str] = typer.Option(None, help=f"una de: {', '.join(MENU_ORDEN)}; si se omite, se pregunta"),
-    max: int = typer.Option(None, help="máximo de partidos a procesar (default: config/filtro.yaml)"),
-    partidos: Optional[str] = typer.Option(None, help="ids de eventId de Novibet separados por coma — se saltan el filtro y la selección interactiva"),
-    no_interactivo: bool = typer.Option(False, "--no-interactivo", help="no preguntar nada; usa los defaults de config/filtro.yaml"),
+    max: int = typer.Option(None, help="máximo de partidos a procesar a fondo (default: config/filtro.yaml)"),
+    partidos: Optional[str] = typer.Option(None, help="ids de eventId de Novibet separados por coma — se evalúan y se procesan aunque no pasen el filtro"),
+    no_interactivo: bool = typer.Option(False, "--no-interactivo", help="no preguntar nada; entran los Nivel 1 y Nivel 2 por puntaje, hasta el máximo"),
+    pool: Optional[str] = typer.Option(None, help="todos | destacados — qué partidos evaluar (default: config/filtro.yaml)"),
+    max_evaluar: int = typer.Option(None, help="tope de partidos a evaluar (default: config/filtro.yaml)"),
 ) -> None:
-    """Pipeline completo: lista → filtra (Fase 2) → tú eliges → mercados/cuotas (Fase 3) → salida (Fase 5)."""
+    """Pipeline: lista → evalúa CADA partido con tus 6 criterios (mercados + estadísticas reales) → Nivel 1/2/descartar → procesa a fondo → salida."""
     settings = get_settings()
     cfg = load_filtro_config(settings.filtro_path)
+    ccfg = cfg.get("criterios", {})
     if max is None:
         max = int(cfg.get("max_partidos_default", 15))
+    modo = (pool or cfg.get("pool", {}).get("modo", "todos")).lower()
+    if modo not in ("todos", "destacados"):
+        raise typer.BadParameter("--pool: todos | destacados")
+    tope_eval = int(max_evaluar if max_evaluar is not None else cfg.get("pool", {}).get("max_evaluar", 60))
 
     if ventana is None:
         ventana = "hoy" if no_interactivo else _elegir_ventana_interactivo()
@@ -133,67 +209,58 @@ def run(
         console.print(f"[dim]Consultando Novibet (ventana={ventana})…[/dim]")
         matches = client.partidos_novibet(dia)
         vigentes = _partidos_vigentes(matches, cutoff)
-        pool = _pool_candidatos(vigentes)
-        console.print(f"[dim]{len(vigentes)} partidos vigentes, {len(pool)} destacados por Novibet — clasificando (Fase 2)…[/dim]")
+        proveedor = crear_proveedor(settings, client)
+        candidatos, excluidos = _candidatos(vigentes, cfg, modo, tope_eval)
+        console.print(f"[dim]{len(vigentes)} partidos vigentes; {len(excluidos)} excluidos por patrón; evalúo {len(candidatos)} con tus 6 criterios (pool={modo}, tope {tope_eval})…[/dim]")
+        evaluados = _evaluar_todos(client, proveedor, candidatos, ccfg)
+        evaluados.sort(key=lambda e: _orden_seleccion(e, cfg))
+        _tabla_evaluados(evaluados)
 
-        stats_provider = crear_proveedor(settings, client)
-        clasificados: list[tuple[Match, ResultadoFiltro, MatchMarkets]] = []
-        for m in pool:
-            try:
-                mm = client.mercados_novibet(str(m.event_id))
-            except ScoutServerError as e:
-                console.print(f"[yellow]⚠ {m.nombre}: no se pudieron leer mercados ({e}) — se marca descartar[/yellow]")
-                clasificados.append((m, ResultadoFiltro("descartar", 0.0, f"error al leer mercados: {e}"), MatchMarkets(fuente="novibet", event_id=str(m.event_id))))
-                continue
-            resultado = clasificar(m, mm, None, cfg)
-            clasificados.append((m, resultado, mm))
-
-        clasificados.sort(key=lambda t: t[1].score, reverse=True)
-        _tabla_clasificados([(m, f) for m, f, _ in clasificados])
-
-        if partidos:
-            ids_elegidos = {s.strip() for s in partidos.split(",") if s.strip()}
-        elif no_interactivo:
-            elegibles = [c for c in clasificados if c[1].clasificacion in ("profundo", "cautela")][:max]
-            ids_elegidos = {str(m.event_id) for m, _, _ in elegibles}
-        else:
-            default_n = [i + 1 for i, (_, f, _) in enumerate(clasificados) if f.clasificacion in ("profundo", "cautela")][:max]
-            resp = typer.prompt(f"¿Cuáles proceso? (números separados por coma, 'todos', o enter para el default: {default_n})", default="")
-            if not resp.strip():
-                elegidos_idx = default_n
-            elif resp.strip().lower() == "todos":
-                elegidos_idx = list(range(1, len(clasificados) + 1))
-            else:
-                elegidos_idx = [int(x) for x in resp.split(",") if x.strip().isdigit()]
-            ids_elegidos = {str(clasificados[i - 1][0].event_id) for i in elegidos_idx if 1 <= i <= len(clasificados)}
-
-        procesados: list[PartidoProcesado] = []
-        descartados: list[PartidoDescartado] = []
-        for m, f, mm in clasificados:
-            if str(m.event_id) in ids_elegidos:
-                console.print(f"[dim]Mercados completos + estadísticas: {m.nombre}…[/dim]")
-                st = stats_provider.obtener(m.home, m.away, m.competition or "", (m.start_utc or datetime.now(timezone.utc)).isoformat())
-                procesados.append(PartidoProcesado(match=m, filtro=f, mercados=mm, stats=st))
-            else:
-                # un partido que el filtro SÍ aprobó pero quedó fuera del tope no está "descartado": se dice
-                motivo = f.motivo if f.clasificacion == "descartar" else f"no procesado: fuera del tope de {max} partidos ({f.clasificacion}) — {f.motivo}"
-                descartados.append(PartidoDescartado(match=m, motivo=motivo))
-
-        # ids pedidos explícitamente que no estaban en el pool de destacados (fuera del filtro a propósito)
-        ids_ya = {p.match.event_id for p in procesados}
-        faltantes = [i for i in ids_elegidos if i not in ids_ya]
-        for eid in faltantes:
+        # ids pedidos explícitamente que no entraron al pool: se evalúan igual (se procesan aunque no pasen el filtro)
+        pedidos = {s.strip() for s in partidos.split(",") if s.strip()} if partidos else set()
+        ya = {str(e.match.event_id) for e in evaluados}
+        for eid in sorted(pedidos - ya):
             m = next((x for x in vigentes if str(x.event_id) == eid), None)
             if not m:
                 console.print(f"[red]eventId {eid} no está en la ventana '{ventana}' — se ignora[/red]")
                 continue
-            mm = client.mercados_novibet(eid)
-            st = stats_provider.obtener(m.home, m.away, m.competition or "", (m.start_utc or datetime.now(timezone.utc)).isoformat())
-            procesados.append(PartidoProcesado(match=m, filtro=ResultadoFiltro("profundo", 100.0, "elegido explícitamente por --partidos, fuera del filtro"), mercados=mm, stats=st))
+            evaluados.append(_evaluar_uno(client, proveedor, m, ccfg))
+
+        elegibles = [e for e in evaluados if e.evaluacion.nivel in ("profundo", "cautela")]
+        if pedidos:
+            elegidos = [e for e in evaluados if str(e.match.event_id) in pedidos]
+        elif no_interactivo:
+            elegidos = elegibles[:max]
+        else:
+            default_n = [i + 1 for i, e in enumerate(evaluados) if e in elegibles][:max]
+            resp = typer.prompt(f"¿Cuáles proceso a fondo? (números separados por coma, 'todos', o enter para el default: {default_n})", default="")
+            if not resp.strip():
+                idx = default_n
+            elif resp.strip().lower() == "todos":
+                idx = list(range(1, len(evaluados) + 1))
+            else:
+                idx = [int(x) for x in resp.split(",") if x.strip().isdigit()]
+            elegidos = [evaluados[i - 1] for i in idx if 1 <= i <= len(evaluados)]
+
+    elegidos_ids = {str(e.match.event_id) for e in elegidos}
+    procesados: list[PartidoProcesado] = []
+    descartados: list[PartidoDescartado] = [PartidoDescartado(match=m, motivo=motivo) for m, motivo in excluidos]
+    for e in evaluados:
+        ev = e.evaluacion
+        if str(e.match.event_id) in elegidos_ids:
+            expl = f" (elegido con --partidos aunque es {NIVELES[ev.nivel][2].lower()})" if pedidos and ev.nivel == "descartar" else ""
+            filtro = ResultadoFiltro(ev.nivel, float(ev.puntaje), f"criterios {ev.resumen} — {ev.porque()}{expl}")
+            procesados.append(PartidoProcesado(match=e.match, filtro=filtro, mercados=e.mercados, stats=e.stats, criterios=ev))
+        elif ev.nivel == "descartar":
+            descartados.append(PartidoDescartado(match=e.match, motivo=ev.porque(), criterios=ev))
+        else:
+            descartados.append(PartidoDescartado(match=e.match, motivo=f"no procesado: fuera del tope de {max} partidos ({NIVELES[ev.nivel][2].lower()}) — {ev.porque()}", criterios=ev))
 
     resultado = CorridaResultado(fecha=datetime.now(timezone.utc), ventana=ventana, partidos_listados=len(vigentes), procesados=procesados, descartados=descartados)
     md_path, json_path = escribir_salida(resultado, settings.salidas_dir)
-    console.print(f"\n[green]Listo.[/green] {len(procesados)} procesados, {len(descartados)} descartados.")
+    n1 = sum(1 for e in evaluados if e.evaluacion.nivel == "profundo")
+    n2 = sum(1 for e in evaluados if e.evaluacion.nivel == "cautela")
+    console.print(f"\n[green]Listo.[/green] Evaluados {len(evaluados)}: 🟢 Nivel 1 {n1} · 🟡 Nivel 2 {n2} · 🔴 descartados {len(evaluados) - n1 - n2}. Procesados a fondo: {len(procesados)}.")
     console.print(f"  Markdown: {md_path}")
     console.print(f"  JSON:     {json_path}")
 
@@ -221,12 +288,13 @@ def refrescar_cuotas(archivo: Path = typer.Argument(..., help="el .json de una c
                 alineaciones_confirmadas=st_dict.get("alineaciones_confirmadas"),
                 contexto=Contexto(**st_dict["contexto"]),
                 cobertura=st_dict.get("cobertura"),
+                alineaciones_previstas=st_dict.get("alineaciones_previstas"),
                 notas=st_dict.get("notas", []),
             )
             console.print(f"[dim]Refrescando cuotas: {m.nombre}…[/dim]")
             mm = client.mercados_novibet(str(m.event_id))
-            procesados.append(PartidoProcesado(match=m, filtro=f, mercados=mm, stats=st))
-        descartados = [PartidoDescartado(match=Match.model_validate(d["match"]), motivo=d["motivo"]) for d in data.get("descartados", [])]
+            procesados.append(PartidoProcesado(match=m, filtro=f, mercados=mm, stats=st, criterios=Evaluacion.desde_dict(p.get("criterios"))))
+        descartados = [PartidoDescartado(match=Match.model_validate(d["match"]), motivo=d["motivo"], criterios=Evaluacion.desde_dict(d.get("criterios"))) for d in data.get("descartados", [])]
 
     resultado = CorridaResultado(fecha=datetime.now(timezone.utc), ventana=data["ventana"] + " (refrescado)", partidos_listados=data["partidos_listados"], procesados=procesados, descartados=descartados)
     md_path, json_path = escribir_salida(resultado, settings.salidas_dir)

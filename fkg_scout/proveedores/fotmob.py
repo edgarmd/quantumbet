@@ -25,6 +25,7 @@ class ContextoFotMob:
     bajas_local: list[tuple[str, str]] = field(default_factory=list)
     bajas_visita: list[tuple[str, str]] = field(default_factory=list)
     alineacion_confirmada: bool | None = None
+    alineacion_prevista: bool | None = None
     clima: str | None = None
     arbitro: str | None = None
     arbitro_stats: str | None = None
@@ -77,6 +78,8 @@ class FotMob:
             for p in (ln.get(lado) or {}).get("unavailable", []):
                 tipo = (p.get("unavailability") or {}).get("type")
                 destino.append((p.get("name", "?"), _TIPO.get(str(tipo), str(tipo or "baja"))))
+        if ln:
+            out.alineacion_prevista = all(len((ln.get(l) or {}).get("starters", [])) >= 11 for l in ("homeTeam", "awayTeam"))
         if ln.get("lineupType"):
             out.alineacion_confirmada = str(ln["lineupType"]).lower() in ("lineup", "confirmed")
         w = c.get("weather") or {}

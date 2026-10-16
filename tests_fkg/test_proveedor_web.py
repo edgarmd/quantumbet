@@ -292,8 +292,10 @@ def test_cli_run_escribe_estadisticas_reales_en_el_markdown(scout, tmp_path, mon
 
     scout.router.get("/scout/web").mock(side_effect=_web)
     monkeypatch.setenv("FKG_STATS_PROVIDER", "web-gratis")
+    from fkg_scout.proveedores import crear_proveedor as _real
+    monkeypatch.setattr("fkg_scout.cli.crear_proveedor", _real)  # aquí SÍ se usa el proveedor real (contra la web falsa)
     # un partido de Premier cuyos nombres no existen en las fuentes grabadas: debe quedar N/D y NO romper la corrida
-    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--max", "1"])
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--partidos", "1"])
     assert r.exit_code == 0, r.output
     md = sorted((tmp_path / "salidas").glob("*.md"))[-1].read_text(encoding="utf-8")
     assert "Árbitro:" in md and "Sede:" in md and "### Fuentes y datos faltantes" in md

@@ -262,7 +262,7 @@ Corrida grande (25 en el pool): ~4 min 13 s.
 | Fase | Estado |
 |---|---|
 | 1. Listar partidos de la ventana (Novibet, orden por popularidad nativa) | ✅ real, en vivo |
-| 2. Filtro determinista (liga, profundidad de mercados, patrones de descarte; `config/filtro.yaml`) | ✅ real; **sin** el componente de estadísticas (no cuenta, se re-normaliza) |
+| 2. Selección de partidos | ✅ **desde §13: tus 6 criterios** (puntaje X/6 por partido, Nivel 1 / Nivel 2 / descartar) con datos reales. El filtro viejo (nivel de liga + categorías de mercado) quedó solo para excluir por patrón y desempatar |
 | 3. Mercados y cuotas completos por partido (10 categorías, nombres en español) | ✅ real, en vivo |
 | 4. **Estadísticas de equipos/jugadores** (forma, tiros, córners, xG, bajas, alineaciones, H2H, clima) | ✅ **desde §12**: SofaScore + FotMob (gratis, no oficiales), probado en vivo en ligas grandes y raras. Falta solo «córners generados por jugador» (ninguna fuente gratuita lo da → N/D) |
 | 5. Markdown + JSON | ✅ real; con estadísticas reales desde §12 (más árbitro y sede en el contexto) |
@@ -323,3 +323,43 @@ partidos de ligas grandes tardó **6 min** en total (casi todo es leer los merca
 
 **Herramientas de esta investigación**: `tools/research/site_json.mjs` (consulta JSON de mismo origen con Brave sin ventana) y
 `tests_fkg/test_proveedor_web.py` (48 pruebas con respuestas reales grabadas de las dos fuentes en `tests_fkg/fixtures/web/`).
+
+## 13. La selección de partidos ahora usa TUS 6 CRITERIOS (2026-10-16)
+
+**Aclaración de lo que viste en §12.** «Ligas raras» (HNL, Ekstraklasa, 2. Liga de Austria, Superliga China) era **solo mi conjunto
+de prueba** para comparar fuentes de estadísticas: los elegí a propósito, no los seleccionó ningún filtro. Y lo que **sí** decidía qué
+partidos entraban a una jornada era el filtro viejo de la Fase 2 (nivel de liga + cuántas categorías de mercado trae Novibet), **no tu
+prompt de 6 criterios**, ni el markdown dejaba puntaje por partido. Eso ya cambió.
+
+**Flujo nuevo** (`fkg-scout run`, y por lo tanto `jornada`):
+1. Se listan los partidos de la ventana y se **excluyen por patrón** los que no son de interés (femenil `(F)`, juveniles `Sub-21`/`U19`,
+   amateur, **virtuales `SRL`** —Novibet lista una «Simulated Reality League» con partidos que no existen—). No gastan ninguna llamada.
+2. Se **evalúa cada uno** con tus 6 criterios, con datos reales: mercados de Novibet + estadísticas de SofaScore/FotMob (§12). Por
+   omisión **todos** los de la ventana, hasta 60 por popularidad de Novibet (`pool` en `config/filtro.yaml`; `--pool destacados` o
+   `--max-evaluar N` lo cambian). Si Novibet no ofrece ni goles ni córners, se descarta sin pedir estadísticas (ahorra la mayoría del tiempo).
+3. Veredicto por número de ✅, con tus umbrales (editables): **≥5 → 🟢 Nivel 1** «vale la pena analizar en profundidad» ·
+   **3-4 → 🟡 Nivel 2** «analizar con cautela» · **≤2 → 🔴 descartar**.
+4. **Entran a la jornada** (análisis a fondo) los Nivel 1 **y** Nivel 2, por puntaje, hasta el máximo (`--max`, 15 por omisión).
+   Lo demás queda listado con su puntaje y su motivo. `--partidos id1,id2` fuerza partidos concretos aunque no pasen.
+5. El markdown trae, **arriba, el resumen por niveles** (como tu ejemplo: partido, hora CDMX, **«Puntaje de criterios: 5/6 ✅»** y
+   «¿Por qué?»), y en cada partido procesado su **tabla de los 6 criterios** (✅/❌ + nota) y el puntaje en el encabezado. El JSON
+   trae lo mismo (`criterios`). Corrida real de hoy: 60 evaluados en ~4 min (🟢 7 · 🟡 16 · 🔴 37).
+
+**Cómo se mide cada criterio** (un criterio es ✅ si cumple todas sus preguntas **medibles**; lo no medible no cuenta a favor ni en contra):
+
+| # | Criterio | Qué se mide y con qué | Umbral (editable) | Lo que NO es medible |
+|---|---|---|---|---|
+| 1 | Cobertura estadística | ¿Hay tiros, tiros a puerta y córners de **ambos**? ¿≥5 partidos de los últimos 90 días con los tres datos, en cada equipo? (SofaScore) | 5 partidos / 90 días | — |
+| 2 | Estabilidad de alineación | ¿Hay alineación publicada (prevista o confirmada)? ¿Falta alguna baja **confirmada** de un jugador clave (top-3 de goles/tiros a puerta del equipo)? Una **duda** se menciona pero no resta. | — | que la prevista tenga «>80 % de certeza» (la fuente no lo da; se acepta la prevista) |
+| 3 | Estilo definido | Goles por partido de **cada** equipo (a favor + en contra) **>2.5** y córners por partido (a favor + en contra) **>8.0**, últimos 10 | 2.5 goles · 8.0 córners (estricto: 2.5 exacto no pasa) | que el estilo sea «claro y consistente» (subjetivo) |
+| 4 | Historial | ¿≥2 enfrentamientos previos? (SofaScore) | 2 | que el contexto del H2H sea «comparable» |
+| 5 | Mercados | Novibet ofrece goles totales 1.5/2.5/3.5, córners 7.5/8.5/9.5 y tiros a puerta por jugador 0.5/1.5 (en Novibet «1+» y «2+»); y las cuotas no están infladas (**proxy** de «liquidez/no manipuladas»: margen de la casa en el 1X2 ≤12 % y en el total de 2.5 ≤10 %) | líneas, 12 % / 10 % | la liquidez real (no hay volumen público; el margen es un indicador, no una prueba) |
+| 6 | Factores externos | ¿Hay clima (FotMob), fatiga (días de descanso de ambos) y contexto competitivo (posición en la tabla de ambos)? | — | viaje, derbi/eliminatoria |
+
+- **Exclusión de lo que no te interesa**: el patrón se revisa sobre región, competición **y nombres de equipo** (`descartar.patrones`).
+- **Sé flexible**: si quieres que «tiros a puerta por jugador» informe pero no bloquee el criterio 5, quítalo de
+  `criterios.mercados.obligatorios` en `config/filtro.yaml`. Los demás umbrales también viven ahí.
+- **Honestidad de los datos**: si la fuente no trae algo, sale **N/D** y el criterio lo trata como «no» (si la pregunta se puede responder)
+  o «no medible» (si no); nada se estima. Con `FKG_STATS_PROVIDER=ninguno` casi todo cae a ❌ y la selección se vuelve inútil.
+- **Se evalúa antes de elegir**, así que ahora cada jornada pide estadísticas de decenas de partidos (no solo de los ~15 elegidos); por
+  eso el tiempo subió, pero sigue siendo cuestión de minutos en segundo plano.

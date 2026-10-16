@@ -26,6 +26,7 @@ def _equipo(f: FormaEquipo | None) -> EstadisticasEquipo:
     def v(x):  # noqa: ANN001
         return ND if x is None else x
     return EstadisticasEquipo(
+        partidos_completos_90d=f.completos_90d, partidos_analizados=f.n,
         goles_favor=v(f.goles_favor), goles_contra=v(f.goles_contra), tiros_totales=v(f.tiros), tiros_a_puerta=v(f.a_puerta),
         corners_favor=v(f.corners_favor), corners_contra=v(f.corners_contra), posesion=v(f.posesion), xg=v(f.xg), fuente=nota,
     )
@@ -124,6 +125,9 @@ class ProveedorWebGratis:
 
         confirmadas = bajas_ss.alineacion_confirmada if bajas_ss and bajas_ss.alineacion_confirmada is not None else (fm.alineacion_confirmada if fm else None)
 
+        previstas = bajas_ss.alineacion_prevista if bajas_ss and bajas_ss.alineacion_prevista is not None else (fm.alineacion_prevista if fm else None)
+        if bajas_ss and fm and bajas_ss.alineacion_prevista is False and fm.alineacion_prevista:
+            previstas = True
         pos = lambda p, pts: ND if p is None else (f"{p}º ({pts})" if pts else f"{p}º")  # noqa: E731
         h2h = ND
         if bajas_ss and bajas_ss.h2h:
@@ -136,6 +140,7 @@ class ProveedorWebGratis:
             descanso_local_dias=forma_l.descanso_dias if forma_l and forma_l.descanso_dias is not None else ND,
             descanso_visitante_dias=forma_v.descanso_dias if forma_v and forma_v.descanso_dias is not None else ND,
             h2h=h2h,
+            h2h_total=sum(bajas_ss.h2h.values()) if bajas_ss and bajas_ss.h2h else None,
             clima=(fm.clima if fm and fm.clima else ND) + (" · FotMob" if fm and fm.clima else ""),
             arbitro=(f"{fm.arbitro}" + (f" ({fm.arbitro_stats})" if fm.arbitro_stats else "") + " · FotMob") if fm and fm.arbitro else (f"{ev.arbitro} · SofaScore" if ev and ev.arbitro else ND),
             sede=(fm.sede if fm and fm.sede else (f"{ev.sede}, {ev.ciudad}" if ev and ev.sede and ev.ciudad else (ev.sede if ev and ev.sede else ND))),
@@ -143,7 +148,7 @@ class ProveedorWebGratis:
         )
         notas.append("Córners generados por jugador: ninguna fuente gratuita lo publica (N/D, no se estima)")
 
-        est = EstadisticasPartido(local=local, visitante=visita, goleadores=goleadores, rematadores=rematadores, cornereros=[], bajas=bajas, alineaciones_confirmadas=confirmadas, contexto=ctx, notas=notas)
+        est = EstadisticasPartido(local=local, visitante=visita, goleadores=goleadores, rematadores=rematadores, cornereros=[], bajas=bajas, alineaciones_confirmadas=confirmadas, alineaciones_previstas=previstas, contexto=ctx, notas=notas)
         est.cobertura = _cobertura(est)
         return est
 

@@ -32,6 +32,7 @@ def test_listar_excluye_iniciados_y_muestra_solo_destacados(scout):
     assert "Arsenal vs Chelsea" in r.output
     assert "Ya Empezo" not in r.output  # ya inició
     assert "Club Raro" not in r.output  # ordering 32767: no es destacado
+    assert "(SRL)" not in r.output and "Sub-21" not in r.output  # virtuales y juveniles no se listan
 
 
 def test_listar_ventana_3h_corta_lo_que_empieza_despues(scout):
@@ -51,12 +52,38 @@ def test_run_no_interactivo_procesa_profundo_y_cautela(scout, tmp_path):
     r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo"])
     assert r.exit_code == 0, r.output
     data = _salida(tmp_path)
-    assert _ids(data["procesados"]) == {"1", "2", "6"}  # Premier x2 (profundo) + HNL (cautela)
-    assert "3" in _ids(data["descartados"])  # Regionalliga
-    assert "4" not in _ids(data["procesados"]) | _ids(data["descartados"])  # fuera del pool de destacados
+    assert _ids(data["procesados"]) == {"1", "2", "6"}  # Premier x2 (Nivel 1) + HNL (Nivel 2)
+    assert {"3", "4", "7", "8", "9"} <= _ids(data["descartados"])  # Regionalliga/SRL virtual/Sub-21 (patrón), liga rara sin mercados (corte) y liga lejana sin datos (1/6)
+    assert 'excluido por patrón de liga: "SRL"' in next(d for d in data["descartados"] if d["match"]["event_id"] == "8")["motivo"]  # los partidos virtuales no cuentan
     md = next((tmp_path / "salidas").glob("*.md")).read_text(encoding="utf-8")
     assert "## Arsenal vs Chelsea [Inglaterra - Premier League, Jornada 9]" in md
-    assert "N/D" in md  # sin proveedor de stats: todo N/D, nada inventado
+    # el puntaje de tus criterios, por partido, en el encabezado y en el resumen por niveles
+    assert "Puntaje de criterios: 6/6 ✅ — VALE LA PENA ANALIZAR EN PROFUNDIDAD" in md
+    assert "Puntaje de criterios: 4/6 ⚠️ — ANALIZAR CON CAUTELA" in md
+    assert "## Resumen de criterios (tu filtro de 6 puntos)" in md and "### 🟢 Nivel 1" in md and "### 🟡 Nivel 2" in md and "### 🔴 Descartados" in md
+    assert "| Cobertura estadística | ✅ |" in md and "| Mercados | ❌ |" in md  # la tabla de cada partido
+
+
+def test_los_partidos_procesados_son_los_evaluados_y_el_nivel_decide_quien_entra(scout, tmp_path):
+    """Lo que entra a la jornada sale de TUS criterios (no del nivel de la liga): el HNL de 4/6 entra; la liga lejana de 1/6 no."""
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo"])
+    assert r.exit_code == 0, r.output
+    data = _salida(tmp_path)
+    por_id = {p["match"]["event_id"]: p for p in data["procesados"]}
+    assert por_id["1"]["criterios"]["puntaje"] == 6 and por_id["1"]["criterios"]["nivel"] == "profundo"
+    assert por_id["6"]["criterios"]["puntaje"] == 5 and por_id["6"]["criterios"]["nivel"] == "profundo"
+    assert por_id["2"]["criterios"]["puntaje"] == 4 and por_id["2"]["criterios"]["nivel"] == "cautela"
+    lejano = next(d for d in data["descartados"] if d["match"]["event_id"] == "7")
+    assert lejano["criterios"]["nivel"] == "descartar" and lejano["criterios"]["puntaje"] <= 2
+    # el partido sin mercados de goles/córners se corta SIN pedir estadísticas
+    raro = next(d for d in data["descartados"] if d["match"]["event_id"] == "4")
+    assert "no se piden estadísticas" in raro["motivo"]
+    assert not {"Club Raro", "Rapid II", "Qingdao Hainiu FC (SRL)", "Club Norte Sub-21"} & set(scout.proveedor.llamadas)  # ni el cortado ni los excluidos por patrón
+
+
+def test_las_estadisticas_se_piden_una_sola_vez_y_se_reusan_en_el_detalle(scout, tmp_path):
+    runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo"])
+    assert sorted(scout.proveedor.llamadas) == sorted(set(scout.proveedor.llamadas))  # ningún partido consultado dos veces
 
 
 def test_run_respeta_max(scout, tmp_path):
@@ -116,7 +143,7 @@ def test_menu_interactivo_default_y_enter(scout, tmp_path):
 
 
 def test_menu_interactivo_ventana_3h_y_eleccion_manual(scout, tmp_path):
-    # ventana 3 = "3h" → solo Arsenal (2 h) y HNL (1 h) caben; el pool queda ordenado por score
+    # ventana 3 = "3h" → solo Arsenal (2 h) y HNL (1 h) caben; la tabla queda ordenada por puntaje de criterios
     r = runner.invoke(app, ["run"], input="3\n1\n")
     assert r.exit_code == 0, r.output
     data = _salida(tmp_path)
@@ -129,7 +156,7 @@ def test_menu_interactivo_ventana_3h_y_eleccion_manual(scout, tmp_path):
 def test_menu_interactivo_todos(scout, tmp_path):
     r = runner.invoke(app, ["run"], input="1\ntodos\n")
     assert r.exit_code == 0, r.output
-    assert _ids(_salida(tmp_path)["procesados"]) == {"1", "2", "3", "6"}
+    assert _ids(_salida(tmp_path)["procesados"]) == {"1", "2", "4", "6", "7"}  # todo lo evaluado (3 queda excluido por patrón)
 
 
 def test_menu_interactivo_opcion_invalida_reintenta(scout, tmp_path):
@@ -150,7 +177,9 @@ def test_menu_interactivo_numeros_fuera_de_rango_se_ignoran(scout, tmp_path):
 
 def _precio_primera_seleccion(data: dict, event_id: str) -> float:
     p = next(p for p in data["procesados"] if p["match"]["event_id"] == event_id)
-    return p["mercados"]["markets"][0]["selections"][0]["price"]
+    # el total de 2.5 goles es el mercado cuyo precio sigue a `scout.precio` en el servidor falso
+    mk = next(m for m in p["mercados"]["markets"] if m["sysname"] == "SOCCER_UNDER_OVER_PRELIVE")
+    return mk["selections"][0]["price"]
 
 
 def test_refrescar_cuotas_actualiza_precios_y_conserva_el_resto(scout, tmp_path):
@@ -173,6 +202,7 @@ def test_refrescar_cuotas_actualiza_precios_y_conserva_el_resto(scout, tmp_path)
     # filtro y stats viajan intactos (el refresco solo toca cuotas)
     assert despues["procesados"][0]["filtro"] == antes["procesados"][0]["filtro"]
     assert despues["procesados"][0]["stats"] == antes["procesados"][0]["stats"]
+    assert despues["procesados"][0]["criterios"] == antes["procesados"][0]["criterios"]  # el puntaje de criterios también viaja intacto
 
 
 def test_refrescar_cuotas_archivo_inexistente_falla(scout, tmp_path):

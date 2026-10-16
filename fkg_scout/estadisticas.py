@@ -21,6 +21,9 @@ class EstadisticasEquipo:
     corners_contra: float | str = ND
     posesion: float | str = ND
     xg: float | str = ND
+    # criterio 1 (cobertura): de los últimos partidos, cuántos son de los últimos ~90 días Y traen tiros, a puerta y córners
+    partidos_completos_90d: int | None = None
+    partidos_analizados: int | None = None
     fuente: str = ND
 
 
@@ -39,6 +42,7 @@ class Contexto:
     descanso_local_dias: int | str = ND
     descanso_visitante_dias: int | str = ND
     h2h: str = ND
+    h2h_total: int | None = None  # enfrentamientos previos que la fuente reporta (criterio 4)
     clima: str = ND
     arbitro: str = ND  # el árbitro mueve los mercados de tarjetas y penales
     sede: str = ND
@@ -54,6 +58,8 @@ class EstadisticasPartido:
     cornereros: list[JugadorClave] = field(default_factory=list)
     bajas: list[JugadorClave] = field(default_factory=list)
     alineaciones_confirmadas: bool | None = None
+    # ¿alguna fuente publica ya una alineación (prevista o confirmada) para AMBOS equipos? (criterio 2)
+    alineaciones_previstas: bool | None = None
     contexto: Contexto = field(default_factory=Contexto)
     # fracción 0..1 de campos con dato real; None = ningún proveedor configurado todavía
     cobertura: float | None = None

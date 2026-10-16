@@ -37,6 +37,14 @@ niveles_liga:
       - "(F)"            # equipos/ligas femeniles marcados así por Novibet, si no se quieren
       - "Sub 19"
       - "Sub 21"
+      - "Sub-19"
+      - "Sub-21"
+      - "Sub-23"
+      - "U19"
+      - "U21"
+      - "U23"
+      - "SRL"            # «Simulated Reality League»: partidos VIRTUALES de Novibet, no son reales
+      - "Simulated"
       - "Reservas"
       - "Juvenil"
       - "Amateur"
@@ -72,3 +80,32 @@ umbrales:
 # Selección por defecto al correr `fkg-scout run` sin --partidos
 max_partidos_default: 15
 incluir_cautela_por_default: true
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+# SELECCIÓN DE PARTIDOS: TUS 6 CRITERIOS (docs/jornada.md §13). Se evalúan con datos reales (Novibet + SofaScore + FotMob); un criterio
+# es ✅ si cumple todas sus preguntas MEDIBLES. Puntaje = número de ✅ (0-6). Los niveles de liga de arriba ya no deciden el pase:
+# solo sirven para desempatar el orden. Lo que NO se pueda medir se marca «no medible» y no cuenta a favor ni en contra.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+pool:
+  modo: todos          # todos = todos los partidos de la ventana (menos los excluidos por patrón); destacados = solo los que Novibet destaca
+  max_evaluar: 60      # tope (por popularidad nativa de Novibet) para no tardar de más; sube el número si quieres evaluar más
+
+criterios:
+  cobertura:           # 1. Cobertura estadística
+    min_partidos: 5          # partidos recientes con tiros, a puerta y córners completos...
+    ventana_dias: 90         # ...en los últimos 3 meses (para AMBOS equipos)
+  estilo:              # 3. Estilo definido (promedio de TODOS los partidos de cada equipo: a favor + en contra)
+    goles_por_partido: 2.5
+    corners_por_partido: 8.0
+  historial:           # 4. Historial
+    min_enfrentamientos: 2
+  mercados:            # 5. Mercados disponibles en Novibet
+    lineas_goles: [1.5, 2.5, 3.5]
+    lineas_corners: [7.5, 8.5, 9.5]
+    lineas_tiros_puerta_jugador: [0.5, 1.5]      # en Novibet «1+» = más de 0.5 y «2+» = más de 1.5
+    obligatorios: [goles, corners, tiros_puerta_jugador]   # quita alguno para que informe pero no bloquee
+    margen_maximo_1x2: 0.12    # «liquidez / no manipuladas» (proxy): margen de la casa Σ1/cuota−1 en el 1X2 (3 resultados; en ligas menores Novibet ronda 10 %)
+    margen_maximo_total: 0.10  # ...y en el total de 2.5 goles (2 resultados; lo normal es 5-9 %)
+  veredicto:
+    profundo: 5              # ≥5 ✅ → Nivel 1: VALE LA PENA ANALIZAR EN PROFUNDIDAD
+    cautela: 3               # 3-4 ✅ → Nivel 2: ANALIZAR CON CAUTELA (entra a la jornada); ≤2 → DESCARTAR
