@@ -10,6 +10,7 @@
  *   GET /scout/novibet/mercados?eventId=123[&alias=CORNERS]   (sin alias: todas las categorías fusionadas)
  *   GET /scout/playdoit/partidos?dias=2           (respaldo; próximos N días, todas las ligas)
  *   GET /scout/playdoit/mercados?eventId=123
+ *   GET /scout/web?site=sofascore|fotmob&path=/api/...   (Fase 4: estadísticas; lista blanca en scout-web.ts)
  */
 import http from 'node:http';
 import { AltenarClient } from '../altenar/client.js';
@@ -17,6 +18,7 @@ import { SPORT_IDS } from '../altenar/enums.js';
 import type { AListResponse } from '../altenar/types.js';
 import { eventMarkets, eventMarketsAll, listMatches, MARKET_FILTER_ALIASES, type MarketFilterAlias } from '../books/novibet/feed.js';
 import type { NovibetSession } from '../books/novibet/session.js';
+import type { ScoutWeb } from './scout-web.js';
 import type { Logger } from '../observability/logger.js';
 
 export interface ScoutServerOptions {
@@ -89,7 +91,7 @@ async function playdoitMarkets(client: AltenarClient, eventId: number) {
   return { home: d.competitors[0]?.name, away: d.competitors[1]?.name, league: d.champ?.name, startDateTimeUtc: d.startDate, markets };
 }
 
-export function startScoutServer(deps: { novibet: NovibetSession; altenar: AltenarClient; log: Logger }, opts: ScoutServerOptions): Promise<http.Server> {
+export function startScoutServer(deps: { novibet: NovibetSession; altenar: AltenarClient; log: Logger; web?: ScoutWeb }, opts: ScoutServerOptions): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
     try {
       if (opts.token && req.headers.authorization !== `Bearer ${opts.token}`) return send(res, 401, { error: 'unauthorized' });
@@ -117,6 +119,18 @@ export function startScoutServer(deps: { novibet: NovibetSession; altenar: Alten
         }
         const r = await eventMarketsAll(deps.novibet, eventId);
         return send(res, 200, { eventId, aliases: MARKET_FILTER_ALIASES, ...r });
+      }
+
+      if (url.pathname === '/scout/web') {
+        if (!deps.web) return send(res, 503, { error: 'WEB_DISABLED', message: 'el lector web de estadísticas no está activado en este servidor' });
+        const site = url.searchParams.get('site') ?? '';
+        const path = url.searchParams.get('path') ?? '';
+        try {
+          return send(res, 200, await deps.web.get(site, path));
+        } catch (e) {
+          const code = (e as { code?: string })?.code;
+          return send(res, code === 'INVALID_REQUEST' ? 400 : 502, errBody(e));
+        }
       }
 
       if (url.pathname === '/scout/playdoit/partidos') {

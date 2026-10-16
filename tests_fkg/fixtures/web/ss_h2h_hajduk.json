@@ -1,0 +1,12 @@
+{
+ "teamDuel": {
+  "homeWins": 3,
+  "awayWins": 4,
+  "draws": 3
+ },
+ "managerDuel": {
+  "homeWins": 1,
+  "awayWins": 3,
+  "draws": 5
+ }
+}

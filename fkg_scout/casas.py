@@ -137,6 +137,12 @@ class ScoutClient:
             markets=[_market_from_novibet(m) for m in data.get("markets", [])],
         )
 
+    def web(self, sitio: str, ruta: str) -> tuple[int, Any]:
+        """Lector web de solo lectura del scout-server (`GET /scout/web`, lista blanca de rutas en scout-web.ts).
+        Devuelve (estado HTTP del sitio, JSON o None); 404 = ese dato no existe para ese partido (normal)."""
+        data = self._get("/scout/web", {"site": sitio, "path": ruta})
+        return int(data.get("status", 0)), data.get("json")
+
     def partidos_playdoit(self, dias: int = 2) -> list[Match]:
         data = self._get("/scout/playdoit/partidos", {"dias": dias})
         out = []

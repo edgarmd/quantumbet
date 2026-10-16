@@ -1,0 +1,76 @@
+{
+ "results": [
+  {
+   "entity": {
+    "id": 231380,
+    "name": "NK Varaždin",
+    "nameCode": "VAR",
+    "slug": "nk-varazdin",
+    "national": false,
+    "sport": {
+     "id": 1,
+     "slug": "football",
+     "name": "Football"
+    },
+    "userCount": 19549,
+    "teamColors": {
+     "primary": "#004194",
+     "secondary": "#ffffff",
+     "text": "#ffffff"
+    },
+    "type": 0,
+    "gender": "M",
+    "country": {
+     "alpha2": "HR",
+     "name": "Croatia",
+     "slug": "croatia"
+    },
+    "fieldTranslations": {
+     "nameTranslation": {
+      "ar": "فاراجدين",
+      "ru": "Вараждин"
+     },
+     "shortNameTranslation": {}
+    }
+   },
+   "score": 19454.768,
+   "type": "team"
+  },
+  {
+   "entity": {
+    "id": 224149,
+    "name": "NK Varaždin U19",
+    "nameCode": "VAR",
+    "slug": "nk-varazdin-u19",
+    "national": false,
+    "sport": {
+     "id": 1,
+     "slug": "football",
+     "name": "Football"
+    },
+    "userCount": 798,
+    "teamColors": {
+     "primary": "#004194",
+     "secondary": "#ffffff",
+     "text": "#ffffff"
+    },
+    "type": 0,
+    "gender": "M",
+    "country": {
+     "alpha2": "HR",
+     "name": "Croatia",
+     "slug": "croatia"
+    },
+    "fieldTranslations": {
+     "nameTranslation": {
+      "ar": "فارازدين تحت 19",
+      "ru": "Вараждин U19"
+     },
+     "shortNameTranslation": {}
+    }
+   },
+   "score": 3933.0193,
+   "type": "team"
+  }
+ ]
+}

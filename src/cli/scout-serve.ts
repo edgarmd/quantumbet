@@ -4,6 +4,7 @@ import path from 'node:path';
 import { AltenarClient } from '../altenar/client.js';
 import { NovibetSession } from '../books/novibet/session.js';
 import { createLogger } from '../observability/logger.js';
+import { ScoutWeb, playwrightDriver } from '../service/scout-web.js';
 import { startScoutServer } from '../service/scout-server.js';
 
 const log = createLogger({ level: (process.env.QB_LOG_LEVEL as 'info') || 'info', dir: process.env.QB_LOG_DIR || 'logs' });
@@ -30,7 +31,9 @@ async function main() {
     await novibet.start();
   }
   log.info(`sesión de Novibet lista (perfil propio ${profileDir}, ${headless ? 'sin ventana' : 'con ventana'})`);
-  const server = await startScoutServer({ novibet, altenar, log }, { host, port, token });
+  // Fase 4 (estadísticas): lector web de solo lectura sobre la misma ventana (QB_SCOUT_WEB=0 lo apaga)
+  const web = process.env.QB_SCOUT_WEB === '0' ? undefined : new ScoutWeb(playwrightDriver(() => novibet.openPage()), log);
+  const server = await startScoutServer({ novibet, altenar, log, web }, { host, port, token });
   log.info(`scout-server escuchando en http://${host}:${port}`);
   const shutdown = async () => {
     log.info('cerrando scout-server…');

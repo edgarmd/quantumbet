@@ -1,0 +1,115 @@
+{
+ "results": [
+  {
+   "entity": {
+    "id": 2036,
+    "name": "HNK Hajduk Split",
+    "nameCode": "HAJ",
+    "slug": "hnk-hajduk-split",
+    "national": false,
+    "sport": {
+     "id": 1,
+     "slug": "football",
+     "name": "Football"
+    },
+    "userCount": 125288,
+    "teamColors": {
+     "primary": "#ffffff",
+     "secondary": "#ffffff",
+     "text": "#ffffff"
+    },
+    "type": 0,
+    "gender": "M",
+    "country": {
+     "alpha2": "HR",
+     "name": "Croatia",
+     "slug": "croatia"
+    },
+    "fieldTranslations": {
+     "nameTranslation": {
+      "ar": "هايدوك",
+      "bn": "হাজদুক",
+      "hi": "हाजडुक",
+      "ru": "Хайдук Сплит"
+     },
+     "shortNameTranslation": {}
+    }
+   },
+   "score": 49250.332,
+   "type": "team"
+  },
+  {
+   "entity": {
+    "id": 201688,
+    "name": "HNK Hajduk Split U19",
+    "nameCode": "HAS",
+    "slug": "hnk-hajduk-split-u19",
+    "national": false,
+    "sport": {
+     "id": 1,
+     "slug": "football",
+     "name": "Football"
+    },
+    "userCount": 7064,
+    "teamColors": {
+     "primary": "#ffffff",
+     "secondary": "#ffffff",
+     "text": "#ffffff"
+    },
+    "type": 0,
+    "gender": "M",
+    "country": {
+     "alpha2": "HR",
+     "name": "Croatia",
+     "slug": "croatia"
+    },
+    "fieldTranslations": {
+     "nameTranslation": {
+      "ar": "هايدوك تحت 19",
+      "hi": "एचएनके हज्दुक स्प्लिट U19",
+      "ru": "Хайдук U19"
+     },
+     "shortNameTranslation": {}
+    }
+   },
+   "score": 11695.2295,
+   "type": "team"
+  },
+  {
+   "entity": {
+    "id": 245431,
+    "name": "HNK Hajduk Split II",
+    "nameCode": "HAJ",
+    "slug": "hnk-hajduk-split-ii",
+    "national": false,
+    "sport": {
+     "id": 1,
+     "slug": "football",
+     "name": "Football"
+    },
+    "userCount": 1316,
+    "teamColors": {
+     "primary": "#ffffff",
+     "secondary": "#ffffff",
+     "text": "#ffffff"
+    },
+    "type": 0,
+    "gender": "M",
+    "country": {
+     "alpha2": "HR",
+     "name": "Croatia",
+     "slug": "croatia"
+    },
+    "fieldTranslations": {
+     "nameTranslation": {
+      "ar": "هايدوك 2",
+      "ru": "ХНК Хайдук ІІ"
+     },
+     "shortNameTranslation": {}
+    }
+   },
+   "score": 5049.4673,
+   "type": "team"
+  }
+ ]
+}

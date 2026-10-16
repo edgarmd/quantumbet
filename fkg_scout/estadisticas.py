@@ -40,6 +40,8 @@ class Contexto:
     descanso_visitante_dias: int | str = ND
     h2h: str = ND
     clima: str = ND
+    arbitro: str = ND  # el árbitro mueve los mercados de tarjetas y penales
+    sede: str = ND
     fuente: str = ND
 
 
@@ -55,6 +57,8 @@ class EstadisticasPartido:
     contexto: Contexto = field(default_factory=Contexto)
     # fracción 0..1 de campos con dato real; None = ningún proveedor configurado todavía
     cobertura: float | None = None
+    # avisos de las fuentes (qué falló, qué no se publica): salen en «Fuentes y datos faltantes»
+    notas: list[str] = field(default_factory=list)
 
 
 class ProveedorEstadisticas(Protocol):

@@ -1,3 +1,28 @@
+# 💵 PRECIO DE API-FOOTBALL (para revisar y probar de pago la próxima semana)
+
+## Pro: US$ 19 / mes · Ultra: US$ 29 / mes · Mega: US$ 39 / mes · Free: US$ 0 (100 peticiones/día)
+
+| Plan | Precio | Peticiones por día |
+|---|---|---|
+| Free | **US$ 0** | 100 |
+| **Pro** | **US$ 19 / mes** | 7,500 |
+| Ultra | US$ 29 / mes | 75,000 |
+| Mega | US$ 39 / mes | 150,000 |
+
+- **Qué plan alcanza (estimación mía, no medida):** una jornada de ~15 partidos con estadísticas completas (temporada por equipo,
+  H2H, bajas, alineaciones y los últimos 10 partidos de cada equipo) son del orden de **400 peticiones/día** → **Pro sobra**; **Free
+  solo alcanza para ~3-4 partidos**.
+- **Fuente y cuidado:** la guía oficial de api-football.com y el directorio SportsAPI.com dan estas cifras (consultado 2026-10-16).
+  **No pude abrir la página oficial de precios** (Cloudflare me devolvió 403), así que **confírmalo en
+  https://www.api-football.com/pricing antes de pagar**. Otra fuente (RapidAPI, API de fútbol americano, que es otro producto) muestra
+  US$ 15 / 25 / 35: no es fútbol soccer, pero conviene verificar. Cada deporte de API-Sports es una suscripción aparte. El límite por
+  minuto no quedó claro (hay fuentes que dicen 300 / 450 / 900 por minuto según plan; mira tu panel).
+- **Decisión de la Fase 4 (2026-10-16):** primero se prueban **fuentes gratuitas no oficiales + modelos de lenguaje** (ver §12); la
+  prueba de pago con API-Football queda para la semana siguiente. La clave iría en `.env` como `API_FOOTBALL_KEY` y
+  `FKG_STATS_PROVIDER=api-football` (`fkg_scout/config.py` ya lee ambas).
+
+---
+
 # Jornada — FKG Scout (handoff 2026-10-16, para continuar desde otro equipo)
 
 Este archivo es el contexto completo para retomar el trabajo de **FKG Scout** (pipeline de
@@ -239,8 +264,62 @@ Corrida grande (25 en el pool): ~4 min 13 s.
 | 1. Listar partidos de la ventana (Novibet, orden por popularidad nativa) | ✅ real, en vivo |
 | 2. Filtro determinista (liga, profundidad de mercados, patrones de descarte; `config/filtro.yaml`) | ✅ real; **sin** el componente de estadísticas (no cuenta, se re-normaliza) |
 | 3. Mercados y cuotas completos por partido (10 categorías, nombres en español) | ✅ real, en vivo |
-| 4. **Estadísticas de equipos/jugadores** (forma, tiros, córners, xG, bajas, alineaciones, H2H, clima) | ❌ **no existe**: sin proveedor elegido (`SinProveedor`), el markdown trae **N/D** en las secciones 1–3 |
-| 5. Markdown + JSON | ✅ real; las secciones de datos de equipos salen vacías por lo de la Fase 4 |
+| 4. **Estadísticas de equipos/jugadores** (forma, tiros, córners, xG, bajas, alineaciones, H2H, clima) | ✅ **desde §12**: SofaScore + FotMob (gratis, no oficiales), probado en vivo en ligas grandes y raras. Falta solo «córners generados por jugador» (ninguna fuente gratuita lo da → N/D) |
+| 5. Markdown + JSON | ✅ real; con estadísticas reales desde §12 (más árbitro y sede en el contexto) |
 
-O sea: hoy `jornada` entrega **la parte de cuotas y la selección**; la **investigación de datos** (lo que hace útil el
-análisis) depende de la Fase 4, que sigue siendo la decisión abierta de §8.1.
+O sea: `jornada` entrega cuotas, selección **y** (desde §12) las estadísticas por partido.
+
+## 12. Fase 4 — elección del proveedor de estadísticas (2026-10-16): medido, no opinado
+
+**Prueba.** 6 partidos de hoy a domingo en las ligas que pediste, incluidas las raras: Necaxa–Atlas (Liga MX), Bayern–Leipzig
+(Bundesliga), Hajduk–Varaždin (HNL), Lech–Korona (Ekstraklasa), Blau-Weiss Linz–Liefering (2. Liga de Austria) y Shandong–Zhejiang
+(Superliga China). Para cada fuente se pidió lo que la plantilla del markdown necesita (últimos 10 partidos con goles, tiros, a puerta,
+córners, posesión y xG; goleadores y tiradores; bajas y alineación; posición, descanso, H2H, clima) y se comparó **lo que trae, qué
+tan completo es en las ligas raras y si los números son correctos** (cruce contra una segunda fuente independiente).
+
+| Fuente | Costo / acceso | Ligas raras (HNL, Ekstraklasa, 2. Liga AT, CSL) | Qué da | Exactitud medida | Veredicto |
+|---|---|---|---|---|---|
+| **SofaScore** | gratis, no oficial. Un cliente HTTP suelto recibe 403; su propia web (mismo origen, desde un navegador real) responde 200 | ✅ las cuatro | por partido: **xG**, tiros, a puerta, córners, posesión (en 7–10 de cada 10 partidos con dato; 10/10 en ligas grandes), grandes ocasiones; bajas (baja/duda), alineación prevista, H2H, posición/puntos/forma, árbitro, coordenadas del estadio; goleadores, tiradores y xG por jugador de la temporada | cruzado contra ESPN en 26 partidos: **a puerta 26/26, córners 25/26, posesión 25/26, tiros totales 22/26** (las diferencias son de ±1); además su total de temporada de Necaxa (15 a favor, 23 en contra) coincide con ESPN | ✅ **ELEGIDA para las cifras** |
+| **FotMob** | gratis, no oficial; mismo patrón (navegador real) | ✅ | **clima del partido (pronóstico)**, bajas **con motivo** (lesión/suspensión) —más completas que SofaScore en HNL: 3 vs 1 y 5 vs 2 en Hajduk–Varaždin—, alineación prevista, árbitro con su promedio de amarillas/penales, máximo goleador de cada equipo, forma, H2H. Sin xG en ligas menores | no cruzado en cifras (se usa para contexto) | ✅ **ELEGIDA para el contexto** |
+| **ESPN (API pública)** | gratis, **sin clave**, HTTP simple | ❌ **no tiene** HNL, Ekstraklasa ni 2. Liga de Austria (sí Liga MX, ligas top y la CSL) | goles, tiros, a puerta, córners, posesión (sumando partido a partido), H2H últimos 5, tabla, goleadores; sin xG, sin bajas, alineación solo cerca del partido | usada como contraste de SofaScore (arriba) | respaldo posible en ligas grandes; no basta sola |
+| **Agente que busca en Google** (probado con la herramienta de búsqueda como sustituto) | — | cualquier liga | texto suelto; **sin tiros ni córners**; en Hajduk dio «9 a favor y 3 en contra» (5 partidos) y «16 y 15» (10 partidos, página vieja) cuando los datos reales son **2.3 y 0.7 por partido**; no halló bajas ni alineación del partido; el H2H era de 2019–2026 sin fecha clara | ❌ cifras contradictorias y desactualizadas | ❌ no sirve como fuente de cifras; a lo sumo noticias |
+| **Gemini / DeepSeek por API** | requieren clave (hoy **no hay ninguna** en `.env`) | — | sin datos en vivo salvo que la propia API busque (Gemini con búsqueda sí; DeepSeek no) | ⚠️ **NO PROBADO** (sin claves). Por diseño, un modelo sin datos en vivo **inventa** cifras de «últimos 10 partidos» | pendiente: ver abajo |
+| FBref, WhoScored | gratis | — | — | Cloudflare las bloquea (403) y no se sortea | ❌ descartadas |
+| TheSportsDB | clave de prueba | — | sin estadísticas en el plan gratis | — | ❌ descartada |
+| **API-Football** | de pago, ver el precio arriba | ✅ | oficial | — | ⏭ la prueba de la próxima semana |
+
+**Decisión.** **SofaScore para las cifras (incluido xG) + FotMob para el contexto**, ambos gratis, con la unión de bajas de las dos
+(el mismo jugador sale una sola vez, «FotMob + SofaScore»). Los modelos de lenguaje y el agente de búsqueda **no** son fuente de
+cifras; si luego se quiere un resumen de noticias, es una capa opcional **encima** de estos datos, no un reemplazo.
+
+**Cómo funciona** (`fkg_scout/proveedores/`, activo por omisión; `FKG_STATS_PROVIDER=ninguno` lo apaga):
+- El scout-server (Node) tiene ahora `GET /scout/web?site=sofascore|fotmob&path=…`: un lector **de solo lectura con lista blanca**
+  de rutas (`src/service/scout-web.ts`) que abre una pestaña en la misma ventana sin cabeza y hace `fetch` de mismo origen. Python
+  solo habla HTTP con él (sigue sin importar Playwright).
+- Emparejar el partido: se busca cada equipo por nombre y se confirma con el **rival y la hora**; «Necaxa» no se confunde con «Necaxa
+  U21». Si las dos fuentes llaman distinto al rival («Liaoning Shenyang Urban» / «Liaoning Tieren», «Dalian Young Boy» / «Dalian
+  Yingbo»), se acepta por el equipo ancla que coincide casi exacto + la hora + una palabra en común, y **queda avisado** en el
+  markdown. Si el club no aparece buscando «Shenzhen Peng City FC», se repite sin el «FC».
+- «Últimos 10» = los 10 partidos terminados más recientes **de todas las competiciones**; cada promedio dice en cuántos había el dato
+  («xG 8/10»). Nada se rellena: un dato que la fuente no trae sale **N/D**. El xG por jugador solo aparece si la fuente lo da.
+- Una fuente que falla no tumba la corrida: lo que dependía de ella queda N/D y la razón sale en «Fuentes y datos faltantes».
+- En el markdown se añadieron **árbitro** (con su promedio de tarjetas y penales: mueve esos mercados) y **sede** al contexto, y la
+  cobertura de datos por partido.
+
+**Resultado en vivo** (ligas raras de mañana, Novibet → fuentes): **6 de 6 con 96–100 % de cobertura** de campos, ~5 s por partido
+(el primero ~17 s por el arranque). Los dos de la CSL con nombres distintos se emparejaron por el equipo ancla. Una jornada de 8
+partidos de ligas grandes tardó **6 min** en total (casi todo es leer los mercados del pool de Novibet; las estadísticas suman ~1.5 min).
+
+**Límites honestos.**
+- Son fuentes **no oficiales**: sus términos pueden no permitir un uso automatizado intensivo, pueden cambiar de ruta o endurecer el
+  anti-bot (por eso la prueba de pago de la próxima semana). Se lee poco y despacio (una petición a la vez por sitio, 150 ms de pausa,
+  caché de 5 min).
+- **Córners generados por jugador: N/D** (ninguna fuente gratuita lo publica; no se estima).
+- La alineación «prevista» no es la confirmada: se publica cerca del partido; el campo dice «no publicadas aún» mientras tanto.
+- El filtro de la Fase 2 corre **antes** de pedir estadísticas (son ~30 llamadas por partido) y no usa la cobertura; si se quisiera,
+  habría que pedirlas para todo el pool.
+- Para **probar Gemini/DeepSeek** hace falta una clave en `.env` (`GEMINI_API_KEY` o la de NVIDIA, ver `docs/nvidia-llm-gratis.md`);
+  con ella se comparan sus respuestas contra estas mismas cifras. Dime cuándo la tengas.
+
+**Herramientas de esta investigación**: `tools/research/site_json.mjs` (consulta JSON de mismo origen con Brave sin ventana) y
+`tests_fkg/test_proveedor_web.py` (48 pruebas con respuestas reales grabadas de las dos fuentes en `tests_fkg/fixtures/web/`).

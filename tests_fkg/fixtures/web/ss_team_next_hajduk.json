@@ -1,0 +1,70 @@
+{
+ "events": [
+  {
+   "id": 16275221,
+   "startTimestamp": 1792328400,
+   "status": {
+    "type": "notstarted"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 231380,
+    "name": "NK Varaždin"
+   },
+   "homeScore": {
+    "current": null
+   },
+   "awayScore": {
+    "current": null
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 10
+   }
+  },
+  {
+   "id": 16945717,
+   "startTimestamp": 1792695600,
+   "status": {
+    "type": "notstarted"
+   },
+   "homeTeam": {
+    "id": 2454,
+    "name": "FC Thun"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": null
+   },
+   "awayScore": {
+    "current": null
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 17015,
+     "name": "UEFA Conference League"
+    }
+   },
+   "season": {
+    "id": 96529
+   },
+   "roundInfo": {
+    "round": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,583 @@
+{
+ "topPlayers": {
+  "goals": [
+   {
+    "statistics": {
+     "goals": 7,
+     "id": 3169354,
+     "type": "overall",
+     "appearances": 10,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Julián Carranza",
+     "slug": "julian-carranza",
+     "shortName": "J. Carranza",
+     "position": "F",
+     "userCount": 1641,
+     "gender": "M",
+     "id": 895591,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "جوليان كارانزا",
+       "bn": "জুলিয়ান ক্যারাঞ্জা",
+       "hi": "जूलियन कैरान्ज़ा",
+       "ru": "Хулиан Карранса"
+      },
+      "shortNameTranslation": {
+       "ar": "ج. كارانزا",
+       "bn": "জে. ক্যারাঞ্জা",
+       "hi": "जे. कैरान्ज़ा",
+       "ru": "Х. Карранса"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "goals": 2,
+     "id": 3229569,
+     "type": "overall",
+     "appearances": 9,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Matías Espíndola",
+     "slug": "matias-espindola",
+     "shortName": "M. Espíndola",
+     "position": "M",
+     "userCount": 153,
+     "gender": "M",
+     "id": 1190294,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "ماتياس إسبيندولا",
+       "ru": "Матиас Эспиндола"
+      },
+      "shortNameTranslation": {
+       "ar": "م. إسبيندولا",
+       "ru": "М. Эспиндола"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "goals": 2,
+     "id": 3215960,
+     "type": "overall",
+     "appearances": 7,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Juan Valencia",
+     "slug": "juan-valencia",
+     "shortName": "J. Valencia",
+     "position": "F",
+     "userCount": 164,
+     "gender": "M",
+     "id": 1478323,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "خوان فالنسيا",
+       "ru": "Хуан Валенсия"
+      },
+      "shortNameTranslation": {
+       "ar": "خ. فالنسيا",
+       "ru": "Х. Валенсия"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   }
+  ],
+  "shotsOnTarget": [
+   {
+    "statistics": {
+     "shotsOnTarget": 14,
+     "id": 3169354,
+     "type": "overall",
+     "appearances": 10,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Julián Carranza",
+     "slug": "julian-carranza",
+     "shortName": "J. Carranza",
+     "position": "F",
+     "userCount": 1641,
+     "gender": "M",
+     "id": 895591,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "جوليان كارانزا",
+       "bn": "জুলিয়ান ক্যারাঞ্জা",
+       "hi": "जूलियन कैरान्ज़ा",
+       "ru": "Хулиан Карранса"
+      },
+      "shortNameTranslation": {
+       "ar": "ج. كارانزا",
+       "bn": "জে. ক্যারাঞ্জা",
+       "hi": "जे. कैरान्ज़ा",
+       "ru": "Х. Карранса"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "shotsOnTarget": 7,
+     "id": 3169358,
+     "type": "overall",
+     "appearances": 10,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Juan Torres",
+     "slug": "juan-torres",
+     "shortName": "J. Torres",
+     "position": "M",
+     "userCount": 446,
+     "gender": "M",
+     "id": 1185984,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "خوان توريس",
+       "ru": "Хуан Торрес"
+      },
+      "shortNameTranslation": {
+       "ar": "خ. توريس",
+       "ru": "Х. Торрес"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "shotsOnTarget": 4,
+     "id": 3312215,
+     "type": "overall",
+     "appearances": 6,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Owen González",
+     "slug": "owen-gonzalez",
+     "shortName": "O. González",
+     "position": "M",
+     "userCount": 108,
+     "gender": "M",
+     "id": 1516924,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "أوين غونزاليس",
+       "ru": "Оуэн Гонсалес"
+      },
+      "shortNameTranslation": {
+       "ar": "أ. غونزاليس",
+       "ru": "О. Гонсалес"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   }
+  ],
+  "expectedGoals": [
+   {
+    "statistics": {
+     "goals": 7,
+     "expectedGoals": 7.8125,
+     "id": 3169354,
+     "type": "overall",
+     "appearances": 10,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Julián Carranza",
+     "slug": "julian-carranza",
+     "shortName": "J. Carranza",
+     "position": "F",
+     "userCount": 1641,
+     "gender": "M",
+     "id": 895591,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "جوليان كارانزا",
+       "bn": "জুলিয়ান ক্যারাঞ্জা",
+       "hi": "जूलियन कैरान्ज़ा",
+       "ru": "Хулиан Карранса"
+      },
+      "shortNameTranslation": {
+       "ar": "ج. كارانزا",
+       "bn": "জে. ক্যারাঞ্জা",
+       "hi": "जे. कैरान्ज़ा",
+       "ru": "Х. Карранса"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "goals": 2,
+     "expectedGoals": 2.5059,
+     "id": 3215960,
+     "type": "overall",
+     "appearances": 7,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Juan Valencia",
+     "slug": "juan-valencia",
+     "shortName": "J. Valencia",
+     "position": "F",
+     "userCount": 164,
+     "gender": "M",
+     "id": 1478323,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "خوان فالنسيا",
+       "ru": "Хуан Валенсия"
+      },
+      "shortNameTranslation": {
+       "ar": "خ. فالنسيا",
+       "ru": "Х. Валенсия"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   },
+   {
+    "statistics": {
+     "goals": 2,
+     "expectedGoals": 2.0673,
+     "id": 3229569,
+     "type": "overall",
+     "appearances": 9,
+     "statisticsType": {
+      "sportSlug": "football",
+      "statisticsType": "player"
+     }
+    },
+    "playedEnough": true,
+    "player": {
+     "name": "Matías Espíndola",
+     "slug": "matias-espindola",
+     "shortName": "M. Espíndola",
+     "position": "M",
+     "userCount": 153,
+     "gender": "M",
+     "id": 1190294,
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "ماتياس إسبيندولا",
+       "ru": "Матиас Эспиндола"
+      },
+      "shortNameTranslation": {
+       "ar": "م. إسبيندولا",
+       "ru": "М. Эспиндола"
+      }
+     }
+    },
+    "team": {
+     "name": "Club Necaxa",
+     "slug": "club-necaxa",
+     "shortName": "Necaxa",
+     "gender": "M",
+     "sport": {
+      "name": "Football",
+      "slug": "football",
+      "id": 1
+     },
+     "userCount": 23896,
+     "nameCode": "NEC",
+     "disabled": false,
+     "national": false,
+     "type": 0,
+     "id": 1944,
+     "teamColors": {
+      "primary": "#ff0000",
+      "secondary": "#ffffff",
+      "text": "#ffffff"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "نيكاكسا",
+       "hi": "नीकाक्षा",
+       "ru": "ФК Некакса"
+      },
+      "shortNameTranslation": {}
+     }
+    }
+   }
+  ]
+ }
+}

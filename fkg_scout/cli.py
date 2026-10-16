@@ -20,7 +20,7 @@ from rich.table import Table
 
 from .casas import Match, MatchMarkets, ScoutClient, ScoutServerError
 from .config import get_settings, load_filtro_config
-from .estadisticas import SinProveedor
+from .proveedores import crear_proveedor
 from .filtro import ResultadoFiltro, clasificar
 from .salida import CorridaResultado, PartidoDescartado, PartidoProcesado, escribir_salida
 
@@ -136,7 +136,7 @@ def run(
         pool = _pool_candidatos(vigentes)
         console.print(f"[dim]{len(vigentes)} partidos vigentes, {len(pool)} destacados por Novibet — clasificando (Fase 2)…[/dim]")
 
-        stats_provider = SinProveedor()
+        stats_provider = crear_proveedor(settings, client)
         clasificados: list[tuple[Match, ResultadoFiltro, MatchMarkets]] = []
         for m in pool:
             try:
@@ -221,6 +221,7 @@ def refrescar_cuotas(archivo: Path = typer.Argument(..., help="el .json de una c
                 alineaciones_confirmadas=st_dict.get("alineaciones_confirmadas"),
                 contexto=Contexto(**st_dict["contexto"]),
                 cobertura=st_dict.get("cobertura"),
+                notas=st_dict.get("notas", []),
             )
             console.print(f"[dim]Refrescando cuotas: {m.nombre}…[/dim]")
             mm = client.mercados_novibet(str(m.event_id))

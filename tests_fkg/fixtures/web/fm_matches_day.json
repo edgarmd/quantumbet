@@ -1,0 +1,71 @@
+{
+ "leagues": [
+  {
+   "name": "HNL",
+   "matches": [
+    {
+     "id": 5765939,
+     "leagueId": 252,
+     "time": "18.10.2026 15:00",
+     "home": {
+      "id": 10154,
+      "score": 0,
+      "name": "Hajduk Split",
+      "longName": "Hajduk Split"
+     },
+     "away": {
+      "id": 10165,
+      "score": 0,
+      "name": "NK Varaždin",
+      "longName": "NK Varaždin"
+     },
+     "eliminatedTeamId": null,
+     "statusId": 1,
+     "tournamentStage": "10",
+     "status": {
+      "utcTime": "2026-10-18T13:00:00.000Z",
+      "halfs": {
+       "firstHalfStarted": "18.10.2026 15:00:00"
+      },
+      "periodLength": 45,
+      "started": false,
+      "cancelled": false,
+      "finished": false
+     },
+     "timeTS": 1792328400000
+    },
+    {
+     "id": 5765943,
+     "leagueId": 252,
+     "time": "18.10.2026 18:00",
+     "home": {
+      "id": 1581,
+      "score": 0,
+      "name": "Slaven",
+      "longName": "Slaven"
+     },
+     "away": {
+      "id": 10156,
+      "score": 0,
+      "name": "Dinamo Zagreb",
+      "longName": "Dinamo Zagreb"
+     },
+     "eliminatedTeamId": null,
+     "statusId": 1,
+     "tournamentStage": "10",
+     "status": {
+      "utcTime": "2026-10-18T16:00:00.000Z",
+      "halfs": {
+       "firstHalfStarted": "18.10.2026 18:00:00"
+      },
+      "periodLength": 45,
+      "started": false,
+      "cancelled": false,
+      "finished": false
+     },
+     "timeTS": 1792339200000
+    }
+   ]
+  }
+ ]
+}

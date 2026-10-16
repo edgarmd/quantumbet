@@ -1,0 +1,404 @@
+{
+ "events": [
+  {
+   "id": 16945695,
+   "startTimestamp": 1792082700,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 2953,
+    "name": "AFC Ajax"
+   },
+   "homeScore": {
+    "current": 2
+   },
+   "awayScore": {
+    "current": 1
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 17015,
+     "name": "UEFA Conference League"
+    }
+   },
+   "season": {
+    "id": 96529
+   },
+   "roundInfo": {
+    "round": 1
+   }
+  },
+  {
+   "id": 16275216,
+   "startTimestamp": 1791637200,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 2032,
+    "name": "GNK Dinamo Zagreb"
+   },
+   "homeScore": {
+    "current": 2
+   },
+   "awayScore": {
+    "current": 1
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 9
+   }
+  },
+  {
+   "id": 17206341,
+   "startTimestamp": 1790947800,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 217772,
+    "name": "NK Croatia Zmijavci"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 3
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 853,
+     "name": "Club Friendly Games"
+    }
+   },
+   "season": {
+    "id": 87177
+   }
+  },
+  {
+   "id": 16275208,
+   "startTimestamp": 1789916400,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2039,
+    "name": "HNK Rijeka"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 3
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 8
+   }
+  },
+  {
+   "id": 16275206,
+   "startTimestamp": 1789322400,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 2042,
+    "name": "NK Slaven Belupo"
+   },
+   "homeScore": {
+    "current": 1
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 7
+   }
+  },
+  {
+   "id": 16946262,
+   "startTimestamp": 1788877800,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 324270,
+    "name": "NK Vardarac"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 2
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 307,
+     "name": "Hrvatski nogometni kup"
+    }
+   },
+   "season": {
+    "id": 98977
+   },
+   "roundInfo": {
+    "round": 6,
+    "name": "Round of 32",
+    "slug": "round-of-32",
+    "cupRoundType": 16
+   }
+  },
+  {
+   "id": 16275196,
+   "startTimestamp": 1788710400,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 35226,
+    "name": "NK Rudeš"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 4
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 6
+   }
+  },
+  {
+   "id": 16275247,
+   "startTimestamp": 1788193800,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 36246,
+    "name": "NK Lokomotiva Zagreb"
+   },
+   "homeScore": {
+    "current": 2
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 5
+   }
+  },
+  {
+   "id": 16822948,
+   "startTimestamp": 1787850000,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 35268,
+    "name": "Raków Częstochowa"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 2
+   },
+   "awayScore": {
+    "current": 3
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 17015,
+     "name": "UEFA Conference League"
+    }
+   },
+   "season": {
+    "id": 96529
+   },
+   "roundInfo": {
+    "round": 636,
+    "name": "Playoff round",
+    "slug": "playoff-round"
+   }
+  },
+  {
+   "id": 16275186,
+   "startTimestamp": 1787511600,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 2040,
+    "name": "NK Osijek"
+   },
+   "homeScore": {
+    "current": 4
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 4
+   }
+  },
+  {
+   "id": 16717080,
+   "startTimestamp": 1787252400,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "awayTeam": {
+    "id": 35268,
+    "name": "Raków Częstochowa"
+   },
+   "homeScore": {
+    "current": 2
+   },
+   "awayScore": {
+    "current": 2
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 17015,
+     "name": "UEFA Conference League"
+    }
+   },
+   "season": {
+    "id": 96529
+   },
+   "roundInfo": {
+    "round": 636,
+    "name": "Playoff round",
+    "slug": "playoff-round"
+   }
+  },
+  {
+   "id": 16275183,
+   "startTimestamp": 1786906800,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 43917,
+    "name": "HNK Gorica"
+   },
+   "awayTeam": {
+    "id": 2036,
+    "name": "HNK Hajduk Split"
+   },
+   "homeScore": {
+    "current": 1
+   },
+   "awayScore": {
+    "current": 2
+   },
+   "tournament": {
+    "uniqueTournament": {
+     "id": 170,
+     "name": "HNL"
+    }
+   },
+   "season": {
+    "id": 95727
+   },
+   "roundInfo": {
+    "round": 3
+   }
+  }
+ ]
+}

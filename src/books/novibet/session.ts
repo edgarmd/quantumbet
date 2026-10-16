@@ -92,6 +92,15 @@ export class NovibetSession {
     this.page = undefined;
   }
 
+  /**
+   * Otra pestaña del MISMO contexto (hereda la guarda que aborta todo método que no sea GET). La usa el lector web de FKG
+   * Scout para consultar sitios públicos de estadísticas sin abrir otro navegador.
+   */
+  async openPage(): Promise<Page> {
+    if (!this.context) await this.start();
+    return this.context!.newPage();
+  }
+
   get isOpen(): boolean {
     return !!this.page && !this.page.isClosed();
   }

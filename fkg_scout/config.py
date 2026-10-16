@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     scout_server_token: str | None = Field(default=None, alias="FKG_SCOUT_SERVER_TOKEN")
     scout_server_timeout_s: float = Field(default=30.0, alias="FKG_SCOUT_SERVER_TIMEOUT_S")
 
-    # Proveedor de estadísticas (Fase 4) — sin valor por omisión a propósito: hasta elegir uno,
-    # fkg_scout marca todo como N/D en vez de inventar un proveedor que no se decidió.
+    # Proveedor de estadísticas (Fase 4). Por omisión (vacío) = «web-gratis»: SofaScore + FotMob, gratis y no oficiales, elegidos tras
+    # medirlos (docs/jornada.md §12). «ninguno» deja todo en N/D; «api-football» (de pago) está pendiente de probar.
     stats_provider: str | None = Field(default=None, alias="FKG_STATS_PROVIDER")
     api_football_key: str | None = Field(default=None, alias="API_FOOTBALL_KEY")
 

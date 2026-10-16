@@ -108,6 +108,7 @@ def scout(monkeypatch: pytest.MonkeyPatch, tmp_path):
     monkeypatch.setenv("FKG_SCOUT_SERVER_URL", BASE)
     monkeypatch.setenv("FKG_SALIDAS_DIR", str(tmp_path / "salidas"))
     monkeypatch.delenv("FKG_SCOUT_SERVER_TOKEN", raising=False)
-    monkeypatch.delenv("FKG_STATS_PROVIDER", raising=False)
+    # los tests de la CLI viejos esperan N/D en estadísticas: sin proveedor, determinista y sin tocar /scout/web
+    monkeypatch.setenv("FKG_STATS_PROVIDER", "ninguno")
     with respx.mock(base_url=BASE, assert_all_called=False) as router:
         yield ScoutFalso(router)

@@ -1,0 +1,284 @@
+{
+ "general": {
+  "matchId": "5765939",
+  "matchName": "Hajduk Split-vs-NK Varaždin_Sun, Oct 18, 2026, 13:00 UTC",
+  "matchTimeUTCDate": "2026-10-18T13:00:00.000Z",
+  "homeTeam": {
+   "name": "Hajduk Split",
+   "id": 10154
+  },
+  "awayTeam": {
+   "name": "NK Varaždin",
+   "id": 10165
+  },
+  "leagueName": "HNL"
+ },
+ "content": {
+  "lineup": {
+   "lineupType": "lastStarting11",
+   "homeTeam": {
+    "unavailable": [
+     {
+      "id": 1130562,
+      "age": 23,
+      "name": "Adrion Pajaziti",
+      "countryName": "Albania",
+      "countryCode": "ALB",
+      "marketValue": 1358306,
+      "unavailability": {
+       "injuryId": 104,
+       "type": "injury",
+       "expectedReturn": "Unknown"
+      },
+      "firstName": "Adrion",
+      "lastName": "Pajaziti",
+      "nationalTeamId": 10024
+     },
+     {
+      "id": 566822,
+      "age": 31,
+      "name": "Ivica Ivušić",
+      "countryName": "Croatia",
+      "countryCode": "CRO",
+      "marketValue": 742738,
+      "unavailability": {
+       "injuryId": 92,
+       "type": "injury",
+       "expectedReturn": "Unknown"
+      },
+      "firstName": "Ivica",
+      "lastName": "Ivušić",
+      "nationalTeamId": 10155
+     },
+     {
+      "id": 1417103,
+      "age": 21,
+      "name": "Roko Brajković",
+      "countryName": "Croatia",
+      "countryCode": "CRO",
+      "unavailability": {
+       "injuryId": 140,
+       "type": "injury",
+       "expectedReturn": "Out for season"
+      },
+      "firstName": "Roko",
+      "lastName": "Brajković",
+      "nationalTeamId": 10155
+     }
+    ]
+   },
+   "awayTeam": {
+    "unavailable": [
+     {
+      "id": 1325353,
+      "age": 25,
+      "name": "Iúri Tavares",
+      "countryName": "Cape Verde",
+      "countryCode": "CPV",
+      "marketValue": 1228247,
+      "unavailability": {
+       "injuryId": 92,
+       "type": "injury",
+       "expectedReturn": "Doubtful"
+      },
+      "firstName": "Iúri",
+      "lastName": "Tavares",
+      "nationalTeamId": 5888
+     },
+     {
+      "id": 700686,
+      "age": 28,
+      "name": "Robby McCrorie",
+      "countryName": "Scotland",
+      "countryCode": "SCO",
+      "marketValue": 299859,
+      "unavailability": {
+       "injuryId": 30,
+       "type": "injury",
+       "expectedReturn": "Doubtful"
+      },
+      "firstName": "Robby",
+      "lastName": "McCrorie",
+      "nationalTeamId": 8498
+     },
+     {
+      "id": 1269521,
+      "age": 24,
+      "name": "Silvio Ilinković",
+      "countryName": "Bosnia and Herzegovina",
+      "countryCode": "BIH",
+      "marketValue": 284093,
+      "unavailability": {
+       "injuryId": 74,
+       "type": "injury",
+       "expectedReturn": "Unknown"
+      },
+      "firstName": "Silvio",
+      "lastName": "Ilinković",
+      "nationalTeamId": 10106
+     },
+     {
+      "id": 1077687,
+      "age": 26,
+      "name": "Matej Vuk",
+      "countryName": "Croatia",
+      "countryCode": "CRO",
+      "marketValue": 437543,
+      "unavailability": {
+       "injuryId": 45,
+       "type": "injury",
+       "expectedReturn": "About 1-2 weeks"
+      },
+      "firstName": "Matej",
+      "lastName": "Vuk",
+      "nationalTeamId": 10155
+     },
+     {
+      "id": 158898,
+      "age": 34,
+      "name": "Roberto Punčec",
+      "countryName": "Croatia",
+      "countryCode": "CRO",
+      "marketValue": 134773,
+      "unavailability": {
+       "injuryId": 130,
+       "type": "injury",
+       "expectedReturn": "Unknown"
+      },
+      "firstName": "Roberto",
+      "lastName": "Punčec",
+      "nationalTeamId": 10155
+     }
+    ]
+   }
+  },
+  "weather": {
+   "temperature": 21,
+   "windSpeed": 3,
+   "windDirectionCardinal": "SSW",
+   "iconCode": 32,
+   "relativeHumidity": 49,
+   "precipChance": 0,
+   "precipitation": 0,
+   "snow": 0,
+   "cloudCover": 18,
+   "description": "Sunny",
+   "apiUsed": "forecast",
+   "lastUpdated": "2026-10-16T19:00:38Z",
+   "localizedKey": "weather_condition_sunny",
+   "defaultTitle": "Sunny"
+  },
+  "matchFacts": {
+   "infoBox": {
+    "Referee": {
+     "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/cro.png",
+     "text": "Dario Bel",
+     "countryCode": "CRO",
+     "country": "Croatia",
+     "id": 1001077568,
+     "leagueId": 252,
+     "leagueName": "HNL",
+     "stats": [
+      {
+       "type": "matches",
+       "value": 32,
+       "valueType": "total"
+      },
+      {
+       "type": "yellowCards",
+       "value": 4.22,
+       "valueType": "perMatch",
+       "average": 4.28,
+       "total": 135,
+       "averageType": "average",
+       "fillPercentage": 49.24,
+       "averagePercentage": 50
+      },
+      {
+       "type": "redCards",
+       "value": 5,
+       "valueType": "total"
+      },
+      {
+       "type": "unknown",
+       "value": 3,
+       "valueType": "total"
+      },
+      {
+       "type": "penalties",
+       "value": 13,
+       "valueType": "total"
+      },
+      {
+       "type": "fouls",
+       "value": 25.57,
+       "valueType": "perMatch",
+       "average": 25.65,
+       "total": 767,
+       "averageType": "average",
+       "fillPercentage": 49.43,
+       "averagePercentage": 50
+      }
+     ]
+    },
+    "Stadium": {
+     "name": "Stadion Poljud",
+     "city": "Split",
+     "country": "Croatia",
+     "lat": 43.519512707,
+     "long": 16.431571841,
+     "capacity": 34448,
+     "surface": "grass"
+    }
+   },
+   "topScorers": {
+    "section": "Top scorers",
+    "sectionId": 6,
+    "homePlayer": {
+     "playerId": 921593,
+     "position": 3,
+     "matchesWithRating": 9,
+     "lastName": "Šego",
+     "fullName": "Michele Šego",
+     "stats": {
+      "goals": 4,
+      "goalAssist": 1,
+      "ontargetScoringAtt": 1.67,
+      "motm": 0,
+      "gamesPlayed": 9,
+      "minsPlayed": 623,
+      "minsPlayedGoal": 156,
+      "playerRating": 7.06
+     }
+    },
+    "awayPlayer": {
+     "playerId": 1532189,
+     "position": 2,
+     "matchesWithRating": 9,
+     "lastName": "Mamić",
+     "fullName": "Luka Mamić",
+     "stats": {
+      "goals": 4,
+      "goalAssist": 0,
+      "ontargetScoringAtt": 1.29,
+      "motm": 1,
+      "gamesPlayed": 9,
+      "minsPlayed": 790,
+      "minsPlayedGoal": 198,
+      "playerRating": 7.51
+     }
+    },
+    "statsOrder": [
+     "playerRating",
+     "goals",
+     "goalAssist",
+     "minsPlayedGoal",
+     "ontargetScoringAtt",
+     "motm",
+     "gamesPlayed",
+     "minsPlayed"
+    ]
+   }
+  }
+ }
+}

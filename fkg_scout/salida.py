@@ -130,6 +130,8 @@ def render_markdown(resultado: CorridaResultado) -> str:
         out.append(f"* Descanso: {m.home} {_fmt(st.contexto.descanso_local_dias)} días | {m.away} {_fmt(st.contexto.descanso_visitante_dias)} días")
         out.append(f"* Historial (H2H): {st.contexto.h2h}")
         out.append(f"* Clima: {st.contexto.clima}")
+        out.append(f"* Árbitro: {st.contexto.arbitro}")
+        out.append(f"* Sede: {st.contexto.sede}")
 
         out.append("")
         out.append(f"### 4. MERCADOS Y CUOTAS")
@@ -138,7 +140,15 @@ def render_markdown(resultado: CorridaResultado) -> str:
 
         out.append("")
         out.append("### Fuentes y datos faltantes")
-        out.append(f"* Equipos/jugadores/contexto: {st.local.fuente if st.local.fuente != 'N/D' else 'sin proveedor de estadísticas configurado (Fase 4 pendiente)'}")
+        if st.contexto.fuente != "N/D":
+            out.append(f"* Equipos/jugadores/contexto: {st.contexto.fuente} (gratis, no oficiales)" + (f" · cobertura de datos {st.cobertura * 100:.0f} %" if st.cobertura is not None else ""))
+            for nombre, eq in ((m.home, st.local), (m.away, st.visitante)):
+                if eq.fuente != "N/D":
+                    out.append(f"    * {nombre}: {eq.fuente}")
+        else:
+            out.append("* Equipos/jugadores/contexto: sin proveedor de estadísticas configurado (FKG_STATS_PROVIDER=ninguno)")
+        for nota in st.notas:
+            out.append(f"* {nota}")
         out.append(f"* Mercados y cuotas: {mm.fuente}")
 
         out.append("")

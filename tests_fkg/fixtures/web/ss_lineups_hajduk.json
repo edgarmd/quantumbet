@@ -1,0 +1,149 @@
+{
+ "confirmed": false,
+ "home": {
+  "formation": "4-2-3-1",
+  "missingPlayers": [
+   {
+    "player": {
+     "name": "Roko Brajković",
+     "firstName": "",
+     "lastName": "",
+     "slug": "roko-brajkovic",
+     "shortName": "R. Brajković",
+     "position": "M",
+     "jerseyNumber": "28",
+     "height": 176,
+     "userCount": 1104,
+     "gender": "M",
+     "sofascoreId": "kmx-pr2",
+     "country": {
+      "alpha2": "HR",
+      "alpha3": "HRV",
+      "name": "Croatia",
+      "slug": "croatia"
+     },
+     "id": 1146493,
+     "marketValueCurrency": "EUR",
+     "dateOfBirthTimestamp": 1120348800,
+     "proposedMarketValueRaw": {
+      "value": 1000000,
+      "currency": "EUR"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "روكو برايكوفيتش",
+       "ru": "Роко Брайкович"
+      },
+      "shortNameTranslation": {
+       "ar": "ر. برايكوفيتش",
+       "ru": "Р. Брайкович"
+      }
+     }
+    },
+    "type": "missing",
+    "reason": 1,
+    "description": "Knee Surgery",
+    "externalType": 114
+   }
+  ]
+ },
+ "away": {
+  "formation": "4-2-3-1",
+  "missingPlayers": [
+   {
+    "player": {
+     "name": "Iuri Tavares",
+     "firstName": "Iuri Tavares",
+     "lastName": "",
+     "slug": "iuri-tavares",
+     "shortName": "I. Tavares",
+     "position": "M",
+     "jerseyNumber": "38",
+     "height": 191,
+     "userCount": 248,
+     "gender": "M",
+     "sofascoreId": "utq-uzu",
+     "country": {
+      "alpha2": "CV",
+      "alpha3": "CPV",
+      "name": "Cape Verde",
+      "slug": "cape-verde"
+     },
+     "id": 1161011,
+     "marketValueCurrency": "EUR",
+     "dateOfBirthTimestamp": 984009600,
+     "proposedMarketValueRaw": {
+      "value": 1900000,
+      "currency": "EUR"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "يوري تافاريس",
+       "bn": "আইউরি তাভারেস",
+       "hi": "इयूरी तवारेस",
+       "ru": "Иури Тавареш"
+      },
+      "shortNameTranslation": {
+       "ar": "ي. تافاريس",
+       "bn": "আই. তাভারেস",
+       "hi": "आई. तवारेस",
+       "ru": "И. Тавареш"
+      }
+     }
+    },
+    "type": "doubtful",
+    "reason": 1,
+    "description": "Illness",
+    "externalType": 114,
+    "expectedEndDate": "2026-10-26T00:00:00+00:00"
+   },
+   {
+    "player": {
+     "name": "Robby McCrorie",
+     "firstName": "Robby",
+     "lastName": "McCrorie",
+     "slug": "robby-mccrorie",
+     "shortName": "R. McCrorie",
+     "position": "G",
+     "jerseyNumber": "1",
+     "height": 188,
+     "userCount": 123,
+     "gender": "M",
+     "sofascoreId": "etg-aq8",
+     "country": {
+      "alpha2": "SX",
+      "alpha3": "SCO",
+      "name": "Scotland",
+      "slug": "scotland"
+     },
+     "id": 355308,
+     "marketValueCurrency": "EUR",
+     "dateOfBirthTimestamp": 890179200,
+     "proposedMarketValueRaw": {
+      "value": 475000,
+      "currency": "EUR"
+     },
+     "fieldTranslations": {
+      "nameTranslation": {
+       "ar": "روبي ماكروري",
+       "bn": "রবি ম্যাকক্রোরি",
+       "hi": "रॉबी मैकक्रोरी",
+       "ru": "Робби МаКрори"
+      },
+      "shortNameTranslation": {
+       "ar": "ر. ماكروري",
+       "bn": "আর. ম্যাকক্রোরি",
+       "hi": "आर. मैकक्रोरी",
+       "ru": "Р. МаКрори"
+      }
+     }
+    },
+    "type": "doubtful",
+    "reason": 1,
+    "description": "Ankle Injury",
+    "externalType": 114,
+    "expectedEndDate": "2026-10-24T00:00:00+00:00"
+   }
+  ]
+ }
+}

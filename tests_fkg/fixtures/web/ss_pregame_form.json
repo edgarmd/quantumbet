@@ -1,0 +1,27 @@
+{
+ "homeTeam": {
+  "avgRating": "6.74",
+  "position": 17,
+  "value": "9",
+  "form": [
+   "D",
+   "L",
+   "L",
+   "L",
+   "D"
+  ]
+ },
+ "awayTeam": {
+  "avgRating": "6.73",
+  "position": 6,
+  "value": "18",
+  "form": [
+   "D",
+   "L",
+   "D",
+   "W",
+   "D"
+  ]
+ },
+ "label": "Pts"
+}
