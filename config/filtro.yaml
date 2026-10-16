@@ -1,0 +1,74 @@
+# Configuración editable del filtro determinista de FKG Scout (Fase 2).
+# Nada de IA aquí: todo puntaje sale de reglas que puedes ajustar a mano.
+
+# Nivel de liga: 1 = máxima prioridad, 2 = prioridad media, 3 = prioridad baja, "descartar" = nunca pasa del filtro.
+# La clave es "País - Competición" tal como la nombra Novibet en su árbol de navegación
+# (ver fkg_scout/catalogo/ligas.py para la fuente exacta de nombres/ids).
+niveles_liga:
+  1:
+    - "Inglaterra - Premier League"
+    - "España - LaLiga"
+    - "Italia - Serie A"
+    - "Alemania - Bundesliga"
+    - "Francia - Ligue 1"
+    - "México - Liga MX"
+    - "Europa - UEFA Champions League"
+    - "Europa - Europa League"
+    - "Américas - Copa Libertadores"
+  2:
+    - "Alemania - 2. Bundesliga"
+    - "Países Bajos - Eredivisie"
+    - "Portugal - Primeira Liga"
+    - "Inglaterra - Championship"
+    - "Brasil - Brasileirao Serie A"
+    - "Argentina - Liga Profesional"
+    - "Estados Unidos - MLS"
+    - "Bélgica - Pro League"
+    - "Turquía - Super Lig"
+    - "Europa - Conference League"
+  "1-2":
+    - "Austria - 2. Liga"
+    - "Croacia - HNL"
+    - "Polonia - Ekstraklasa"
+    - "China - Super league"
+  descartar:
+    # patrones (no nombres exactos): cualquier liga cuyo nombre contenga estas palabras se descarta sin más análisis
+    patrones:
+      - "(F)"            # equipos/ligas femeniles marcados así por Novibet, si no se quieren
+      - "Sub 19"
+      - "Sub 21"
+      - "Reservas"
+      - "Juvenil"
+      - "Amateur"
+      - "Regionalliga"   # ligas regionales alemanas/austriacas de nivel 4+
+      - "Landesliga"
+
+# Puntaje por default para ligas no listadas arriba: interpolado por posición en el menú de Novibet
+# (mismo criterio que usa quantumbet en src/football/ranking.ts para Playdoit).
+liga_no_listada_puntaje_max: 10
+
+# Profundidad de mercados: categorías de Novibet (filterAlias) que cuentan para "suficientes datos".
+# Si el partido no trae ninguna cuota en una categoría, esa categoría no suma.
+categorias_mercado_relevantes:
+  - MAIN        # 1X2, doble oportunidad, empate no acción
+  - GOALS       # over/under goles, goles por equipo, ambos anotan
+  - CORNERS     # córners totales, por equipo, 1er córner, hándicap de córners
+  - HALVES      # mercados de 1ª/2ª mitad
+  - PLAYERS     # goleador, tarjetas de jugador
+  - PLAYER_SPECIALS  # remates a puerta de jugador y props similares
+
+# Pesos para el score 0-100 (ver fkg_scout/filtro/filtro.py)
+pesos:
+  nivel_liga: { 1: 40, "1-2": 28, 2: 24, 3: 10 }
+  profundidad_mercados: 30   # escala según cuántas de categorias_mercado_relevantes están presentes
+  cobertura_estadistica: 30  # escala según qué tan completos vienen los datos de la Fase 4 (tiros/córners/xG)
+
+# Umbrales de clasificación final
+umbrales:
+  profundo: 65
+  cautela: 40
+  # menos de "cautela" → descartar
+
+# Selección por defecto al correr `fkg-scout run` sin --partidos
+max_partidos_default: 15
+incluir_cautela_por_default: true

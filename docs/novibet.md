@@ -125,6 +125,51 @@ probablemente el id de la competición "Ligue 1" dentro de fútbol) — la hipó
 5. **Solo al final**: opción "Novibet" en el menú "¿Dónde la quieres?" de Telegram (`src/app/decision.ts`) — no se
    agrega al menú un motor que no existe todavía, igual que se hizo con 1xBet y Betway.
 
+## 7. Resuelto en vivo (2026-10-16) — los 3 pendientes de §5 ya tienen respuesta
+
+Investigación para FKG Scout (`fkg_scout/`, proyecto Python aparte, solo lectura — ver su propio
+`pyproject.toml`). Todo confirmado sin tocar la cuenta (perfil real de Brave, deny-by-default, nunca
+login, nunca cupón).
+
+1. **No hace falta sesión de cuenta.** El feed de partidos y el detalle completo de mercados
+   responden igual con `"isAuthenticated": false` en `useraccount/usersessionstate`. Solo la cookie de
+   Cloudflare importa — confirma la hipótesis de §2.4, resuelta sin tocar la cuenta real.
+2. **No existe un endpoint "por liga".** La pestaña "Juegos" (todos los partidos de fútbol, todas las
+   ligas mezcladas, con los chips 3h/12h/Hoy/Mañana/día-específico) es en realidad **una sola llamada
+   por día**, filtrada y ordenada 100% del lado del cliente:
+   `GET /spt/feed/marketviews/location/v2/4324/5117425/<dayOffset>/` — `dayOffset` 0=hoy (ventana
+   rodante ~24h desde ahora), 1=mañana, 2=pasado mañana, etc. (confirmado clic a clic con Playwright:
+   mismo `eventBetContextId`, mismo payload, solo cambia el offset). Cada partido trae
+   `competitionOrdering` (entero bajo = liga destacada por Novibet; `32767` = sin prioridad explícita)
+   — es la señal de popularidad **nativa** de Novibet, no hace falta replicar el score multi-fuente de
+   `football/ranking.ts` (eso era necesario para Playdoit, que no expone nada parecido).
+3. **El catálogo completo de mercados es por categoría (`filterAlias`), no un solo payload gigante.**
+   `GET /spt/feed/marketviews/event/4324/<eventId>?filterAlias=<ALIAS>` — sin `filterAlias` solo trae
+   `MAIN` (~10 destacados). Alias confirmados pidiendo cada uno en vivo contra un partido real (Necaxa
+   vs Atlas, Liga MX): `MAIN`, `GOALS`, `HALVES`, `PLAYERS`, `PLAYER_SPECIALS`, `CORNERS`, `CARDS`,
+   `STATS`, `SPECIALS`, `ASIAN`, `COMBO_BETS`, `10_MINUTES_MARKETS`. `CORNERS` por sí solo ya cubre y
+   supera el pedido del usuario: totales, por equipo (`SOCCER_CORNERS_HOME/AWAY_UNDER_OVER`), 1ª y 2ª
+   mitad por equipo, hándicap (`SOCCER_CORNERS_HANDICAP`), "1er córner"
+   (`SOCCER_TEAM_TO_WIN_CORNER_N`/`SOCCER_RACE_TO_CORNERS_N_3_WAY`), marcador exacto de córners. `MAIN`
+   y `PLAYER_SPECIALS` traen el prop de remates a puerta por jugador
+   (`SOCCER_PLAYER_SHOTSONTARGET_UNDER_OVER`). Cada mercado ya viene con su nombre en español listo
+   para mostrar (`caption`/`displayCaption`, ej. "Córners con Hándicap (3 opciones)") — no hace falta
+   un normalizador de texto como `markets/normalizer.ts` (ese resuelve texto libre de tipster; aquí la
+   API ya da el mercado estructurado).
+   - `metadata.tournamentRound` del detalle de un partido da la "Jornada N" cuando existe.
+   - Algunos `betItems` vienen como `null` dentro del arreglo (selección suspendida) en mercados con
+     muchas props — hay que filtrarlos (`src/books/novibet/feed.ts` lo hace); si no, revienta con
+     `TypeError: Cannot read properties of null (reading 'code')` justo en partidos de ligas grandes
+     con catálogos profundos.
+
+**Implementado**: `src/books/novibet/{session.ts,feed.ts}` (sesión + feed, siguiendo exactamente el
+plan de §4) y `src/service/scout-server.ts` (límite HTTP de solo lectura, `npm run scout:serve`,
+puerto 8788 por defecto) para que `fkg_scout/` (Python) nunca necesite Playwright ni vea una ruta que
+coloque algo — esa ruta no existe en ese servidor. Pendiente real: el endpoint de colocación
+(`spt/betslips/betslip/getorcreate`) sigue sin observarse — cualquier trabajo de colocación para
+Novibet (fuera de alcance de FKG Scout) tendría que investigarlo desde cero, con el mismo cuidado de
+nunca tocar "confirmar".
+
 ## 6. Nota de seguridad de esta sesión
 
 El recon se hizo sobre el perfil real de Brave del usuario con deny-by-default activo para **toda** petición no-GET, a

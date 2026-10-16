@@ -1,0 +1,169 @@
+/**
+ * Feed de fútbol de Novibet — solo lectura. Endpoints confirmados en vivo 2026-10-16 (docs/novibet.md §7):
+ *
+ *  - Listado "Juegos" (todos los partidos de fútbol, todas las ligas mezcladas, con popularidad):
+ *      GET /spt/feed/marketviews/location/v2/4324/5117425/<dayOffset>/
+ *    `dayOffset` 0=hoy (ventana rodante ~24h desde ahora), 1=mañana, 2=pasado mañana, etc. — es
+ *    exactamente el offset que usan los chips "Hoy/Mañana/<día>" del sitio.
+ *
+ *  - Detalle de un partido (catálogo completo de mercados, por categoría):
+ *      GET /spt/feed/marketviews/event/4324/<eventId>?filterAlias=<ALIAS>
+ *    Sin `filterAlias` solo trae "Apuestas Principales" (~10 mercados destacados). Los alias
+ *    confirmados: MAIN, GOALS, HALVES, PLAYERS, PLAYER_SPECIALS, CORNERS, CARDS, STATS, SPECIALS,
+ *    ASIAN, COMBO_BETS, 10_MINUTES_MARKETS.
+ *
+ * No hace falta sesión de cuenta (verificado con `isAuthenticated: false`); solo la cookie de
+ * Cloudflare que entrega el navegador real. `competitionOrdering` (entero bajo = liga destacada;
+ * 32767 = sin prioridad explícita) es la señal de popularidad nativa de Novibet — no hace falta
+ * replicar el score multi-fuente de `football/ranking.ts` (eso era para Playdoit, que no la expone).
+ */
+import type { NovibetSession } from './session.js';
+
+const CONTENT_GROUP_ID = 4324;
+const SOCCER_COUPON_LOCATION_ID = 5117425;
+export const SOCCER_SPORT_ID = 4372606;
+
+const COMMON_QS = 'lang=es-MX&timeZ=Central%20Standard%20Time%20(Mexico)&oddsR=3&usrGrp=MX';
+
+export const MARKET_FILTER_ALIASES = ['MAIN', 'GOALS', 'HALVES', 'PLAYERS', 'PLAYER_SPECIALS', 'CORNERS', 'CARDS', 'STATS', 'SPECIALS', 'ASIAN'] as const;
+export type MarketFilterAlias = (typeof MARKET_FILTER_ALIASES)[number];
+
+export interface NovibetMatch {
+  eventId: number;
+  competitionId: number;
+  home: string;
+  away: string;
+  competition: string;
+  region: string;
+  startDateTimeUtc: string;
+  startDateTimeUnix: number;
+  path: string;
+  numMarkets: number;
+  /** Bajo = liga destacada por Novibet; 32767 = sin prioridad explícita (ver cabecera del archivo). */
+  competitionOrdering: number;
+  sportradarMatchId: number | null;
+}
+
+interface RawLocationItem {
+  eventBetContextId: number;
+  competitionId: number;
+  competitionCaption: string;
+  regionCaption: string;
+  startDateTime: string;
+  startDateTimeUnix: number;
+  path: string;
+  numMarkets: number;
+  competitionOrdering: number;
+  sportradarMatchId: number | null;
+  additionalCaptions?: { competitor1?: string; competitor2?: string };
+}
+
+interface RawLocationResponse {
+  betViews?: Array<{ items?: RawLocationItem[] }>;
+}
+
+/** Partidos de fútbol para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
+export async function listMatches(session: NovibetSession, dayOffset = 0): Promise<NovibetMatch[]> {
+  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${SOCCER_COUPON_LOCATION_ID}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
+  const raw = await session.fetchJson<RawLocationResponse[]>(path);
+  const items = raw.flatMap((group) => group.betViews?.flatMap((bv) => bv.items ?? []) ?? []).filter((it): it is RawLocationItem => it != null);
+  const seen = new Map<number, NovibetMatch>();
+  for (const it of items) {
+    if (seen.has(it.eventBetContextId)) continue;
+    seen.set(it.eventBetContextId, {
+      eventId: it.eventBetContextId,
+      competitionId: it.competitionId,
+      home: it.additionalCaptions?.competitor1 ?? '',
+      away: it.additionalCaptions?.competitor2 ?? '',
+      competition: it.competitionCaption,
+      region: it.regionCaption,
+      startDateTimeUtc: it.startDateTime,
+      startDateTimeUnix: it.startDateTimeUnix,
+      path: it.path,
+      numMarkets: it.numMarkets,
+      competitionOrdering: it.competitionOrdering,
+      sportradarMatchId: it.sportradarMatchId ?? null,
+    });
+  }
+  return [...seen.values()];
+}
+
+export interface NovibetSelection {
+  code: string;
+  caption: string;
+  instanceCaption: string | null;
+  price: number;
+  oddsText: string;
+  isAvailable: boolean;
+}
+
+export interface NovibetMarket {
+  marketId: number;
+  sysname: string;
+  caption: string;
+  groupCaption: string;
+  filterAlias: MarketFilterAlias;
+  selections: NovibetSelection[];
+}
+
+interface RawBetItem {
+  code: string;
+  caption: string;
+  instanceCaption: string | null;
+  price: number;
+  oddsText: string;
+  isAvailable: boolean;
+}
+interface RawBetView {
+  marketId: number;
+  marketSysname: string;
+  caption: string;
+  displayCaption?: string;
+  betItems: RawBetItem[];
+}
+interface RawCategoryItem {
+  caption: string;
+  betViews?: RawBetView[];
+}
+interface RawEventDetail {
+  marketCategories?: Array<{ sysname: string; caption: string; items?: RawCategoryItem[] }>;
+  metadata?: { tournamentRound?: string };
+}
+
+/** Un filtro (categoría) del detalle de un partido. `undefined` si Novibet no trae esa categoría para este partido. */
+export async function eventMarkets(session: NovibetSession, eventId: number, filterAlias: MarketFilterAlias): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
+  const path = `/spt/feed/marketviews/event/${CONTENT_GROUP_ID}/${eventId}?${COMMON_QS}&filterAlias=${filterAlias}&timestamp=${Date.now()}`;
+  const raw = await session.fetchJson<RawEventDetail>(path);
+  const markets: NovibetMarket[] = [];
+  for (const cat of raw.marketCategories ?? []) {
+    for (const item of cat.items ?? []) {
+      for (const bv of item.betViews ?? []) {
+        if (!bv) continue;
+        // Novibet serializa una selección suspendida/no disponible como `null` dentro de betItems
+        // (visto en mercados de ligas grandes con muchas props) — se descarta en vez de reventar.
+        const betItems = (bv.betItems ?? []).filter((b): b is RawBetItem => b != null);
+        markets.push({
+          marketId: bv.marketId,
+          sysname: bv.marketSysname,
+          caption: bv.displayCaption ?? bv.caption,
+          groupCaption: item.caption,
+          filterAlias,
+          selections: betItems.map((b) => ({ code: b.code, caption: b.caption, instanceCaption: b.instanceCaption, price: b.price, oddsText: b.oddsText, isAvailable: b.isAvailable })),
+        });
+      }
+    }
+  }
+  return { markets, tournamentRound: raw.metadata?.tournamentRound };
+}
+
+/** Todas las categorías conocidas, fusionadas y sin duplicados (por marketId). Jornada incluida si Novibet la trae. */
+export async function eventMarketsAll(session: NovibetSession, eventId: number, aliases: readonly MarketFilterAlias[] = MARKET_FILTER_ALIASES): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
+  const byId = new Map<number, NovibetMarket>();
+  let tournamentRound: string | undefined;
+  for (const alias of aliases) {
+    const { markets, tournamentRound: round } = await eventMarkets(session, eventId, alias);
+    tournamentRound ??= round;
+    for (const m of markets) if (!byId.has(m.marketId)) byId.set(m.marketId, m);
+  }
+  return { markets: [...byId.values()], tournamentRound };
+}

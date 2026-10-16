@@ -1,0 +1,2857 @@
+[
+ {
+  "betViews": [
+   {
+    "marketCaptions": [
+     {
+      "betTypeSysname": "SOCCER_MATCH_RESULT",
+      "marketCaption": "Resultado final",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "X",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_UNDER_OVER",
+      "marketCaption": "Goles Más/Menos de",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_FIRST_HALF_RESULT",
+      "marketCaption": "1ª Mitad Resultado",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "X",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_DOUBLE_CHANCE",
+      "marketCaption": "Doble oportunidad",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "X",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_FIRST_HALF_UNDER_OVER",
+      "marketCaption": "1ª Mitad - Goles Más/Menos de",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_CORNERS_UNDER_OVER",
+      "marketCaption": "Más/Menos de córners",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+      "marketCaption": "Ambos equipos anotarán",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_CORNERS_FIRST_HALF_UNDER_OVER",
+      "marketCaption": "1ª Mitad - Más/Menos de córners",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "betTypeSysname": "SOCCER_POINT_CARDS_UNDER_OVER",
+      "marketCaption": "Tarjetas Más/Menos",
+      "isBoostEligible": false,
+      "betCaptions": [
+       "1",
+       "2"
+      ]
+     }
+    ],
+    "items": [
+     {
+      "eventBetContextId": 48494037,
+      "competitionId": 300,
+      "homeTeamId": 6385,
+      "awayTeamId": 5750,
+      "competitionMarketViewId": 4866597,
+      "competitionLocationId": 4381864,
+      "competitionRootLocationId": 4372606,
+      "competitionOrdering": 3,
+      "additionalCaptions": {
+       "type": 1,
+       "competitor1": "Club Necaxa",
+       "competitor1ImageId": 162417,
+       "competitor2": "Atlas FC",
+       "competitor2ImageId": 162408,
+       "discriminator": "TwoCompetitorCaptionModel"
+      },
+      "supportsActions": true,
+      "liveStreamingCountries": "CY,GR",
+      "providers": {
+       "streams": [
+        {
+         "providerSysname": "PERFORM",
+         "performFixtureId": "8yvadidiqmnm69h2agg4b8u8k",
+         "rmgEventId": null,
+         "discriminator": "Perform"
+        }
+       ],
+       "flashbets": [],
+       "fields": [
+        {
+         "performFixtureId": "8yvadidiqmnm69h2agg4b8u8k",
+         "discriminator": "Perform"
+        }
+       ]
+      },
+      "sportradarMatchId": 72055228,
+      "competitionHistoryCaption": "Liga MX",
+      "competitionCaption": "Liga MX",
+      "regionId": 110,
+      "regionCaption": "México",
+      "regionImageId": 80727,
+      "startTime": "19:00",
+      "startDateTime": "2026-10-17T01:00:00+00:00",
+      "startDateTimeUnix": 1792198800,
+      "path": "matches/club-necaxa-atlas-fc",
+      "numMarkets": 894,
+      "isLive": false,
+      "marketTags": [
+       {
+        "marketId": 1751175643,
+        "tag": "SOCCER_2_GOALS_AHEAD_EARLY_PAYOUT"
+       },
+       {
+        "marketId": 1751175656,
+        "tag": "CYPRUS_QUICK_ADDED"
+       },
+       {
+        "marketId": 1751175646,
+        "tag": "SOCCER_EARLY_OVER"
+       },
+       {
+        "marketId": 1751175786,
+        "tag": "SOCCER_BORE_DRAW"
+       },
+       {
+        "marketId": 1751175787,
+        "tag": "SOCCER_BORE_DRAW"
+       },
+       {
+        "marketId": 1751505567,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505568,
+        "tag": "SOCCER_BORE_DRAW"
+       },
+       {
+        "marketId": 1751505568,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505577,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505602,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505613,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505581,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505582,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505592,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1751505578,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124520,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124572,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124577,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124583,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124584,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124593,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124599,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124614,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124601,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124602,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124617,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124623,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124631,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124521,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124568,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124578,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124580,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124586,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124587,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124595,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124589,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124604,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124610,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124611,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124622,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124616,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124628,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124629,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124635,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124634,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124571,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124574,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124590,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124596,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124605,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124592,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124613,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124598,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124607,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124632,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124619,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124625,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124637,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124638,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124640,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124647,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124655,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124661,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124677,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124688,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124691,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124695,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124701,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124707,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124646,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124649,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124658,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124664,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124668,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124670,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124676,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124678,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124679,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124685,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124694,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124704,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124643,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124644,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124652,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124656,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124667,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124673,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124682,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124692,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124700,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124697,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124703,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753124706,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199992,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199993,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199995,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199996,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199999,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200002,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200006,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200015,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200024,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200023,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200031,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200032,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199994,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199997,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200003,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200005,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200017,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200016,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753199998,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200000,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200004,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200001,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200013,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200014,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200022,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200033,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200034,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200036,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200041,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200051,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200059,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200058,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200068,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200076,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200077,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200082,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200035,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200037,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200043,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200049,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200053,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200061,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200054,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200070,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200078,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200038,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200040,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200042,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200050,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200060,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200069,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200067,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200052,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200079,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200080,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200085,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200081,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200086,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200095,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200103,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200114,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200087,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200094,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200104,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200106,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200109,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200113,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200096,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200105,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200107,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200112,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200108,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200115,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200121,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200122,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200123,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200131,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200140,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200133,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200142,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200148,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200144,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200158,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200166,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200160,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200167,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200169,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200135,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200175,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200176,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200186,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200130,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200134,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200149,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200143,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200150,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200152,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200168,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200170,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200177,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200184,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200132,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200139,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200141,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200145,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200154,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200151,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200157,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200153,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200159,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200171,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200178,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200185,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200190,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200187,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200188,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200198,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200196,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200208,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200211,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200213,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200206,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200214,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200225,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200229,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200230,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200223,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200189,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200193,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200194,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200199,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200204,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200207,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200215,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200221,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200217,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200226,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200224,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200203,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200231,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200238,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200195,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200197,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200205,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200202,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200220,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200216,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200212,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200222,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200239,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200240,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200247,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200256,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200257,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200266,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200259,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200294,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200302,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200313,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200241,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200242,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200243,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200248,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200258,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200267,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200274,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200283,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200292,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200304,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200310,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200311,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200312,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200249,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200268,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200265,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200276,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200275,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200284,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200293,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200301,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200305,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200303,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200285,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200321,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200320,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200331,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200339,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200347,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200348,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200319,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200322,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200329,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200338,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200355,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200328,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200330,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200332,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200333,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200337,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200346,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200356,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200357,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200361,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200358,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200359,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200365,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200376,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200391,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200383,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200393,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200400,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200404,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200409,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200410,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200419,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200360,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200364,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200367,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200385,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200374,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200403,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200392,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200401,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200405,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200422,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200421,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200411,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200366,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200373,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200375,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200377,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200382,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200384,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200402,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200412,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200406,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200413,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200418,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200420,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200434,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200437,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200438,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200443,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200445,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200442,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200448,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200452,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200458,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200447,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200453,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200462,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200427,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200433,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200428,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200444,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200454,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200457,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200463,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200468,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200432,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200470,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200467,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200477,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200482,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200502,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200497,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200505,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200518,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200513,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200529,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200527,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200537,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200522,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200469,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200472,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200478,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200484,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200488,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200493,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200498,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200507,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200517,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200508,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200519,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200532,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200530,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200534,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200538,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200473,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200483,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200485,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200492,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200487,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200499,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200503,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200504,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200509,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200512,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200523,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200528,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200533,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200535,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200539,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200540,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200545,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200544,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200549,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200552,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200542,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200543,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200548,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200550,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200553,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200547,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200557,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200558,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200560,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200562,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200572,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200578,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200587,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200598,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200592,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200602,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200573,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200567,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200582,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200588,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200597,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200593,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200559,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200563,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200574,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200568,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200577,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200583,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200594,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200603,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200604,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200607,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200624,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200622,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200632,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200649,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200643,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200608,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200610,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200617,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200612,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200623,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200625,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200633,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200638,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200627,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200647,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200642,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200648,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200650,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200653,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200654,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200659,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200609,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200613,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200618,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200628,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200637,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200634,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200658,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200652,
+        "tag": "SOCCER_GOLDEN_SUB"
+       },
+       {
+        "marketId": 1753200657,
+        "tag": "SOCCER_GOLDEN_SUB"
+       }
+      ],
+      "markets": [
+       {
+        "marketId": 1751175643,
+        "betTypeSysname": "SOCCER_MATCH_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300244008",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.5,
+          "oddsText": "+150",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244009",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.55,
+          "oddsText": "+255",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244010",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.65,
+          "oddsText": "+165",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1751175646,
+        "betTypeSysname": "SOCCER_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300244015",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 2.5",
+          "instanceCaption": "2.5",
+          "betDisplayCaption": null,
+          "price": 1.77,
+          "oddsText": "-130",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244016",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 2.5",
+          "instanceCaption": "2.5",
+          "betDisplayCaption": null,
+          "price": 2.05,
+          "oddsText": "+105",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1751175672,
+        "betTypeSysname": "SOCCER_FIRST_HALF_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300244085",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.1,
+          "oddsText": "+210",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244086",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.2,
+          "oddsText": "+120",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244087",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.25,
+          "oddsText": "+225",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1751175504,
+        "betTypeSysname": "SOCCER_DOUBLE_CHANCE",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300243664",
+          "code": "1X",
+          "codeCaption": null,
+          "caption": "1X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.45,
+          "oddsText": "-222",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300243665",
+          "code": "X2",
+          "codeCaption": null,
+          "caption": "X2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.47,
+          "oddsText": "-213",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300243666",
+          "code": "12",
+          "codeCaption": null,
+          "caption": "12",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.28,
+          "oddsText": "-357",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1751175712,
+        "betTypeSysname": "SOCCER_FIRST_HALF_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300244229",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 2.62,
+          "oddsText": "+162",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244230",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 1.45,
+          "oddsText": "-222",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1752504688,
+        "betTypeSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7306456784",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 9.5",
+          "instanceCaption": "9.5",
+          "betDisplayCaption": null,
+          "price": 1.75,
+          "oddsText": "-133",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456785",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 9.5",
+          "instanceCaption": "9.5",
+          "betDisplayCaption": null,
+          "price": 1.99,
+          "oddsText": "-101",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1751175582,
+        "betTypeSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7300243868",
+          "code": "Y",
+          "codeCaption": null,
+          "caption": "Sí",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.63,
+          "oddsText": "-159",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300243869",
+          "code": "N",
+          "codeCaption": null,
+          "caption": "No",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.25,
+          "oddsText": "+125",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1753124562,
+        "betTypeSysname": "SOCCER_POINT_CARDS_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309050903",
+          "code": "O",
+          "codeCaption": "",
+          "caption": "Más de 4.5",
+          "instanceCaption": "4.5",
+          "betDisplayCaption": null,
+          "price": 1.72,
+          "oddsText": "-139",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309050904",
+          "code": "U",
+          "codeCaption": "",
+          "caption": "Menos de 4.5",
+          "instanceCaption": "4.5",
+          "betDisplayCaption": null,
+          "price": 2.0,
+          "oddsText": "+100",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1752504733,
+        "betTypeSysname": "SOCCER_CORNERS_FIRST_HALF_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7306456874",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 4.5",
+          "instanceCaption": "4.5",
+          "betDisplayCaption": null,
+          "price": 1.84,
+          "oddsText": "-119",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456875",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 4.5",
+          "instanceCaption": "4.5",
+          "betDisplayCaption": null,
+          "price": 1.85,
+          "oddsText": "-118",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       }
+      ],
+      "hasBetContextInfo": false,
+      "isAwayAtHome": false,
+      "metadata": {
+       "tournamentRound": "Jornada 12",
+       "discriminator": "EventMetadataModel"
+      }
+     },
+     {
+      "eventBetContextId": 48619485,
+      "competitionId": 27867,
+      "homeTeamId": 579707,
+      "awayTeamId": 577985,
+      "competitionMarketViewId": 7650896,
+      "competitionLocationId": 7033842,
+      "competitionRootLocationId": 4372606,
+      "competitionOrdering": 32767,
+      "additionalCaptions": {
+       "type": 1,
+       "competitor1": "Shanghai Shenhua (W)",
+       "competitor1ImageId": 0,
+       "competitor2": "Qingdao West Coast (F)",
+       "competitor2ImageId": 220311,
+       "discriminator": "TwoCompetitorCaptionModel"
+      },
+      "supportsActions": true,
+      "liveStreamingCountries": null,
+      "providers": {
+       "streams": [],
+       "flashbets": [],
+       "fields": [
+        {
+         "discriminator": "InHouse"
+        }
+       ]
+      },
+      "sportradarMatchId": null,
+      "competitionHistoryCaption": "League One (F)",
+      "competitionCaption": "League One (F)",
+      "regionId": 94,
+      "regionCaption": "China",
+      "regionImageId": 80738,
+      "startTime": "01:30",
+      "startDateTime": "2026-10-16T07:30:00+00:00",
+      "startDateTimeUnix": 1792135800,
+      "path": "matches/shanghai-shenhua-w-qingdao-west-coast-w",
+      "numMarkets": 12,
+      "isLive": false,
+      "marketTags": [
+       {
+        "marketId": 1754188268,
+        "tag": "SOCCER_BORE_DRAW"
+       },
+       {
+        "marketId": 1754188269,
+        "tag": "SOCCER_BORE_DRAW"
+       }
+      ],
+      "markets": [
+       {
+        "marketId": 1754188262,
+        "betTypeSysname": "SOCCER_MATCH_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7313269091",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.7,
+          "oddsText": "+170",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269092",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.1,
+          "oddsText": "+210",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269093",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.45,
+          "oddsText": "+145",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1754188270,
+        "betTypeSysname": "SOCCER_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7313269164",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 2.5",
+          "instanceCaption": "2.5",
+          "betDisplayCaption": null,
+          "price": 1.83,
+          "oddsText": "-120",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269165",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 2.5",
+          "instanceCaption": "2.5",
+          "betDisplayCaption": null,
+          "price": 1.83,
+          "oddsText": "-120",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1754188273,
+        "betTypeSysname": "SOCCER_FIRST_HALF_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7313269171",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.25,
+          "oddsText": "+225",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269172",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.03,
+          "oddsText": "+103",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269173",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.0,
+          "oddsText": "+200",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1754188271,
+        "betTypeSysname": "SOCCER_DOUBLE_CHANCE",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7313269166",
+          "code": "1X",
+          "codeCaption": null,
+          "caption": "1X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.42,
+          "oddsText": "-238",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269167",
+          "code": "X2",
+          "codeCaption": null,
+          "caption": "X2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.36,
+          "oddsText": "-278",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269168",
+          "code": "12",
+          "codeCaption": null,
+          "caption": "12",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.28,
+          "oddsText": "-357",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1754188280,
+        "betTypeSysname": "SOCCER_FIRST_HALF_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7313269189",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 2.6,
+          "oddsText": "+160",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7313269190",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 1.39,
+          "oddsText": "-256",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       }
+      ],
+      "hasBetContextInfo": false,
+      "isAwayAtHome": false,
+      "metadata": {
+       "tournamentRound": null,
+       "discriminator": "EventMetadataModel"
+      }
+     },
+     {
+      "eventBetContextId": 48607835,
+      "competitionId": 19805,
+      "homeTeamId": 441119,
+      "awayTeamId": 14154,
+      "competitionMarketViewId": 4865806,
+      "competitionLocationId": 4380274,
+      "competitionRootLocationId": 4372606,
+      "competitionOrdering": 32767,
+      "additionalCaptions": {
+       "type": 1,
+       "competitor1": "M.K. Kabbir",
+       "competitor1ImageId": 201270,
+       "competitor2": "Hapoel Daliyat Al Karmel",
+       "competitor2ImageId": 198889,
+       "discriminator": "TwoCompetitorCaptionModel"
+      },
+      "supportsActions": true,
+      "liveStreamingCountries": null,
+      "providers": {
+       "streams": [],
+       "flashbets": [],
+       "fields": [
+        {
+         "discriminator": "InHouse"
+        }
+       ]
+      },
+      "sportradarMatchId": null,
+      "competitionHistoryCaption": "Liga Bet ",
+      "competitionCaption": "Liga Bet",
+      "regionId": 32,
+      "regionCaption": "Israel",
+      "regionImageId": 80549,
+      "startTime": "01:45",
+      "startDateTime": "2026-10-16T07:45:00+00:00",
+      "startDateTimeUnix": 1792136700,
+      "path": "matches/mk-kabbir-hapoel-daliyat-al-karmel",
+      "numMarkets": 12,
+      "isLive": false,
+      "marketTags": [
+       {
+        "marketId": 1753235362,
+        "tag": "SOCCER_BORE_DRAW"
+       },
+       {
+        "marketId": 1753235363,
+        "tag": "SOCCER_BORE_DRAW"
+       }
+      ],
+      "markets": [
+       {
+        "marketId": 1753235356,
+        "betTypeSysname": "SOCCER_MATCH_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309437633",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 12.0,
+          "oddsText": "+1100",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437634",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 6.8,
+          "oddsText": "+580",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437635",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.14,
+          "oddsText": "-714",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1753235364,
+        "betTypeSysname": "SOCCER_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309437706",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 3.5",
+          "instanceCaption": "3.5",
+          "betDisplayCaption": null,
+          "price": 1.67,
+          "oddsText": "-149",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437707",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 3.5",
+          "instanceCaption": "3.5",
+          "betDisplayCaption": null,
+          "price": 2.03,
+          "oddsText": "+103",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1753235367,
+        "betTypeSysname": "SOCCER_FIRST_HALF_RESULT",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309437713",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 8.4,
+          "oddsText": "+740",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437714",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.05,
+          "oddsText": "+205",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437715",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.46,
+          "oddsText": "-217",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1753235365,
+        "betTypeSysname": "SOCCER_DOUBLE_CHANCE",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309437708",
+          "code": "1X",
+          "codeCaption": null,
+          "caption": "1X",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.6,
+          "oddsText": "+260",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437709",
+          "code": "X2",
+          "codeCaption": null,
+          "caption": "X2",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.04,
+          "oddsText": "-2500",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437710",
+          "code": "12",
+          "codeCaption": null,
+          "caption": "12",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.09,
+          "oddsText": "-1111",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       },
+       {
+        "marketId": 1753235374,
+        "betTypeSysname": "SOCCER_FIRST_HALF_UNDER_OVER",
+        "useInstanceCaption": false,
+        "isBoostEligible": false,
+        "betItems": [
+         {
+          "id": "7309437731",
+          "code": "O",
+          "codeCaption": "O",
+          "caption": "Más de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 1.78,
+          "oddsText": "-128",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7309437732",
+          "code": "U",
+          "codeCaption": "U",
+          "caption": "Menos de 1.5",
+          "instanceCaption": "1.5",
+          "betDisplayCaption": null,
+          "price": 1.85,
+          "oddsText": "-118",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ]
+       }
+      ],
+      "hasBetContextInfo": false,
+      "isAwayAtHome": false,
+      "metadata": {
+       "tournamentRound": null,
+       "discriminator": "EventMetadataModel"
+      }
+     }
+    ],
+    "activeDays": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "betViewKey": "SOCCER_MATCH",
+    "modelType": "Default"
+   }
+  ],
+  "caption": "Upcoming Soccer 5D",
+  "viewCaption": "Upcoming Soccer 5D",
+  "marketViewType": "UPCOMING_EVENTS",
+  "marketViewKey": "M5609668",
+  "modelType": "default",
+  "hasNotificationList": false,
+  "discriminator": "UpcomingEventsMarketViewModel"
+ }
+]

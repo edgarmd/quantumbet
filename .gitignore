@@ -15,3 +15,11 @@ playwright-report/
 out/
 data/*.sqlite3*
 data/*.session
+data/fkg_scout_cache/
+
+# FKG Scout (Python)
+*.egg-info/
+__pycache__/
+*.pyc
+salidas/*
+!salidas/.gitkeep

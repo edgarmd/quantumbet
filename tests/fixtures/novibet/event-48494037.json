@@ -1,0 +1,1472 @@
+{
+ "MAIN": {
+  "marketCategories": [
+   {
+    "sysname": "MAIN",
+    "caption": "Apuestas Principales",
+    "items": [
+     {
+      "id": 54224,
+      "groupByModifiersGroupId": "54224-1",
+      "type": "Single",
+      "sysname": "MAIN|0",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1751175643,
+        "marketInstanceId": 1751175643,
+        "marketEntityId": 8553,
+        "marketSysname": "SOCCER_MATCH_RESULT_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244008",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "Club Necaxa",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.5,
+          "oddsText": "+150",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244009",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "Empate",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.55,
+          "oddsText": "+255",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244010",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "Atlas FC",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.65,
+          "oddsText": "+165",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007397173,
+        "displayFormat": "VerticalThree",
+        "caption": "Resultado final 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Resultado final 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175643",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 161321,
+      "groupByModifiersGroupId": "161321-1",
+      "type": "Single",
+      "sysname": "MAIN|1",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1751175646,
+        "marketInstanceId": 1751175646,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244015",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 2.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.77,
+          "oddsText": "-130",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244016",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 2.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.05,
+          "oddsText": "+105",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007397173,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175646",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 1108,
+      "groupByModifiersGroupId": "1108-1",
+      "type": "Single",
+      "sysname": "MAIN|2",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1751175582,
+        "marketInstanceId": 1751175582,
+        "marketEntityId": 106,
+        "marketSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+        "betItems": [
+         {
+          "id": "7300243868",
+          "code": "Y",
+          "codeCaption": null,
+          "caption": "Sí",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.63,
+          "oddsText": "-159",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300243869",
+          "code": "N",
+          "codeCaption": null,
+          "caption": "No",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.25,
+          "oddsText": "+125",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007397173,
+        "displayFormat": "VerticalTwo",
+        "caption": "Ambos equipos anotarán 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Ambos equipos anotarán 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175582",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     }
+    ]
+   }
+  ],
+  "metadata": {
+   "tournamentRound": "Jornada 12",
+   "discriminator": "EventMetadataModel"
+  }
+ },
+ "CORNERS": {
+  "marketCategories": [
+   {
+    "sysname": "CORNERS",
+    "caption": "Córners",
+    "items": [
+     {
+      "id": 1168,
+      "groupByModifiersGroupId": "1168-1",
+      "type": "Single",
+      "sysname": "CORNERS|0",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1752504670,
+        "marketInstanceId": 1752504670,
+        "marketEntityId": 178,
+        "marketSysname": "SOCCER_CORNERS_MATCH_RESULT",
+        "betItems": [
+         {
+          "id": "7306456745",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "Club Necaxa",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.57,
+          "oddsText": "-175",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456746",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "Empate",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 6.5,
+          "oddsText": "+550",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456747",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "Atlas FC",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.75,
+          "oddsText": "+175",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalThree",
+        "caption": "Córners Resultado",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Córners Resultado",
+        "isBoostEligible": false,
+        "betViewKey": "1752504670",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 1172,
+      "groupByModifiersGroupId": "1172-1",
+      "type": "Group",
+      "sysname": "CORNERS|1",
+      "caption": "Córners Más/Menos de 🚀",
+      "betViews": [
+       {
+        "marketId": 1752504683,
+        "marketInstanceId": 1752504683,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456774",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 4.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.007,
+          "oddsText": "-14286",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456775",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 4.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 13.0,
+          "oddsText": "+1200",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504683",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504684,
+        "marketInstanceId": 1752504684,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456776",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 5.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.04,
+          "oddsText": "-2500",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456777",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 5.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 8.8,
+          "oddsText": "+780",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504684",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504685,
+        "marketInstanceId": 1752504685,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456778",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 6.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.11,
+          "oddsText": "-909",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456779",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 6.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 5.7,
+          "oddsText": "+470",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504685",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504686,
+        "marketInstanceId": 1752504686,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456780",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 7.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.24,
+          "oddsText": "-417",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456781",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 7.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.8,
+          "oddsText": "+280",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504686",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504687,
+        "marketInstanceId": 1752504687,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456782",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 8.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.44,
+          "oddsText": "-227",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456783",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 8.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.65,
+          "oddsText": "+165",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504687",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504688,
+        "marketInstanceId": 1752504688,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456784",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 9.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.75,
+          "oddsText": "-133",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456785",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 9.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.99,
+          "oddsText": "-101",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504688",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504689,
+        "marketInstanceId": 1752504689,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456786",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 10.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.25,
+          "oddsText": "+125",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456787",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 10.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.6,
+          "oddsText": "-167",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504689",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504690,
+        "marketInstanceId": 1752504690,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456788",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 11.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.0,
+          "oddsText": "+200",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456789",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 11.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.36,
+          "oddsText": "-278",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504690",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504691,
+        "marketInstanceId": 1752504691,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456790",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 12.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 4.1,
+          "oddsText": "+310",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456791",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 12.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.2,
+          "oddsText": "-500",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504691",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504692,
+        "marketInstanceId": 1752504692,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456792",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 13.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 5.8,
+          "oddsText": "+480",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456793",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 13.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.11,
+          "oddsText": "-909",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504692",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504693,
+        "marketInstanceId": 1752504693,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456794",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 14.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 8.1,
+          "oddsText": "+710",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456795",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 14.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.05,
+          "oddsText": "-2000",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504693",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504694,
+        "marketInstanceId": 1752504694,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456796",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 15.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 10.75,
+          "oddsText": "+975",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456797",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 15.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.02,
+          "oddsText": "-5000",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504694",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1752504695,
+        "marketInstanceId": 1752504695,
+        "marketEntityId": 7166,
+        "marketSysname": "SOCCER_CORNERS_UNDER_OVER",
+        "betItems": [
+         {
+          "id": "7306456798",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 16.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 13.75,
+          "oddsText": "+1275",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456799",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 16.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.003,
+          "oddsText": "-33333",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "CORNERS_TAKEN_INCL_SHORT_CORNERS",
+         "value": "10.8",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalTwo",
+        "caption": "Total de córners 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Total de córners 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1752504695",
+        "modelType": "List"
+       }
+      ],
+      "showMore": 10,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 20398,
+      "groupByModifiersGroupId": "20398-1",
+      "type": "Group",
+      "sysname": "CORNERS|7",
+      "caption": "Handicap - Córners",
+      "betViews": [
+       {
+        "marketId": 1752504774,
+        "marketInstanceId": 1752504774,
+        "marketEntityId": 7180,
+        "marketSysname": "SOCCER_CORNERS_HANDICAP",
+        "betItems": [
+         {
+          "id": "7306456957",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "Club Necaxa -1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.02,
+          "oddsText": "+102",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456958",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "Empate (Atlas FC +1)",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 6.4,
+          "oddsText": "+540",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7306456959",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "Atlas FC +1",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.08,
+          "oddsText": "+108",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007386091,
+        "displayFormat": "VerticalThree",
+        "caption": "Córners con Hándicap (3 opciones)",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Córners con Hándicap (3 opciones)",
+        "isBoostEligible": false,
+        "betViewKey": "1752504774",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     }
+    ]
+   }
+  ],
+  "metadata": {
+   "tournamentRound": "Jornada 12",
+   "discriminator": "EventMetadataModel"
+  }
+ },
+ "GOALS": {
+  "marketCategories": [
+   {
+    "sysname": "GOALS",
+    "caption": "Goles",
+    "items": [
+     {
+      "id": 100049,
+      "groupByModifiersGroupId": "100049-1",
+      "type": "Single",
+      "sysname": "GOALS|0",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1751175678,
+        "marketInstanceId": 1751175678,
+        "marketEntityId": 7088,
+        "marketSysname": "SOCCER_TEAM_TO_SCORE_GOAL_N",
+        "betItems": [
+         {
+          "id": "7300244103",
+          "code": "1",
+          "codeCaption": null,
+          "caption": "Club Necaxa",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.89,
+          "oddsText": "-112",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244104",
+          "code": "X",
+          "codeCaption": null,
+          "caption": "Sin Goles",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 13.5,
+          "oddsText": "+1250",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244105",
+          "code": "2",
+          "codeCaption": null,
+          "caption": "Atlas FC",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.96,
+          "oddsText": "-104",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalThree",
+        "caption": "(1)º Gol",
+        "isAvailable": true,
+        "betBuilderSupported": false,
+        "hasMultipleModifiers": false,
+        "displayCaption": "(1)º Gol",
+        "isBoostEligible": false,
+        "betViewKey": "1751175678",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 1151,
+      "groupByModifiersGroupId": "1151-1",
+      "type": "Group",
+      "sysname": "GOALS|1",
+      "caption": "Goles Más/Menos de 🚀",
+      "betViews": [
+       {
+        "marketId": 1751175644,
+        "marketInstanceId": 1751175644,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244011",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 0.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.04,
+          "oddsText": "-2500",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244012",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 0.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 13.5,
+          "oddsText": "+1250",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175644",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175645,
+        "marketInstanceId": 1751175645,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244013",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 1.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.25,
+          "oddsText": "-400",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244014",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 1.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 3.95,
+          "oddsText": "+295",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175645",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175646,
+        "marketInstanceId": 1751175646,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244015",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 2.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.77,
+          "oddsText": "-130",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244016",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 2.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.05,
+          "oddsText": "+105",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175646",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175647,
+        "marketInstanceId": 1751175647,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244017",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 3.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.88,
+          "oddsText": "+188",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244018",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 3.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.42,
+          "oddsText": "-238",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175647",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175648,
+        "marketInstanceId": 1751175648,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244019",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 4.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 5.5,
+          "oddsText": "+450",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244020",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 4.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.15,
+          "oddsText": "-667",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175648",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175649,
+        "marketInstanceId": 1751175649,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244021",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 5.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 11.0,
+          "oddsText": "+1000",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244022",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 5.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.05,
+          "oddsText": "-2000",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175649",
+        "modelType": "List"
+       },
+       {
+        "marketId": 1751175650,
+        "marketInstanceId": 1751175650,
+        "marketEntityId": 12221,
+        "marketSysname": "SOCCER_UNDER_OVER_PRELIVE",
+        "betItems": [
+         {
+          "id": "7300244023",
+          "code": "O",
+          "codeCaption": null,
+          "caption": "Más de 6.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 23.0,
+          "oddsText": "+2200",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300244024",
+          "code": "U",
+          "codeCaption": null,
+          "caption": "Menos de 6.5",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.02,
+          "oddsText": "-5000",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": {
+         "sysname": "GOALS",
+         "value": "2.9",
+         "type": 3
+        },
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Goles Más/Menos de 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Goles Más/Menos de 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175650",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     },
+     {
+      "id": 1163,
+      "groupByModifiersGroupId": "1163-1",
+      "type": "Single",
+      "sysname": "GOALS|2",
+      "caption": null,
+      "betViews": [
+       {
+        "marketId": 1751175582,
+        "marketInstanceId": 1751175582,
+        "marketEntityId": 106,
+        "marketSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+        "betItems": [
+         {
+          "id": "7300243868",
+          "code": "Y",
+          "codeCaption": null,
+          "caption": "Sí",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 1.63,
+          "oddsText": "-159",
+          "isAvailable": true,
+          "marketStatistic": null
+         },
+         {
+          "id": "7300243869",
+          "code": "N",
+          "codeCaption": null,
+          "caption": "No",
+          "instanceCaption": null,
+          "betDisplayCaption": null,
+          "price": 2.25,
+          "oddsText": "+125",
+          "isAvailable": true,
+          "marketStatistic": null
+         }
+        ],
+        "marketStatistic": null,
+        "metrics": [],
+        "timestamp": 639277165007408265,
+        "displayFormat": "VerticalTwo",
+        "caption": "Ambos equipos anotarán 🚀",
+        "isAvailable": true,
+        "betBuilderSupported": true,
+        "hasMultipleModifiers": false,
+        "displayCaption": "Ambos equipos anotarán 🚀",
+        "isBoostEligible": false,
+        "betViewKey": "1751175582",
+        "modelType": "List"
+       }
+      ],
+      "showMore": null,
+      "grouping": null,
+      "groupDisplayFormat": null
+     }
+    ]
+   }
+  ],
+  "metadata": {
+   "tournamentRound": "Jornada 12",
+   "discriminator": "EventMetadataModel"
+  }
+ }
+}

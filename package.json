@@ -17,6 +17,7 @@
     "login": "tsx src/cli/login.ts",
     "prepare-bet": "tsx src/cli/prepare.ts",
     "serve": "tsx src/cli/qb.ts serve",
+    "scout:serve": "tsx src/cli/scout-serve.ts",
     "report": "tsx src/cli/qb.ts report",
     "fixtures:refresh": "tsx tools/build-fixtures.ts",
     "bench": "tsx tools/bench-engine.ts",

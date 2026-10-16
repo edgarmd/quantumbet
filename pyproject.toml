@@ -1,0 +1,29 @@
+[project]
+name = "fkg-scout"
+version = "0.1.0"
+description = "Pipeline de recopilación de datos para apuestas de fútbol (Novibet + Playdoit + estadísticas) — solo lectura, nunca coloca apuestas."
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.27",
+  "tenacity>=8.5",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.4",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "rich>=13.7",
+  "python-dotenv>=1.0",
+  "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-httpx>=0.30", "respx>=0.21"]
+
+[project.scripts]
+fkg-scout = "fkg_scout.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fkg_scout*"]
