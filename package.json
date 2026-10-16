@@ -18,6 +18,7 @@
     "prepare-bet": "tsx src/cli/prepare.ts",
     "serve": "tsx src/cli/qb.ts serve",
     "scout:serve": "tsx src/cli/scout-serve.ts",
+    "novibet:ui": "tsx src/cli/novibet-ui.ts",
     "report": "tsx src/cli/qb.ts report",
     "fixtures:refresh": "tsx tools/build-fixtures.ts",
     "bench": "tsx tools/bench-engine.ts",
@@ -42,6 +43,7 @@
   "bin": {
     "qb": "bin/qb.mjs",
     "quantumbet": "bin/qb.mjs",
-    "bet": "bin/bet.mjs"
+    "bet": "bin/bet.mjs",
+    "jornada": "bin/jornada"
   }
 }

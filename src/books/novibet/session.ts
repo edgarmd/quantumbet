@@ -8,16 +8,17 @@
  * navegador real sobre el perfil del usuario: deny-by-default para todo método no-GET, a cualquier
  * host, exactamente igual que el patrón ya usado por Playdoit/Ivibet. Nunca llama nada de cupón/cuenta.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
 import { EngineError } from '../../engine/errors.js';
+import { profileHolderPid } from './profile.js';
 import type { Logger } from '../../observability/logger.js';
 
 export interface NovibetSessionOptions {
   profileDir?: string;
   browserExecutable?: string;
   headless?: boolean;
+  /** User-agent en modo headless (el de Chrome sin cabeza trae «HeadlessChrome» y Cloudflare lo reta con 403). */
+  userAgent?: string;
   /** Pausa mínima entre peticiones same-origin (cortesía / anti rate-limit), ms. */
   minRequestGapMs?: number;
   timeoutMs?: number;
@@ -26,6 +27,8 @@ export interface NovibetSessionOptions {
 const DEFAULT_PROFILE = `${process.env.HOME}/Library/Application Support/BraveSoftware/Brave-Browser`;
 const DEFAULT_EXE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
 const BASE_URL = 'https://www.novibet.mx';
+/** Comprobado 2026-10-16: con este UA (sin «Headless») un perfil propio pasa Cloudflare SIN ventana; con el UA por omisión da 403. */
+const HEADLESS_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
 
 /** Nunca permitidos: colocación de cupón, cuenta, depósito — igual espíritu que FORBIDDEN_ENDPOINT_PATTERNS de Altenar. */
 const FORBIDDEN_NOVIBET_PATHS = [/\/spt\/betslips\//i, /\/account(-api)?\//i, /\/payments?\//i, /\/deposit/i, /\/withdraw/i];
@@ -47,21 +50,23 @@ export class NovibetSession {
   }
 
   private assertProfileFree(): void {
-    const lock = path.join(this.profileDir, 'SingletonLock');
-    if (fs.existsSync(lock)) {
-      throw new EngineError('ACCESS_BLOCKED', `Brave está abierto (perfil ${this.profileDir}) — ciérralo por completo antes de iniciar la sesión de Novibet`, { retryable: false });
+    const holder = profileHolderPid(this.profileDir);
+    if (holder) {
+      throw new EngineError('ACCESS_BLOCKED', `Brave está abierto (perfil ${this.profileDir}, pid ${holder}) — ciérralo por completo antes de iniciar la sesión de Novibet`, { retryable: false });
     }
   }
 
   async start(): Promise<void> {
     if (this.page && !this.page.isClosed()) return;
     this.assertProfileFree();
+    const headless = this.opts.headless ?? false;
     this.context = await chromium.launchPersistentContext(this.profileDir, {
-      headless: this.opts.headless ?? false,
+      headless,
       executablePath: this.executable,
       viewport: { width: 1440, height: 900 },
       locale: 'es-MX',
       timezoneId: 'America/Mexico_City',
+      ...(headless ? { userAgent: this.opts.userAgent ?? process.env.QB_NOVIBET_USER_AGENT ?? HEADLESS_UA, args: ['--headless=new', '--disable-blink-features=AutomationControlled'] } : {}),
     });
     await this.context.route('**/*', (route) => {
       const req = route.request();

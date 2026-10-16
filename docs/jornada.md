@@ -148,8 +148,10 @@ no hay nada que coordinar desde aquí salvo, otra vez, el uso compartido del per
    no se retomó. Mientras tanto, `fkg_scout/estadisticas.py` (`SinProveedor`) deja todo en "N/D"
    honestamente, sin inventar nada — el pipeline completo ya funciona así, falta conectar el proveedor
    real cuando se elija.
-2. **Probar el menú interactivo en vivo** (`fkg-scout run` sin flags) — ver §3.
-3. **Probar `refrescar-cuotas` en vivo** contra un `.json` real ya generado.
+2. **Probar el menú interactivo en vivo** (`fkg-scout run` sin flags) — ver §3. *(Lógica cubierta
+   offline desde §10; falta solo un smoke en vivo.)*
+3. **Probar `refrescar-cuotas` en vivo** contra un `.json` real ya generado. *(Ídem: cubierto
+   offline; el `.json` real de la primera corrida no viajó con el repo, está en `.gitignore`.)*
 4. Nota aparte, no bloqueante: un fork de investigación de esta sesión se salió de su tarea asignada
    (solo debía buscar proveedores de stats) y por su cuenta escribió gran parte del scaffold inicial
    de `fkg_scout/` + hizo recon duplicado de Novibet usando el mismo perfil de Brave en paralelo — se
@@ -173,3 +175,72 @@ no hay nada que coordinar desde aquí salvo, otra vez, el uso compartido del per
 | `fkg_scout/cli.py` | Comandos `listar` / `run` / `refrescar-cuotas` |
 | `config/filtro.yaml` | Niveles de liga, categorías de mercado relevantes, pesos, umbrales — editable a mano |
 | `.env.example` | Variables `QB_SCOUT_*` y `FKG_*` documentadas |
+
+## 10. Continuación (2026-10-16, segunda máquina) — tests offline y dos bugs
+
+Suite Python nueva en `tests_fkg/` (27 tests, <1 s, sin Brave ni Novibet): simula **solo** el HTTP del
+scout-server con `respx`, así que pasa por el `ScoutClient` real, el filtro, la salida y el CLI.
+
+```bash
+source .venv-fkg/bin/activate   # python3.13 (pydantic 2.14); `pip install -e ".[dev]"`
+python -m pytest                # testpaths ya apunta a tests_fkg/
+```
+
+Cubre lo que §3 marcaba como no probado: menú interactivo (ventana por número, opción inválida,
+`todos`, números fuera de rango, enter = default), `--partidos` fuera del pool, error 502 en mercados
+de un partido (queda "descartar" y la corrida sigue) y `refrescar-cuotas` (cambia precios, conserva
+filtro/stats/descartados). También verifica que el cliente solo emite `GET /scout/*`.
+
+Bugs encontrados al escribirla (ambos con test de regresión; sin el arreglo fallan 5 tests):
+
+1. **`fkg_scout/filtro.py`: los niveles de liga `1` y `2` puntuaban 0.** YAML parsea `1:`/`2:` como
+   `int` y `"1-2":` como `str`; el tier se buscaba siempre como `str`, así que solo `"1-2"` sumaba. En la
+   práctica la HNL rankeaba por encima de la Premier League. Ahora se normalizan las claves de
+   `pesos.nivel_liga` a `str`.
+2. **`fkg_scout/salida.py`: la jornada nunca aparecía en el encabezado.** Solo se leía
+   `contexto.jornada` (proveedor de stats, siempre `None` con `SinProveedor`) e ignoraba el
+   `tournamentRound` ("Jornada 12") que Novibet sí entrega. Ahora cae a `mercados.tournament_round`.
+
+Nota operativa: la sesión paralela de colocación de Novibet (§7) trabaja en este mismo directorio
+(`src/books/novibet/{engine,guard,convert,markets}.ts` sin commitear al momento de escribir esto).
+Nada de eso es de FKG Scout; al commitear, agregar solo `fkg_scout/`, `tests_fkg/`, `pyproject.toml`,
+`.gitignore` y este doc.
+
+## 11. El comando `jornada` y en qué punto está de verdad (2026-10-16, tercera pasada)
+
+**`jornada`** (en `~/.local/bin`, apunta a `bin/jornada`) corre todo FKG Scout **en segundo plano** y avisa con una
+notificación de macOS: levanta el scout-server de Novibet **sin ventana** y con un **perfil propio**
+(`.profile-novibet-scout`; ya **no hace falta cerrar Brave**), corre `fkg-scout run --no-interactivo`, apaga lo que
+levantó y deja `salidas/AAAA-MM-DD_HHMM.md` + `.json` (y `salidas/ultima.md`). Vuelve al prompt en ~0.1 s y sobrevive a
+cerrar la terminal (`nohup` + `caffeinate`).
+
+```
+jornada                 hoy, hasta 15 partidos (config/filtro.yaml)      jornada estado   ¿corre? ¿por dónde va?
+jornada manana          ventanas: hoy · 12h · 3h · manana · pasado        jornada ver      abre el último markdown
+jornada hoy 8           un número = máximo de partidos                   jornada log      últimas líneas del log
+jornada hoy --partidos 48494037,48494068                                  jornada parar    cancela la corrida
+```
+
+Probado en vivo: `jornada hoy 4` → 3 min, 4 partidos procesados de 122 listados, servidor y Brave apagados al final.
+Corrida grande (25 en el pool): ~4 min 13 s.
+
+- **Modo sin ventana**: Cloudflare da 403 al user-agent por omisión de Chrome headless («HeadlessChrome»); con un UA normal y
+  `--headless=new` un perfil propio pasa (200, feed de ~1 MB). `NovibetSession` lo hace solo en headless
+  (`QB_NOVIBET_USER_AGENT` lo cambia) y `scout-serve` reintenta **con ventana** si el modo sin ventana falla
+  (`QB_SCOUT_HEADLESS=0` fuerza ventana; `QB_SCOUT_PROFILE_DIR` cambia el perfil). Si Cloudflare endurece algo, `jornada`
+  avisa «Novibet no abrió» y deja el motivo en `logs/scout-server.log`.
+- Arreglo menor: lo que el filtro aprobó pero quedó fuera del tope ya no sale como «descartado 100/100»; la sección se llama
+  «No procesados» y dice «fuera del tope de N partidos».
+
+**Qué SÍ hace hoy y qué NO** (para no sobreestimarlo):
+
+| Fase | Estado |
+|---|---|
+| 1. Listar partidos de la ventana (Novibet, orden por popularidad nativa) | ✅ real, en vivo |
+| 2. Filtro determinista (liga, profundidad de mercados, patrones de descarte; `config/filtro.yaml`) | ✅ real; **sin** el componente de estadísticas (no cuenta, se re-normaliza) |
+| 3. Mercados y cuotas completos por partido (10 categorías, nombres en español) | ✅ real, en vivo |
+| 4. **Estadísticas de equipos/jugadores** (forma, tiros, córners, xG, bajas, alineaciones, H2H, clima) | ❌ **no existe**: sin proveedor elegido (`SinProveedor`), el markdown trae **N/D** en las secciones 1–3 |
+| 5. Markdown + JSON | ✅ real; las secciones de datos de equipos salen vacías por lo de la Fase 4 |
+
+O sea: hoy `jornada` entrega **la parte de cuotas y la selección**; la **investigación de datos** (lo que hace útil el
+análisis) depende de la Fase 4, que sigue siendo la decisión abierta de §8.1.

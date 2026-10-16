@@ -27,3 +27,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["fkg_scout*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests_fkg"]

@@ -175,7 +175,9 @@ def run(
                 st = stats_provider.obtener(m.home, m.away, m.competition or "", (m.start_utc or datetime.now(timezone.utc)).isoformat())
                 procesados.append(PartidoProcesado(match=m, filtro=f, mercados=mm, stats=st))
             else:
-                descartados.append(PartidoDescartado(match=m, motivo=f.motivo))
+                # un partido que el filtro SÍ aprobó pero quedó fuera del tope no está "descartado": se dice
+                motivo = f.motivo if f.clasificacion == "descartar" else f"no procesado: fuera del tope de {max} partidos ({f.clasificacion}) — {f.motivo}"
+                descartados.append(PartidoDescartado(match=m, motivo=motivo))
 
         # ids pedidos explícitamente que no estaban en el pool de destacados (fuera del filtro a propósito)
         ids_ya = {p.match.event_id for p in procesados}

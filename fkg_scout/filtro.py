@@ -54,7 +54,9 @@ def nivel_de_liga(region: str, competicion: str, competition_ordering: int | Non
     `competition_ordering`, la señal de popularidad nativa de Novibet — ver docs/novibet.md §7)."""
     lookup = _tier_lookup(cfg)
     tier = lookup.get(_norm(f"{region} - {competicion}")) or lookup.get(_norm(competicion))
-    pesos = cfg["pesos"]["nivel_liga"]
+    # YAML parsea `1:` y `2:` como int pero `"1-2":` como str, y `_tier_lookup` devuelve siempre str:
+    # sin normalizar las claves, los niveles 1 y 2 puntuaban 0 y solo "1-2" sumaba.
+    pesos = {str(k): v for k, v in cfg["pesos"]["nivel_liga"].items()}
     if tier:
         return tier, float(pesos.get(tier, 0))
     max_pts = float(cfg.get("liga_no_listada_puntaje_max", 10))

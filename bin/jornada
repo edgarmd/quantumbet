@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# jornada — corre FKG Scout completo EN SEGUNDO PLANO y te avisa cuando termina.
+#
+#   jornada                  hoy, defaults de config/filtro.yaml (hasta 15 partidos)
+#   jornada manana           ventana: hoy · 12h · 3h · manana · pasado
+#   jornada hoy 8            un número = máximo de partidos a procesar
+#   jornada hoy --partidos 48494037,48494068     (cualquier otra opción pasa tal cual a `fkg-scout run`)
+#   jornada estado           ¿corre?, por dónde va y cuál fue el último resultado
+#   jornada ver              abre el último markdown (`jornada ver --ruta` solo imprime la ruta)
+#   jornada log              últimas líneas del log de la corrida
+#   jornada parar            cancela la corrida en curso
+#
+# Qué hace (todo solo lectura, nunca coloca ni toca un cupón): levanta el scout-server de Novibet SIN ventana y con un
+# perfil propio (no hace falta cerrar Brave), corre `fkg-scout run --no-interactivo`, apaga lo que levantó, deja
+# salidas/AAAA-MM-DD_HHMM.md + .json (y salidas/ultima.md) y manda una notificación de macOS.
+set -u
+
+SELF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+cd "$ROOT" || exit 1
+LOGS="$ROOT/logs"
+SALIDAS="${FKG_SALIDAS_DIR:-$ROOT/salidas}"
+PIDF="$LOGS/jornada.pid"
+STATEF="$LOGS/jornada.estado"
+LASTLOG="$LOGS/jornada.ultimo-log"
+PORT="${QB_SCOUT_HTTP_PORT:-8788}"
+HEALTH="http://127.0.0.1:$PORT/scout/health"
+FKG="$ROOT/.venv-fkg/bin/fkg-scout"
+mkdir -p "$LOGS" "$SALIDAS"
+
+# node (nvm): el comando se lanza desde cualquier terminal y desde segundo plano
+if ! command -v node >/dev/null 2>&1; then
+  for d in "$HOME"/.nvm/versions/node/v22*/bin; do [ -x "$d/node" ] && PATH="$d:$PATH"; done
+  export PATH
+fi
+
+ts() { date '+%H:%M:%S'; }
+estado_set() { printf '%s\n' "$1" > "$STATEF"; }
+notify() { # título, texto
+  local t="${1//\"/\'}" m="${2//\"/\'}"
+  osascript -e "display notification \"$m\" with title \"$t\"" >/dev/null 2>&1 || true
+}
+viva() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null; }
+ultimo_md() { ls -t "$SALIDAS"/*.md 2>/dev/null | grep -v '/ultima.md$' | head -1; }
+ultimo_log() { [ -f "$LASTLOG" ] && cat "$LASTLOG"; }
+
+uso() { sed -n '2,15p' "$SELF" | sed 's/^# \{0,1\}//'; }
+
+cmd_estado() {
+  if viva; then
+    echo "▶ Corriendo (pid $(cat "$PIDF")) — $(cat "$STATEF" 2>/dev/null)"
+    local lg; lg="$(ultimo_log)"
+    [ -n "$lg" ] && { echo "  log: $lg"; grep -E "Consultando|partidos vigentes|Mercados completos|Listo|⚠|✗|scout-server|Novibet" "$lg" 2>/dev/null | tail -4 | sed 's/^/  /'; }
+  else
+    echo "■ No hay corrida en curso — último estado: $(cat "$STATEF" 2>/dev/null || echo 'nunca se ha corrido')"
+    local md; md="$(ultimo_md)"
+    [ -n "$md" ] && echo "  último resultado: $md  ($(stat -f '%Sm' -t '%d/%m %H:%M' "$md"))"
+  fi
+}
+
+cmd_ver() {
+  local md; md="$(ultimo_md)"
+  [ -z "$md" ] && { echo "Todavía no hay ninguna jornada en $SALIDAS (corre: jornada)"; exit 1; }
+  if [ "${1:-}" = "--ruta" ]; then echo "$md"; else open "$md" 2>/dev/null || echo "$md"; fi
+}
+
+cmd_log() {
+  local lg; lg="$(ultimo_log)"
+  [ -z "$lg" ] && { echo "Aún no hay log."; exit 1; }
+  echo "== $lg"; tail -n "${1:-40}" "$lg"
+}
+
+cmd_parar() {
+  if ! viva; then echo "No hay ninguna corrida en curso."; return 0; fi
+  local pid; pid="$(cat "$PIDF")"
+  pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null
+  sleep 2
+  echo "Corrida cancelada."
+}
+
+# ── el trabajo real (corre desacoplado de la terminal) ──────────────────────────────────────────────────────────
+worker() {
+  local ventana="$1"; shift
+  echo "$$" > "$PIDF"
+  started_server=0; server_pid=""   # globales: el trap EXIT las lee cuando la función ya terminó
+  local inicio; inicio="$(date +%s)"
+  estado_set "arrancando ($ventana) desde $(ts)"
+  cleanup() {
+    if [ "$started_server" = 1 ] && [ -n "$server_pid" ]; then
+      echo "[$(ts)] apagando el scout-server que levanté (pid $server_pid)"
+      kill "$server_pid" 2>/dev/null
+      for _ in $(seq 1 20); do kill -0 "$server_pid" 2>/dev/null || break; sleep 0.5; done
+      pkill -P "$server_pid" 2>/dev/null
+    fi
+    rm -f "$PIDF"
+  }
+  trap cleanup EXIT
+  trap 'estado_set "cancelada $(ts)"; echo "[$(ts)] cancelada"; exit 130' INT TERM
+
+  echo "[$(ts)] jornada · ventana=$ventana · opciones: $*"
+  [ -x "$FKG" ] || { estado_set "FALLÓ $(ts): falta .venv-fkg (python3 -m venv .venv-fkg && .venv-fkg/bin/pip install -e .)"; echo "falta $FKG"; notify "Jornada falló" "Falta el entorno de Python (.venv-fkg)"; exit 1; }
+
+  if curl -s -m 3 "$HEALTH" 2>/dev/null | grep -q '"ok":true'; then
+    echo "[$(ts)] scout-server ya estaba arriba: lo reuso"
+  else
+    estado_set "levantando Novibet sin ventana… ($(ts))"
+    echo "[$(ts)] levantando scout-server (sin ventana, perfil propio)…"
+    "$ROOT/node_modules/.bin/tsx" "$ROOT/src/cli/scout-serve.ts" >> "$LOGS/scout-server.log" 2>&1 &
+    server_pid=$!; started_server=1
+    local ok=0
+    for _ in $(seq 1 75); do
+      curl -s -m 3 "$HEALTH" 2>/dev/null | grep -q '"ok":true' && { ok=1; break; }
+      kill -0 "$server_pid" 2>/dev/null || break
+      sleep 2
+    done
+    if [ "$ok" != 1 ]; then
+      estado_set "FALLÓ $(ts): Novibet no abrió (ver logs/scout-server.log)"
+      echo "[$(ts)] ✗ el scout-server no quedó listo; últimas líneas:"; tail -5 "$LOGS/scout-server.log"
+      notify "Jornada falló" "Novibet no abrió (Cloudflare / perfil ocupado). Mira logs/scout-server.log"
+      exit 1
+    fi
+    echo "[$(ts)] scout-server listo"
+  fi
+
+  estado_set "recopilando partidos y cuotas ($ventana) desde $(ts)"
+  "$FKG" run --ventana "$ventana" --no-interactivo "$@"
+  local rc=$?
+  local mins=$(( ( $(date +%s) - inicio + 30 ) / 60 ))
+  if [ "$rc" != 0 ]; then
+    estado_set "FALLÓ $(ts) (código $rc)"
+    echo "[$(ts)] ✗ fkg-scout terminó con código $rc"
+    notify "Jornada falló" "fkg-scout terminó con error (código $rc). Mira: jornada log"
+    exit "$rc"
+  fi
+  local md; md="$(ultimo_md)"
+  [ -n "$md" ] && ln -sf "$md" "$SALIDAS/ultima.md"
+  local resumen; resumen="$(grep -m2 -E '^\* Partidos (listados|procesados)' "$md" 2>/dev/null | sed 's/[*]//g' | tr '\n' ' ')"
+  estado_set "LISTA $(ts) · ${mins} min · ${md##*/}"
+  echo "[$(ts)] ✔ listo en ${mins} min → $md"
+  notify "Jornada lista ($ventana)" "${resumen:-Corrida terminada} · $(basename "${md:-?}") · jornada ver"
+}
+
+# ── punto de entrada ────────────────────────────────────────────────────────────────────────────────────────────
+case "${1:-}" in
+  estado|status) cmd_estado; exit 0 ;;
+  ver|abrir)     shift; cmd_ver "$@"; exit 0 ;;
+  log)           shift; cmd_log "$@"; exit 0 ;;
+  parar|stop)    cmd_parar; exit 0 ;;
+  -h|--help|ayuda) uso; exit 0 ;;
+  --worker)      shift; worker "$@"; exit $? ;;
+esac
+
+VENT="hoy"
+case "${1:-}" in
+  hoy|12h|3h|manana|mañana|pasado|pasado-manana) VENT="$1"; shift ;;
+esac
+EXTRA=()
+for a in "$@"; do
+  if [[ "$a" =~ ^[0-9]+$ ]]; then EXTRA+=("--max" "$a"); else EXTRA+=("$a"); fi
+done
+
+if viva; then
+  echo "Ya hay una jornada corriendo (pid $(cat "$PIDF")). Mira: jornada estado · cancela con: jornada parar"
+  exit 1
+fi
+
+LOG="$LOGS/jornada-$(date +%Y%m%d-%H%M%S).log"
+printf '%s\n' "$LOG" > "$LASTLOG"
+# desacoplado de la terminal (sigue aunque la cierres) y sin que el Mac se duerma mientras corre
+if command -v caffeinate >/dev/null 2>&1; then
+  nohup caffeinate -i bash "$SELF" --worker "$VENT" "${EXTRA[@]+"${EXTRA[@]}"}" >> "$LOG" 2>&1 < /dev/null &
+else
+  nohup bash "$SELF" --worker "$VENT" "${EXTRA[@]+"${EXTRA[@]}"}" >> "$LOG" 2>&1 < /dev/null &
+fi
+disown 2>/dev/null || true
+echo "▶ Jornada '$VENT' corriendo en segundo plano (tarda unos 4-6 min)."
+echo "  Te aviso con una notificación al terminar · jornada estado · jornada ver · jornada log"
+echo "  log: $LOG"

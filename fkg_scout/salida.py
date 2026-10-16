@@ -84,7 +84,7 @@ def render_markdown(resultado: CorridaResultado) -> str:
     out.append(f"* Partidos descartados: **{len(resultado.descartados)}**")
     if resultado.descartados:
         out.append("")
-        out.append("## Descartados")
+        out.append("## No procesados (descartados por el filtro o fuera del tope)")
         for d in resultado.descartados:
             out.append(f"* {d.match.nombre} ({d.match.competition or 'N/D'}) — {d.motivo}")
     out.append("")
@@ -93,7 +93,9 @@ def render_markdown(resultado: CorridaResultado) -> str:
     for p in resultado.procesados:
         m, f, mm, st = p.match, p.filtro, p.mercados, p.stats
         pais_liga = f"{m.region or 'N/D'} - {m.competition or 'N/D'}"
-        jornada = f", {st.contexto.jornada}" if st.contexto.jornada else ""
+        # La jornada de Novibet (tournamentRound) es dato de la fuente de cuotas: no hace falta proveedor de stats.
+        jornada_txt = st.contexto.jornada or mm.tournament_round
+        jornada = f", {jornada_txt}" if jornada_txt else ""
         out.append("")
         out.append(f"## {m.nombre} [{pais_liga}{jornada}] | Hora: {_hora_cdmx(m.start_utc)} | Clasificación filtro: {f.clasificacion}")
         out.append(f"> {f.motivo}")
@@ -124,7 +126,7 @@ def render_markdown(resultado: CorridaResultado) -> str:
 
         out.append("")
         out.append("### 3. CONTEXTO DEL PARTIDO")
-        out.append(f"* Importancia: posición {m.home} {_fmt(st.contexto.posicion_local)} | posición {m.away} {_fmt(st.contexto.posicion_visitante)} | {st.contexto.jornada or 'N/D'}")
+        out.append(f"* Importancia: posición {m.home} {_fmt(st.contexto.posicion_local)} | posición {m.away} {_fmt(st.contexto.posicion_visitante)} | {jornada_txt or 'N/D'}")
         out.append(f"* Descanso: {m.home} {_fmt(st.contexto.descanso_local_dias)} días | {m.away} {_fmt(st.contexto.descanso_visitante_dias)} días")
         out.append(f"* Historial (H2H): {st.contexto.h2h}")
         out.append(f"* Clima: {st.contexto.clima}")
