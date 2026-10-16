@@ -1,4 +1,6 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { zodToJsonSchemaLite } from './json-schema.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
@@ -11,7 +13,11 @@ export interface HttpServerOptions {
   /** Override for /v2/bets/prepare (the app wires recording/notifications around the engine). */
   prepare?: (body: unknown, opts: { hold: boolean }) => Promise<BetResult>;
   status?: () => Promise<unknown>;
+  /** POST /v2/ticket/prepare — free-text selections → resolved/armed ticket (src/service/ticket-route.ts). */
+  prepareTicket?: (body: unknown) => Promise<{ httpStatus: number; body: unknown }>;
 }
+
+const TICKET_UI_PATH = fileURLToPath(new URL('./ticket-ui.html', import.meta.url));
 
 const MAX_BODY = 64 * 1024;
 
@@ -46,6 +52,8 @@ function readBody(req: http.IncomingMessage): Promise<string> {
  *   POST /v2/betslip/release  release the betslip held by a READY bet
  *   POST /v2/bets/prepare?dryRun=1  resolve and price only (the betslip is never touched)
  *   GET  /v2/events?sport=soccer    upcoming events of the warm index (teams, start, league) — lets `bet` run next to the service
+ *   POST /v2/ticket/prepare  { type, lines, stake?, casa? }  free-text selections → resolved/armed ticket (see docs/cli.md "bet")
+ *   GET  /                          minimalist local web UI for POST /v2/ticket/prepare (same origin, no build step)
  */
 export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
@@ -78,6 +86,27 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         const sport = (url.searchParams.get('sport') ?? 'soccer') as keyof typeof SPORT_IDS;
         if (!(sport in SPORT_IDS)) return send(res, 400, { error: 'unknown sport' });
         return send(res, 200, { events: engine.index.bySport(SPORT_IDS[sport]).map((e) => ({ id: e.id, name: e.name, home: { name: e.home.name }, away: { name: e.away.name }, startMs: e.startMs, champName: e.champName, isLive: e.isLive, flags: e.flags })) });
+      }
+      if (req.method === 'POST' && url.pathname === '/v2/ticket/prepare') {
+        if (!opts.prepareTicket) return send(res, 501, { error: 'not implemented' });
+        let body: unknown;
+        try {
+          body = JSON.parse(await readBody(req));
+        } catch (e) {
+          return send(res, 400, { error: 'invalid JSON', message: e instanceof Error ? e.message : String(e) });
+        }
+        const result = await opts.prepareTicket(body);
+        return send(res, result.httpStatus, result.body);
+      }
+      if (req.method === 'GET' && url.pathname === '/') {
+        try {
+          const html = await readFile(TICKET_UI_PATH, 'utf8');
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': Buffer.byteLength(html) });
+          res.end(html);
+        } catch (e) {
+          send(res, 500, { error: 'no se pudo leer la página', message: e instanceof Error ? e.message : String(e) });
+        }
+        return;
       }
       if (req.method === 'POST' && url.pathname === '/v2/betslip/release') return send(res, 200, { released: engine.releaseSlip('RELEASED') });
       if (req.method === 'GET' && url.pathname === '/v2/status' && opts.status) return send(res, 200, await opts.status());

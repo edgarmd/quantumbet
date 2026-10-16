@@ -125,6 +125,15 @@ probablemente el id de la competición "Ligue 1" dentro de fútbol) — la hipó
 5. **Solo al final**: opción "Novibet" en el menú "¿Dónde la quieres?" de Telegram (`src/app/decision.ts`) — no se
    agrega al menú un motor que no existe todavía, igual que se hizo con 1xBet y Betway.
 
+## 6. Nota de seguridad de esta sesión (2026-10-08)
+
+El recon se hizo sobre el perfil real de Brave del usuario con deny-by-default activo para **toda** petición no-GET, a
+**cualquier** host (no solo Novibet) — por diseño, ya que el perfil tenía otras pestañas abiertas (WhatsApp Web,
+Claude.ai, build.nvidia.com) que Brave restauró al lanzar el contexto. El guardia bloqueó, entre otras,
+un `POST .../api/auth/logout` de `claude.ai` que de otro modo habría cerrado esa sesión — confirma que el
+deny-by-default también protege pestañas ajenas a la casa que se está investigando. Brave se cerró con autorización
+del usuario y no se tocó nada dentro de las otras pestañas.
+
 ## 7. Resuelto en vivo (2026-10-16) — los 3 pendientes de §5 ya tienen respuesta
 
 Investigación para FKG Scout (`fkg_scout/`, proyecto Python aparte, solo lectura — ver su propio
@@ -170,11 +179,93 @@ coloque algo — esa ruta no existe en ese servidor. Pendiente real: el endpoint
 Novibet (fuera de alcance de FKG Scout) tendría que investigarlo desde cero, con el mismo cuidado de
 nunca tocar "confirmar".
 
-## 6. Nota de seguridad de esta sesión
+## 8. Armado real del cupón (2026-10-16) — en progreso, retomar mañana
 
-El recon se hizo sobre el perfil real de Brave del usuario con deny-by-default activo para **toda** petición no-GET, a
-**cualquier** host (no solo Novibet) — por diseño, ya que el perfil tenía otras pestañas abiertas (WhatsApp Web,
-Claude.ai, build.nvidia.com) que Brave restauró al lanzar el contexto. El guardia bloqueó, entre otras,
-un `POST .../api/auth/logout` de `claude.ai` que de otro modo habría cerrado esa sesión — confirma que el
-deny-by-default también protege pestañas ajenas a la casa que se está investigando. Brave se cerró con autorización
-del usuario y no se tocó nada dentro de las otras pestañas.
+**Contexto de este pase:** el usuario pidió implementar el **armado real** del cupón en Novibet (no solo
+lectura), con el mismo espíritu que Betway/Ivibet: el sistema arma la selección y escribe el monto, el
+clic final de "Confirmar apuesta"/"Realizar apuesta" **siempre** es del usuario (ver
+[casas-de-apuestas.md §5](casas-de-apuestas.md) y la regla del proyecto: nunca bonos, nunca el clic final).
+
+**Punto de partida que ya existía (de otra sesión en paralelo, proyecto "FKG Scout", solo lectura):**
+`src/books/novibet/session.ts` (`NovibetSession`: perfil real de Brave, deny-by-default para todo método
+no-GET, más `FORBIDDEN_NOVIBET_PATHS` que bloquea **todo** `/spt/betslips/`, `/account/`, `/payments?/`,
+`/deposit`, `/withdraw` — a propósito, porque esa sesión nunca debía tocar un cupón) y
+`src/books/novibet/feed.ts` (`listMatches`, `eventMarkets`/`eventMarketsAll`). **No tocar esos dos
+archivos** — son de esa otra sesión/proyecto; el armado real va en archivos nuevos al lado
+(`slip.ts`/`betslip.ts`, `engine.ts`, `markets.ts`). Esa sesión iba a hacer `git commit`+push de esos dos
+archivos a `main` esta misma noche — **hacer `git pull` antes de seguir** y confirmar que siguen igual
+antes de construir encima.
+
+### 8.1 Lo único confirmado hasta ahora sobre el armado
+
+- `spt/betslips/betslip/getorcreate` se dispara solo, al cargar cualquier página — es la única llamada de
+  cupón que alguien ha visto jamás, y siempre bloqueada (nunca se vio su respuesta). **Nadie ha observado
+  todavía la llamada real de "agregar selección" ni la de "fijar monto" ni la de "confirmar"** — es
+  territorio nuevo, confirmado también por la otra sesión cuando se le preguntó.
+- Arquitectura decidida (igual que Betway, ver `src/books/betway/slip.ts`): un guardia de red que NO
+  bloquea todo por defecto (bloquear todo impediría observar/usar la llamada de "agregar", que es
+  inofensiva — no mueve dinero, igual que seleccionar una cuota en Playdoit/Ivibet/Betway nunca mueve
+  dinero), sino que bloquea por **patrón de palabras clave** de lo que sí es peligroso: `confirm|place|
+  submit|accept` + `bet`, `cashout`, `withdraw`, `deposit`, `/payments?/`, `logout`, `password`,
+  `/account(-api)?/`. Y además, en la capa de interacción: nunca se hace clic en nada cuyo texto visible
+  coincida con `realizar apuesta|apostar ahora|^apostar$|place bet|aceptar y realizar|confirmar apuesta`
+  (mismo patrón que `PLACE_TEXT` en `src/browser/safety.ts`). `release()` levanta el guardia al final para
+  que el clic real del usuario funcione, igual que en Betway.
+
+### 8.2 Qué se intentó hoy y por qué no se llegó más lejos
+
+1. **Grep estático de los bundles JS** (sin ninguna interacción, cero riesgo): script nuevo
+   `tools/research/novibet_betslip_bundle_recon.mjs` — carga `/apuestas-deportivas`, descarga los ~400
+   bundles `.js` que pide esa página, busca el string `betslip` (insensible a mayúsculas). **0 resultados.**
+   Lectura: el código de interacción con el cupón casi seguro se carga perezosamente solo en la página de
+   un partido (lazy-loaded route), no en el home — hay que repetir esto navegando a un partido real, o
+   abandonar esta vía y quedarse con el click-probe (abajo).
+2. **Click-probe en una página de partido real**: script nuevo
+   `tools/research/novibet_betslip_click_probe.mjs` (ya con el guardia por palabras clave + el filtro de
+   texto de botón descritos en 7.1 — reusable tal cual). Partido de prueba obtenido con el feed ya
+   existente (`NovibetSession`+`listMatches`, ver `tools/research/novibet_pick_match.mts` — script
+   temporal, se puede borrar o dejar): *Adelaide City vs Avondale FC* (Australian Championship,
+   `eventId 48227256`, hoy). **Resultado: 404.** La URL que se asumió
+   (`https://www.novibet.mx/apuestas-deportivas/matches/<slug>`) **no es la estructura real** — el `path`
+   que trae el feed (`matches/adelaide-city-avondale-fc`) necesita un prefijo distinto (quizá con el
+   deporte/región/competición en la ruta, o sin el segmento `apuestas-deportivas`). No se adivinó más:
+   mejor navegar desde la página de inicio por la UI real (buscador, o un listado de liga) y leer el
+   `href` de un link real a un partido (`document.querySelector('a[href*="matches/"]').href` tras navegar
+   a una liga), en vez de seguir probando formatos a ciegas.
+3. **Bloqueo real encontrado: la sesión de Brave usada para este recon NO tiene la cuenta de Novibet
+   logueada** (se ve "Iniciar sesión"/"Regístrate" en la barra, no el estado de cuenta). El feed de lectura
+   funciona sin login (`isAuthenticated: false`, confirmado en `docs/novibet.md` §2.4 arriba), pero
+   **agregar algo a un cupón que luego hay que cobrar casi seguro necesita cuenta** — probarlo deslogueado
+   no sería representativo del flujo real aunque la llamada "funcione" de alguna forma.
+
+### 8.3 Siguiente sesión — pasos en orden
+
+1. **El usuario inicia sesión en Novibet manualmente**, una sola vez, en su perfil real de Brave (cerrar
+   Brave por completo primero — Cmd+Q — antes de que cualquier script la abra; mismo candado
+   `SingletonLock` que ya se respeta en Ivibet/Betway/Playdoit). Nunca pedirle ni manejar su contraseña
+   desde la automatización.
+2. Con sesión activa, encontrar la URL real de un partido navegando la UI de verdad (no adivinando), y
+   anotar el patrón para `feed.ts`-style paths → URL.
+3. Repetir el click-probe (`tools/research/novibet_betslip_click_probe.mjs`, ajustando `MATCH_PATH` o el
+   `goto` al patrón real) sobre un partido real: debe quedar en `network_log.json` la llamada real de
+   "agregar selección" (método, ruta, payload, respuesta) — el guardia por palabras clave ya deja pasar lo
+   que no coincide con confirmar/pagar/cuenta, así que esa llamada se verá sin que nadie la bloquee.
+4. Repetir buscando el campo de monto (si aparece tras agregar algo) para capturar también esa llamada,
+   con el mismo cuidado: nunca hacer clic en nada que coincida con el patrón de confirmación.
+5. Con ambas llamadas conocidas, construir `src/books/novibet/slip.ts` calcado de
+   `src/books/betway/slip.ts` (`add()`, `setStake()`, `view()`, `release()`, `remove()`, `close()`, más una
+   función pura de guardia de red exportada y con su propio test, igual que
+   `betwayRequestBlocked`/`tests/unit/betway-slip-guard.test.ts` → `novibetRequestBlocked`/
+   `tests/unit/novibet-slip-guard.test.ts`).
+6. `src/books/novibet/engine.ts` sobre `BaseBookEngine` (`src/books/kit/base-engine.ts`), reusando
+   `feed.ts`/`session.ts` para índice/resolución — la traducción `betTypeSysname` → `MarketKind` de este
+   proyecto debería ser rápida (ya está casi lista en la tabla de la §3.1 de arriba: `SOCCER_UNDER_OVER`→
+   `total`, `SOCCER_CORNERS_UNDER_OVER`→`corners_total`, `SOCCER_MATCH_RESULT`→`match_result`,
+   `SOCCER_BOTH_TEAMS_TO_SCORE`→`btts`, `SOCCER_DOUBLE_CHANCE`→`double_chance`, etc.).
+7. Registrar `'novibet'` como `BookId` (`src/books/types.ts`, `src/books/registry.ts`) y conectarlo en
+   `src/cli/apostar.ts` (`ALL_BOOKS`, `NAME`, el bloque de armado) siguiendo el mismo patrón que `betway`/
+   `ivibet` ahí mismo.
+8. Fixtures + tests unitarios calcados de los de Betway/Ivibet.
+9. **No conectar Novibet a ningún flujo automático/`--casa todas` por defecto hasta que el usuario pruebe
+   a mano un armado real de principio a fin** y confirme que el cupón queda bien armado y que el guardia
+   bloquea lo que debe bloquear — mismo criterio que ya se sigue para todo lo demás en este proyecto.

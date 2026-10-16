@@ -7,6 +7,7 @@
 import http from 'node:http';
 import { BooksAdapter } from '../approve/adapter.js';
 import { TicketFlow } from '../approve/flow.js';
+import { SPORT_IDS } from '../altenar/enums.js';
 import { activeBookIds } from '../books/registry.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
@@ -29,6 +30,8 @@ import { ConsoleNotifier, escapeHtml, type Notifier } from '../notify/notifier.j
 import { createLogger, type Logger } from '../observability/logger.js';
 import { Staking } from '../risk/staking.js';
 import { startHttpServer } from '../service/http-server.js';
+import { prepareTicketHttp } from '../service/ticket-route.js';
+import type { PlaydoitHandle } from '../cli/ticket-resolve.js';
 import { AliasStore } from '../store/aliases.js';
 import { BetStore } from '../store/bets.js';
 import { Store } from '../store/db.js';
@@ -228,12 +231,23 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   let server: http.Server | undefined;
   if (engine && opts.http !== false) {
+    // la ventana de Playdoit es la del propio servicio (24/7): "armar" aquí es el mismo prepareBet de
+    // siempre (con el orquestador si hay Telegram), no uno efímero — por eso no hay que mantener nada vivo.
+    const playdoitHandle: PlaydoitHandle = {
+      label: 'servicio',
+      events: async (sport) => engine!.index.bySport(SPORT_IDS[sport]),
+      dryRun: (bet) => engine!.prepareBet(bet, { dryRun: true }),
+      arm: (bet) => (orchestrator ? prepareViaOrchestrator(orchestrator, engine!, bet, true) : engine!.prepareBet(bet, { hold: true })),
+    };
     server = await startHttpServer(engine, {
       ...cfg.http,
       prepare: (body, o) => (orchestrator && (body as { version?: number })?.version === 2 ? prepareViaOrchestrator(orchestrator, engine!, body, o.hold) : engine!.prepareBet(body, o)),
       status: async () => ({ lines: await statusLines(), day: bets.day() }),
+      // mismo núcleo que `bet`/`qb apostar` (src/cli/ticket-resolve.ts), reusando el motor y los cupones ya
+      // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
+      prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, log }, body),
     });
-    log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health)`);
+    log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health · GET / · POST /v2/ticket/prepare)`);
   }
   if (opts.telegram) await notifier.send('🟢 <b>QuantumBet</b> conectado y monitoreando. /ayuda').catch(() => undefined);
 
