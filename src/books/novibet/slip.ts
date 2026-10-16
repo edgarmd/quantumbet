@@ -1,0 +1,521 @@
+/**
+ * Novibet's cupón ("Boleto"), prepared in a visible browser — selections and stake ONLY, never placed.
+ *
+ * Same idea as Betway's: open the match page, press the odds buttons exactly as a person would, type the stake;
+ * the window stays open for the user to review and press "Apostar" themselves. Nothing here logs in, types
+ * credentials or presses that button (NOVIBET_PLACE_TEXT is checked before every click).
+ *
+ * Observed live 2026-10-16 (tools/research/novibet_betslip_click_probe.mjs, novibet_tabs_probe.mjs):
+ *  - Cloudflare lets a DEDICATED profile through (`.profile-novibet`, no need for the user's real Brave); the cupón
+ *    works anonymously — the user logs in on that window, by hand, only to bet.
+ *  - Match page: `/apuestas-deportivas/matches/<slug>/e<eventId>`. Markets live in tabs (Goles, Córners, Tarjetas…,
+ *    = the feed's filterAlias). Each market is `app-event-marketview#<marketId>`; markets with several lines (goals,
+ *    corners, cards, team totals) are ONE view whose id concatenates every line's marketId and which lists all the
+ *    lines' buttons, so no line selector is needed. A button is `sb-market-bet-item.marketDisplay_item` with a
+ *    `.marketBetItem_caption` ("Más de 2.5", a team name) and, once chosen, `.marketBetItem.selected`.
+ *  - Pressing a button calls `toggleitem`, which ALTERNATES: pressing a chosen one removes it → `add()` checks state.
+ *  - The cupón starts collapsed ("Boleto N" bottom right); its stake box is `input.betslipInput_display`. Each key
+ *    fires a `saveamounts` whose response re-renders the field: digits are typed one by one, awaiting each response
+ *    (`fill()` shows the number without saving it — the "Apostar" button stays disabled).
+ *
+ * Network guard while automating: `novibetRequestBlocked` (guard.ts) — deny by default, only open/toggle/saveamounts
+ * may leave under /spt/betslips/. `release()` lifts it so the user's own final click works.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, type BrowserContext, type Locator, type Page } from 'playwright';
+import { EngineError } from '../../engine/errors.js';
+import type { Logger } from '../../observability/logger.js';
+import { silentLogger } from '../../observability/logger.js';
+import type { FeedSession, MarketFilterAlias } from './feed.js';
+import { americanToDecimal } from '../../altenar/odds.js';
+import { NOVIBET_PLACE_TEXT, novibetRequestBlocked } from './guard.js';
+import { profileHolderPid } from './profile.js';
+
+/** Tab label of the match page per feed category (confirmed 2026-10-16 on a Liga MX match). */
+export const TAB_BY_ALIAS: Record<MarketFilterAlias, string> = {
+  MAIN: 'Apuestas Principales',
+  GOALS: 'Goles',
+  HALVES: 'Mitades',
+  PLAYERS: 'Jugadores',
+  PLAYER_SPECIALS: 'Especiales para jugadores',
+  CORNERS: 'Córners',
+  CARDS: 'Tarjetas',
+  STATS: 'Estadísticas',
+  SPECIALS: 'Especiales',
+  ASIAN: 'Lineas Asiáticas',
+};
+
+export interface NovibetSlipOptions {
+  profileDir?: string;
+  executablePath?: string;
+  headless?: boolean;
+  log?: Logger;
+  /**
+   * Text of a yellow tag shown at the top of every page of this window, so the person knows WHICH agent owns it when
+   * several windows are open (e.g. «AGENTE «JORNADA»»). Visual only: it ignores clicks and never changes the page.
+   */
+  banner?: string;
+}
+
+export interface NovibetPick {
+  eventId: number;
+  /** Match page (engine.ts `matchUrl`). */
+  url: string;
+  marketId: number;
+  /** Selection text as the page shows it (NovibetRef.caption). */
+  caption: string;
+  /** Tab to open first (NovibetRef.alias); the others are tried if the market is not there. */
+  alias?: MarketFilterAlias;
+}
+
+export interface NovibetSlipView {
+  /** Picks that are chosen in the cupón. */
+  selected: NovibetPick[];
+  /** Text of the cupón panel as the user sees it (selections, odds, stake). */
+  text: string;
+  /**
+   * false when the cupón says "Selecciones no combinables" (two selections of the same match cannot be a normal
+   * parlay: no "Parley" box appears, only singles, and a "Crear Bet Builder" button for that match).
+   */
+  combinable: boolean;
+  /** "Creador de apuestas" blocks in the cupón (one per match whose legs were merged), as the house shows them. */
+  betBuilders: Array<{ legs: number; american: string; decimal?: number }>;
+  /** The combined parlay odds the cupón shows ("Parley +663"), American. */
+  parleyAmerican?: string;
+  /** The same, decimal (exact when the page shows decimal odds). */
+  parleyDecimal?: number;
+  /**
+   * true when the house says it will drop a redundant leg of a Bet Builder («Esta opción será eliminada… no aumenta el
+   * momio total… Eliminar selecciones innecesarias»): e.g. corners over 9.5 already includes over 7.5. The combo is then
+   * priced WITHOUT that leg (3 legs goals+1.5, corners+7.5, corners+9.5 paid 1.87, not the 2.26 product).
+   */
+  redundant?: boolean;
+}
+
+/**
+ * Odds as the page shows them: American («+188», «-105») or DECIMAL («1.95») — it is a preference of the page and it
+ * changes (a decimal window made the American-only reader miss the Parley and type the stake in the wrong box).
+ */
+const ODDS = String.raw`([+-]\d{2,5}|\d{1,3}\.\d{1,3})`;
+function oddsOf(tok: string): { american: string; decimal: number } {
+  if (/^[+-]/.test(tok)) return { american: tok, decimal: americanToDecimal(Number(tok)) };
+  const d = Number(tok);
+  const a = d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1));
+  return { american: `${a > 0 ? '+' : ''}${a}`, decimal: d };
+}
+
+/**
+ * Reads what the cupón text says about combos. Spellings seen live: «Creador de apuestas · 2selecciones · +420»,
+ * «Creador de apuestas (2/12) +130»; the parlay line is «Parley · +663». The odds come as American or decimal; they are
+ * always returned as American strings (so `Number(american)` is safe for callers) plus the exact decimal when known.
+ * Pure (tests/unit/novibet-engine.test.ts).
+ */
+export function parseSlipText(text: string): Pick<NovibetSlipView, 'combinable' | 'betBuilders' | 'parleyAmerican' | 'parleyDecimal' | 'redundant'> {
+  const betBuilders = [...text.matchAll(new RegExp(String.raw`Creador de apuestas\s*(?:·\s*)?(?:\((\d+)\/\d+\)|(\d+)\s*selecciones?)\s*(?:·\s*)?` + ODDS, 'gi'))].map((m) => ({ legs: Number(m[1] ?? m[2]), ...oddsOf(m[3]!) }));
+  const parley = text.match(new RegExp(String.raw`Parley\s*(?:·\s*)?` + ODDS, 'i'))?.[1];
+  const p = parley ? oddsOf(parley) : undefined;
+  return { combinable: !/no combinables/i.test(text), betBuilders, redundant: /ser[aá] eliminada|selecciones innecesarias/i.test(text), ...(p ? { parleyAmerican: p.american, parleyDecimal: p.decimal } : {}) };
+}
+
+export { profileHolderPid };
+
+const pickKey = (p: NovibetPick) => `${p.eventId}:${p.marketId}:${p.caption}`;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export class NovibetSlip {
+  private ctx?: BrowserContext;
+  private page?: Page;
+  private opening?: Promise<Page>;
+  private guard = true;
+  private readonly added = new Map<string, NovibetPick>();
+  private readonly log: Logger;
+  private queue: Promise<unknown> = Promise.resolve();
+  private lastFeedAt = 0;
+  /** pid of the Brave this instance launched (it can outlive its last window on macOS). */
+  private launchedPid?: number;
+  readonly blocked: string[] = [];
+
+  constructor(private readonly o: NovibetSlipOptions = {}) {
+    this.log = o.log ?? silentLogger;
+  }
+
+  /** One browser operation at a time: the feed reads (`fetchJson`) and the cupón work share the same window. */
+  private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn, fn);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  get profileDir(): string {
+    return path.resolve(this.o.profileDir ?? '.profile-novibet');
+  }
+
+  private executable(): string | undefined {
+    const exe = this.o.executablePath ?? process.env.NOVIBET_BROWSER_EXECUTABLE ?? '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
+    return fs.existsSync(exe) ? exe : undefined;
+  }
+
+  private async open(): Promise<Page> {
+    if (this.page && !this.page.isClosed()) return this.page;
+    this.opening ??= (async () => {
+      const holder = profileHolderPid(this.profileDir);
+      if (holder && holder === this.launchedPid) {
+        // the user closed the last window: on macOS Brave stays alive holding the profile and a relaunch would fail
+        // with "Target page, context or browser has been closed". It is the one WE started: end it and relaunch.
+        try { process.kill(holder, 'SIGTERM'); } catch { /* already gone */ }
+        for (let i = 0; i < 40 && profileHolderPid(this.profileDir); i++) await new Promise((r) => setTimeout(r, 250));
+      } else if (holder) {
+        throw new EngineError('ACCESS_BLOCKED', `Novibet: el perfil ${this.profileDir} lo tiene abierto otro proceso (pid ${holder}); ciérralo o usa otro perfil`, { stage: 'novibet.slip', retryable: false });
+      }
+      // viewport: null = la página usa el tamaño REAL de la ventana. Con uno fijo (1440×900) en una pantalla distinta la página
+      // quedaba encogida en una esquina; además se maximiza la ventana (ver maximizeWindow).
+      this.ctx = await chromium.launchPersistentContext(this.profileDir, { headless: this.o.headless ?? false, executablePath: this.executable(), locale: 'es-MX', timezoneId: 'America/Mexico_City', viewport: null, args: ['--start-maximized'] });
+      if (this.o.banner) await this.ctx.addInitScript({ content: bannerScriptSource(this.o.banner) });
+      await this.ctx.route('**/*', (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        if (this.guard && novibetRequestBlocked(req.method(), u.hostname, u.pathname)) {
+          this.blocked.push(`${req.method()} ${u.hostname}${u.pathname}`);
+          if (this.blocked.length > 50) this.blocked.shift();
+          return route.abort('blockedbyclient');
+        }
+        return route.continue();
+      });
+      this.launchedPid = profileHolderPid(this.profileDir);
+      const page = this.ctx.pages()[0] ?? (await this.ctx.newPage());
+      await maximizeWindow(this.ctx, page);
+      // cupón calls that fail (stale betslipId, odds changed…) would otherwise look like a click that did nothing
+      page.on('response', (res) => {
+        const u = new URL(res.url());
+        if (/novibet\.mx$/i.test(u.hostname) && /\/spt\/betslips\//i.test(u.pathname) && res.request().method() !== 'GET' && res.status() >= 400) {
+          void res.text().then((t) => this.log.warn(`[novibet] cupón: ${res.request().method()} ${u.pathname} → ${res.status()} ${t.slice(0, 300)}`)).catch(() => undefined);
+        }
+      });
+      this.page = page;
+      this.ctx.on('close', () => { this.page = undefined; this.ctx = undefined; });
+      return page;
+    })().finally(() => { this.opening = undefined; });
+    return this.opening;
+  }
+
+  /** Cookie banner ("Aceptar") and the push-notification prompt ("No, gracias" — never "¡Sí!") cover the cupón. */
+  private async clearOverlays(page: Page): Promise<void> {
+    const cookies = page.getByRole('button', { name: 'Aceptar', exact: true });
+    if (await cookies.count().catch(() => 0)) await cookies.first().click({ timeout: 2500 }).catch(() => undefined);
+    const push = page.getByText('No, gracias', { exact: true });
+    if (await push.count().catch(() => 0)) await push.first().click({ timeout: 2500 }).catch(() => undefined);
+  }
+
+  private async goToEvent(page: Page, pick: NovibetPick): Promise<void> {
+    if (!new RegExp(`/e${pick.eventId}(?:[/?#]|$)`).test(page.url())) {
+      const res = await page.goto(pick.url, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+      if (res && res.status() === 403) throw new EngineError('ACCESS_BLOCKED', 'Novibet respondió 403 (Cloudflare): abre la ventana y resuelve el reto a mano', { stage: 'novibet.slip', retryable: false });
+    }
+    await page.waitForSelector('app-event-marketview', { timeout: 25_000 }).catch(() => undefined);
+    await page.waitForTimeout(1500);
+    await this.clearOverlays(page);
+  }
+
+  /** The button of a pick in the market view that holds it, or undefined if that view / caption is not on screen. */
+  private async buttonFor(page: Page, pick: NovibetPick): Promise<Locator | undefined> {
+    // the view id concatenates the marketIds of every line it groups, so match by substring
+    const view = page.locator(`app-event-marketview[id*="${pick.marketId}"]`);
+    if (!(await view.count())) return undefined;
+    const btn = view.first().locator('sb-market-bet-item.marketDisplay_item').filter({ has: page.locator('.marketBetItem_caption').filter({ hasText: new RegExp(`^\\s*${escapeRe(pick.caption)}\\s*$`) }) });
+    return (await btn.count()) ? btn.first() : undefined;
+  }
+
+  /** Opens tabs (the pick's own first) until the market is rendered. */
+  private async locate(page: Page, pick: NovibetPick): Promise<Locator | undefined> {
+    const first = await this.buttonFor(page, pick);
+    if (first) return first;
+    const order = [...(pick.alias ? [pick.alias] : []), ...(Object.keys(TAB_BY_ALIAS) as MarketFilterAlias[]).filter((a) => a !== pick.alias)];
+    for (const alias of order) {
+      const tab = page.locator('.marketCategories_carouselItem').filter({ hasText: new RegExp(`^\\s*${escapeRe(TAB_BY_ALIAS[alias])}\\s*$`) });
+      if (!(await tab.count())) continue;
+      await tab.first().click({ timeout: 4000 }).catch(() => undefined);
+      await page.waitForTimeout(1200);
+      const btn = await this.buttonFor(page, pick);
+      if (btn) return btn;
+    }
+    return undefined;
+  }
+
+  private isSelected = async (btn: Locator): Promise<boolean> => (await btn.locator('.marketBetItem.selected').count().catch(() => 0)) > 0;
+
+  /** Adds each selection (idempotent: `toggleitem` alternates, so a chosen one is left alone). Throws if one cannot be pressed. */
+  add(picks: NovibetPick[]): Promise<NovibetSlipView> {
+    return this.serial(() => this.addNow(picks));
+  }
+
+  private async addNow(picks: NovibetPick[]): Promise<NovibetSlipView> {
+    const page = await this.open();
+    this.guard = true;
+    for (const p of picks) {
+      await this.goToEvent(page, p);
+      const btn = await this.locate(page, p);
+      if (!btn) throw new EngineError('SELECTION_NOT_FOUND', `Novibet: «${p.caption}» no aparece en el mercado ${p.marketId} del partido ${p.eventId} (¿cambió o se cerró?)`, { stage: 'novibet.slip', retryable: true });
+      const label = ((await btn.innerText().catch(() => '')) || p.caption).replace(/\s+/g, ' ');
+      if (NOVIBET_PLACE_TEXT.test(label)) throw new EngineError('INTERNAL', `Novibet: el botón «${label}» parece de colocar apuesta; no se pulsa`, { stage: 'novibet.slip', retryable: false });
+      await btn.scrollIntoViewIfNeeded();
+      // up to two presses, each only if the button is still NOT chosen (toggleitem alternates, never press a chosen one)
+      for (let attempt = 0; attempt < 2 && !(await this.isSelected(btn)); attempt++) {
+        await clickWithOverlayRetry(btn, () => this.clearOverlays(page));
+        for (let i = 0; i < 8 && !(await this.isSelected(btn)); i++) await page.waitForTimeout(500);
+      }
+      if (!(await this.isSelected(btn))) throw new EngineError('BETSLIP_ADD_FAILED', `Novibet: no se pudo seleccionar «${p.caption}» (mercado ${p.marketId})`, { stage: 'novibet.slip', retryable: true });
+      this.added.set(pickKey(p), p);
+      this.log.info(`[novibet] cupón: +${p.caption} (mercado ${p.marketId}, evento ${p.eventId})`);
+    }
+    return this.viewNow();
+  }
+
+  /** Expands the cupón (it starts collapsed) by its title — not the trash can nor the close arrow. */
+  private async expand(page: Page): Promise<void> {
+    if (await page.locator('app-betslip .betslip.opened').count().catch(() => 0)) return;
+    const title = page.locator('app-betslip .betslipHeader_titleCaptionContainer').first();
+    if (await title.count().catch(() => 0)) {
+      await title.click({ timeout: 4000 }).catch(() => undefined);
+      await page.waitForTimeout(1500);
+    }
+  }
+
+  /**
+   * The combined box of a parlay: the input inside the block titled "Parley" (the singles each have their own box,
+   * the parlay's is the last one — but only when the cupón is combinable; otherwise there is no such block and
+   * typing in the last box would stake a single by mistake).
+   */
+  private async parlayField(page: Page): Promise<Locator | undefined> {
+    const marked = await page.evaluate(() => {
+      const root = document.querySelector('app-betslip');
+      if (!root) return false;
+      // the header's collapsed summary also says "Parley" (hidden, no box): only the visible one in the content counts
+      const leaves = Array.from(root.querySelectorAll('*')).filter((e) => e.children.length === 0 && /^\s*Parley\s*$/i.test(e.textContent ?? '') && !e.closest('app-betslip-header') && e.getBoundingClientRect().width > 0);
+      for (const leaf of leaves) {
+        for (let el = leaf.parentElement; el && el !== root; el = el.parentElement) {
+          const inputs = el.querySelectorAll('input.betslipInput_display');
+          if (inputs.length === 1) { inputs[0]!.setAttribute('data-qb-parlay', '1'); return true; }
+          if (inputs.length > 1) break;
+        }
+      }
+      return false;
+    });
+    return marked ? page.locator('app-betslip input[data-qb-parlay="1"]').first() : undefined;
+  }
+
+  /**
+   * Types the stake into the cupón's box, one digit at a time awaiting each `saveamounts` (see the header). Returns
+   * whether the box ends up showing the amount. A single goes in the first box; a parlay in the "Parley" box, and
+   * returns false (types nothing) when the cupón has none (selections of the same match). The user confirms either way.
+   */
+  setStake(amount: number, mode: 'single' | 'parlay'): Promise<boolean> {
+    return this.serial(() => this.setStakeNow(amount, mode));
+  }
+
+  private async setStakeNow(amount: number, mode: 'single' | 'parlay'): Promise<boolean> {
+    const page = await this.open();
+    await this.clearOverlays(page);
+    await this.expand(page);
+    const field = mode === 'parlay' ? await this.parlayField(page) : page.locator('app-betslip input.betslipInput_display:visible').first();
+    if (!field || !(await field.count())) return false;
+    await field.click({ timeout: 5000 }).catch(() => undefined);
+    await page.keyboard.press('Meta+A').catch(() => undefined);
+    for (const ch of String(amount)) {
+      const saved = page.waitForResponse((r) => /\/spt\/betslips\/betslip\/saveamounts/.test(r.url()), { timeout: 6000 }).catch(() => null);
+      await page.keyboard.press(ch);
+      await saved;
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(800);
+    const after = mode === 'parlay' ? await this.parlayField(page) : field; // Angular may have replaced the input
+    const shown = ((await after?.inputValue().catch(() => '')) ?? '').replace(/[^\d.]/g, '');
+    return Number(shown) === amount;
+  }
+
+  /** The cupón panel as the user sees it: header ("Boleto 2"), selections, stake and the "Apostar" box. */
+  view(): Promise<NovibetSlipView> {
+    return this.serial(() => this.viewNow());
+  }
+
+  private async viewNow(): Promise<NovibetSlipView> {
+    const page = await this.open();
+    await this.expand(page);
+    const text = await page.evaluate(() => ((document.querySelector('app-betslip') as HTMLElement | null)?.innerText ?? '').replace(/\n+/g, ' · ').trim().slice(0, 800)).catch(() => '');
+    return { selected: [...this.added.values()], text, ...parseSlipText(text) };
+  }
+
+  /**
+   * "Crear Bet Builder": with ≥2 selections of the SAME match the cupón says "Selecciones no combinables" and offers
+   * this button (`mergeBetContextSelections`); pressed, the legs become one selection priced by the house
+   * ("Creador de apuestas (N/12) +130", N = legs; the server accepts 2–12 legs of one match). Presses ONE button.
+   * Throws if there is none. The stake then goes in the cupón's box as for a single (`setStake(amount, 'single')`).
+   */
+  createBetBuilder(): Promise<NovibetSlipView> {
+    return this.serial(() => this.betBuildersNow(1));
+  }
+
+  /** Presses «Crear Bet Builder» once per match that has ≥2 selections in the cupón (there is one button per match). */
+  createBetBuilders(): Promise<NovibetSlipView> {
+    return this.serial(() => this.betBuildersNow(6));
+  }
+
+  private async betBuildersNow(max: number): Promise<NovibetSlipView> {
+    const page = await this.open();
+    this.guard = true;
+    await this.expand(page);
+    const btn = page.locator('app-betslip').getByText('Crear Bet Builder', { exact: true });
+    if (!(await btn.count())) throw new EngineError('BETSLIP_ADD_FAILED', 'Novibet: no hay «Crear Bet Builder» en el cupón (hacen falta ≥2 selecciones del mismo partido)', { stage: 'novibet.slip', retryable: false });
+    for (let i = 0; i < max && (await btn.count()); i++) {
+      const before = await btn.count();
+      await clickWithOverlayRetry(btn.first(), () => this.clearOverlays(page));
+      for (let w = 0; w < 10 && (await btn.count()) >= before; w++) await page.waitForTimeout(500);
+      // each merge removes its own button; if none went away nothing was created: stop instead of pressing again
+      if ((await btn.count()) >= before) throw new EngineError('BETSLIP_ADD_FAILED', 'Novibet: «Crear Bet Builder» no creó el combo (¿alguna pierna no es combinable?)', { stage: 'novibet.slip', retryable: false });
+      this.log.info('[novibet] cupón: Bet Builder creado');
+    }
+    return this.viewNow();
+  }
+
+  /**
+   * Reads a Novibet feed path (GET, same origin, through THIS window — Cloudflare only trusts a real browser). Only
+   * `/spt/feed/…` is allowed: the cupón's own calls go through the page, never through here.
+   */
+  fetchJson<T>(pathAndQuery: string): Promise<T> {
+    if (!/^\/spt\/feed\//.test(pathAndQuery)) return Promise.reject(new EngineError('INVALID_REQUEST', `Novibet: solo se leen rutas /spt/feed/ (pedida: ${pathAndQuery})`, { stage: 'novibet.feed', retryable: false }));
+    return this.serial(async () => {
+      const page = await this.open();
+      if (!/^https:\/\/www\.novibet\.mx\//.test(page.url())) {
+        const res = await page.goto('https://www.novibet.mx/apuestas-deportivas', { waitUntil: 'domcontentloaded', timeout: 45_000 });
+        if (res && res.status() === 403) throw new EngineError('ACCESS_BLOCKED', 'Novibet respondió 403 (Cloudflare): resuelve el reto a mano en la ventana y repite', { stage: 'novibet.feed', retryable: false });
+        await page.waitForTimeout(2500);
+        await this.clearOverlays(page);
+      }
+      let last: unknown;
+      for (let i = 0; i < 3; i++) {
+        const wait = 250 - (Date.now() - this.lastFeedAt);
+        if (wait > 0) await page.waitForTimeout(wait);
+        this.lastFeedAt = Date.now();
+        try {
+          const r = await page.evaluate(async (u) => {
+            const ctrl = new AbortController();
+            const id = setTimeout(() => ctrl.abort(), 8000);
+            try {
+              const res = await fetch(u, { credentials: 'include', signal: ctrl.signal });
+              return { status: res.status, text: await res.text() };
+            } finally {
+              clearTimeout(id);
+            }
+          }, pathAndQuery);
+          if (r.status === 403) throw new EngineError('ACCESS_BLOCKED', `Novibet 403: ${pathAndQuery}`, { stage: 'novibet.feed', retryable: false });
+          if (r.status >= 400) throw new EngineError('NETWORK_ERROR', `Novibet HTTP ${r.status}: ${pathAndQuery}`, { stage: 'novibet.feed' });
+          return JSON.parse(r.text) as T;
+        } catch (e) {
+          last = e;
+          if (e instanceof EngineError && !e.retryable) throw e;
+          await page.waitForTimeout(800 * (i + 1)); // the page may be navigating (context destroyed): wait and retry
+        }
+      }
+      throw last instanceof EngineError ? last : new EngineError('NETWORK_ERROR', `Novibet: no se pudo leer ${pathAndQuery}: ${last instanceof Error ? last.message : last}`, { stage: 'novibet.feed' });
+    });
+  }
+
+  /** Visible text of the whole page (to detect "Iniciar sesión" = not logged in). */
+  panelText(): Promise<string> {
+    return this.serial(async () => {
+      const page = await this.open();
+      return page.evaluate(() => document.body.innerText).catch(() => '');
+    });
+  }
+
+  /** Lifts the network guard so the user's own final click on "Apostar" is not blocked. */
+  release(): void {
+    this.guard = false;
+  }
+
+  /** Un-presses these selections (navigates to each event; used when the user backs out). */
+  remove(picks: NovibetPick[]): Promise<void> {
+    return this.serial(() => this.removeNow(picks));
+  }
+
+  private async removeNow(picks: NovibetPick[]): Promise<void> {
+    const page = await this.open();
+    this.guard = true;
+    for (const p of picks) {
+      await this.goToEvent(page, p);
+      const btn = await this.locate(page, p);
+      if (btn && (await this.isSelected(btn))) await clickWithOverlayRetry(btn, () => this.clearOverlays(page)).catch(() => undefined);
+      await page.waitForTimeout(800);
+      this.added.delete(pickKey(p));
+    }
+  }
+
+  /** Empties the cupón with its own trash can (also drops selections left over from an earlier run). */
+  clear(): Promise<void> {
+    return this.serial(() => this.clearNow());
+  }
+
+  private async clearNow(): Promise<void> {
+    const page = await this.open();
+    this.guard = true;
+    const trash = page.locator('app-betslip .betslipHeader_clear').first();
+    if (await trash.count().catch(() => 0)) {
+      await trash.click({ timeout: 4000 }).catch(() => undefined);
+      await page.waitForTimeout(1200);
+    }
+    this.added.clear();
+  }
+
+  /** Screenshot of the window (diagnostics for tools/research smoke runs). */
+  screenshot(file: string): Promise<void> {
+    return this.serial(async () => {
+      const page = await this.open();
+      await page.screenshot({ path: file, timeout: 15_000 }).catch(() => undefined);
+    });
+  }
+
+  async close(): Promise<void> {
+    await this.ctx?.close().catch(() => undefined);
+  }
+}
+
+/** Maximiza la ventana (CDP). Best effort: si no se puede, queda con el tamaño que dé el navegador. */
+async function maximizeWindow(ctx: BrowserContext, page: Page): Promise<void> {
+  try {
+    const cdp = await ctx.newCDPSession(page);
+    const { windowId } = await cdp.send('Browser.getWindowForTarget');
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'maximized' } });
+    await cdp.detach();
+  } catch {
+    /* sin CDP o sin ventana: se deja como está */
+  }
+}
+
+async function clickWithOverlayRetry(el: Locator, clear: () => Promise<void>): Promise<void> {
+  try {
+    await el.click({ timeout: 6000 });
+  } catch {
+    await clear();
+    await el.click({ timeout: 8000 });
+  }
+}
+
+/**
+ * Script for every page of the window (top frame only): a yellow pill at the top center, click-through, put back if the
+ * app re-renders the body. It is PLAIN TEXT on purpose: a function passed to the browser gets esbuild/tsx helpers
+ * (`__name`) injected that do not exist there, and it fails silently.
+ */
+export const bannerScriptSource = (text: string): string => `(() => {
+  if (window.top !== window) return;
+  const text = ${JSON.stringify(text)};
+  const put = () => {
+    if (document.getElementById('qb-agent-banner') || !document.body) return;
+    const b = document.createElement('div');
+    b.id = 'qb-agent-banner';
+    b.textContent = text;
+    b.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483647;background:#ffd400;color:#111;font:700 12px/22px system-ui,sans-serif;padding:0 16px;border-radius:0 0 10px 10px;box-shadow:0 1px 5px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;letter-spacing:.2px';
+    document.body.appendChild(b);
+  };
+  const start = () => { put(); new MutationObserver(put).observe(document.documentElement, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();`;

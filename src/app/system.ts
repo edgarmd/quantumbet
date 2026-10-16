@@ -13,6 +13,7 @@ import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
 import { BetwaySlip } from '../books/betway/slip.js';
+import { NovibetSlip } from '../books/novibet/slip.js';
 import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
@@ -168,6 +169,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   const otherBooks = new Map<BookId, BookEngine>();
   let ivibetSlip: IvibetSlip | undefined;
   let betwaySlip: BetwaySlip | undefined;
+  let novibetSlip: NovibetSlip | undefined;
   if (engine) {
     const books = new Map<BookId, BookEngine>();
     for (const id of activeBookIds()) {
@@ -194,6 +196,13 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         books.set('betway', bw);
         // the cupón is armed in a visible browser window on this Mac (selections only, never placed); lazy: nothing opens until used
         if (process.env.QB_BETWAY_SLIP !== '0') betwaySlip = new BetwaySlip({ log });
+      }
+      else if (id === 'novibet') {
+        // Novibet México: una ventana propia (perfil .profile-novibet) lee el feed y arma el cupón (selecciones, Bet Builder y monto,
+        // nunca colocado). Solo atiende el ticket HTTP / la CLI: NO entra a la comparación de Telegram (no es un BookEngine suelto:
+        // abriría el navegador en cada pick). Perezoso: nada se abre hasta que alguien pide Novibet.
+        novibetSlip = new NovibetSlip({ log });
+        log.info('[novibet] disponible para el ticket (--casa novibet / web): ventana propia, nada se abre hasta usarla');
       }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
@@ -245,7 +254,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       status: async () => ({ lines: await statusLines(), day: bets.day() }),
       // mismo núcleo que `bet`/`qb apostar` (src/cli/ticket-resolve.ts), reusando el motor y los cupones ya
       // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
-      prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, log }, body),
+      prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
     });
     log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health · GET / · POST /v2/ticket/prepare)`);
   }
@@ -323,6 +332,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       if (verifySweep) clearInterval(verifySweep);
       await ivibetSlip?.close().catch(() => undefined);
       await betwaySlip?.close().catch(() => undefined);
+      await novibetSlip?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);

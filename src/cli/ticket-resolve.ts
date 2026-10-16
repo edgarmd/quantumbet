@@ -15,12 +15,15 @@
  * si el parecido es muy alto y claramente el mejor candidato; si no, se aborta con una razón clara en vez
  * de adivinar. Igual con varios partidos próximos: se usa el más próximo y se avisa.
  */
+import { americanToDecimal } from '../altenar/odds.js';
 import { priceOf } from '../app/compare.js';
 import { eventUrl } from '../books/betway/client.js';
 import { BetwayEngine, betwayInfoOf } from '../books/betway/engine.js';
 import { BetwaySlip } from '../books/betway/slip.js';
 import { IvibetEngine, ivibetRefsOf } from '../books/ivibet/engine.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
+import { NovibetEngine, novibetInfoOf } from '../books/novibet/engine.js';
+import { NovibetSlip, type NovibetPick } from '../books/novibet/slip.js';
 import type { BookId } from '../books/types.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { normalizeName, teamSimilarity } from '../catalog/normalize.js';
@@ -37,15 +40,17 @@ import { KNOWN_SCORE, rankTeams, replaceTeam, teamTexts, type TeamGuess } from '
 import { buildTicket, type TicketBuild, type TicketType } from './ticket-text.js';
 import { c } from './format.js';
 
-export const NAME: Record<BookId, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
+export const NAME: Record<BookId, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway', novibet: 'Novibet' };
 export const ALL_BOOKS: BookId[] = ['playdoit', 'ivibet', 'betway'];
+/** Casas que NO entran con "todas": hay que pedirlas por nombre (Novibet, hasta que el usuario pruebe un armado real — docs/novibet.md §8.3.9). */
+export const OPT_IN_BOOKS: BookId[] = ['novibet'];
 
 /** --casa playdoit | ivibet,betway | todas (por omisión) | ver (solo mirar, en todas) → casas donde buscar. */
 export function parseCasas(casa: string | undefined): BookId[] {
   if (!casa || ['todas', 'ambas', 'ambos', 'ver', 'ninguna'].includes(casa)) return ALL_BOOKS;
   const list = casa.split(/[,+\s]+/).filter(Boolean);
-  const bad = list.filter((b) => !ALL_BOOKS.includes(b as BookId));
-  if (bad.length) throw new Error(`--casa: ${ALL_BOOKS.join(' | ')} | todas | ver (solo mirar). No reconozco: ${bad.join(', ')}`);
+  const bad = list.filter((b) => ![...ALL_BOOKS, ...OPT_IN_BOOKS].includes(b as BookId));
+  if (bad.length) throw new Error(`--casa: ${[...ALL_BOOKS, ...OPT_IN_BOOKS].join(' | ')} | todas | ver (solo mirar). No reconozco: ${bad.join(', ')}`);
   return list as BookId[];
 }
 
@@ -129,7 +134,7 @@ export function legLines(bet: Bet, r: BetResult): string[] {
 }
 
 /** Bloque de una casa (encabezado, partido, piernas, pago con el monto). Con color si la terminal lo soporta. */
-export function block(book: BookId, bet: Bet, r: BetResult, conflicts: string[], stake?: number): string[] {
+export function block(book: BookId, bet: Bet, r: BetResult, conflicts: string[], stake?: number, notes: string[] = []): string[] {
   const ok = r.status === 'READY' && !conflicts.length;
   const out = [c.bold(`── ${NAME[book]} · ${ok ? c.green('disponible') : c.red('NO disponible')}`)];
   const seen = new Set<number>();
@@ -141,6 +146,7 @@ export function block(book: BookId, bet: Bet, r: BetResult, conflicts: string[],
   }
   out.push(...legLines(bet, r));
   for (const msg of conflicts) out.push(`✗ ${msg}`);
+  for (const n of notes) out.push(c.dim(n));
   const p = priceOf(book, r).price;
   if (ok && p && stake) out.push(c.dim(`Con $${stake}: pagaría $${(stake * p).toFixed(2)} (ganancia $${(stake * (p - 1)).toFixed(2)}) @ ${price(p)}`));
   return out;
@@ -244,6 +250,68 @@ export async function fixTeams(lines: string[], bet: Bet, pool: string[], sport:
   return { lines: cur, changed };
 }
 
+/** Piernas resueltas agrupadas por partido (índices 1-based): Novibet junta las de un mismo partido con «Crear Bet Builder». */
+export function sameEventGroups(r: BetResult): Array<{ eventId: number; name: string; legs: number[] }> {
+  const by = new Map<number, { eventId: number; name: string; legs: number[] }>();
+  for (const l of r.legs) {
+    const ev = l.resolved?.event ?? l.event;
+    if (!ev) continue;
+    const g = by.get(ev.id) ?? { eventId: ev.id, name: ev.name, legs: [] };
+    g.legs.push(l.index + 1);
+    by.set(ev.id, g);
+  }
+  return [...by.values()];
+}
+
+/** Bet Builder de Novibet: 2–12 piernas de UN partido (límite del servidor). Más de 12 en un partido no se puede armar. */
+export const NOVIBET_BB_MAX = 12;
+
+/**
+ * Piernas del mismo partido y MISMO mercado (mismo tipo: goles del partido, de un equipo, córners…) que se pisan: de los
+ * «más de» solo cuenta la línea más alta (más de 9.5 ya incluye más de 7.5) y de los «menos de» la más baja; Novibet quita
+ * la sobrante del Bet Builder y no suma cuota. Un «más de» igual o por encima de un «menos de» no puede cumplirse nunca.
+ * Misma regla que `checkLegs` de src/books/novibet/picks.ts (el camino de la UI directa), pero sobre piernas ya cotizadas.
+ */
+export function legOverlaps(r: BetResult): { redundant: Array<{ leg: string; because: string }>; impossible: string[] } {
+  const out = { redundant: [] as Array<{ leg: string; because: string }>, impossible: [] as string[] };
+  const groups = new Map<string, Array<{ side: 'over' | 'under'; line: number; label: string; event: string }>>();
+  for (const l of r.legs) {
+    const m = l.resolved?.market;
+    const side = l.resolved?.selection.side;
+    if (l.status !== 'RESOLVED' || !m || m.line === undefined || (side !== 'over' && side !== 'under')) continue;
+    const line = Number(m.line);
+    if (!Number.isFinite(line)) continue;
+    const k = `${l.resolved!.event.id}|${m.typeId}`;
+    groups.set(k, [...(groups.get(k) ?? []), { side, line, label: `${l.resolved!.selection.name} ${m.name}`.replace(/\s+/g, ' ').trim(), event: l.resolved!.event.name }]);
+  }
+  for (const g of groups.values()) {
+    const over = g.filter((x) => x.side === 'over');
+    const under = g.filter((x) => x.side === 'under');
+    const hi = over.reduce<(typeof over)[number] | undefined>((a, b) => (!a || b.line > a.line ? b : a), undefined);
+    const lo = under.reduce<(typeof under)[number] | undefined>((a, b) => (!a || b.line < a.line ? b : a), undefined);
+    for (const o of over) if (o !== hi) out.redundant.push({ leg: o.label, because: hi!.label });
+    for (const u of under) if (u !== lo) out.redundant.push({ leg: u.label, because: lo!.label });
+    if (hi && lo && hi.line >= lo.line) out.impossible.push(`${hi.label} y ${lo.label} (${hi.event}) no pueden cumplirse a la vez`);
+  }
+  return out;
+}
+
+export function novibetConflicts(r: BetResult): string[] {
+  return [
+    ...sameEventGroups(r).filter((g) => g.legs.length > NOVIBET_BB_MAX).map((g) => `«${g.name}» tiene ${g.legs.length} piernas: Novibet solo combina hasta ${NOVIBET_BB_MAX} del mismo partido`),
+    ...legOverlaps(r).impossible,
+  ];
+}
+export function novibetNotes(bet: Bet, r: BetResult): string[] {
+  if (bet.type !== 'parlay') return [];
+  return [
+    ...sameEventGroups(r).filter((g) => g.legs.length >= 2).map((g) => `Piernas ${g.legs.join(', ')} son de «${g.name}»: se arman con «Crear Bet Builder» y la cuota combinada la fija la casa (el momio de arriba es solo el producto de las piernas).`),
+    ...legOverlaps(r).redundant.map((x) => `⚠ «${x.leg}» ya está incluida en «${x.because}»: Novibet la quita del Bet Builder y no suma cuota.`),
+  ];
+}
+
+const LETTER: Record<BookId, string> = { playdoit: 'p', ivibet: 'i', betway: 'b', onexbet: 'x', novibet: 'v' };
+
 // ── el núcleo: resolver y armar, con la misma lógica que uno u otro llamador usan ──────────────────────────
 
 /** Cómo hablar con Playdoit: ya sea el motor local de un `bet` suelto, o el motor en vivo del servicio 24/7. */
@@ -268,9 +336,15 @@ export interface TicketEngineHandles {
   ivibetSlip?: IvibetSlip;
   /** Cupón de Betway para ARMAR (ventana del navegador; nada se abre hasta el primer `.add()`). */
   betwaySlip?: BetwaySlip;
+  /**
+   * Cupón de Novibet: UNA ventana del navegador (perfil propio) que sirve el feed y arma el cupón. Ausente = Novibet
+   * no está disponible en este proceso. Nada se abre hasta la primera lectura.
+   */
+  novibetSlip?: NovibetSlip;
   /** Fábricas inyectables para pruebas (por defecto: los motores REST reales, sin navegador). */
   makeIvibet?: (windowHours: number) => QuoteEngine;
   makeBetway?: (windowHours: number) => QuoteEngine;
+  makeNovibet?: (windowHours: number, slip: NovibetSlip) => QuoteEngine;
 }
 
 export interface TicketCoreInput {
@@ -325,6 +399,9 @@ export interface TicketCoreResult {
   armedInService: boolean;
   ivibetAdded: number[];
   betwayAdded: Array<{ eventId: number; outcomeId: number }>;
+  /** Novibet armado: su ventana debe seguir abierta hasta que el humano confirme o la libere alguien. */
+  heldNovibet: boolean;
+  novibetAdded: NovibetPick[];
   /** Por qué no se llegó a armar nada (texto para mostrar tal cual). Ausente = se llegó hasta el final (armado o "no se tocó nada" a propósito). */
   abort?: string;
 }
@@ -340,10 +417,10 @@ export async function prepareTicketCore(input: TicketCoreInput): Promise<TicketC
   let t = input.ticket;
   let bet = input.bet;
   const casa = input.casaRaw?.toLowerCase();
-  const none = (): TicketCoreResult => ({ ticket: t, bet, quotes: [], available: [], chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [] });
+  const none = (): TicketCoreResult => ({ ticket: t, bet, quotes: [], available: [], chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [], heldNovibet: false, novibetAdded: [] });
 
   const hasPlaydoit = !!engines.playdoit;
-  const books = wanted.filter((b) => b !== 'playdoit' || hasPlaydoit);
+  const books = wanted.filter((b) => (b !== 'playdoit' || hasPlaydoit) && (b !== 'novibet' || !!engines.novibetSlip));
   if (!books.length) {
     const msg = wanted.length === 1 && wanted[0] === 'playdoit'
       ? 'Solo pediste Playdoit y no está disponible ahora (servicio en marcha de una versión anterior).'
@@ -397,13 +474,22 @@ export async function prepareTicketCore(input: TicketCoreInput): Promise<TicketC
     bwr = await bw.prepareBet(withEventsFrom(bet, pd), { dryRun: true }).catch(failed);
     await bw.stop().catch(() => undefined);
   }
+  let nvr: BetResult | undefined;
+  if (books.includes('novibet')) {
+    // el feed se lee por la MISMA ventana donde luego se arma el cupón (Cloudflare solo confía en un navegador real)
+    const nv = (engines.makeNovibet ?? ((h: number, slip: NovibetSlip) => new NovibetEngine({ session: slip, windowHours: h, warmSports: [], refreshMs: 0 }, log)))(hours, engines.novibetSlip!);
+    nvr = await nv.prepareBet(withEventsFrom(bet, pd), { dryRun: true }).catch(failed);
+    await nv.stop().catch(() => undefined);
+  }
 
-  const quotesRaw: Array<{ book: BookId; r: BetResult; conflicts: string[]; ok: boolean }> = [];
+  const quotesRaw: Array<{ book: BookId; r: BetResult; conflicts: string[]; ok: boolean; notes?: string[] }> = [];
   if (pd) quotesRaw.push({ book: 'playdoit', r: pd, conflicts: [], ok: pd.status === 'READY' });
   if (ivr) { const conflicts = sameEventConflicts(bet, ivr); quotesRaw.push({ book: 'ivibet', r: ivr, conflicts, ok: ivr.status === 'READY' && !conflicts.length }); }
   if (bwr) { const conflicts = sameEventConflicts(bet, bwr); quotesRaw.push({ book: 'betway', r: bwr, conflicts, ok: bwr.status === 'READY' && !conflicts.length }); }
-  for (const q of quotesRaw) emit(['', ...block(q.book, bet, q.r, q.conflicts, stake)]);
-  const quotes: BookQuote[] = quotesRaw.map((q) => ({ book: q.book, ok: q.ok, lines: block(q.book, bet, q.r, q.conflicts, stake).map(stripAnsi) }));
+  // Novibet SÍ combina piernas del mismo partido (Bet Builder): no aplica la regla "una pierna por partido"
+  if (nvr) { const conflicts = novibetConflicts(nvr); quotesRaw.push({ book: 'novibet', r: nvr, conflicts, ok: nvr.status === 'READY' && !conflicts.length, notes: novibetNotes(bet, nvr) }); }
+  for (const q of quotesRaw) emit(['', ...block(q.book, bet, q.r, q.conflicts, stake, q.notes)]);
+  const quotes: BookQuote[] = quotesRaw.map((q) => ({ book: q.book, ok: q.ok, lines: block(q.book, bet, q.r, q.conflicts, stake, q.notes).map(stripAnsi) }));
 
   const available = quotesRaw.filter((q) => q.ok).map((q) => q.book);
   if (!available.length) {
@@ -413,7 +499,7 @@ export async function prepareTicketCore(input: TicketCoreInput): Promise<TicketC
     const dupId = [...byEvent.entries()].find(([, idx]) => idx.length > 1)?.[0];
     const link = dupId ? eventUrl(dupId) : undefined;
     emit(['', c.yellow('Nada que armar.'), ...(same ? ['Dos selecciones del mismo partido no se pueden combinar en un parlay normal en ninguna casa (un rango como "1-3 goles" son dos selecciones del mismo partido).', 'Opciones: apuestas sencillas por separado, o combinar selecciones de partidos distintos.', `Los combos del mismo partido existen como «Crea Tu Apuesta» en Betway${link ? `: ${link}` : ''} (todavía no lo armo yo).`] : [])]);
-    return { ticket: t, bet, quotes, available: [], chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [], abort: 'nada que armar' };
+    return { ticket: t, bet, quotes, available: [], chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [], heldNovibet: false, novibetAdded: [], abort: 'nada que armar' };
   }
   const priced = quotesRaw.filter((q) => q.ok).map((q) => ({ book: q.book, p: priceOf(q.book, q.r).price ?? 0 })).filter((x) => x.p > 1).sort((x, y) => y.p - x.p);
   if (priced.length > 1) emit(['', priced[0]!.p === priced[1]!.p ? 'Misma cuota en las casas con mejor precio.' : `Conviene ${NAME[priced[0]!.book]}: +${((priced[0]!.p / priced[1]!.p - 1) * 100).toFixed(1)}% sobre ${NAME[priced[1]!.book]}`]);
@@ -426,20 +512,22 @@ export async function prepareTicketCore(input: TicketCoreInput): Promise<TicketC
     if (casa && armNow) chosen = armNow.filter((b) => available.includes(b));
     else if (!tty) { emit([c.dim('\nSolo vista previa (sin terminal interactiva). Usa --casa playdoit|ivibet|betway|todas para armar el cupón.')]); chosen = []; }
     else {
-      const ans = (await io.next(`\n¿Armar el cupón? [Enter = ${available.map((b) => NAME[b]).join(' + ')} · p Playdoit · i Ivibet · b Betway (se pueden combinar: pb) · n no]: `))?.trim().toLowerCase() ?? 'n';
+      const ans = (await io.next(`\n¿Armar el cupón? [Enter = ${available.map((b) => NAME[b]).join(' + ')} · ${available.map((b) => `${LETTER[b]} ${NAME[b]}`).join(' · ')} (se pueden combinar: ${available.slice(0, 2).map((b) => LETTER[b]).join('')}) · n no]: `))?.trim().toLowerCase() ?? 'n';
       const letters = new Set(ans.replace(/[^a-z]/g, ''));
-      chosen = ans === '' || ans === 'a' || ans === 's' || ans === 'si' || ans === 'sí' || ans === 'todas' ? available : ans === 'n' || ans === 'no' ? [] : available.filter((b) => letters.has(b[0]!));
+      chosen = ans === '' || ans === 'a' || ans === 's' || ans === 'si' || ans === 'sí' || ans === 'todas' ? available : ans === 'n' || ans === 'no' ? [] : available.filter((b) => letters.has(LETTER[b]));
     }
   }
   if (!chosen.length) {
     emit([c.dim('Listo: no se tocó ningún cupón.')]);
-    return { ticket: t, bet, quotes, available, chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [] };
+    return { ticket: t, bet, quotes, available, chosen: [], armed: [], armMessages: [], heldPlaydoit: false, heldBetway: false, armedInService: false, ivibetAdded: [], betwayAdded: [], heldNovibet: false, novibetAdded: [] };
   }
 
   const out: string[] = [''];
   let heldPlaydoit = false;
   let armedInService = false;
   let heldBetway = false;
+  let heldNovibet = false;
+  const novibetAdded: NovibetPick[] = [];
   const armed: BookId[] = [];
   const ivibetAdded: number[] = [];
   const betwayAdded: Array<{ eventId: number; outcomeId: number }> = [];
@@ -493,7 +581,40 @@ export async function prepareTicketCore(input: TicketCoreInput): Promise<TicketC
       }
     }
   }
+  if (chosen.includes('novibet') && nvr && engines.novibetSlip) {
+    const nslip = engines.novibetSlip;
+    const picks: NovibetPick[] = novibetInfoOf(nvr).filter((x) => x.ref).map((x) => ({ eventId: x.ref!.eventId, url: x.url, marketId: x.ref!.marketId, caption: x.ref!.caption, alias: x.ref!.alias }));
+    if (picks.length !== bet.legs.length) out.push('✗ Novibet: no obtuve la referencia de todas las selecciones para el cupón; métela tú en la página del partido.');
+    else {
+      try {
+        out.push(c.dim('Armando el cupón de Novibet (ventana del navegador)…'));
+        await nslip.clear(); // la ventana es solo de QuantumBet y su cupón persiste entre corridas: se empieza limpio
+        let view = await nslip.add(picks);
+        novibetAdded.push(...picks);
+        heldNovibet = true;
+        const perEvent = new Map<number, number>();
+        for (const p of picks) perEvent.set(p.eventId, (perEvent.get(p.eventId) ?? 0) + 1);
+        const wantBB = [...perEvent.values()].filter((n) => n >= 2).length;
+        if (wantBB) view = await nslip.createBetBuilders();
+        // sin "Parley" (una sola selección, o todo un Bet Builder) el monto va en la caja única; con varias, en la del Parley
+        const stakeOk = stake ? await nslip.setStake(stake, view.parleyAmerican ? 'parlay' : 'single') : undefined;
+        nslip.release(); // el clic final de "Apostar" es del usuario: la guarda deja de bloquear
+        view = await nslip.view();
+        const notLogged = /Iniciar sesi[oó]n/i.test(await nslip.panelText());
+        armed.push('novibet');
+        const quoted = priceOf('novibet', nvr).price;
+        const house = view.parleyAmerican ? view.parleyDecimal ?? americanToDecimal(Number(view.parleyAmerican)) : view.betBuilders.length === 1 ? view.betBuilders[0]!.decimal ?? americanToDecimal(Number(view.betBuilders[0]!.american)) : undefined;
+        out.push(`🟢 Novibet: ${view.selected.length} selección(es) en el cupón de la ventana${stake ? (stakeOk ? ` con $${stake}` : ` (escribe tú el monto $${stake}: no pude fijarlo)`) : ''} @ ${price(house ?? quoted ?? 0)}`);
+        if (wantBB) out.push(view.betBuilders.length >= wantBB ? `   Bet Builder${view.betBuilders.length > 1 ? 's' : ''}: ${view.betBuilders.map((b) => `${b.legs} piernas ${b.american}`).join(' · ')} (cuota fijada por la casa)` : '⚠ Novibet: no vi todos los «Creador de apuestas» en el cupón; revísalo en la ventana.');
+        else if (house && quoted && Math.abs(house / quoted - 1) > 0.04) out.push(`⚠ Novibet: el cupón muestra ${price(house)} y se cotizó ${price(quoted)}: la casa movió la cuota; revisa antes de apostar.`);
+        if (view.redundant) out.push('⚠ Novibet: la casa quitó una pierna redundante del Bet Builder (no aumenta el momio: p. ej. más de 9.5 córners ya incluye más de 7.5); la cuota del cupón es la de las demás piernas. Revísalo en la ventana.');
+        if (notLogged) out.push('⚠ Novibet: inicia sesión en esa ventana (perfil propio de QuantumBet, una sola vez) para poder apostar.');
+      } catch (e) {
+        out.push(`✗ Novibet: no se pudo armar el cupón — ${e instanceof Error ? e.message : e}`);
+      }
+    }
+  }
   emit([...out, '', c.dim('No se apostó nada: el clic final de "Apostar" lo das tú en cada casa.'), ...(armedInService ? [c.dim('El cupón de Playdoit quedó en la ventana del servicio (`qb next` lo libera).')] : [])]);
 
-  return { ticket: t, bet, quotes, available, chosen, armed, armMessages: out.filter(Boolean).map(stripAnsi), heldPlaydoit, heldBetway, armedInService, ivibetAdded, betwayAdded };
+  return { ticket: t, bet, quotes, available, chosen, armed, armMessages: out.filter(Boolean).map(stripAnsi), heldPlaydoit, heldBetway, armedInService, ivibetAdded, betwayAdded, heldNovibet, novibetAdded };
 }

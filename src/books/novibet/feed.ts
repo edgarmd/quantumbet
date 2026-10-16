@@ -17,7 +17,10 @@
  * 32767 = sin prioridad explícita) es la señal de popularidad nativa de Novibet — no hace falta
  * replicar el score multi-fuente de `football/ranking.ts` (eso era para Playdoit, que no la expone).
  */
-import type { NovibetSession } from './session.js';
+/** Lo único que el feed necesita de una sesión: un GET same-origin que devuelve JSON (NovibetSession y NovibetSlip lo cumplen). */
+export interface FeedSession {
+  fetchJson<T>(pathAndQuery: string): Promise<T>;
+}
 
 const CONTENT_GROUP_ID = 4324;
 const SOCCER_COUPON_LOCATION_ID = 5117425;
@@ -63,7 +66,7 @@ interface RawLocationResponse {
 }
 
 /** Partidos de fútbol para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
-export async function listMatches(session: NovibetSession, dayOffset = 0): Promise<NovibetMatch[]> {
+export async function listMatches(session: FeedSession, dayOffset = 0): Promise<NovibetMatch[]> {
   const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${SOCCER_COUPON_LOCATION_ID}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
   const raw = await session.fetchJson<RawLocationResponse[]>(path);
   const items = raw.flatMap((group) => group.betViews?.flatMap((bv) => bv.items ?? []) ?? []).filter((it): it is RawLocationItem => it != null);
@@ -131,7 +134,7 @@ interface RawEventDetail {
 }
 
 /** Un filtro (categoría) del detalle de un partido. `undefined` si Novibet no trae esa categoría para este partido. */
-export async function eventMarkets(session: NovibetSession, eventId: number, filterAlias: MarketFilterAlias): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
+export async function eventMarkets(session: FeedSession, eventId: number, filterAlias: MarketFilterAlias): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
   const path = `/spt/feed/marketviews/event/${CONTENT_GROUP_ID}/${eventId}?${COMMON_QS}&filterAlias=${filterAlias}&timestamp=${Date.now()}`;
   const raw = await session.fetchJson<RawEventDetail>(path);
   const markets: NovibetMarket[] = [];
@@ -157,7 +160,7 @@ export async function eventMarkets(session: NovibetSession, eventId: number, fil
 }
 
 /** Todas las categorías conocidas, fusionadas y sin duplicados (por marketId). Jornada incluida si Novibet la trae. */
-export async function eventMarketsAll(session: NovibetSession, eventId: number, aliases: readonly MarketFilterAlias[] = MARKET_FILTER_ALIASES): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
+export async function eventMarketsAll(session: FeedSession, eventId: number, aliases: readonly MarketFilterAlias[] = MARKET_FILTER_ALIASES): Promise<{ markets: NovibetMarket[]; tournamentRound?: string }> {
   const byId = new Map<number, NovibetMarket>();
   let tournamentRound: string | undefined;
   for (const alias of aliases) {

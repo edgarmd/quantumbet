@@ -9,6 +9,7 @@
  */
 import type { BetwaySlip } from '../books/betway/slip.js';
 import type { IvibetSlip } from '../books/ivibet/slip.js';
+import type { NovibetSlip } from '../books/novibet/slip.js';
 import type { BookId } from '../books/types.js';
 import { buildTicket, type TicketType } from '../cli/ticket-text.js';
 import { parseCasas, prepareTicketCore, type BookQuote, type PlaydoitHandle, type QuoteEngine, type TicketIo, type TicketStores } from '../cli/ticket-resolve.js';
@@ -22,10 +23,13 @@ export interface TicketRouteDeps {
   playdoit?: PlaydoitHandle;
   ivibetSlip?: IvibetSlip;
   betwaySlip?: BetwaySlip;
+  /** Ausente = Novibet no está activado en este proceso (QB_BOOKS sin novibet): pedirla da "no disponible". */
+  novibetSlip?: NovibetSlip;
   log: Logger;
   /** Solo para pruebas: evita las llamadas REST reales de Ivibet/Betway. */
   makeIvibet?: (windowHours: number) => QuoteEngine;
   makeBetway?: (windowHours: number) => QuoteEngine;
+  makeNovibet?: (windowHours: number, slip: NovibetSlip) => QuoteEngine;
 }
 
 export interface TicketLegView {
@@ -91,7 +95,7 @@ export async function prepareTicketHttp(deps: TicketRouteDeps, body: unknown): P
     tty: false,
     io: noIo,
     stores: deps.stores,
-    engines: { playdoit: deps.playdoit, ivibetSlip: deps.ivibetSlip, betwaySlip: deps.betwaySlip, makeIvibet: deps.makeIvibet, makeBetway: deps.makeBetway },
+    engines: { playdoit: deps.playdoit, ivibetSlip: deps.ivibetSlip, betwaySlip: deps.betwaySlip, novibetSlip: deps.novibetSlip, makeIvibet: deps.makeIvibet, makeBetway: deps.makeBetway, makeNovibet: deps.makeNovibet },
     log: deps.log,
     requestId,
   });

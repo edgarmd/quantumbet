@@ -269,3 +269,145 @@ antes de construir encima.
 9. **No conectar Novibet a ningún flujo automático/`--casa todas` por defecto hasta que el usuario pruebe
    a mano un armado real de principio a fin** y confirme que el cupón queda bien armado y que el guardia
    bloquea lo que debe bloquear — mismo criterio que ya se sigue para todo lo demás en este proyecto.
+
+### 8.4 Avance (2026-10-16, noche) — lo que no depende de la captura en vivo
+
+Hecho sin tocar `session.ts`/`feed.ts` (siguen igual que en `main`) y sin abrir ningún navegador (Brave estaba
+abierto; los pasos 1–4 de §8.3 siguen pendientes y son del usuario):
+
+- `src/books/novibet/markets.ts` — tabla `marketSysname` → tipo de mercado del catálogo (paso 6). Solo los sysnames
+  **vistos en payloads reales** (1X2, 1X2 1ª mitad, doble oportunidad, ambos anotan, total de goles, total 1ª mitad,
+  córners total y 1ª mitad). Algunos llegan con sufijo `_PRELIVE` (`SOCCER_MATCH_RESULT_PRELIVE`): se quita. La línea
+  sale de `instanceCaption` o, si viene `null` (pasa en el detalle por partido), del texto "Más de 2.5". Cada línea es
+  **un mercado aparte** (un `marketId` por línea), no varias líneas en uno.
+  - `SOCCER_POINT_CARDS_UNDER_OVER` se terminó **mapeando a `cards_total`** (§8.5.5), por decisión del usuario.
+    Tampoco entran córners 1X2/hándicap, "(N)º gol" ni props de jugador (sin equivalente en el catálogo).
+- `convert.ts` + `engine.ts` — `NovibetEngine` sobre `BaseBookEngine` (paso 6): indexa con una llamada de feed por
+  día (`offset 0..⌈ventana/24h⌉`), detalle con `eventMarketsAll` (una llamada por alias; **10 por partido** al
+  resolver — ~3 s por el espaciado de 250 ms de la sesión; ajustable con `aliases`). Solo fútbol. Modo borrador:
+  sin `dryRun` falla explícito. `linkFor` devuelve el sitio de apuestas, **no** la página del partido: el patrón de
+  URL por partido sigue sin confirmarse (§8.2.2).
+- `guard.ts` — `novibetRequestBlocked` (puro) + `NOVIBET_PLACE_TEXT`. **Decisión distinta a §8.1**: en vez de solo
+  palabras clave, bajo `/spt/betslips/` un no-GET solo sale si está en `ALLOWED_BETSLIP` (hoy únicamente
+  `getorcreate`), como el `ALLOWED_BETTING` de Betway. Razón: el endpoint de colocar no se conoce, y una lista de
+  palabras no atrapa un nombre que no se previó. Costo: agregar una selección **falla cerrado** hasta que se
+  capture la llamada real y se añada a `ALLOWED_BETSLIP` (justo lo que piden los pasos 3–4). Las palabras clave
+  siguen aplicando fuera de `/betslips/`. Opción `blockForeignWrites` para el perfil real de Brave (§6).
+  El `novibet_betslip_click_probe.mjs` conserva el modo por palabras clave, que es el que sirve para *descubrir*.
+- `BookId` ahora incluye `'novibet'` (`src/books/types.ts`) y `NAME` en `ticket-resolve.ts`. **No** está en
+  `ALL_BOOKS` ni en `--casa todas` (§8.3.9).
+- Tests: `tests/unit/novibet-engine.test.ts` (fixtures reales de Necaxa–Atlas) y `novibet-slip-guard.test.ts`.
+  Suite completa: 581 pasan.
+
+**Queda para después de la captura:** `slip.ts` (selectores y llamadas de agregar/monto), conectar `apostar.ts` /
+`ticket-resolve.ts` (bloque de armado + `makeNovibet`), y exponer el `id` de cada `betItem` en `feed.ts` si el
+cupón lo necesita (hoy `NovibetSelection` no lo trae; `NovibetRef` identifica la selección por `marketId`+`code`).
+
+**Idea a decidir (no implementada):** perfil propio `.profile-novibet` en vez del perfil real de Brave, como
+Betway/Ivibet — evitaría tener que cerrar Brave cada vez y el riesgo de las pestañas ajenas. Duda: Cloudflare
+Turnstile bloqueó un perfil limpio de Playwright (§2.1); habría que probar si un reto resuelto a mano una sola vez
+queda guardado en ese perfil (`cf_clearance`).
+
+## 8.5 Captura en vivo y `slip.ts` (2026-10-16, tarde) — el armado real ya funciona
+
+Todo con un perfil **propio** (`.profile-novibet`, Brave como ejecutable, **anónimo**: sin cuenta, sin tocar el Brave
+real del usuario) y deny-by-default a cualquier host. **Nunca se pulsó "Apostar"**. Aclara/corrige §8.2–§8.4:
+
+1. **No hace falta el Brave real ni sesión.** Cloudflare deja pasar un perfil limpio de Brave (200, sin reto), así que
+   la duda de §8.4 se resolvió: perfil propio como Betway/Ivibet; el usuario inicia sesión en esa ventana, a mano, solo
+   para apostar. El cupón es anónimo (`player: Anonymous`, MXN, `oddsChangeStrategy: Reject`, máx. 30 selecciones).
+2. **URL del partido**: `/apuestas-deportivas/matches/<slug>/e<eventId>` = el `path` del feed + `/e<eventId>`
+   (`engine.ts` → `matchUrl`; ya no devuelve solo el sitio). Las cuotas se *muestran* en formato americano
+   (`oddsRepresentation: Moneyline`), pero las llamadas llevan precio **decimal** (coincide con el feed).
+3. **Llamadas de cupón** (todas `POST /spt/betslips/betslip/…?betslipId=<id>`; los nombres exactos viven en
+   `ALLOWED_BETSLIP` de `guard.ts`):
+   - `getorcreate` — abre/crea el cupón (la página lo dispara sola).
+   - `toggleitem` — agrega **y quita** (alterna): `{betContextId: <eventId>, betInstanceId: <betItem.id>,
+     marketInstanceId: <marketId>, price: <decimal>}`. Por eso `add()` mira `.marketBetItem.selected` antes de pulsar.
+   - `saveamounts` — `[{combinationId, amount}]`, se dispara al teclear en el campo.
+   - `clear` — la papelera del cupón.
+   - Bet Builder (observadas por la otra sesión, `tools/research/novibet_betbuilder_probe.mjs`):
+     `mergeBetContextSelections` (botón «Crear Bet Builder») y `togglebetbuilder` (interruptor «CA»).
+   - La llamada que **coloca** la apuesta sigue sin observarse y nunca se permite. Una llamada "pelada" desde `fetch`
+     da 400: la página manda ~15 cabeceras `x-gw-*` (incl. `x-gw-betslipid`); se descartó replicar su API.
+4. **Interfaz** (la usa `slip.ts`): los mercados viven en pestañas = el `filterAlias` del feed (Apuestas Principales,
+   Goles, Mitades, Jugadores, Especiales para jugadores, Córners, Tarjetas, Estadísticas, Especiales, Lineas Asiáticas,
+   Combo Bets, Minutos). Cada mercado es `app-event-marketview#<marketId>`; los de varias líneas (goles, córners,
+   tarjetas, totales por equipo) son **una sola vista cuyo `id` concatena los `marketId` de todas las líneas** y trae
+   todas las cuotas en el DOM → se ubica con `[id*="<marketId>"]` y se elige la cuota por su texto. Botón =
+   `sb-market-bet-item.marketDisplay_item`. **Cuidado**: los combos prearmados "NoviApuestas" (`footer_odds`,
+   `bbChain_*`) también tienen cuotas, son apuestas combinadas y no se tocan.
+5. **Cupón**: arranca colapsado ("Boleto N", abajo a la derecha; se abre pulsando el título, no la papelera ni la
+   flecha). Hay una caja por selección (`input.betslipInput_display`) y, con ≥2 selecciones de **partidos distintos**,
+   una caja **"Parley"** (la última). Con ≥2 del **mismo partido** sale «Selecciones no combinables» y solo sencillas;
+   ahí aparece «Crear Bet Builder» (2–12 piernas de un partido, cuota calculada por la casa).
+   - **Monto**: `fill()` deja el número a la vista pero **no guarda** (Apostar sigue gris); teclear de corrido pierde
+     dígitos (cada `saveamounts` re-renderiza el campo). Se teclea un dígito y se espera su respuesta. En modo parlay
+     solo se escribe en la caja «Parley» (si no existe devuelve `false` en vez de ensuciar una sencilla).
+   - Banner de cookies («Aceptar») y aviso push («No, gracias», nunca «¡Sí!») tapan el cupón en un perfil nuevo.
+6. **`SOCCER_POINT_CARDS_UNDER_OVER`**: Novibet lo llama «Total de tarjetas» (los rojos son otro mercado) y muestra
+   "Prom. 3.6". El sysname dice *POINT* y no publica la regla de puntuación, así que un rojo podría pesar distinto que en
+   Playdoit. Se mapeó igual (`cards_total`, total y 1ª mitad) como mejor esfuerzo pedido por el usuario; el cupón muestra
+   el nombre de la casa. También entran los totales de goles por equipo (`SOCCER_HOME/AWAY_UNDER_OVER`, por mitad:
+   `…FIRST_HALF_…`/`…SECOND_HALF_…`), verificados por la otra sesión con el feed de 6 partidos. **No** se mapean los
+   `*_UNDER_OVER_3_WAY` (tienen resultado "exacta", no es un total normal) ni los córners por equipo (el catálogo no
+   tiene ese tipo).
+7. **Implementado**: `src/books/novibet/slip.ts` (`NovibetSlip`: `add`, `setStake`, `view`, `createBetBuilder`,
+   `remove`, `clear`, `release`, `close`, `screenshot`) + `guard.ts` + `markets.ts` ampliado. Probado en vivo con
+   `tools/research/novibet_slip_smoke.mts`: parlay de 2 partidos con monto 10 ✔, no combinables detectado ✔,
+   Crear Bet Builder ✔, el guardia no bloqueó nada de lo permitido. Sondas: `novibet_betslip_click_probe.mjs`
+   (captura de llamadas), `novibet_tabs_probe.mjs`, `novibet_api_probe.mjs` (la vía de API, descartada),
+   `novibet_cards_probe.mjs`, `novibet_match_url_probe.mjs`.
+8. **Pendiente** (lo de este punto quedó resuelto en §8.6): conectar `NovibetSlip`/`NovibetEngine` a `apostar.ts` y
+   `ticket-resolve.ts`, y que el usuario pruebe a mano un armado real antes de entrar a `--casa todas` (§8.3.9).
+
+## 8.6 Integración y demo (2026-10-16, tarde)
+
+**Cómo se usa.** Novibet solo entra pidiéndola **por nombre** (`OPT_IN_BOOKS`; "todas" no la incluye):
+
+```
+npx tsx src/cli/qb.ts apostar parlay "Necaxa vs Atlas más de 2.5 goles" "Necaxa vs Atlas ambos equipos anotan" \
+  "Atlante vs Pumas más de 9.5 córners" --casa novibet --monto 10
+npx tsx tools/novibet_cotizar.mts parlay "…" "…"     # solo cotiza (no toca el cupón)
+```
+
+- **Una sola ventana** (perfil `.profile-novibet`) lee el feed (`NovibetSlip.fetchJson`, solo `/spt/feed/…`) y arma el cupón;
+  las operaciones del navegador van en cola (una a la vez). `NovibetEngine` recibe esa ventana como sesión
+  (`FeedSession`), así que ya no hace falta cerrar el Brave real para cotizar.
+- **Flujo de `prepareTicketCore`**: cotiza (por defecto lee solo las 5 pestañas que `markets.ts` sabe mapear) → vacía el cupón
+  de la ventana (es solo de QuantumBet y persiste entre corridas) → agrega las piernas → si un partido trae ≥2 piernas,
+  pulsa «Crear Bet Builder» una vez por partido (la cuota combinada la fija la casa; no es el producto) → escribe el monto
+  (en la caja «Parley» si hay Parley; en la única si todo quedó en un Bet Builder o es sencilla) → `release()` → avisa.
+  Avisa si la casa movió la cuota (>4 %), si no vio todos los «Creador de apuestas» y si hay que iniciar sesión.
+- **Novibet sí combina piernas del mismo partido** (Bet Builder, 2–12 por partido); las demás casas no. Más de 12 en un
+  partido se rechaza al cotizar.
+- **Partido a punto de empezar**: Novibet lo pasa a «en vivo» ~2 min antes del saque y quita el mercado pre-partido aunque
+  el feed lo siga listando; el motor lo rechaza (`EVENT_NOT_OPEN`) si faltan <3 min.
+- **Cableado**: `apostar.ts` (retiene la ventana hasta Enter/Ctrl+C), `ticket-route.ts` + `ticket-ui.html` (casilla Novibet),
+  `system.ts` (activa la ventana si `QB_BOOKS` incluye `novibet`; **no** entra a la comparación de Telegram: abriría el
+  navegador en cada pick). Para el servicio 24/7 hace falta ponerla en `QB_BOOKS` y reiniciarlo (`tools/service.sh restart`).
+- **Candado de perfil**: `SingletonLock` es un symlink a la nada; `fs.existsSync` lo seguía y daba siempre `false`. El helper
+  `profile.ts` (`profileHolderPid`, con readlink + `kill -0`) lo corrige en `slip.ts` y en `session.ts` (el feed del Brave
+  real de FKG Scout). Si el usuario cierra la última ventana, Brave sigue vivo reteniendo el perfil: `NovibetSlip` termina
+  su propio Brave y relanza; si lo tiene otro proceso, error claro con su pid.
+- **Demo real** (2026-10-16 10:2x, perfil propio, anónimo): parlay de 3 piernas, Bet Builder de las 2 de Necaxa–Atlas
+  (-103), parlay con córners de Atlante–Pumas, monto $10 → el cupón mostró +252 (3.52). Nada apostado.
+- **Piernas redundantes en un Bet Builder** (hallazgo de la sesión del Bet Builder): dos líneas del mismo mercado y partido se
+  pisan (más de 9.5 córners ya incluye más de 7.5); Novibet quita la sobrante («Esta opción será eliminada… no aumenta el
+  momio total… Eliminar selecciones innecesarias») y cotiza como si no estuviera (3 piernas → 1.87, no el producto 2.26).
+  `parseSlipText` lo marca (`redundant`) y el flujo de ticket avisa. La otra sesión lo detecta antes de armar en
+  `src/books/novibet/picks.ts` (UI propia `npm run novibet:ui`, camino directo sin `ticket-resolve`).
+- **La sesión sí persiste** entre reinicios del navegador (probado por la otra sesión en `.profile-novibet-bb`: logueado
+  tras cerrar y reabrir); falta confirmarlo en `.profile-novibet`.
+- **Cuotas en decimal o americano** (preferencia de la página, cambia): `parseSlipText` entiende ambas y siempre devuelve
+  `american` (string, `Number()` seguro) y `decimal`/`parleyDecimal`. Un lector solo-americano no veía el «Parley» en una ventana
+  en decimal y escribía el monto en la caja del Bet Builder (una sencilla) en vez de en la del Parley (visto 2026-10-16).
+- **Banner amarillo** para saber de quién es cada ventana: `NovibetSlip({ banner })` pinta una píldora arriba al centro (clics
+  la atraviesan, se repone si la página re-renderiza). `apostar` usa «AGENTE «JORNADA» · QuantumBet» (`QB_NOVIBET_BANNER` lo
+  cambia). El script va como **texto plano**, no como función: `tsx`/esbuild inyecta `__name` en las funciones que se pasan
+  al navegador y allí fallan en silencio (el primer intento no pintaba nada).
+- **Piernas que se pisan** (más de 9.5 córners ya incluye más de 7.5; más de 2.5 y menos de 1.5 no pueden cumplirse a la vez):
+  `legOverlaps` (misma regla que `checkLegs` de `picks.ts`) avisa en la cotización de `--casa novibet` y bloquea las imposibles.
+- **Sigue pendiente**: el usuario prueba un armado a mano de principio a fin (iniciar sesión en la ventana propia y dar él
+  el clic en «Apostar»); comprobar si la cookie de sesión persiste en `.profile-novibet`; la opción en el menú de Telegram
+  (`decision.ts`, solo al final); y Novibet en `--casa todas` solo tras esa prueba.

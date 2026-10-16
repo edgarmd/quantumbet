@@ -1,9 +1,10 @@
 /**
- * qb apostar — arma una apuesta (sencilla o parlay) escrita a mano en Playdoit, Ivibet y Betway.
+ * qb apostar — arma una apuesta (sencilla o parlay) escrita a mano en Playdoit, Ivibet, Betway y Novibet.
  *
  *   bet  (o qb apostar)                         menú: 1 apuesta sencilla · 2 parlay; pide las selecciones
  *   qb apostar parlay "Palmeiras más de 4.5 córners" "Palmeiras menos de 3.5 goles" [--monto 100] [--casa ambas]
  *   qb apostar apuesta "Atlas +0.5" --casa ivibet
+ *   qb apostar parlay "Necaxa gana" "Pumas más de 0.5 goles" --casa novibet   (Novibet solo se usa si se pide por nombre)
  *
  * Lee el texto sin modelo de lenguaje (src/cli/ticket-text.ts), busca el partido y la cuota en cada casa
  * (solo lectura), muestra qué encontró y, con tu visto bueno, deja la selección en el cupón: Playdoit y Betway en
@@ -20,6 +21,7 @@ import readline from 'node:readline';
 import { buildSystem, openStores } from '../app/system.js';
 import { BetwaySlip } from '../books/betway/slip.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
+import { NovibetSlip } from '../books/novibet/slip.js';
 import { loadConfig } from '../config/config.js';
 import type { Bet } from '../model/bet.js';
 import { SPORTS, type SportKey } from '../model/market.js';
@@ -168,9 +170,12 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
   const sys = await buildSystem({ telegram: false, http: false, engine: useLocalPlaydoit, log: createLogger({ level: cfg.logLevel, dir: cfg.logDir, console: false }) });
   const slip = wanted.includes('ivibet') ? new IvibetSlip({ log: sys.log }) : undefined;
   const bslip = wanted.includes('betway') ? new BetwaySlip({ log: sys.log }) : undefined;
+  // Novibet: una sola ventana (perfil propio) lee el feed y arma el cupón; nada se abre hasta la primera lectura
+  const nslip = wanted.includes('novibet') ? new NovibetSlip({ log: sys.log, banner: process.env.QB_NOVIBET_BANNER ?? 'AGENTE «JORNADA» · QuantumBet' }) : undefined;
   const shutdown = async () => {
     await slip?.close().catch(() => undefined);
     await bslip?.close().catch(() => undefined);
+    await nslip?.close().catch(() => undefined);
     await sys.stop().catch(() => undefined);
   };
   try {
@@ -179,17 +184,17 @@ async function run(a: string[], o: Opts, io: ReturnType<typeof lineReader>): Pro
       : sys.engine
       ? { label: 'motor', events: async (s) => sys.engine!.index.bySport(SPORT_IDS[s]), dryRun: (b) => sys.engine!.prepareBet(b, { dryRun: true }), arm: (b) => sys.engine!.prepareBet(b) }
       : undefined;
-    const engines: TicketEngineHandles = { playdoit: playdoitHandle, ivibetSlip: slip, betwaySlip: bslip };
+    const engines: TicketEngineHandles = { playdoit: playdoitHandle, ivibetSlip: slip, betwaySlip: bslip, novibetSlip: nslip };
     const result = await prepareTicketCore({ bet, ticket: t, lines, type: type as TicketType, sport, stake, wanted, casaRaw: casa, tty, io, stores, engines, log: sys.log, emit: print });
     if (result.abort) { process.exitCode = 1; return; }
 
-    // mantener la ventana de Playdoit (motor propio) o de Betway viva mientras confirmas
-    if (result.heldPlaydoit || result.heldBetway) {
-      const where = [result.heldPlaydoit && 'Playdoit', result.heldBetway && 'Betway'].filter(Boolean).join(' y ');
+    // mantener la ventana de Playdoit (motor propio), de Betway o de Novibet viva mientras confirmas
+    if (result.heldPlaydoit || result.heldBetway || result.heldNovibet) {
+      const where = [result.heldPlaydoit && 'Playdoit', result.heldBetway && 'Betway', result.heldNovibet && 'Novibet'].filter(Boolean).join(' y ');
       print(c.dim(tty ? `Deja esta terminal abierta mientras confirmas en ${where}. Enter = vaciar los cupones y salir · Ctrl+C = salir (Ivibet se queda en tu cupón).` : 'Ctrl+C para salir.'));
       await new Promise<void>((resolve) => {
         process.once('SIGINT', () => resolve());
-        if (tty) void io.next().then((l) => { if (l !== undefined) { void (async () => { await Promise.resolve(remote ? remote.clear() : sys.engine?.clearSlipFor(result.bet!.requestId)).catch(() => false); if (result.ivibetAdded.length) await slip?.remove(result.ivibetAdded).catch(() => undefined); if (result.betwayAdded.length) await bslip?.remove(result.betwayAdded).catch(() => undefined); print('Cupones vaciados.'); resolve(); })(); } });
+        if (tty) void io.next().then((l) => { if (l !== undefined) { void (async () => { await Promise.resolve(remote ? remote.clear() : sys.engine?.clearSlipFor(result.bet!.requestId)).catch(() => false); if (result.ivibetAdded.length) await slip?.remove(result.ivibetAdded).catch(() => undefined); if (result.betwayAdded.length) await bslip?.remove(result.betwayAdded).catch(() => undefined); if (result.novibetAdded.length) await nslip?.clear().catch(() => undefined); print('Cupones vaciados.'); resolve(); })(); } });
       });
     }
   } finally {

@@ -1,0 +1,118 @@
+/**
+ * Novibet market → the Altenar/UOF market and selection ids of src/markets/catalog (the SAME markets Playdoit,
+ * Ivibet and Betway expose). Pure functions: Novibet already names each market with a canonical
+ * `marketSysname` (`SOCCER_UNDER_OVER`, …; some arrive with a `_PRELIVE` suffix) and each selection with a short
+ * `code` (`1`/`X`/`2`, `O`/`U`, `Y`/`N`, `1X`/`X2`/`12`), so this is a transcription table, not inference.
+ *
+ * Only sysnames SEEN in real payloads (tests/fixtures/novibet, live feed 2026-10-16) are mapped. A market not in the
+ * table is NOT offered — never guessed.
+ *
+ * SOCCER_POINT_CARDS_UNDER_OVER (+ _FIRST_HALF_) → `cards_total`, a BEST-EFFORT mapping the user asked for. Evidence:
+ * Novibet itself names it «Total de tarjetas» (the red cards are a separate market, «Total de tarjetas rojas») and shows
+ * a match average of 3.6 next to it. Caveat: the sysname says POINT, and Novibet does not publish its scoring rule, so
+ * a red card may weigh differently than in Playdoit's «Total de tarjetas». The cupón shows the house's own name for the
+ * market, which is what the user confirms. Per-team (_HOME/_AWAY_), result and handicap card markets are not mapped.
+ *
+ * Deliberately left out:
+ *   SOCCER_CORNERS_MATCH_RESULT / _HANDICAP, SOCCER_TEAM_TO_SCORE_GOAL_N, player props — no catalog equivalent.
+ *   SOCCER_CORNERS_{HOME,AWAY}_UNDER_OVER (corners per team, per half too) — real markets, but the catalog has no
+ *   team-corners kind to express them in.
+ *   SOCCER_*_UNDER_OVER_3_WAY ("Más de 7 / Exacta 7 / Menos de 7") — NOT a normal over/under (it has a middle outcome).
+ * The same sysname appears in MAIN (the main line) and in GOALS/CORNERS (the other lines) with different marketIds:
+ * each line is its own marketId.
+ */
+import type { SportKey } from '../../model/market.js';
+import { oddName } from '../ivibet/convert.js';
+import type { NovibetMarket, NovibetSelection } from './feed.js';
+
+export type NovibetSport = Extract<SportKey, 'soccer'>;
+
+type Shape = 'win3' | 'dc' | 'overUnder' | 'yesNo';
+
+/** Soccer market type ids by period (src/markets/catalog/soccer.ts). */
+const TABLE: Record<string, { shape: Shape; typeId: number }> = {
+  SOCCER_MATCH_RESULT: { shape: 'win3', typeId: 1 },
+  SOCCER_FIRST_HALF_RESULT: { shape: 'win3', typeId: 60 },
+  SOCCER_DOUBLE_CHANCE: { shape: 'dc', typeId: 10 },
+  SOCCER_UNDER_OVER: { shape: 'overUnder', typeId: 18 },
+  SOCCER_FIRST_HALF_UNDER_OVER: { shape: 'overUnder', typeId: 68 },
+  SOCCER_CORNERS_UNDER_OVER: { shape: 'overUnder', typeId: 166 },
+  SOCCER_CORNERS_FIRST_HALF_UNDER_OVER: { shape: 'overUnder', typeId: 177 },
+  SOCCER_BOTH_TEAMS_TO_SCORE: { shape: 'yesNo', typeId: 29 },
+  // cards: see the POINT_CARDS note in the header — mapped on the user's decision (best effort)
+  SOCCER_POINT_CARDS_UNDER_OVER: { shape: 'overUnder', typeId: 139 },
+  SOCCER_POINT_CARDS_FIRST_HALF_UNDER_OVER: { shape: 'overUnder', typeId: 152 },
+  // team totals (goals): the team is in the sysname (HOME/AWAY), the line in the caption "Más de 0.5". Sysnames
+  // verified on the real feed of 6 matches (GOALS/HALVES tabs) by the Bet Builder session, 2026-10-16
+  SOCCER_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 19 },
+  SOCCER_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 20 },
+  SOCCER_FIRST_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 69 },
+  SOCCER_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 70 },
+  SOCCER_SECOND_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 91 },
+  SOCCER_SECOND_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 92 },
+};
+
+const OUT = { home: 1, draw: 2, away: 3, hOrD: 9, hOrA: 10, dOrA: 11, over: 12, under: 13, yes: 74, no: 76 };
+
+/** Novibet appends `_PRELIVE` to some sysnames on pre-match markets (`SOCCER_MATCH_RESULT_PRELIVE`). */
+export const baseSysname = (sysname: string): string => sysname.replace(/_PRELIVE$/, '');
+
+export interface MappedOutcome {
+  selection: NovibetSelection;
+  typeId: number;
+  name: string;
+}
+export interface Mapped {
+  /** Altenar market type id. */
+  typeId: number;
+  /** Line carried as `sv` (totals). */
+  sv?: string;
+  outcomes: MappedOutcome[];
+}
+
+/** The line of an over/under selection: `instanceCaption` when present, else the number in "Más de 2.5". */
+export function lineOf(s: NovibetSelection): string | undefined {
+  if (s.instanceCaption && /^[+-]?\d+(\.\d+)?$/.test(s.instanceCaption)) return s.instanceCaption;
+  return s.caption.match(/(\d+(?:\.\d+)?)\s*$/)?.[1];
+}
+
+/** Maps every selection or drops the whole market (never a partial family). */
+function all(sels: NovibetSelection[], pick: (s: NovibetSelection) => { typeId: number; name: string } | undefined): MappedOutcome[] | undefined {
+  const out: MappedOutcome[] = [];
+  for (const s of sels) {
+    const m = pick(s);
+    if (!m) return undefined;
+    out.push({ selection: s, ...m });
+  }
+  return out.length ? out : undefined;
+}
+
+export function classify(market: Pick<NovibetMarket, 'sysname' | 'selections'>, home: string, away: string): Mapped | undefined {
+  const entry = TABLE[baseSysname(market.sysname)];
+  if (!entry) return undefined;
+  const sels = market.selections;
+  const n = (typeId: number, spec: Record<string, string> = {}) => ({ typeId, name: oddName(typeId, spec, home, away) });
+  switch (entry.shape) {
+    case 'win3': {
+      const outcomes = all(sels, (s) => (s.code === '1' ? n(OUT.home) : s.code === 'X' ? n(OUT.draw) : s.code === '2' ? n(OUT.away) : undefined));
+      return outcomes && outcomes.length === 3 ? { typeId: entry.typeId, outcomes } : undefined;
+    }
+    case 'dc': {
+      const outcomes = all(sels, (s) => (s.code === '1X' ? n(OUT.hOrD) : s.code === '12' ? n(OUT.hOrA) : s.code === 'X2' ? n(OUT.dOrA) : undefined));
+      return outcomes && outcomes.length === 3 ? { typeId: entry.typeId, outcomes } : undefined;
+    }
+    case 'yesNo': {
+      const outcomes = all(sels, (s) => (s.code === 'Y' ? n(OUT.yes) : s.code === 'N' ? n(OUT.no) : undefined));
+      return outcomes && outcomes.length === 2 ? { typeId: entry.typeId, outcomes } : undefined;
+    }
+    case 'overUnder': {
+      const lines = new Set(sels.map(lineOf));
+      const line = [...lines][0];
+      // both sides must sit on the same line; a market with mixed/unknown lines is not offered
+      if (lines.size !== 1 || line === undefined) return undefined;
+      const spec = { total: line };
+      const outcomes = all(sels, (s) => (s.code === 'O' ? n(OUT.over, spec) : s.code === 'U' ? n(OUT.under, spec) : undefined));
+      return outcomes && outcomes.length === 2 ? { typeId: entry.typeId, sv: line, outcomes } : undefined;
+    }
+  }
+}
