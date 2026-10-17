@@ -104,6 +104,10 @@ export interface NovibetMarket {
   marketId: number;
   sysname: string;
   caption: string;
+  /** Título completo del mercado tal como llega (en los mercados de jugador lleva el nombre: «Frank Boya - Remates a puerta»). */
+  rawCaption: string;
+  /** El «Prom.» que Novibet muestra junto al mercado (p. ej. goles 2.8, córners 10.3), si lo trae. */
+  statistic: number | null;
   groupCaption: string;
   filterAlias: MarketFilterAlias;
   selections: NovibetSelection[];
@@ -122,6 +126,7 @@ interface RawBetView {
   marketSysname: string;
   caption: string;
   displayCaption?: string;
+  marketStatistic?: { value?: string | number } | null;
   betItems: RawBetItem[];
 }
 interface RawCategoryItem {
@@ -149,6 +154,8 @@ export async function eventMarkets(session: FeedSession, eventId: number, filter
           marketId: bv.marketId,
           sysname: bv.marketSysname,
           caption: bv.displayCaption ?? bv.caption,
+          rawCaption: bv.caption,
+          statistic: Number.isFinite(Number(bv.marketStatistic?.value)) && bv.marketStatistic?.value !== undefined ? Number(bv.marketStatistic.value) : null,
           groupCaption: item.caption,
           filterAlias,
           selections: betItems.map((b) => ({ code: b.code, caption: b.caption, instanceCaption: b.instanceCaption, price: b.price, oddsText: b.oddsText, isAvailable: b.isAvailable })),

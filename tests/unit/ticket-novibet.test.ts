@@ -74,7 +74,7 @@ describe('prepareTicketCore · Novibet', () => {
     expect(calls).toEqual(['clear', 'add:Más de 2.5@1751175646/MAIN', 'stake:10:single', 'release']);
     expect(result.novibetAdded[0]).toMatchObject({ eventId: 48494037, url: 'https://www.novibet.mx/apuestas-deportivas/matches/club-necaxa-atlas-fc/e48494037' });
     expect(emitted).toMatch(/Novibet · disponible/);
-    expect(emitted).toMatch(/Goles Más\/Menos de: Más de 2\.5 @ -129 \(1\.77\)/);
+    expect(emitted).toMatch(/Goles Más\/Menos de: Más de 2\.5 @ 1\.77/);
     expect(result.armMessages.join('\n')).toMatch(/🟢 Novibet: 1 selección\(es\).*con \$10/);
     expect(result.armMessages.join('\n')).toMatch(/inicia sesión/i); // la ventana propia empieza anónima
   });
@@ -98,7 +98,7 @@ describe('prepareTicketCore · Novibet', () => {
     const { slip, calls } = fakeSlip({ parley: '+663' });
     const { result } = await run('single', ['Necaxa vs Atlas más de 2.5 goles'], slip);
     expect(calls).toContain('stake:10:parlay');
-    expect(result.armMessages.join('\n')).toMatch(/@ \+663 \(7\.63\)/); // lo que muestra el cupón
+    expect(result.armMessages.join('\n')).toMatch(/@ 7\.63/); // lo que muestra el cupón
   });
 
   it('avisa si la casa movió la cuota (el cupón muestra otra que la cotizada)', async () => {

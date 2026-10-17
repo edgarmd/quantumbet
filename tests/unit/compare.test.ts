@@ -25,7 +25,7 @@ describe('odds comparison across books', () => {
   it('shows what each book matched, so a wrong match is visible', () => {
     const r = { ...ready(1.66), legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'Dinamarca vs. Portugal' }, market: { name: 'Total' }, selection: { name: 'Más de 2.5', priceDecimal: 1.66 } } }] } as unknown as BetResult;
     expect(priceOf('ivibet', r)).toEqual({ book: 'ivibet', price: 1.66, label: 'Dinamarca vs. Portugal · Más de 2.5' });
-    expect(comparisonLines(bet, [priceOf('ivibet', r), { book: 'playdoit', price: 1.67 }])[2]).toBe('• Ivibet: -151 (1.66) — Dinamarca vs. Portugal · Más de 2.5');
+    expect(comparisonLines(bet, [priceOf('ivibet', r), { book: 'playdoit', price: 1.67 }])[2]).toBe('• Ivibet: 1.66 — Dinamarca vs. Portugal · Más de 2.5');
   });
 
   it('says when a book does not have it, and never invents a price', () => {
@@ -40,5 +40,25 @@ describe('odds comparison across books', () => {
     const engine = { prepareBet: async (_b: unknown, o: unknown) => { seen.push(o); throw new Error('timeout'); } } as unknown as BookEngine;
     expect(await quoteOtherBooks(bet, new Map([['ivibet', engine]]))).toEqual([{ book: 'ivibet', reason: 'timeout' }]);
     expect(seen).toEqual([{ dryRun: true }]);
+  });
+});
+
+describe('formato de las cuotas en los mensajes', () => {
+  it('es DECIMAL por omisión (decisión del usuario: «siempre en decimal») y no confunde 1.001 con 1.00', async () => {
+    const { formatOdds, formatDecimal } = await import('../../src/altenar/odds.js');
+    expect(formatOdds(1.77)).toBe('1.77');
+    expect(formatOdds(13.25)).toBe('13.25');
+    expect(formatOdds(1.001)).toBe('1.001');
+    expect(formatDecimal(501)).toBe('501.00');
+    expect(formatOdds(1)).toBe('—');
+    expect(formatOdds(1.77, 'american')).toBe('-129'); // Playdoit trunca hacia cero
+    expect(formatOdds(2.5, 'both')).toBe('+150 (2.50)');
+  });
+  it('QB_ODDS_FORMAT cambia el formato (american | both | decimal)', async () => {
+    const { oddsFormat } = await import('../../src/altenar/odds.js');
+    expect(oddsFormat({})).toBe('decimal');
+    expect(oddsFormat({ QB_ODDS_FORMAT: 'AMERICAN' })).toBe('american');
+    expect(oddsFormat({ QB_ODDS_FORMAT: 'both' })).toBe('both');
+    expect(oddsFormat({ QB_ODDS_FORMAT: 'raro' })).toBe('decimal');
   });
 });

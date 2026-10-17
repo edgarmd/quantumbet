@@ -16,7 +16,7 @@
  * Placing is injected (`placeBet`) and OFF unless the user turns it on; without it "Apostar" verifies
  * the 2FA and reports that the final click is pending — nothing here spends money on its own.
  */
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import { betwayInfoOf } from '../books/betway/engine.js';
 import type { BetwaySlip } from '../books/betway/slip.js';
 import { ivibetRefsOf } from '../books/ivibet/engine.js';
@@ -39,7 +39,7 @@ export type Choice = BookId | 'all' | 'skip';
 export const STAKES = [20, 40, 60, 80, 100, 120] as const;
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
 const name = (b: string) => NAMES[b] ?? b;
-const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
+const am = (d: number) => formatOdds(d);
 const failedResult = (e: unknown) => ({ status: 'FAILED', legs: [], error: { message: e instanceof Error ? e.message : String(e) } }) as unknown as BetResult;
 
 /** Result of a single real placement (injected via DecisionDeps.placeBet). */

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { AltenarClient } from '../altenar/client.js';
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import { buildSystem, openStores, type Stores } from '../app/system.js';
 import { loadAppConfig } from '../config/app-config.js';
 import { loadConfig } from '../config/config.js';
@@ -24,7 +24,7 @@ type Cmd = (args: string[], o: Opts) => Promise<void>;
 
 const str = (v: string | boolean | undefined) => (typeof v === 'string' ? v : undefined);
 const num = (v: string | boolean | undefined, d: number) => (typeof v === 'string' && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : d);
-const am = (d?: number | null) => (d && d > 1 ? formatAmerican(decimalToAmericanDisplay(d)) : '—');
+const am = (d?: number | null) => (d && d > 1 ? formatOdds(d) : '—');
 
 let stores: Stores | undefined;
 const db = () => (stores ??= openStores());

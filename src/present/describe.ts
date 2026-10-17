@@ -2,13 +2,13 @@
  * Human text for bets and results, shared by the Telegram cards and the CLI (one wording).
  * Plain text; callers add emphasis (HTML for Telegram, ANSI for the terminal).
  */
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import { legEventText, type Bet, type Leg } from '../model/bet.js';
 import { KIND_LABEL, PERIOD_LABEL, selectionLabel } from '../model/market.js';
 import type { AvailabilityReport, BetResult, LegOutcome, MarketOption } from '../model/result.js';
 import { localTime } from '../store/db.js';
 
-export const price = (d: number | null | undefined) => (d && d > 1 ? `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})` : '—');
+export const price = (d: number | null | undefined) => (d && d > 1 ? formatOdds(d) : '—');
 const priceShort = (d: number) => `${d.toFixed(2)}`;
 
 export function legLabel(l: Leg): string {

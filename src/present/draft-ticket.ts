@@ -3,7 +3,7 @@
  * place the bet by hand in the house — what to pick, the price, the stake, the expected payout and the link to the event.
  * Pure text (Telegram HTML); nothing here touches a house.
  */
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
 import { escapeHtml } from '../notify/notifier.js';
@@ -20,7 +20,7 @@ export interface DraftTicketInput {
   notes?: string[];
 }
 
-const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
+const am = (d: number) => formatOdds(d);
 const money = (n: number) => `$${n.toFixed(2).replace(/\.00$/, '')}`;
 
 /** Lines of the ticket, or undefined when the result has no price (nothing to place). */

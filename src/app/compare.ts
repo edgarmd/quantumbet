@@ -4,7 +4,7 @@
  * (QB_BOOKS) is resolved in dryRun only — no cupón is touched anywhere. The message says which book
  * pays more; it never moves the bet by itself (Ivibet's cupón is F3, see docs/casas-de-apuestas.md).
  */
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
@@ -21,7 +21,7 @@ export interface BookPrice {
 
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
 const bookName = (b: string) => NAMES[b] ?? b;
-const am = (d: number) => `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})`;
+const am = (d: number) => formatOdds(d);
 
 export function priceOf(book: BookId, r: BetResult): BookPrice {
   if (r.status === 'READY') {

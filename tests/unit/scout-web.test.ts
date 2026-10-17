@@ -20,12 +20,14 @@ describe('ScoutWeb · lista blanca', () => {
       ['sofascore', '/api/v1/team/1944/unique-tournament/11621/season/96191/top-players/overall'],
       ['sofascore', '/api/v1/event/16317982/statistics'],
       ['sofascore', '/api/v1/event/16317982/lineups'],
+      ['sofascore', '/api/v1/event/UNsZN/h2h/events'],
+      ['sofascore', '/api/v1/player/895591/unique-tournament/11621/season/96191/statistics/overall'],
       ['sofascore', '/api/v1/unique-tournament/11621/scheduled-events/2026-10-16'],
       ['fotmob', '/api/data/matches?date=20261018&timezone=America/Mexico_City'],
       ['fotmob', '/api/data/matchDetails?matchId=5765939'],
     ] as const) expect(ScoutWeb.allowed(site, p), `${site} ${p}`).toBe(true);
     for (const [site, p] of [
-      ['sofascore', '/api/v1/user/account'], ['sofascore', '/api/v1/event/1/../../admin'], ['sofascore', 'api/v1/team/1'],
+      ['sofascore', '/api/v1/user/account'], ['sofascore', '/api/v1/player/1/transfers'], ['sofascore', '/api/v1/event/1/../../admin'], ['sofascore', 'api/v1/team/1'],
       ['sofascore', '/api/v1/team/abc'], ['sofascore', '/api/v1/search/all?q='], ['fotmob', '/api/auth/login'], ['fotmob', '/api/data/matchDetails?matchId=1&x=2'],
       ['otro', '/api/v1/team/1'], ['sofascore', 'https://evil.example/api/v1/team/1'],
     ] as const) expect(ScoutWeb.allowed(site, p), `${site} ${p}`).toBe(false);

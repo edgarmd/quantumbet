@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
-import { decimalToAmericanDisplay, formatAmerican } from '../altenar/odds.js';
+import { formatOdds } from '../altenar/odds.js';
 import { openStores } from '../app/system.js';
 import { loadAppConfig } from '../config/app-config.js';
 import { loadConfig } from '../config/config.js';
@@ -37,7 +37,7 @@ type Opts = Record<string, string | boolean | undefined>;
 const str = (v: string | boolean | undefined) => (typeof v === 'string' ? v : undefined);
 const num = (v: string | boolean | undefined, d: number) => (typeof v === 'string' && !Number.isNaN(Number(v)) ? Number(v) : d);
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const am = (d?: number) => (d && d > 1 ? `${formatAmerican(decimalToAmericanDisplay(d))} (${d.toFixed(2)})` : '—');
+const am = (d?: number) => (d && d > 1 ? formatOdds(d) : '—');
 
 function sinceArg(v: string | undefined): string | undefined {
   if (!v) return undefined;

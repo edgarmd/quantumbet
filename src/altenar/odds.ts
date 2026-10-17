@@ -64,3 +64,26 @@ export function parseOddsText(raw: string | undefined | null): { decimal: number
   }
   return undefined;
 }
+
+/**
+ * How odds are SHOWN to the person (messages, tickets, comparisons): `QB_ODDS_FORMAT` = decimal (default — the user's choice,
+ * 2026-10-16: «siempre en decimal») | american | both. Stored data keeps both (`priceDecimal` / `priceAmerican`); this only
+ * affects text.
+ */
+export type OddsFormat = 'decimal' | 'american' | 'both';
+export function oddsFormat(env: NodeJS.ProcessEnv = process.env): OddsFormat {
+  const v = (env.QB_ODDS_FORMAT ?? 'decimal').trim().toLowerCase();
+  return v === 'american' || v === 'both' ? v : 'decimal';
+}
+
+/** 1.77 · 13.25 · 1.001 (three decimals only when the price really has them: «1.001» must not read as «1.00»). */
+export function formatDecimal(d: number): string {
+  return Math.abs(d * 100 - Math.round(d * 100)) < 1e-6 ? d.toFixed(2) : d.toFixed(3);
+}
+
+export function formatOdds(d: number, fmt: OddsFormat = oddsFormat()): string {
+  if (!(d > 1)) return '—';
+  if (fmt === 'decimal') return formatDecimal(d);
+  const a = formatAmerican(decimalToAmericanDisplay(d));
+  return fmt === 'american' ? a : `${a} (${formatDecimal(d)})`;
+}

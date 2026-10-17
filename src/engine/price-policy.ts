@@ -1,4 +1,4 @@
-import { decimalToAmericanDisplay, formatAmerican, priceDeltaPct, samePrice } from '../altenar/odds.js';
+import { priceDeltaPct, samePrice, formatOdds } from '../altenar/odds.js';
 
 export type PricePolicy = { mode: 'any' | 'min_decimal' | 'max_drop_pct'; value?: number };
 
@@ -12,7 +12,7 @@ export interface PriceDecision {
 /** Decide whether the current price is acceptable against the tip price and the configured policy. */
 export function evaluatePrice(current: number, tip: number | undefined, policy: PricePolicy): PriceDecision {
   if (!(current > 1) || !Number.isFinite(current)) return { accept: false, changed: true, reason: `invalid current price ${current}` };
-  const fmt = (d: number) => (d > 1 ? `${d.toFixed(3)} (${formatAmerican(decimalToAmericanDisplay(d))})` : String(d));
+  const fmt = (d: number) => (d > 1 ? formatOdds(d) : String(d));
   if (policy.mode === 'min_decimal') {
     const min = policy.value ?? 1;
     const deltaPct = tip ? priceDeltaPct(tip, current) : undefined;

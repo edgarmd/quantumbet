@@ -42,6 +42,24 @@ describe('novibet/feed eventMarkets / eventMarketsAll', () => {
     expect(handicap?.selections.length).toBeGreaterThan(0);
   });
 
+  it('conserva el título completo (jugador) y el «Prom.» de Novibet; sin estadística → null', async () => {
+    const bv = (marketId: number, caption: string, marketStatistic?: unknown) => ({
+      marketId,
+      marketSysname: 'SOCCER_PLAYER_SHOTSONTARGET_UNDER_OVER',
+      caption,
+      ...(marketStatistic === undefined ? {} : { marketStatistic }),
+      betItems: [{ code: '27', caption: '1+', instanceCaption: null, price: 2.15, oddsText: '+115', isAvailable: true }],
+    });
+    const payload = { marketCategories: [{ sysname: 'X', caption: 'X', items: [{ caption: 'G', betViews: [bv(1, 'Frank Boya - Remates a puerta', { value: '1.4' }), bv(2, 'Goles Más/Menos de', { value: 2.8 }), bv(3, 'Sin dato', { value: 'n/d' }), bv(4, 'Sin campo')] }] }] };
+    const { markets } = await eventMarkets(fakeSession({ eventByAlias: { PLAYER_SPECIALS: payload } }), 1, 'PLAYER_SPECIALS');
+    expect(markets.map((m) => [m.rawCaption, m.statistic])).toEqual([
+      ['Frank Boya - Remates a puerta', 1.4],
+      ['Goles Más/Menos de', 2.8],
+      ['Sin dato', null],
+      ['Sin campo', null],
+    ]);
+  });
+
   it('fusiona varias categorías sin duplicar por marketId', async () => {
     const { markets, tournamentRound } = await eventMarketsAll(fakeSession({ eventByAlias: { MAIN: EVENT.MAIN, CORNERS: EVENT.CORNERS, GOALS: EVENT.GOALS } }), 48494037, ['MAIN', 'CORNERS', 'GOALS']);
     const ids = markets.map((m) => m.marketId);

@@ -33,8 +33,8 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     const card = t.notifier.sent[0]!;
     expect(card.text).toMatch(/📢 MODO TRATO JUEVES/);
     expect(card.text).not.toMatch(/tg44-52/);
-    expect(card.text).toMatch(/✅ Ivibet: \+114 \(2\.14\)/);
-    expect(card.text).toMatch(/• Playdoit: \+105 \(2\.05\) · cupón listo/);
+    expect(card.text).toMatch(/✅ Ivibet: 2\.14/);
+    expect(card.text).toMatch(/• Playdoit: 2\.05 · cupón listo/);
     expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
   });
 
@@ -55,7 +55,7 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     expect(t.calls).toContainEqual(['clear', null]);
     await t.press('da:100:tg44-52');
     expect(t.calls.find(([k]) => k === 'iv.add')).toBeTruthy();
-    expect(t.notifier.last()).toMatch(/🟢 Ivibet: 1 selección\(es\) en tu cupón \(se ve en la app\) @ \+114 \(2\.14\)/);
+    expect(t.notifier.last()).toMatch(/🟢 Ivibet: 1 selección\(es\) en tu cupón \(se ve en la app\) @ 2\.14/);
     expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).toEqual(['✏️ Otro monto', '✅ Apostar']);
   });
 
@@ -68,7 +68,7 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     const j = t.calls.findIndex(([k, v]) => k === 'prepare' && (v as { o: { hold?: boolean } }).o?.hold);
     expect(i).toBeGreaterThanOrEqual(0);
     expect(j).toBeGreaterThan(i);
-    expect(t.notifier.last()).toMatch(/🟢 Playdoit: cupón listo con \$120 @ \+105 \(2\.05\) · pago \$246\.00/);
+    expect(t.notifier.last()).toMatch(/🟢 Playdoit: cupón listo con \$120 @ 2\.05 · pago \$246\.00/);
   });
 
   it('Apostar with 2FA: wrong code rejected, right code places exactly once even with repeated taps', async () => {
@@ -170,7 +170,7 @@ describe('PickDecision — the four houses', () => {
     expect(await t.d.propose(bet, ready(2.05), { channel: 'SM Apuestas' })).toBe(true);
     const card = t.notifier.sent[0]!;
     for (const n of ['Playdoit', 'Ivibet', '1xBet', 'Betway']) expect(card.text).toContain(n);
-    expect(card.text).toMatch(/✅ 1xBet: \+120 \(2\.20\)/);
+    expect(card.text).toMatch(/✅ 1xBet: 2\.20/);
     expect(card.text).toMatch(/Conviene 1xBet/);
     expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:onexbet:tg44-52', 'dc:betway:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
     expect(card.buttons!.flat().map((b) => b.text)).toEqual(['Playdoit 2.05', 'Ivibet 2.14', '1xBet 2.20', 'Betway 2.10', 'Todas', 'Dejar pasar']);
@@ -221,7 +221,7 @@ describe('PickDecision — the four houses', () => {
     await t.press('da:80:tg44-52');
     const text = t.notifier.sent.map((m) => m.text).join('\n');
     expect(text).toMatch(/🎫 Ticket 1xBet · sencilla \(borrador: la colocas tú\)/);
-    expect(text).toMatch(/Grecia vs\. Países Bajos — 1x2: Países Bajos @ \+120 \(2\.20\)/);
+    expect(text).toMatch(/Grecia vs\. Países Bajos — 1x2: Países Bajos @ 2\.20/);
     expect(text).toMatch(/Monto \$80 · pago estimado \$176 \(ganancia \$96\)/);
     expect(text).toContain('https://1-x.mx/mx/line/football/1-liga/5-a-b');
     expect(t.calls.find(([k]) => k === 'bw.add')).toBeUndefined();
