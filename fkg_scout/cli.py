@@ -188,6 +188,7 @@ def run(
     partidos: Optional[str] = typer.Option(None, help="ids de eventId de Novibet separados por coma — se evalúan y se procesan aunque no pasen el filtro"),
     no_interactivo: bool = typer.Option(False, "--no-interactivo", help="no preguntar nada; entran los Nivel 1 y Nivel 2 por puntaje, hasta el máximo"),
     pool: Optional[str] = typer.Option(None, help="todos | destacados — qué partidos evaluar (default: config/filtro.yaml)"),
+    mercados: Optional[str] = typer.Option(None, help="relevantes | todos — qué mercados de Novibet salen en la sección 4 (default: config/filtro.yaml)"),
     max_evaluar: int = typer.Option(None, help="tope de partidos a evaluar (default: config/filtro.yaml)"),
 ) -> None:
     """Pipeline: lista → evalúa CADA partido con tus 6 criterios (mercados + estadísticas reales) → Nivel 1/2/descartar → procesa a fondo → salida."""
@@ -242,6 +243,13 @@ def run(
                 idx = [int(x) for x in resp.split(",") if x.strip().isdigit()]
             elegidos = [evaluados[i - 1] for i in idx if 1 <= i <= len(evaluados)]
 
+        # detalle extra SOLO de los que entran a la jornada (goles y tiros a puerta por 90', últimos cruces con marcadores).
+        # Va DENTRO del `with`: el proveedor pide por el mismo cliente HTTP, que se cierra al salir del bloque.
+        if elegidos and hasattr(proveedor, "enriquecer"):
+            console.print(f"[dim]Detalle de jugadores y cruces de {len(elegidos)} partidos…[/dim]")
+            with ThreadPoolExecutor(max_workers=3) as ex:
+                list(ex.map(lambda e: proveedor.enriquecer(e.stats, e.match.home, e.match.away), elegidos))
+
     elegidos_ids = {str(e.match.event_id) for e in elegidos}
     procesados: list[PartidoProcesado] = []
     descartados: list[PartidoDescartado] = [PartidoDescartado(match=m, motivo=motivo) for m, motivo in excluidos]
@@ -257,7 +265,8 @@ def run(
             descartados.append(PartidoDescartado(match=e.match, motivo=f"no procesado: fuera del tope de {max} partidos ({NIVELES[ev.nivel][2].lower()}) — {ev.porque()}", criterios=ev))
 
     resultado = CorridaResultado(fecha=datetime.now(timezone.utc), ventana=ventana, partidos_listados=len(vigentes), procesados=procesados, descartados=descartados)
-    md_path, json_path = escribir_salida(resultado, settings.salidas_dir)
+    cfg_salida = {**cfg.get("salida", {}), **({"mercados": mercados} if mercados else {})}
+    md_path, json_path = escribir_salida(resultado, settings.salidas_dir, cfg_salida)
     n1 = sum(1 for e in evaluados if e.evaluacion.nivel == "profundo")
     n2 = sum(1 for e in evaluados if e.evaluacion.nivel == "cautela")
     console.print(f"\n[green]Listo.[/green] Evaluados {len(evaluados)}: 🟢 Nivel 1 {n1} · 🟡 Nivel 2 {n2} · 🔴 descartados {len(evaluados) - n1 - n2}. Procesados a fondo: {len(procesados)}.")
@@ -297,7 +306,7 @@ def refrescar_cuotas(archivo: Path = typer.Argument(..., help="el .json de una c
         descartados = [PartidoDescartado(match=Match.model_validate(d["match"]), motivo=d["motivo"], criterios=Evaluacion.desde_dict(d.get("criterios"))) for d in data.get("descartados", [])]
 
     resultado = CorridaResultado(fecha=datetime.now(timezone.utc), ventana=data["ventana"] + " (refrescado)", partidos_listados=data["partidos_listados"], procesados=procesados, descartados=descartados)
-    md_path, json_path = escribir_salida(resultado, settings.salidas_dir)
+    md_path, json_path = escribir_salida(resultado, settings.salidas_dir, load_filtro_config(settings.filtro_path).get("salida"))
     console.print(f"[green]Cuotas refrescadas.[/green]\n  Markdown: {md_path}\n  JSON:     {json_path}")
 
 

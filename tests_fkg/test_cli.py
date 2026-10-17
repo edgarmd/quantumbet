@@ -86,6 +86,14 @@ def test_las_estadisticas_se_piden_una_sola_vez_y_se_reusan_en_el_detalle(scout,
     assert sorted(scout.proveedor.llamadas) == sorted(set(scout.proveedor.llamadas))  # ningún partido consultado dos veces
 
 
+def test_el_detalle_por_90_y_h2h_se_pide_solo_de_los_elegidos_con_el_cliente_aun_abierto(scout, tmp_path):
+    """Regresión de la corrida real: el paso de detalle corría tras cerrar el cliente HTTP y falló en los 15 partidos."""
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo"])
+    assert r.exit_code == 0, r.output
+    assert sorted(scout.proveedor.detalle) == ["Arsenal", "Dinamo Zagreb", "Liverpool"]  # los procesados; no los descartados
+    assert any(c.url.path == "/scout/web" for c in scout.llamadas())
+
+
 def test_run_respeta_max(scout, tmp_path):
     r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--max", "1"])
     assert r.exit_code == 0, r.output

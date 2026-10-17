@@ -33,6 +33,8 @@ class Market(BaseModel):
     market_id: int
     sysname: str
     caption: str | None = None
+    raw_caption: str | None = None  # título completo (en mercados de jugador trae el nombre: «Frank Boya - Remates a puerta»)
+    statistic: float | None = None  # el «Prom.» que Novibet muestra junto al mercado
     group_caption: str | None = None
     filter_alias: str | None = None
     line: float | None = None  # solo Playdoit (sv); Novibet trae la línea en instance_caption
@@ -181,6 +183,8 @@ def _market_from_novibet(m: dict[str, Any]) -> Market:
         market_id=m["marketId"],
         sysname=m["sysname"],
         caption=m.get("caption"),
+        raw_caption=m.get("rawCaption"),
+        statistic=m.get("statistic"),
         group_caption=m.get("groupCaption"),
         filter_alias=m.get("filterAlias"),
         selections=[

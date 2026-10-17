@@ -1,0 +1,196 @@
+{
+ "events": [
+  {
+   "id": 16317982,
+   "startTimestamp": 1792198800,
+   "status": {
+    "type": "notstarted"
+   },
+   "homeTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "awayTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "homeScore": {
+    "current": null
+   },
+   "awayScore": {
+    "current": null
+   },
+   "tournament": {
+    "name": "Liga MX, Apertura"
+   }
+  },
+  {
+   "id": 16413935,
+   "startTimestamp": 1783195200,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "awayTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "name": "Club Friendly Games"
+   }
+  },
+  {
+   "id": 15238912,
+   "startTimestamp": 1768690800,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "awayTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 1
+   },
+   "tournament": {
+    "name": "Liga MX, Clausura"
+   }
+  },
+  {
+   "id": 15286890,
+   "startTimestamp": 1767110400,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "awayTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "homeScore": {
+    "current": 5
+   },
+   "awayScore": {
+    "current": 3
+   },
+   "tournament": {
+    "name": "Club Friendly Games"
+   }
+  },
+  {
+   "id": 13984929,
+   "startTimestamp": 1759014000,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "awayTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "homeScore": {
+    "current": 3
+   },
+   "awayScore": {
+    "current": 2
+   },
+   "tournament": {
+    "name": "Liga MX, Apertura"
+   }
+  },
+  {
+   "id": 13295770,
+   "startTimestamp": 1739934600,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "awayTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 4
+   },
+   "tournament": {
+    "name": "Liga MX, Clausura"
+   }
+  },
+  {
+   "id": 13263366,
+   "startTimestamp": 1734969600,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "awayTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "homeScore": {
+    "current": 1
+   },
+   "awayScore": {
+    "current": 2
+   },
+   "tournament": {
+    "name": "Club Friendly Games"
+   }
+  },
+  {
+   "id": 12420548,
+   "startTimestamp": 1731279600,
+   "status": {
+    "type": "finished"
+   },
+   "homeTeam": {
+    "id": 1944,
+    "name": "Club Necaxa"
+   },
+   "awayTeam": {
+    "id": 1949,
+    "name": "Atlas FC"
+   },
+   "homeScore": {
+    "current": 0
+   },
+   "awayScore": {
+    "current": 0
+   },
+   "tournament": {
+    "name": "Liga MX, Apertura"
+   }
+  }
+ ]
+}

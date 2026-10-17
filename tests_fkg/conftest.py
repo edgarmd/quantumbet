@@ -92,6 +92,7 @@ class ScoutFalso:
         self.mercados_con_error: set[int] = set()
         router.get("/scout/novibet/partidos").mock(side_effect=self._partidos)
         router.get("/scout/novibet/mercados").mock(side_effect=self._mercados)
+        router.get("/scout/web").mock(return_value=httpx.Response(200, json={"status": 200, "json": {}}))  # el paso de detalle pide por aquí
 
     def _partidos(self, request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"dia": 0, "count": len(PARTIDOS), "matches": PARTIDOS})
@@ -136,12 +137,19 @@ class ProveedorDePrueba:
 
     POR_LOCAL = {"Arsenal": "1", "Dinamo Zagreb": "2", "Liverpool": "6"}
 
-    def __init__(self) -> None:
+    def __init__(self, cliente=None) -> None:
         self.llamadas: list[str] = []
+        self.detalle: list[str] = []
+        self.cliente = cliente
 
     def obtener(self, home: str, away: str, competicion: str, fecha_iso: str):
         self.llamadas.append(home)
         return stats_de_prueba(self.POR_LOCAL.get(home, "otro"))
+
+    def enriquecer(self, est, home: str, away: str) -> None:
+        """Como el real, pide por el MISMO cliente HTTP: si la CLI ya lo cerró, esto revienta (fue un bug real: «client has been closed»)."""
+        self.cliente.web("sofascore", "/api/v1/team/1")
+        self.detalle.append(home)
 
 
 @pytest.fixture
@@ -153,7 +161,12 @@ def scout(monkeypatch: pytest.MonkeyPatch, tmp_path):
     monkeypatch.setenv("FKG_STATS_PROVIDER", "ninguno")
     # estadísticas controladas por partido (los tests del proveedor real lo vuelven a poner con monkeypatch)
     prov = ProveedorDePrueba()
-    monkeypatch.setattr("fkg_scout.cli.crear_proveedor", lambda settings, cliente: prov)
+
+    def _crear(settings, cliente):
+        prov.cliente = cliente
+        return prov
+
+    monkeypatch.setattr("fkg_scout.cli.crear_proveedor", _crear)
     with respx.mock(base_url=BASE, assert_all_called=False) as router:
         falso = ScoutFalso(router)
         falso.proveedor = prov

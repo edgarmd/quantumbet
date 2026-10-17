@@ -109,3 +109,25 @@ criterios:
   veredicto:
     profundo: 5              # ≥5 ✅ → Nivel 1: VALE LA PENA ANALIZAR EN PROFUNDIDAD
     cautela: 3               # 3-4 ✅ → Nivel 2: ANALIZAR CON CAUTELA (entra a la jornada); ≤2 → DESCARTAR
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+# SALIDA: qué mercados de Novibet salen en la sección 4 de cada partido (lo de tu «oro»). Las cuotas salen SIEMPRE en decimal.
+# `mercados: todos` vuelca todo lo que trae Novibet (~100 mercados por partido: pesa ~50 KB y no se pega en un prompt).
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+salida:
+  mercados: relevantes
+  relevantes:            # en este orden (sysname de Novibet, sin el sufijo _PRELIVE)
+    - SOCCER_TEAM_TO_SCORE_GOAL_N             # 1º Gol
+    - SOCCER_UNDER_OVER                       # Goles Más/Menos de (con el «Prom.» de Novibet)
+    - SOCCER_BOTH_TEAMS_TO_SCORE              # Ambos equipos anotarán
+    - SOCCER_BOTH_TEAMS_TO_SCORE_OR_OVER      # Ambos equipos anotarán o Más de 2.5 goles
+    - SOCCER_HOME_UNDER_OVER                  # Goles del local
+    - SOCCER_AWAY_UNDER_OVER                  # Goles del visitante
+    - SOCCER_CORNERS_UNDER_OVER               # Córners Más/Menos de
+    - SOCCER_TEAM_TO_WIN_CORNER_N             # 1º Córner
+    - SOCCER_CORNERS_FIRST_HALF_UNDER_OVER    # 1ª Mitad - Córners
+    - SOCCER_CORNERS_HOME_UNDER_OVER          # Córners del local
+    - SOCCER_CORNERS_AWAY_UNDER_OVER          # Córners del visitante
+    - SOCCER_CORNERS_HANDICAP                 # Hándicap de córners
+  jugadores:             # mercados por jugador: solo los de los jugadores clave (máx. goleadores/tiradores a puerta)
+    - SOCCER_PLAYER_SHOTSONTARGET_UNDER_OVER   # Remates a puerta (1+ = más de 0.5, 2+ = más de 1.5)

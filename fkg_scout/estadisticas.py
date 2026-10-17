@@ -32,6 +32,8 @@ class JugadorClave:
     nombre: str
     dato: str
     fuente: str = ND
+    # solo para bajas: qué pesa la ausencia (p. ej. «jugador clave: goleador principal»); vacío = no se sabe o no es clave
+    impacto: str = ""
 
 
 @dataclass
@@ -65,6 +67,8 @@ class EstadisticasPartido:
     cobertura: float | None = None
     # avisos de las fuentes (qué falló, qué no se publica): salen en «Fuentes y datos faltantes»
     notas: list[str] = field(default_factory=list)
+    # ids internos de la fuente para pedir más detalle SOLO de los partidos que entran a la jornada (enriquecer)
+    refs: dict = field(default_factory=dict)
 
 
 class ProveedorEstadisticas(Protocol):

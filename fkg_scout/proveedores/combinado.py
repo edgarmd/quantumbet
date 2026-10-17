@@ -57,6 +57,17 @@ def _top(equipo: str, lista: list[tuple[str, dict]], clave: str, formato: str, x
     return out
 
 
+MIN_MINUTOS_90 = 270  # los «por 90'» solo cuentan con ≥3 partidos de minutos: con menos, un gol en 40 minutos dispara la tasa
+
+
+def _marcar_impacto(est: EstadisticasPartido) -> None:
+    """Una baja pesa más si es de los máximos goleadores/tiradores a puerta de su equipo."""
+    clave = [p.nombre.split(" · ")[0] for p in est.goleadores + est.rematadores]
+    for b in est.bajas:
+        if b.nombre != "Ninguna reportada" and any(puntaje(b.nombre.split(" · ")[0], k) >= 0.6 for k in clave):
+            b.impacto = "jugador clave: entre los máximos goleadores/tiradores a puerta de su equipo"
+
+
 def _xg(jug: dict) -> dict[str, float]:
     return {n: float(st["expectedGoals"]) for n, st in jug.get("expectedGoals", []) if st.get("expectedGoals") is not None}
 
@@ -148,9 +159,77 @@ class ProveedorWebGratis:
         )
         notas.append("Córners generados por jugador: ninguna fuente gratuita lo publica (N/D, no se estima)")
 
-        est = EstadisticasPartido(local=local, visitante=visita, goleadores=goleadores, rematadores=rematadores, cornereros=[], bajas=bajas, alineaciones_confirmadas=confirmadas, alineaciones_previstas=previstas, contexto=ctx, notas=notas)
+        refs = {"inicio": inicio.isoformat()}
+        if ev:
+            refs.update({"ss_evento": ev.id, "ss_custom": ev.custom_id, "ss_local": ev.local_id, "ss_visita": ev.visita_id, "torneo": ev.torneo_id, "temporada": ev.temporada_id})
+        est = EstadisticasPartido(local=local, visitante=visita, goleadores=goleadores, rematadores=rematadores, cornereros=[], bajas=bajas, alineaciones_confirmadas=confirmadas, alineaciones_previstas=previstas, contexto=ctx, notas=notas, refs=refs)
+        _marcar_impacto(est)
         est.cobertura = _cobertura(est)
         return est
+
+    def enriquecer(self, est: EstadisticasPartido, home: str, away: str) -> None:
+        """Detalle extra SOLO de los partidos que entran a la jornada (cuesta ~15 llamadas): goles y tiros a puerta por 90' de los jugadores
+        clave (con sus minutos) y los últimos 5 cruces con marcadores, goles y córners. Lo que no se pueda leer queda como estaba."""
+        r = est.refs
+        if not r.get("ss_evento"):
+            return
+        inicio = datetime.fromisoformat(r["inicio"])
+        torneo, temp = r.get("torneo"), r.get("temporada")
+        try:
+            goleadores: list[JugadorClave] = []
+            rematadores: list[JugadorClave] = []
+            for equipo, eid in ((home, r["ss_local"]), (away, r["ss_visita"])):
+                jug = self._ss.jugadores(eid, torneo, temp)
+                xg = _xg(jug)
+                cand: dict[int, str] = {}
+                for cat in ("goals", "shotsOnTarget"):
+                    for nombre, st in jug.get(cat, []):
+                        if st.get("_jugador_id"):
+                            cand[st["_jugador_id"]] = nombre
+                g: list[tuple[float, str, int, int]] = []
+                t: list[tuple[float, str, int, int]] = []
+                for pid, nombre in cand.items():
+                    st = self._ss.jugador_temporada(pid, torneo, temp)
+                    mins = st.get("minutesPlayed")
+                    if not mins or mins < MIN_MINUTOS_90:
+                        continue
+                    if st.get("goals"):
+                        g.append((st["goals"] / mins * 90, nombre, int(st["goals"]), int(mins)))
+                    if st.get("shotsOnTarget"):
+                        t.append((st["shotsOnTarget"] / mins * 90, nombre, int(st["shotsOnTarget"]), int(mins)))
+                for per90, nombre, n, mins in sorted(g, reverse=True)[:3]:
+                    x = xg.get(nombre)
+                    goleadores.append(JugadorClave(nombre=f"{nombre} · {equipo}", dato=f"{per90:.2f} goles/90' ({n} en {mins} min" + (f", xG {x:.1f}" if x is not None else "") + ")", fuente="SofaScore"))
+                for per90, nombre, n, mins in sorted(t, reverse=True)[:3]:
+                    rematadores.append(JugadorClave(nombre=f"{nombre} · {equipo}", dato=f"{per90:.2f} a puerta/90' ({n} en {mins} min)", fuente="SofaScore"))
+            if goleadores:
+                est.goleadores = goleadores
+            if rematadores:
+                est.rematadores = rematadores
+            est.notas.append(f"Goles y tiros a puerta por 90': solo de jugadores con ≥{MIN_MINUTOS_90} minutos en la temporada del torneo")
+            _marcar_impacto(est)
+        except Exception as e:  # noqa: BLE001
+            log.warning("por-90 falló para %s vs %s: %s", home, away, e)
+            est.notas.append(f"No se pudieron calcular los por-90 ({type(e).__name__}); se dejan los totales de la temporada")
+        try:
+            lista = self._ss.h2h(r.get("ss_custom"), inicio, 5)
+            medidos = [m for m in lista if m["goles_local"] is not None and m["goles_visita"] is not None]
+            if medidos:
+                w = d = l = 0
+                marcadores, goles = [], []
+                for m in medidos:
+                    gh, ga = (m["goles_local"], m["goles_visita"]) if m["local_id"] == r["ss_local"] else (m["goles_visita"], m["goles_local"])
+                    marcadores.append(f"{gh}-{ga}")
+                    goles.append(gh + ga)
+                    w, d, l = w + (gh > ga), d + (gh == ga), l + (gh < ga)
+                corners = [c for c in (self._ss.corners_totales(m["id"]) for m in medidos) if c is not None]
+                est.contexto.h2h = (
+                    f"Últimos {len(medidos)} cruces (sin amistosos; SofaScore): {home} {w} V · {d} E · {away} {l} V; marcadores {home}-{away}: {', '.join(marcadores)}; "
+                    f"promedio {sum(goles) / len(goles):.1f} goles" + (f" y {sum(corners) / len(corners):.1f} córners por partido ({len(corners)} con dato)" if corners else " (córners sin dato)")
+                )
+        except Exception as e:  # noqa: BLE001
+            log.warning("H2H falló para %s vs %s: %s", home, away, e)
+            est.notas.append(f"No se pudo leer el detalle de los últimos cruces ({type(e).__name__})")
 
 
 def _cobertura(e: EstadisticasPartido) -> float:

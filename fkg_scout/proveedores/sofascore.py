@@ -24,6 +24,7 @@ CLAVES = {"xg": "expectedGoals", "tiros": "totalShotsOnGoal", "a_puerta": "shots
 @dataclass
 class Evento:
     id: int
+    custom_id: str | None
     local_id: int
     visita_id: int
     torneo_id: int | None
@@ -69,6 +70,16 @@ class Bajas:
 
 def _ts(ts: int | float) -> datetime:
     return datetime.fromtimestamp(ts, tz=timezone.utc)
+
+
+def _goles(marcador: dict[str, Any] | None) -> int | None:
+    """Goles del partido SIN la tanda de penales. En SofaScore `current` los suma (Boca–Talleres de copa: current 9-8, display 1-1,
+    penales 8-7), lo que inflaba el promedio de goles; `display` es el marcador real (con tiempo extra, sin penales)."""
+    m = marcador or {}
+    for clave in ("display", "normaltime", "current"):
+        if m.get(clave) is not None:
+            return int(m[clave])
+    return None
 
 
 def _num(x: Any) -> float | None:
@@ -140,7 +151,7 @@ class SofaScore:
     def _evento(self, ev: dict[str, Any]) -> Evento:
         ut = (ev.get("tournament") or {}).get("uniqueTournament") or {}
         return Evento(
-            id=ev["id"], local_id=ev["homeTeam"]["id"], visita_id=ev["awayTeam"]["id"], torneo_id=ut.get("id"), temporada_id=(ev.get("season") or {}).get("id"),
+            id=ev["id"], custom_id=ev.get("customId"), local_id=ev["homeTeam"]["id"], visita_id=ev["awayTeam"]["id"], torneo_id=ut.get("id"), temporada_id=(ev.get("season") or {}).get("id"),
             inicio=_ts(ev["startTimestamp"]), ronda=(ev.get("roundInfo") or {}).get("round"),
         )
 
@@ -169,8 +180,8 @@ class SofaScore:
         suma: dict[str, list[float]] = {f"{k}_{lado}": [] for k in CLAVES for lado in ("a_favor", "en_contra")}
         for e in ultimos:
             local = e["homeTeam"]["id"] == equipo_id
-            gf += float((e["homeScore"] if local else e["awayScore"]).get("current", 0))
-            ga += float((e["awayScore"] if local else e["homeScore"]).get("current", 0))
+            gf += float(_goles(e["homeScore"] if local else e["awayScore"]) or 0)
+            ga += float(_goles(e["awayScore"] if local else e["homeScore"]) or 0)
             stats = self._estadisticas(e["id"])
             if (antes_de - _ts(e["startTimestamp"])) <= timedelta(days=90) and all(_num((stats.get(c) or (None, None))[0 if local else 1]) is not None for c in (CLAVES["tiros"], CLAVES["a_puerta"], CLAVES["corners"])):
                 out.completos_90d += 1
@@ -230,4 +241,23 @@ class SofaScore:
             return {}
         data = self._get(f"/api/v1/team/{equipo_id}/unique-tournament/{torneo_id}/season/{temporada_id}/top-players/overall") or {}
         top = data.get("topPlayers") or {}
-        return {k: [(x["player"]["name"], x.get("statistics") or {}) for x in top.get(k, [])[:3]] for k in ("goals", "shotsOnTarget", "expectedGoals")}
+        # el id del jugador viaja dentro de las estadísticas (`_jugador_id`) para pedir sus minutos después
+        return {k: [(x["player"]["name"], {**(x.get("statistics") or {}), "_jugador_id": x["player"].get("id")}) for x in top.get(k, [])[:3]] for k in ("goals", "shotsOnTarget", "expectedGoals")}
+
+    def jugador_temporada(self, jugador_id: int, torneo_id: int, temporada_id: int) -> dict[str, Any]:
+        """Totales de la temporada de un jugador (trae los MINUTOS: con ellos salen goles y tiros a puerta por 90')."""
+        return (self._get(f"/api/v1/player/{jugador_id}/unique-tournament/{torneo_id}/season/{temporada_id}/statistics/overall") or {}).get("statistics") or {}
+
+    def h2h(self, custom_id: str | None, antes_de: datetime, n: int = 5) -> list[dict[str, Any]]:
+        """Últimos `n` enfrentamientos terminados entre los dos equipos (sin amistosos), el más reciente primero."""
+        if not custom_id:
+            return []
+        data = self._get(f"/api/v1/event/{custom_id}/h2h/events") or {}
+        fin = [e for e in data.get("events", []) if (e.get("status") or {}).get("type") == "finished" and _ts(e["startTimestamp"]) < antes_de and "friendl" not in ((e.get("tournament") or {}).get("name", "")).lower() and "amistos" not in ((e.get("tournament") or {}).get("name", "")).lower()]
+        fin.sort(key=lambda e: e["startTimestamp"], reverse=True)
+        return [{"id": e["id"], "local_id": e["homeTeam"]["id"], "visita_id": e["awayTeam"]["id"], "goles_local": _goles(e.get("homeScore")), "goles_visita": _goles(e.get("awayScore")), "fecha": _ts(e["startTimestamp"]).date().isoformat()} for e in fin[:n]]
+
+    def corners_totales(self, evento_id: int) -> float | None:
+        par = self._estadisticas(evento_id).get(CLAVES["corners"])
+        a, b = (_num(par[0]), _num(par[1])) if par else (None, None)
+        return a + b if a is not None and b is not None else None

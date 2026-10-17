@@ -363,3 +363,49 @@ prompt de 6 criterios**, ni el markdown dejaba puntaje por partido. Eso ya cambi
   o «no medible» (si no); nada se estima. Con `FKG_STATS_PROVIDER=ninguno` casi todo cae a ❌ y la selección se vuelve inútil.
 - **Se evalúa antes de elegir**, así que ahora cada jornada pide estadísticas de decenas de partidos (no solo de los ~15 elegidos); por
   eso el tiempo subió, pero sigue siendo cuestión de minutos en segundo plano.
+
+---
+
+## 14. El markdown ahora sale en el formato de tu «oro» (2026-10-16)
+
+Después de elegir los partidos (§13), cada partido procesado se escribe **igual que el análisis que pegabas en tu prompt**: las
+secciones 1-4 (datos de equipos, jugadores clave, contexto, mercados y cuotas). El veredicto y los parlays (sección 5) siguen siendo
+tuyos: es lo que haces tú con tu prompt después.
+
+**Regla fija: todas las cuotas en decimal** (`1.46`, `13.25`, `1.001`, `501.00`), nunca americano. Se imprimen con los mismos decimales que
+muestra Novibet (2, o 3 cuando el decimal real lo necesita, p. ej. `1.001`). La web de Novibet también se puede dejar en decimal con el
+engranaje de ajustes; el código no depende de eso (el feed ya trae el precio decimal). En el lado TypeScript la central es `formatOdds`
+(`src/altenar/odds.ts`; `QB_ODDS_FORMAT=american|both` solo si algún día lo quieres de vuelta).
+
+**Qué trae cada sección y de dónde sale**
+
+| Sección | Contenido | Fuente |
+|---|---|---|
+| 1. Datos de equipos | goles a favor/en contra, tiros, tiros a puerta, posesión, xG, **córners a favor / en contra (Promedio total)** por equipo | SofaScore (últimos partidos) |
+| 2. Jugadores clave | máximos goleadores **por equipo** con **goles/90'** y **tiros a puerta/90'** (con minutos jugados; solo ≥270 min para que 1 gol en 100 min no dé 0.9/90'); **bajas con su motivo y su impacto** (⚠ si es de los máximos goleadores/tiradores) | SofaScore (temporada por jugador) + FotMob (motivo de la baja) |
+| 3. Contexto | jornada, posición en la tabla, descanso, **H2H de los últimos 5 cruces** (sin amistosos, con marcadores vistos desde el local de ESTE partido, promedio de goles y de córners), clima, árbitro, sede, alineación (prevista/confirmada) | SofaScore + FotMob |
+| 4. Mercados y cuotas | **solo los relevantes**, agrupados como Novibet y con su **«Prom.»** (lo que Novibet muestra junto al mercado: p. ej. goles 2.8, córners 10.3); líneas en orden ascendente; remates a puerta **solo de los jugadores clave** (`1+` = más de 0.5, `2+` = más de 1.5) | Novibet |
+
+Los mercados de la sección 4 se editan en `config/filtro.yaml → salida.relevantes` (y `salida.jugadores`). `salida.mercados: todos`
+vuelca los ~100 mercados del partido (~50 KB: no cabe en un prompt, solo sirve para revisar).
+
+**Archivos** (`salidas/`): `AAAA-MM-DD_HHMM.md` (corrida completa: resumen por niveles + tabla de criterios + todos los partidos),
+`.json` (lo mismo estructurado) y, nuevo, **un archivo por partido** en `salidas/AAAA-MM-DD_HHMM/NN_equipo-vs-equipo.md`, sin la tabla de
+criterios ni las fuentes (solo el puntaje en el título): listo para pegar tal cual en tu prompt de análisis.
+
+**Lo que sigue saliendo como N/D (no es un fallo: ninguna fuente gratuita lo da)**
+- **Córners generados por jugador** (tu «Jugadores con más córners generados»): no existe en SofaScore/FotMob gratis; sale `N/D`.
+- **Estilo «claro y consistente»**, **alineación con >80 % de certeza**, **derbi/viaje**: subjetivos o sin dato; no cuentan ni a favor ni en contra (§13).
+- Si una fuente se cae, quedan los totales por equipo, se avisa en las notas y **nada se inventa**.
+- Con pocos minutos de un jugador (<270) no se calcula su por-90 (se omite en vez de dar una tasa engañosa).
+
+**Pruebas**: `tests_fkg/test_salida.py` (decimal, filtro de mercados, Prom., por-equipo, impacto de bajas, archivo por partido, por-90
+con minutos, H2H sin amistosos, fuente caída) y `tests/unit/novibet-feed.test.ts` (título completo del jugador y «Prom.»).
+
+**Dos bugs que solo salieron al correr `jornada` de verdad (ya corregidos, con prueba de regresión)**
+1. El paso de detalle (por-90 y últimos 5 cruces) corría **después** de cerrar el cliente HTTP y fallaba en los 15 partidos
+   («client has been closed»); los datos caían en silencio a los totales de la temporada. Ahora corre dentro del cliente y la prueba de la CLI
+   usa un proveedor que pide por ese mismo cliente.
+2. SofaScore **suma los penales de la tanda en `current`** (Boca–Talleres de copa: `current 9-8` = `display 1-1` + penales 8-7). Eso inflaba el
+   promedio de goles de los H2H **y** los goles a favor/en contra de cada equipo (que alimentan tu criterio 3, «estilo»). Ahora se usa
+   `display` (marcador real, con tiempo extra y sin penales), luego `normaltime`, luego `current`.
