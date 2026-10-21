@@ -60,7 +60,7 @@ export interface OrchestratorDeps {
 
 const REMOTE_FLAG = 'remote_mode';
 /** Picks recovered after downtime are announced (not prepared) while younger than this. */
-const STALE_NOTIFY_MAX_MIN = 180;
+const STALE_NOTIFY_MAX_MIN = 90;
 
 const card = (lines: string[]) => {
   const [head, ...rest] = lines;
@@ -96,7 +96,7 @@ export class Orchestrator {
   /** Every message about a pick says which channel it came from (second line, under the title). */
   private async notify(lines: string[], buttons?: Button[][], ctx: { betId?: string; channel?: string } = {}): Promise<void> {
     const channel = ctx.channel ?? (ctx.betId ? this.d.bets.get(ctx.betId)?.bet.source_channel ?? undefined : undefined);
-    if (channel && lines.length) lines = [lines[0]!, `📢 Canal: ${channel}`, ...lines.slice(1)];
+    if (channel && lines.length) lines = [lines[0]!, `📢 ${channel}`, ...lines.slice(1)];
     try {
       await this.d.notifier.send(card(lines), buttons);
     } catch (e) {
@@ -207,7 +207,7 @@ export class Orchestrator {
     }
     if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
       this.d.bets.upsertRaw(id, { status: ib.status === 'UNRECOGNIZED' ? 'UNRECOGNIZED' : 'NEEDS_REVIEW', type: extraction.legs.length > 1 ? 'parlay' : 'single', legs: extraction.legs.length, summary: `${extraction.legs.length > 1 ? `Parlay ${extraction.legs.length} selecciones` : 'Single'} — no reconocida`, rawText: u.text, channel, error: { code: 'MARKET_UNRECOGNIZED', message: ib.reasons.join('; ') }, receivedAt: u.receivedAt, data: { extraction } });
-      await this.notify(reviewLines(undefined, ib.reasons, `✗ No se reconoció la apuesta (${id})`), undefined, { channel });
+      await this.notify(reviewLines(undefined, ib.reasons, '✗ No se reconoció la apuesta'), undefined, { channel });
       return;
     }
     const bet = ib.bet;
@@ -217,7 +217,7 @@ export class Orchestrator {
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
       const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
       if (ageMin <= STALE_NOTIFY_MAX_MIN) {
-        await this.notify(reviewLines(bet, [`publicado hace ${ageMin} min, mientras QuantumBet no estaba leyendo: revisa que el partido no haya empezado y la cuota siga vigente`], `🕒 Pick atrasado (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
+        await this.notify(reviewLines(bet, ['revisa que no haya empezado y que la cuota siga'], `🕒 Pick atrasado · hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`}`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
       }
       return;
     }
@@ -243,7 +243,7 @@ export class Orchestrator {
     if (!auto) {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
-      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], `🟡 Revisar antes de preparar (${id})`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
+      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], '🟡 Revisar antes de preparar'), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
       this.compareLater(bet);
       return;
     }
@@ -306,7 +306,7 @@ export class Orchestrator {
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
     this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
     this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
-    await this.notify(reviewLines(bet, discrepancies, `🟠 La verificación encontró diferencias — cupón vaciado (${bet.requestId})`), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]], { betId: bet.requestId });
+    await this.notify(reviewLines(bet, discrepancies, '🟠 La verificación encontró diferencias · cupón vaciado'), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]], { betId: bet.requestId });
     return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
   }
 

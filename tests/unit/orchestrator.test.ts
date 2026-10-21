@@ -75,7 +75,7 @@ describe('Orchestrator — channel and catch-up', () => {
   it('every pick message says which channel it came from', async () => {
     const t = setup(extraction([MTY, XOL, GB], { combined_odds_raw: '+590', stake_raw: '1u' }));
     await t.o.handleUnit(t.unit('PARLAY 🔥 Monterrey ML +100 / Xolos-Atlas over 2.5 -125 / Packers ML @ +590 1u'));
-    expect(t.notifier.last()).toMatch(/📢 Canal: Tips VIP/);
+    expect(t.notifier.last()).toMatch(/📢 Tips VIP/);
   });
 
   it('a pick recovered after downtime is announced for review (never prepared) while recent', async () => {
@@ -84,8 +84,8 @@ describe('Orchestrator — channel and catch-up', () => {
     await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 300), receivedAt: old, stale: true });
     expect(t.driver.state.selections).toHaveLength(0);
     expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
-    expect(t.notifier.last()).toMatch(/publicado hace 25 min/);
-    expect(t.notifier.last()).toMatch(/📢 Canal: Tips VIP/);
+    expect(t.notifier.last()).toMatch(/Pick atrasado · hace 25 min/);
+    expect(t.notifier.last()).toMatch(/📢 Tips VIP/);
     expect(t.notifier.sent.at(-1)!.buttons?.[0]?.map((b) => b.text)).toEqual(['✅ Preparar', '❌ Descartar']);
     const veryOld = new Date(Date.now() - 5 * 3600_000).toISOString();
     const before = t.notifier.sent.length;
