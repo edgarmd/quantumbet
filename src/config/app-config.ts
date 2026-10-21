@@ -125,7 +125,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       apiKey: env.ANTHROPIC_API_KEY || undefined,
       model: env.ANTHROPIC_MODEL || 'claude-opus-5',
       geminiApiKey: env.GEMINI_API_KEY || undefined,
-      geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+      geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       geminiFree: ['gemini-gratis', 'gemini-free'].includes((env.QB_LLM_PROVIDER ?? '').toLowerCase()) || (env.GEMINI_TIER ?? '').toLowerCase() === 'free',
       qwenApiKey: env.QWEN_API_KEY || (nvidia(env) ? env.NVIDIA_API_KEY : undefined) || undefined,
       qwenBaseUrl: (env.QWEN_BASE_URL || (nvidia(env) ? 'https://integrate.api.nvidia.com/v1' : 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1')).replace(/\/+$/, ''),

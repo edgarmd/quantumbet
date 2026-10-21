@@ -192,7 +192,7 @@ describe('extractionToBet', () => {
     const n = new MarketNormalizer();
     const r = extractionToBet(extraction([MTY]), n, { requestId: 'x', receivedAt: new Date().toISOString(), sourceText: 'Monterrey ML hoy' });
     expect(r.status).toBe('REVIEW');
-    expect(r.reasons.join(' ')).toMatch(/do not appear/);
+    expect(r.reasons.join(' ')).toMatch(/no aparece en el mensaje/);
     const ok = extractionToBet(extraction([MTY]), n, { requestId: 'x', receivedAt: new Date().toISOString(), sourceText: 'Monterrey ML\nOCR: Monterrey 100' });
     expect(ok.status).toBe('OK');
   });
@@ -401,8 +401,9 @@ describe('picks de pago, incompletos y de deportes que no se apuestan: se regist
   it('gancho de pago → NOT_A_BET «paid»', () => {
     expect(extractionToBet({ ...extraction([MTY]), is_paid_teaser: true }, n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'paid' });
   });
-  it('sin partido (el modelo lo marca o ninguna pierna lo dice) → «incomplete»', () => {
-    expect(extractionToBet({ ...extraction([MTY]), missing: ['event'] }, n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
+  it('sin partido (el modelo lo marca y nadie está nombrado, o ninguna pierna lo dice) → «incomplete»', () => {
+    const nadie = { ...MTY, home: null, away: null, participants: [], team: null, player: null };
+    expect(extractionToBet({ ...extraction([nadie]), missing: ['event'] }, n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
     const sinPartido = { ...MTY, home: null, away: null, participants: [], team: null, player: null, event_text: null };
     expect(extractionToBet(extraction([sinPartido]), n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
   });
@@ -410,5 +411,19 @@ describe('picks de pago, incompletos y de deportes que no se apuestan: se regist
     const lol = { ...MTY, sport: null, league: 'LoL LCS', home: 'Maryville University', away: 'Zeu5 Esports', market_text: 'Total de inhibidores' };
     expect(extractionToBet(extraction([lol]), n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
     expect(extractionToBet(extraction([{ ...MTY, sport: null }]), n, ctx).status).toBe('REVIEW');
+  });
+});
+
+describe('ajustes tras medir con Gemini gratis (2026-10-21)', () => {
+  const n = new MarketNormalizer();
+  const ctx = { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' };
+  it('un equipo nombrado sin rival NO es incompleto aunque el modelo diga missing: event', () => {
+    const solo = { ...MTY, home: null, away: null, participants: [], team: 'Monterrey' };
+    expect(extractionToBet({ ...extraction([solo]), missing: ['event'] }, n, ctx).status).not.toBe('NOT_A_BET');
+  });
+  it('una pierna de pádel/esports tumba la combinada; el 🎮 del mensaje también lo delata', () => {
+    const padel = { ...MTY, sport: null, home: null, away: null, team: 'Fran Guerrero y Javi Leal' };
+    expect(extractionToBet(extraction([MTY, padel]), n, { ...ctx, sourceText: 'Gana Monterrey + gana Fran Guerrero y Javi Leal, pádel' })).toMatchObject({ ignore: 'unsupported' });
+    expect(extractionToBet(extraction([{ ...MTY, sport: null, team: 'Lyon' }]), n, { ...ctx, sourceText: 'GANA LYON STAKE 100. 🎮' })).toMatchObject({ ignore: 'unsupported' });
   });
 });

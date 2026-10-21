@@ -89,15 +89,21 @@ function rawLeg(l: ExtractedLeg) {
 export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx: ToBetContext): InterpretedBet {
   const reasons = [...x.ambiguity_reasons];
   const warnings: string[] = [];
-  if (!x.is_bet || !x.legs.length) return { status: 'NOT_A_BET', legs: [], reasons: reasons.length ? reasons : ['message is not a bet'], warnings, confidence: x.overall_confidence };
+  if (!x.is_bet || !x.legs.length) return { status: 'NOT_A_BET', legs: [], reasons: reasons.length ? reasons : ['el mensaje no es una apuesta'], warnings, confidence: x.overall_confidence };
   const ignored = (ignore: IgnoreReason, why: string): InterpretedBet => ({ status: 'NOT_A_BET', ignore, legs: [], reasons: [why, ...reasons], warnings, confidence: x.overall_confidence });
   if (x.is_paid_teaser) return ignored('paid', 'pick de pago: lo anuncia pero no lo revela');
   // sin partido identificable (ni equipos, ni jugador, ni evento escrito) o sin selección, no hay nada que apostar
+  // un equipo o jugador nombrado basta aunque no se diga el rival («Gana Djokovic segundo set», «Portugal gana o empata»): el
+  // resolvedor busca su partido. El «missing: event» del modelo solo cuenta si de verdad nadie está nombrado.
   const noEvent = (l: ExtractedLeg) => !l.home && !l.away && !l.participants.length && !l.team && !l.player && !l.event_text;
-  if (x.missing?.includes('event') || x.legs.every(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
+  const named = (l: ExtractedLeg) => !!(l.home || l.away || l.team || l.player || l.participants.length);
+  if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.every(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
   if (x.missing?.includes('selection') || x.legs.every((l) => !l.selection_text && !l.market_text)) return ignored('incomplete', 'pick incompleto: no dice la selección');
-  const unsupported = (l: ExtractedLeg) => !l.sport && UNSUPPORTED.test([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
-  if (x.legs.every(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
+  // una sola pierna de un deporte que no se apuesta tumba la combinada (no se puede armar); el mensaje también delata el deporte (🎮 🏓 «pádel»)
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const sourceUnsupported = !!ctx.sourceText && (UNSUPPORTED.test(fold(ctx.sourceText)) || /🎮|🏓|🏎/u.test(ctx.sourceText));
+  const unsupported = (l: ExtractedLeg) => !l.sport && (sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants].filter(Boolean).join(' '))));
+  if (x.legs.some(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
 
   const results: NormalizeResult[] = [];
   const legs: Leg[] = [];
@@ -106,14 +112,14 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
     const miss = missingOdds(x, ctx.sourceText);
     if (miss.length) {
       review = true;
-      reasons.push(`odds ${miss.join(', ')} do not appear in the message or the image text (OCR)`);
+      reasons.push(`la cuota ${miss.join(', ')} no aparece en el mensaje ni en el texto de la imagen`);
     }
   }
   x.legs.forEach((l, i) => {
-    const tag = x.legs.length > 1 ? `leg ${i + 1}: ` : '';
+    const tag = x.legs.length > 1 ? `pierna ${i + 1}: ` : '';
     if (!l.sport) {
-      results.push({ status: 'REVIEW', confidence: 0, notes: ['sport not identified'], warnings: [] });
-      reasons.push(`${tag}sport not identified`);
+      results.push({ status: 'REVIEW', confidence: 0, notes: ['deporte no identificado'], warnings: [] });
+      reasons.push(`${tag}deporte no identificado`);
       review = true;
       return;
     }
@@ -128,7 +134,7 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
     }
     if (l.odds_raw && !parseOddsText(l.odds_raw)) {
       review = true;
-      reasons.push(`${tag}odds "${l.odds_raw}" not interpretable`);
+      reasons.push(`${tag}cuota «${l.odds_raw}» ilegible`);
     }
     if (r.leg) legs.push(r.leg);
   });
@@ -141,7 +147,7 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const type = legs.length > 1 ? 'parlay' : 'single';
   if (x.bet_type !== 'unknown' && x.bet_type !== type) {
     review = true;
-    reasons.push(`model says ${x.bet_type} but found ${legs.length} selections`);
+    reasons.push(`el modelo dice ${x.bet_type === 'parlay' ? 'parlay' : 'sencilla'} pero hay ${legs.length} selecciones`);
   }
   const combined = parseOddsText(x.combined_odds_raw);
   const stake = ctx.stakeFor?.(x);

@@ -13,6 +13,7 @@ Reglas estrictas:
 - line: número con signo desde el punto de vista de la selección ("Atlas +0.5" → 0.5; "Más de 2.5" → 2.5).
 - suggested_* es tu interpretación canónica: kinds ${MARKET_KINDS.join(', ')}; periods ${PERIODS.join(', ')}; sides ${SIDES.join(', ')}. Si no aplica, null.
 - confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.
+- ambiguity_reasons: en español, frases cortas (se muestran tal cual al usuario).
 
 Cuando recibas una conversación (varios mensajes con su rol):
 - La apuesta está en el mensaje PRINCIPAL; los mensajes anteriores/posteriores pueden aportar la cuota, el stake o el partido. Úsalos solo si claramente se refieren a la misma apuesta.
@@ -23,7 +24,8 @@ Cuando recibas una conversación (varios mensajes con su rol):
 
 Picks de pago e incompletos (muchos canales venden picks):
 - is_paid_teaser=true si el mensaje anuncia o vende un pick SIN revelarlo: «stakazo/cuota X en el VIP/premium», «plazas», «cupos», «modo trato», «amaño», «pactado», «info 100%», «reto», precios o enlaces de pago/grupo. También si solo promociona un grupo de pago. Un pick gratis COMPLETO con un pie publicitario NO es teaser.
-- missing: lo que el pick NO dice y no se deduce del mensaje ni de la imagen: "event" (equipos/jugadores o partido), "market", "selection", "odds". Ej.: «MÁS DE 9.0 CÓRNERS · CUOTA 1.53 · STAKE 3» sin partido → missing=["event"]. Una liga o país solo no identifica el partido.
+- missing: lo que el pick NO dice y no se deduce del mensaje ni de la imagen: "event" (equipos/jugadores o partido), "market", "selection", "odds". Ej.: «MÁS DE 9.0 CÓRNERS · CUOTA 1.53 · STAKE 3» sin partido → missing=["event"]. Una liga o país solo no identifica el partido; un equipo o jugador nombrado SÍ (aunque no se diga el rival: «Gana Djokovic segundo set» no lleva "event" en missing).
+- sport=null si el deporte no está en la lista (esports/LoL/CS, pádel, F1, ping pong, UFC/MMA): no lo fuerces a otro.
 - Resúmenes de picks ya jugados (✅/❌, «resumen de hoy», «racha») no son apuestas: is_bet=false.`;
 
 export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibes (a) una apuesta original (imagen/texto) y (b) una interpretación en JSON hecha por otro analista. Tu trabajo es encontrarle fallas, NO confirmarla por defecto.

@@ -33,8 +33,8 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     const card = t.notifier.sent[0]!;
     expect(card.text).toMatch(/📢 MODO TRATO JUEVES/);
     expect(card.text).not.toMatch(/tg44-52/);
-    expect(card.text).toMatch(/✅ Ivibet: 2\.14/);
-    expect(card.text).toMatch(/• Playdoit: 2\.05 · cupón listo/);
+    expect(card.text).toMatch(/★ Ivibet 2\.14 \(\+4\.4%\)/);
+    expect(card.text).toMatch(/Playdoit 2\.05 ✓/);
     expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
   });
 
@@ -170,8 +170,7 @@ describe('PickDecision — the four houses', () => {
     expect(await t.d.propose(bet, ready(2.05), { channel: 'SM Apuestas' })).toBe(true);
     const card = t.notifier.sent[0]!;
     for (const n of ['Playdoit', 'Ivibet', '1xBet', 'Betway']) expect(card.text).toContain(n);
-    expect(card.text).toMatch(/✅ 1xBet: 2\.20/);
-    expect(card.text).toMatch(/Conviene 1xBet/);
+    expect(card.text).toMatch(/★ 1xBet 2\.20/);
     expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:onexbet:tg44-52', 'dc:betway:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
     expect(card.buttons!.flat().map((b) => b.text)).toEqual(['Playdoit 2.05', 'Ivibet 2.14', '1xBet 2.20', 'Betway 2.10', 'Todas', 'Dejar pasar']);
     // every callback fits Telegram's 64-byte limit with a realistic request id
@@ -182,7 +181,7 @@ describe('PickDecision — the four houses', () => {
     const t = four({ betway: notFound });
     await t.d.propose(bet, ready(2.05));
     const card = t.notifier.sent[0]!;
-    expect(card.text).toMatch(/✗ Betway: no disponible — evento no encontrado/);
+    expect(card.text).toMatch(/Betway —/);
     expect(card.buttons!.flat().map((b) => b.data)).not.toContain('dc:betway:tg44-52');
   });
 
@@ -253,6 +252,6 @@ describe('PickDecision — the four houses', () => {
     const same = (r: BetResult) => r;
     const t = four({ betway: same(leg(2.05, { betway: { ref: { eventId: 1, marketId: 1, outcomeId: 1, marketCName: 'x', odds: 2.05 }, url: 'u' } })), onex: leg(2.05, { onexbet: { url: 'v' } }) });
     await t.d.propose(bet, ready(2.05));
-    expect(t.notifier.sent[0]!.text).toMatch(/Conviene|Misma cuota/);
+    expect(t.notifier.sent[0]!.text).toMatch(/★ Ivibet 2\.14 .*Playdoit 2\.05 ✓ · 1xBet 2\.05 · Betway 2\.05/);
   });
 });

@@ -10,7 +10,7 @@ import { Store } from '../../src/store/db.js';
 import { LlmUsageStore } from '../../src/store/llm-usage.js';
 import { buildGeminiLookup } from '../../src/verify/gemini-lookup.js';
 
-const cfg = loadAppConfig({ GEMINI_API_KEY: 'k', QB_USD_MXN: '20', QB_LLM_BUDGET_MXN: '100' }).llm;
+const cfg = loadAppConfig({ GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-2.5-flash-lite', QB_USD_MXN: '20', QB_LLM_BUDGET_MXN: '100' }).llm;
 const extraction = { is_bet: true, bet_type: 'single', legs: [], combined_odds_raw: null, stake_raw: null, units: null, overall_confidence: 0.9, ambiguity_reasons: [] };
 const usageMetadata = { promptTokenCount: 3000, candidatesTokenCount: 500, cachedContentTokenCount: 0, thoughtsTokenCount: 0 };
 
@@ -196,6 +196,6 @@ describe('provider selection', () => {
     expect(loadAppConfig({ GEMINI_API_KEY: 'k' }).llm.provider).toBe('gemini');
     expect(loadAppConfig({ GEMINI_API_KEY: 'k', QB_LLM_PROVIDER: 'anthropic' }).llm.provider).toBe('anthropic');
     expect(loadAppConfig({ QB_LLM_PROVIDER: 'gemini' }).llm.provider).toBe('gemini');
-    expect(loadAppConfig({ GEMINI_API_KEY: 'k' }).llm).toMatchObject({ geminiModel: 'gemini-2.5-flash-lite', budgetMxn: 150, usdMxn: 19 });
+    expect(loadAppConfig({ GEMINI_API_KEY: 'k' }).llm).toMatchObject({ geminiModel: 'gemini-3.5-flash-lite', budgetMxn: 150, usdMxn: 19 });
   });
 });
