@@ -42,3 +42,29 @@ describe('monto sugerido: tres niveles fijos que solo bajan', () => {
     expect(suggestStake('Gana Atalanta', null, undefined, cfg)).toMatchObject({ amount: 20, tier: 'normal' });
   });
 });
+
+describe('trazabilidad: reportado contra verificado', () => {
+  it('marca «⚠️ infla» cuando lo que publica supera por ≥ 20 puntos lo verificado', async () => {
+    const { recordLines } = await import('../../src/risk/channel-stakes.js');
+    const lines = recordLines([rec({ channel: 'Canal Inflado', wins: 40, losses: 0, verified: { wins: 3, losses: 4 } }), rec({ channel: 'Canal Honesto', wins: 8, losses: 2, verified: { wins: 6, losses: 2 } })]);
+    expect(lines.find((l) => l.includes('Canal Inflado'))).toMatch(/verificado 3\/7 \(43 %\) ⚠️ infla/);
+    expect(lines.find((l) => l.includes('Canal Honesto'))).not.toMatch(/infla/);
+  });
+});
+
+describe('CSV de picks para llenar resultados a mano', () => {
+  it('ida y vuelta: exporta, se llena «resultado» y se importa', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { toCsv, importCsv, parseVerdict } = await import('../../src/verify/pick-ledger.js');
+    const csv = toCsv([{ id: 'tg1-1', date: '2026-10-16T17:00:00Z', channel: 'UNIVERSIDAD', pick: 'Getafe vs Rayo — Doble oportunidad: 1X, más de 1.5', result: null, source: null }]);
+    expect(csv).toMatch(/^id,fecha,canal,pick,cuota,resultado\ntg1-1,2026-10-16,UNIVERSIDAD,"Getafe vs Rayo — Doble oportunidad: 1X, más de 1.5",,\n$/);
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qb-csv-')), 'p.csv');
+    fs.writeFileSync(file, csv.replace(/,\n$/, ',ganada\n'));
+    const set: Array<[string, string, string]> = [];
+    expect(importCsv({ setResult: (id: string, r: string, s: string) => set.push([id, r, s]) } as never, file)).toEqual({ applied: 1, skipped: 0 });
+    expect(set).toEqual([['tg1-1', 'won', 'manual']]);
+    expect([parseVerdict('Perdida'), parseVerdict('❌'), parseVerdict('nula'), parseVerdict('quién sabe')]).toEqual(['lost', 'lost', 'void', undefined]);
+  });
+});

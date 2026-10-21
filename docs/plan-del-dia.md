@@ -60,3 +60,22 @@ Código: `src/config/day-plan.ts` (archivo, prioridad, lector con caché) · `sr
 
 La tarjeta del pick dice el monto y por qué: «💵 $150 (stakazo · reporta 17/17 ✅ (no publica fallos))».
 Las compuertas de riesgo (pausa, stop-loss diario/semanal, `MAX_STAKE_ABS`) siguen mandando.
+
+## Trazabilidad de picks: ¿el canal infla su récord? (2026-10-21)
+
+| Terminal | Bot | Qué hace |
+|---|---|---|
+| `qb picks [--desde 2026-10-08] [--canal universidad]` | `/picks` | Todos los picks: «✅ 16 oct · UNIVERSIDAD · Getafe vs Rayo — Doble oportunidad: 1X @1.78» (⏳ = sin resultado) |
+| `qb picks verificar [--desde …]` | botón «🔎 Verificar resultados» | Busca cada partido terminado en **SofaScore** (gratis, sin IA) y lo califica con el marcador real |
+| `qb picks marcar <id> ganada\|perdida\|nula` | `/resultado <id> ganada` | A mano, para lo que no se califica solo |
+| `qb picks --csv` → `qb picks importar logs/picks-<fecha>.csv` | — | En lote: llenas la columna «resultado» y lo cargas |
+
+- Se califica solo: ganador/1X2, doble oportunidad, empate no acción, totales de goles (partido, equipo, 1.er tiempo), ambos anotan,
+  hándicap, córners totales (fútbol) y ganador/hándicap/totales en básquet. **Nunca inventa**: jugadores, remates, faltas,
+  tarjetas, combinados raros o asiáticos de cuarto quedan ⏳ para marcarlos a mano.
+- El servicio verifica solo cada madrugada (4 a. m., `QB_VERIFY_HOUR`) y avisa por el bot cuántos calificó.
+- `qb canales` compara **reportado** contra **verificado** y marca **⚠️ infla** si lo publicado supera por ≥ 20 puntos lo real
+  (con ≥ 5 resueltos). Primera corrida (89 picks del 8 al 21 de oct.): 33 ✅ · 14 ❌ · 41 ⏳; «Dm7 GRATUITO» reporta 97 % y
+  verificado va 6/12 (50 %) ⚠️ infla; «SISTEMA DE FÚTBOL» verificado 10/12 (83 %).
+- Usa el perfil propio del scout (`.profile-novibet-scout`) sin ventana: si `jornada` está corriendo en ese momento, espera a que
+  termine.

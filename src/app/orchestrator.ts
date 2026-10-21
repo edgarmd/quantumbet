@@ -57,6 +57,8 @@ export interface OrchestratorDeps {
   verifier?: { run: (o?: { limit?: number }) => Promise<{ checked: number; settled: number }> };
   /** Plan del día por el bot (/plan, /casas, /carpeta, /silenciar, /activar). Optional. */
   plan?: PlanDeps;
+  /** Trazabilidad: lista de picks con resultado y verificación con SofaScore (`/picks`, botón «🔎 Verificar resultados»). Optional. */
+  picks?: { lines(limit: number): string[]; verify(): Promise<string>; mark(id: string, verdict: string): string };
   /** Monto por pick según el nivel del stake y el canal (src/risk/channel-stakes.ts); `/canales`. Optional. */
   channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
 }
@@ -389,6 +391,11 @@ export class Orchestrator {
       return;
     }
     if (!id) return;
+    if (action === 'vp' && this.d.picks) {
+      await answer('Buscando resultados en SofaScore… (1–3 min)');
+      await reply(escapeHtml(await this.d.picks.verify().catch((e: unknown) => `No pude verificar: ${e instanceof Error ? e.message : e}`)));
+      return;
+    }
     if (action === 'mute' || action === 'keep') {
       if (action === 'keep') { await answer('Sigo oyéndolo'); return; }
       try { await answer(runPlan('silenciar', [data.slice(5)], {}, this.d.plan!)[0] ?? 'Silenciado'); } catch (e) { await answer(e instanceof Error ? e.message.slice(0, 180) : 'No pude silenciarlo'); }
@@ -421,7 +428,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado <id> ganada|perdida|nula', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -438,6 +445,16 @@ export class Orchestrator {
         } catch (e) {
           await reply(`⚠️ ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
         }
+        return;
+      }
+      case 'picks': {
+        if (!this.d.picks) { await reply('La lista de picks no está disponible en este proceso'); return; }
+        await this.d.notifier.send(`<pre>${escapeHtml(this.d.picks.lines(15).join('\n'))}</pre>`, [[{ text: '🔎 Verificar resultados', data: 'vp:run' }]]);
+        return;
+      }
+      case 'resultado': {
+        if (!this.d.picks) { await reply('No disponible en este proceso'); return; }
+        await reply(escapeHtml(this.d.picks.mark(args[0] ?? '', args[1] ?? '')));
         return;
       }
       case 'canales': {

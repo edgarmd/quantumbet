@@ -166,9 +166,13 @@ export function recordLines(records: ChannelRecord[], cfg: StakeConfig = DEFAULT
     const sports = Object.entries(r.bySport).filter(([s]) => s !== '?').sort((a, b) => b[1].wins + b[1].losses - (a[1].wins + a[1].losses)).map(([s, x]) => `${s} ${x.wins}/${x.wins + x.losses}`).join(' · ');
     const streak = r.recent.length ? ` · últimos ${r.recent.slice(-5).map((o) => (o === 'W' ? '✅' : '❌')).join('')}` : '';
     const flag = total >= 5 && badStreak(r) ? ' ⚠️ mala racha' : total >= 10 && r.losses === 0 ? ' · no publica fallos' : '';
-    const ver = r.verified.wins + r.verified.losses ? ` · verificado ${r.verified.wins}/${r.verified.wins + r.verified.losses}` : '';
+    const vt = r.verified.wins + r.verified.losses;
+    const vPct = vt ? Math.round((100 * r.verified.wins) / vt) : 0;
+    // la prueba de si un canal infla: lo que publica contra lo que de verdad pasó (con ≥ 5 resueltos)
+    const inflates = vt >= 5 && total >= 5 && (100 * r.wins) / total - vPct >= 20;
+    const ver = vt ? ` · verificado ${r.verified.wins}/${vt} (${vPct} %)${inflates ? ' ⚠️ infla' : ''}` : '';
     out.push(`• ${r.channel}: ${total ? `${r.wins}/${total} ✅${pct}` : 'sin resultados'}${sports ? ` · ${sports}` : ''}${streak}${flag}${ver}${median(r.stakes) ? ` · stake típico ${median(r.stakes)}` : ''}`);
   }
-  out.push('', 'Ojo: es lo que cada canal publica (casi nadie publica sus fallos). El monto solo baja con mala racha o con récord verificado flojo.');
+  out.push('', 'Reportado = lo que el canal publica (casi nadie publica sus fallos). Verificado = calificado con el marcador real (qb picks verificar).', 'El monto solo baja con mala racha o con récord verificado flojo.');
   return out;
 }

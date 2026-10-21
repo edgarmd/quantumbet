@@ -103,6 +103,55 @@ export const commands: Record<string, Cmd> = {
     await telegramCommand(a, o);
   },
 
+  /**
+   * qb picks [--desde 2026-10-08] [--canal X] [--csv picks.csv]   lista de picks con su resultado (✅ ❌ ↩️ ⏳)
+   * qb picks verificar [--desde …] [--limit 60]                 califica con SofaScore los que ya terminaron (gratis, sin IA)
+   * qb picks marcar <id> ganada|perdida|nula · qb picks importar picks.csv
+   */
+  async picks(a, o) {
+    const L = await import('../verify/pick-ledger.js');
+    const s = db();
+    const since = typeof o.desde === 'string' ? o.desde : typeof o.dia === 'string' ? o.dia : undefined;
+    const sub = a[0];
+    if (sub === 'marcar') {
+      const v = L.parseVerdict(a[2] ?? '');
+      if (!a[1] || !v) { print(c.red('uso: qb picks marcar <id> ganada|perdida|nula')); process.exitCode = 1; return; }
+      s.bets.setResult(a[1], v, 'manual');
+      print(`${a[1]} → ${v}`);
+      return;
+    }
+    if (sub === 'importar') {
+      if (!a[1]) { print(c.red('uso: qb picks importar picks.csv')); process.exitCode = 1; return; }
+      const r = L.importCsv(s.bets, a[1]);
+      print(`${r.applied} resultados cargados · ${r.skipped} filas sin resultado reconocible`);
+      return;
+    }
+    if (sub === 'verificar') {
+      const { openSofaScore } = await import('../verify/sofascore-reader.js');
+      const { createLogger } = await import('../observability/logger.js');
+      print(c.dim('Abriendo SofaScore (sin ventana, perfil del scout)…'));
+      const ss = await openSofaScore(createLogger({ level: 'error' }));
+      try {
+        const r = await L.verifyPicks(ss.get, s.store, s.bets, { since, limit: typeof o.limit === 'string' ? Number(o.limit) : 60, onProgress: (l) => print(l) });
+        print(c.bold(`\n${r.settled} calificados · ${r.unknown} sin poder calificar solos (márcalos con qb picks marcar o el CSV) · ${r.checked} revisados`));
+      } finally {
+        await ss.close();
+      }
+      return;
+    }
+    const rows = L.listPicks(s.store, { since, channel: typeof o.canal === 'string' ? o.canal : undefined });
+    if (o.csv) {
+      const file = `logs/picks-${new Date().toISOString().slice(0, 10)}.csv`;
+      fs.mkdirSync('logs', { recursive: true });
+      fs.writeFileSync(file, L.toCsv(rows));
+      print(`${rows.length} picks → ${file} (llena «resultado» con ganada/perdida/nula y corre qb picks importar ${file})`);
+      return;
+    }
+    print(rows.map((r) => L.pickLine(r)));
+    const done = rows.filter((r) => r.result);
+    print(c.dim(`${rows.length} picks · ${done.filter((r) => r.result === 'won').length} ✅ · ${done.filter((r) => r.result === 'lost').length} ❌ · ${rows.length - done.length} ⏳ sin resultado`));
+  },
+
   /** qb canales — récord que reporta cada canal (y el verificado), racha y montos del plan del día */
   async canales() {
     const { channelRecords, recordLines } = await import('../risk/channel-stakes.js');

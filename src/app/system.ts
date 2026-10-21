@@ -10,6 +10,8 @@ import { TicketFlow } from '../approve/flow.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import { DayPlanReader } from '../config/day-plan.js';
 import { channelRecords, recordLines, suggestStake, type ChannelRecord } from '../risk/channel-stakes.js';
+import { listPicks, parseVerdict, pickLine, verifyPicks } from '../verify/pick-ledger.js';
+import { openSofaScore } from '../verify/sofascore-reader.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
@@ -220,7 +222,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader) }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log) }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
@@ -333,6 +335,18 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     folderSync.unref();
   }
 
+  // trazabilidad: cada madrugada (4 a. m., QB_VERIFY_HOUR) se califican con SofaScore los picks del día anterior, sin apretar nada
+  const ledger = orchestrator ? pickLedgerFor(stores, log) : undefined;
+  let verifiedDay = '';
+  const nightlyVerify = setInterval(() => {
+    const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: app.timeZone, hour: '2-digit', hour12: false }).format(new Date()));
+    const day = planReader.current().day;
+    if (!ledger || verifiedDay === day || hour !== Number(process.env.QB_VERIFY_HOUR ?? 4)) return;
+    verifiedDay = day;
+    void ledger.verify().then((msg) => { log.info(`[picks] ${msg}`); return notifier.send(msg); }).catch((e) => log.warn(`[picks] verificación nocturna falló: ${e}`));
+  }, 10 * 60_000);
+  nightlyVerify.unref();
+
   // las casas se arman al arrancar: si el plan cambia de casas (otro día, o `qb plan casas …`), se avisa una vez para reiniciar
   const bootBooks = planReader.current().casas.join(',');
   let warnedBooks = bootBooks;
@@ -353,6 +367,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       if (ticketSweep) clearInterval(ticketSweep);
       if (folderSync) clearInterval(folderSync);
       clearInterval(booksWatch);
+      clearInterval(nightlyVerify);
       poller?.stop();
       watchdog?.stop();
       if (verifySweep) clearInterval(verifySweep);
@@ -443,5 +458,38 @@ function channelStakesFor(store: Stores['store'], plan: DayPlanReader) {
   return {
     suggest: (channel: string, text: string, stakeRaw: string | null | undefined) => suggestStake(text, stakeRaw, records().find((r) => r.channel === channel), cfg()),
     lines: () => recordLines(records(), cfg()),
+  };
+}
+
+/** /picks del bot: lista con resultado, verificación con SofaScore (navegador sin ventana del scout, se cierra al terminar) y marcado a mano. */
+function pickLedgerFor(stores: Stores, log: Logger) {
+  let running = false;
+  return {
+    lines: (limit: number) => {
+      const rows = listPicks(stores.store);
+      const done = rows.filter((r) => r.result);
+      return [...rows.slice(-limit).map((r) => pickLine(r, true)), '', `${rows.length} picks · ${done.filter((r) => r.result === 'won').length} ✅ · ${done.filter((r) => r.result === 'lost').length} ❌ · ${rows.length - done.length} ⏳`];
+    },
+    async verify() {
+      if (running) return 'Ya hay una verificación en curso.';
+      running = true;
+      try {
+        const ss = await openSofaScore(log);
+        try {
+          const r = await verifyPicks(ss.get, stores.store, stores.bets, { limit: 60 });
+          return `🔎 ${r.settled} picks calificados con el marcador real · ${r.unknown} sin poder calificar solos (/resultado <id> ganada|perdida) · ${r.checked} revisados. Mira /picks y /canales.`;
+        } finally {
+          await ss.close();
+        }
+      } finally {
+        running = false;
+      }
+    },
+    mark(id: string, verdict: string) {
+      const v = parseVerdict(verdict);
+      if (!id || !v) return 'Uso: /resultado <id> ganada|perdida|nula (el id sale en qb picks --csv)';
+      stores.bets.setResult(id, v, 'manual');
+      return `${id} → ${v === 'won' ? '✅ ganada' : v === 'lost' ? '❌ perdida' : '↩️ nula'}`;
+    },
   };
 }
