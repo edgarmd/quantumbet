@@ -141,7 +141,9 @@ export class PlaydoitEngine {
   constructor(cfg: EngineConfig = loadConfig(), deps: EngineDeps = {}) {
     this.cfg = cfg;
     this.log = deps.logger ?? createLogger({ level: cfg.logLevel, dir: cfg.logDir });
-    this.client = deps.client ?? new AltenarClient({ ...cfg.api });
+    // Cloudflare bloquea la API de Altenar pedida desde Node (403 «Attention Required», visto 2026-10-21): con la ventana del motor
+    // abierta, las lecturas salen desde la página de Playdoit (mismas cookies y huella que el sitio; la guarda de colocación sigue activa)
+    this.client = deps.client ?? new AltenarClient({ ...cfg.api, fetchImpl: (url, init) => this.altenarFetch(url, init) });
     this.index = deps.index ?? new EventIndex();
     this.observer = deps.observer;
     this.lastKnown = deps.lastKnown;
@@ -158,6 +160,22 @@ export class PlaydoitEngine {
     this.events.on('error', () => {});
   }
 
+  /** fetch de Altenar: por la página de Playdoit si está abierta; si no (o si falla el puente), fetch normal de Node. */
+  private async altenarFetch(url: string | URL | Request, init?: RequestInit): Promise<Response> {
+    const page = this.session?.isOpen ? this.session.page : undefined;
+    if (!page) return fetch(url, init);
+    const req = { url: String(url), method: init?.method ?? 'GET', headers: (init?.headers ?? {}) as Record<string, string>, body: typeof init?.body === 'string' ? init.body : undefined };
+    try {
+      const r = await page.evaluate(async (q) => {
+        const res = await fetch(q.url, { method: q.method, headers: q.headers, body: q.body, credentials: 'omit' });
+        return { status: res.status, text: await res.text() };
+      }, req);
+      return new Response(r.text, { status: r.status, headers: { 'content-type': 'application/json' } });
+    } catch {
+      return fetch(url, init);
+    }
+  }
+
   /** Warm the index and open the browser in parallel. */
   async start(opts: { browser?: boolean; index?: boolean } = {}): Promise<void> {
     const tasks: Promise<unknown>[] = [];
@@ -167,6 +185,8 @@ export class PlaydoitEngine {
       tasks.push(this.session.start().then(() => { this.driver = new PlaywrightBetslipDriver(this.session!); }));
     }
     await Promise.all(tasks);
+    // el índice se calentó en paralelo, antes de que existiera la ventana: si Cloudflare lo dejó vacío, se repite ya por la página
+    if (this.session?.isOpen && this.index.size === 0 && opts.index !== false) await this.refresher.warmUp().catch((e) => this.log.warn('index re-warm failed', { error: String(e) }));
     if (this.cfg.warmBetslip && this.driver && opts.browser !== false) await this.warmBetslip().catch((e) => this.log.warn('betslip warm-up skipped', { error: String(e) }));
     this.started = true;
     this.log.info('engine started', { events: this.index.size, browser: !!this.driver, blockPlacement: this.cfg.blockPlacement });
