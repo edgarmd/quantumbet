@@ -102,7 +102,7 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // una sola pierna de un deporte que no se apuesta tumba la combinada (no se puede armar); el mensaje también delata el deporte (🎮 🏓 «pádel»)
   const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const sourceUnsupported = !!ctx.sourceText && (UNSUPPORTED.test(fold(ctx.sourceText)) || /🎮|🏓|🏎/u.test(ctx.sourceText));
-  const unsupported = (l: ExtractedLeg) => !l.sport && (sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants].filter(Boolean).join(' '))));
+  const unsupported = (l: ExtractedLeg) => !l.sport && (sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
   if (x.legs.some(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
 
   const results: NormalizeResult[] = [];
