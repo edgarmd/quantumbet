@@ -14,6 +14,7 @@ export const RATES_USD_PER_MTOK: Record<string, Rates> = {
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4, cached: 0.01 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5, cached: 0.03 },
   'gemini-3.5-flash-lite': { input: 0.3, output: 2.5, cached: 0.03 },
+  'gemini-3.1-flash-lite': { input: 0.1, output: 0.4, cached: 0.01 },
   'gemini-3.5-flash': { input: 1.5, output: 9, cached: 0.15 },
   // Alibaba Cloud Model Studio, international (Singapore). Also priced under the OpenRouter id.
   'qwen3.8-flash': { input: 0.15, output: 0.47, cached: 0.016 },

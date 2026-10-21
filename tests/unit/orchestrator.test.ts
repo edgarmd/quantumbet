@@ -85,7 +85,7 @@ describe('Orchestrator — channel and catch-up', () => {
     await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 300), receivedAt: old, stale: true });
     expect(t.driver.state.selections).toHaveLength(0);
     expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
-    expect(t.notifier.last()).toMatch(/Pick atrasado · hace 25 min/);
+    expect(t.notifier.last()).toMatch(/Pick atrasado\nLlegó hace 25 min/);
     expect(t.notifier.last()).toMatch(/📢 Tips VIP/);
     expect(t.notifier.sent.at(-1)!.buttons?.[0]?.map((b) => b.text)).toEqual(['✅ Preparar', '❌ Descartar']);
     const veryOld = new Date(Date.now() - 5 * 3600_000).toISOString();
@@ -124,7 +124,7 @@ describe('Orchestrator — Telegram tip to prepared betslip', () => {
     expect(t.driver.state.selections).toEqual([]);
     const row = t.bets.day().rows[0]!;
     expect(row.status).toBe('NEEDS_REVIEW');
-    expect(t.notifier.last()).toMatch(/verificación encontró diferencias/);
+    expect(t.notifier.last()).toMatch(/La segunda lectura no coincide en todo · cupón vaciado/);
     // human approves → prepared without re-verifying
     await t.notifier.press(`prep:${row.id}`);
     expect(t.bets.get(row.id)!.bet.status).toBe('READY');
@@ -172,7 +172,7 @@ describe('Orchestrator — Telegram tip to prepared betslip', () => {
     await t.notifier.command('/pausar');
     await t.o.handleUnit(t.unit('Monterrey ML +100'));
     expect(t.bets.day().rows[0]!.status).toBe('RISK_BLOCKED');
-    expect(t.notifier.last()).toMatch(/gestión de riesgo/);
+    expect(t.notifier.last()).toMatch(/Gestión de riesgo/);
     await t.notifier.command('/reanudar');
     await t.notifier.command('/hoy');
     expect(t.notifier.last()).toMatch(/QUANTUMBET — /);

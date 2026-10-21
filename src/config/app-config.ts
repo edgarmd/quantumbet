@@ -61,6 +61,8 @@ export interface AppConfig {
     geminiModel: string;
     /** Capa GRATUITA de Gemini (QB_LLM_PROVIDER=gemini-gratis o GEMINI_TIER=free): costo $0 y ritmo ≤ ~14 peticiones/min. */
     geminiFree: boolean;
+    /** Respaldo cuando un modelo agota su cuota diaria (GEMINI_FALLBACK_MODELS; en modo gratis por omisión gemini-3.1-flash-lite). */
+    geminiFallbacks?: string[];
     /** Qwen (or any OpenAI-compatible endpoint: OpenRouter, NVIDIA…): key, base URL, model. */
     qwenApiKey?: string;
     qwenBaseUrl: string;
@@ -127,6 +129,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       geminiApiKey: env.GEMINI_API_KEY || undefined,
       geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       geminiFree: ['gemini-gratis', 'gemini-free'].includes((env.QB_LLM_PROVIDER ?? '').toLowerCase()) || (env.GEMINI_TIER ?? '').toLowerCase() === 'free',
+      geminiFallbacks: env.GEMINI_FALLBACK_MODELS !== undefined ? list(env.GEMINI_FALLBACK_MODELS) : ['gemini-gratis', 'gemini-free'].includes((env.QB_LLM_PROVIDER ?? '').toLowerCase()) || (env.GEMINI_TIER ?? '').toLowerCase() === 'free' ? ['gemini-3.1-flash-lite'] : [],
       qwenApiKey: env.QWEN_API_KEY || (nvidia(env) ? env.NVIDIA_API_KEY : undefined) || undefined,
       qwenBaseUrl: (env.QWEN_BASE_URL || (nvidia(env) ? 'https://integrate.api.nvidia.com/v1' : 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1')).replace(/\/+$/, ''),
       qwenModel: env.QWEN_MODEL || (nvidia(env) ? 'deepseek-ai/deepseek-v4.1-flash' : 'qwen3.8-flash'),

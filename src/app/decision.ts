@@ -24,7 +24,8 @@ import type { IvibetSlip } from '../books/ivibet/slip.js';
 import { onexInfoOf } from '../books/onexbet/engine.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
-import { legEventText, type Bet } from '../model/bet.js';
+import type { Bet } from '../model/bet.js';
+import { picksBlock, RULE } from '../present/cards.js';
 import type { BetResult } from '../model/result.js';
 import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
 import type { Logger } from '../observability/logger.js';
@@ -112,7 +113,7 @@ export class PickDecision {
     const rows: Button[][] = [];
     for (let i = 0; i < pick.length; i += 2) rows.push(pick.slice(i, i + 2));
     const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }];
-    const messageId = await this.d.notifier.send(`${card}\n<b>¿Dónde?</b>`, [...rows, row2]).catch((e) => {
+    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2]).catch((e) => {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;
     });
@@ -357,51 +358,27 @@ function label(c: Choice, available: BookId[] = []): string {
 }
 
 /** The card text (HTML). Exported for tests. */
-const SPORT_ICON: Record<string, string> = { soccer: '⚽', basketball: '🏀', tennis: '🎾', baseball: '⚾', american_football: '🏈', ice_hockey: '🏒' };
-const hhmm = (iso?: string) => (iso ? new Intl.DateTimeFormat('es-MX', { timeZone: process.env.QB_TIMEZONE || 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) : '');
-
 /**
- * Tarjeta compacta (2026-10-21): qué es, cuándo, de qué canal, y una sola línea de cuotas con la mejor marcada. Lo largo
- * (motivos de «no disponible») se queda en el registro: aquí la casa sin el pick sale como «—».
- *
- *   ⚽ <b>Atlas vs América</b> · 19:00
- *   Total de goles: Más de 2.5
- *   📢 SM Apuestas · $40
- *
- *   ★ Ivibet <b>2.14</b> (+4.4%) · Playdoit 2.05 ✓ · Betway —
+ * Tarjeta del pick (2026-10-21, estilo limpio): partido y hora · el pick en grande y su mercado en cursiva · una línea por casa con la
+ * mejor marcada (★ y cuánto paga de más) · monto y por qué · canal y lo que presume. Los motivos largos se quedan en el registro.
  */
 export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[], ctx: { channel?: string; warnings?: string[] } = {}): string {
-  const lines: string[] = [];
-  const icon = SPORT_ICON[bet.legs[0]?.sport ?? ''] ?? '🎯';
-  const legText = (i: number) => {
-    const r = playdoit.legs[i]?.resolved;
-    return escapeHtml(r ? `${r.market.name.replace(/\s+/g, ' ')}: ${r.selection.name}` : legLabel(bet.legs[i]!));
-  };
-  const eventOf = (i: number) => {
-    const r = playdoit.legs[i]?.resolved;
-    const ev = r?.event.name ?? legEventText(bet.legs[i]!);
-    const at = hhmm(r?.event.startTime);
-    return `${escapeHtml(ev)}${at ? ` · ${at}` : ''}`;
-  };
-  if (bet.legs.length === 1) {
-    lines.push(`${icon} <b>${eventOf(0)}</b>`, legText(0));
-  } else {
-    lines.push(`${icon} <b>Parlay de ${bet.legs.length}</b>`);
-    bet.legs.forEach((_, i) => lines.push(`${i + 1}. ${eventOf(i)} — ${legText(i)}`));
-  }
-  const meta = [ctx.channel ? `📢 ${escapeHtml(ctx.channel)}` : '', bet.stake?.amount ? `💵 $${bet.stake.amount}${bet.meta?.stakeWhy ? ` (${escapeHtml(bet.meta.stakeWhy)})` : ''}` : ''].filter(Boolean);
-  if (meta.length) lines.push(meta.join(' · '));
-  if (bet.meta?.deal === 'trato') lines.push('🤝 Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)');
-
+  const lines = picksBlock(bet, playdoit);
+  if (bet.meta?.deal === 'trato') lines.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)</i>');
+  lines.push(RULE);
   const ok = prices.filter((p): p is BookPrice & { price: number } => p.price !== undefined).sort((a, b) => b.price - a.price);
   const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;
   const quote = (p: BookPrice & { price: number }) => {
     const ready = p.book === 'playdoit' && playdoit.status === 'READY' ? ' ✓' : '';
-    if (p !== best) return `${name(p.book)} ${am(p.price)}${ready}`;
-    return `★ ${name(p.book)} <b>${am(p.price)}</b> (+${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%)${ready}`;
+    return p === best ? `★ ${name(p.book)} <b>${am(p.price)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}` : `${name(p.book)} ${am(p.price)}${ready}`;
   };
   const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} —`)];
-  lines.push('', `${ok.length >= 2 && !best ? '= ' : ''}${quotes.join(' · ')}`);
-  for (const w of ctx.warnings ?? []) lines.push(`⚠ ${escapeHtml(w)}`);
+  quotes.forEach((q, i) => lines.push(i === 0 ? `💰 ${q}` : `      ${q}`));
+  if (ok.length >= 2 && !best) lines.push('      <i>misma cuota en todas</i>');
+  const [tier, ...why] = (bet.meta?.stakeWhy ?? '').split(' · ').filter(Boolean);
+  if (bet.stake?.amount) lines.push(`💵 <b>$${bet.stake.amount}</b>${tier ? ` · ${escapeHtml(tier)}` : ''}`);
+  if (ctx.channel) lines.push(`📢 ${escapeHtml(ctx.channel)}`);
+  if (why.length) lines.push(`<i>${escapeHtml(why.join(' · '))}</i>`);
+  for (const w of ctx.warnings ?? []) lines.push(`⚠️ <i>${escapeHtml(w)}</i>`);
   return lines.join('\n');
 }

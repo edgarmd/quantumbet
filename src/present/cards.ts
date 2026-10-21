@@ -1,0 +1,92 @@
+/**
+ * Tarjetas del bot de Telegram (HTML), estilo limpio (2026-10-21): una idea por línea, jerarquía clara (partido → pick → cuota →
+ * monto → canal), separadores finos y lo secundario en cursiva. Todo en español; los motivos técnicos no se muestran.
+ *
+ *   🏀 MIL Bucks @ WAS Wizards
+ *   🕔 17:00 · NBA
+ *
+ *   🎯 MIL Bucks +8.5
+ *   Hándicap (incl. prórroga)
+ *   ─────────────
+ *   💰 Playdoit 1.51 ✓
+ *   💵 $20 · normal
+ *   📢 OLIMPIA BASKET · reporta 23/23 ✅
+ */
+import { formatOdds } from '../altenar/odds.js';
+import { legEventText, type Bet, type Leg } from '../model/bet.js';
+import { KIND_LABEL, PERIOD_LABEL, selectionLabel } from '../model/market.js';
+import type { BetResult } from '../model/result.js';
+import { escapeHtml } from '../notify/notifier.js';
+
+export const SPORT_ICON: Record<string, string> = { soccer: '⚽', basketball: '🏀', tennis: '🎾', baseball: '⚾', american_football: '🏈', ice_hockey: '🏒' };
+export const RULE = '<i>─────────────</i>';
+const NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+
+export const hhmm = (iso?: string | null) => (iso ? new Intl.DateTimeFormat('es-MX', { timeZone: process.env.QB_TIMEZONE || 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) : '');
+
+/** Motivos internos (validador/normalizador en inglés, rutas de campos): nunca al chat. */
+const TECHNICAL = /\b(event: need|legs\.\d|event\.(home|away)|String must contain|LLM (read|side)|rules read|read as team total|JSON)\b/i;
+export const cleanReasons = (reasons: string[] = [], max = 3) =>
+  reasons.filter((r) => r && !TECHNICAL.test(r)).slice(0, max).map((r) => (r.length > 110 ? `${r.slice(0, 107)}…` : r));
+
+/** Lo que quede en inglés de las etiquetas canónicas («Over 2.5», «Yes») → español. */
+const es = (t: string) => t.replace(/\bOver\b/g, 'Más de').replace(/\bUnder\b/g, 'Menos de').replace(/\bYes\b/g, 'Sí').replace(/\bDraw\b/g, 'Empate').replace(/\bHome\b/g, 'Local').replace(/\bAway\b/g, 'Visita');
+
+/** El pick de una pierna en dos partes: lo que se apuesta (negritas) y el mercado (cursiva). */
+export function legParts(leg: Leg, resolved?: BetResult['legs'][number]['resolved']): { pick: string; market: string } {
+  if (resolved) return { pick: es(resolved.selection.name), market: resolved.market.name.replace(/\s+/g, ' ') };
+  const p = PERIOD_LABEL[leg.market.period];
+  const sel = es(selectionLabel(leg.market.kind, leg.selection) || leg.raw?.selection || '');
+  return { pick: sel, market: `${KIND_LABEL[leg.market.kind]}${p ? ` · ${p}` : ''}` };
+}
+
+const eventLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved']) => escapeHtml(resolved?.event.name ?? legEventText(leg));
+const whenLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved']) => {
+  const at = hhmm(resolved?.event.startTime ?? leg.event.startTime);
+  const league = resolved?.event.league ?? leg.league;
+  return [at ? `🕔 ${at}` : '', league ? escapeHtml(league) : ''].filter(Boolean).join(' · ');
+};
+
+/** Bloque del/los pick(s): sencilla = partido grande + pick; combinada = lista numerada. */
+export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => string | undefined): string[] {
+  const icon = SPORT_ICON[bet.legs[0]?.sport ?? ''] ?? '🎯';
+  const out: string[] = [];
+  if (bet.legs.length === 1) {
+    const leg = bet.legs[0]!;
+    const r = result?.legs[0]?.resolved;
+    const { pick, market } = legParts(leg, r);
+    out.push(`${icon} <b>${eventLine(leg, r)}</b>`);
+    const w = whenLine(leg, r);
+    if (w) out.push(w);
+    out.push('', `🎯 <b>${escapeHtml(pick)}</b>${odds?.(0) ? `  ·  ${odds(0)}` : ''}`, `<i>${escapeHtml(market)}</i>`);
+    return out;
+  }
+  out.push(`${icon} <b>Combinada de ${bet.legs.length}</b>`, '');
+  bet.legs.forEach((leg, i) => {
+    const r = result?.legs[i]?.resolved;
+    const { pick, market } = legParts(leg, r);
+    const at = hhmm(r?.event.startTime ?? leg.event.startTime);
+    const o = odds?.(i) ?? (r?.selection.priceDecimal ? formatOdds(r.selection.priceDecimal) : leg.raw?.odds ? escapeHtml(leg.raw.odds) : undefined);
+    out.push(`${NUM[i] ?? `${i + 1}.`} <b>${eventLine(leg, r)}</b>${at ? ` · ${at}` : ''}`, `      ${escapeHtml(pick)}${o ? ` · <b>${o}</b>` : ''} · <i>${escapeHtml(market)}</i>`);
+  });
+  return out;
+}
+
+const legOdds = (bet: Bet) => (i: number) => {
+  const l = bet.legs[i];
+  const raw = l?.raw?.odds?.trim();
+  if (raw) return escapeHtml(raw);
+  return l?.odds ? (l.odds.format === 'decimal' ? l.odds.value.toFixed(2) : formatOdds(l.odds.format === 'american' ? (l.odds.value > 0 ? 1 + l.odds.value / 100 : 1 + 100 / Math.abs(l.odds.value)) : l.odds.value)) : undefined;
+};
+
+/** Tarjeta de revisión / aviso (🟡 revisar · 🟠 la segunda lectura no coincide · 🕒 atrasado · ⛔ riesgo). */
+export function reviewCard(o: { icon: string; title: string; subtitle?: string; bet?: Bet; reasons?: string[]; channel?: string }): string {
+  const out = [`${o.icon} <b>${escapeHtml(o.title)}</b>`];
+  if (o.subtitle) out.push(`<i>${escapeHtml(o.subtitle)}</i>`);
+  if (o.bet) out.push('', ...picksBlock(o.bet, undefined, legOdds(o.bet)));
+  if (o.bet?.meta?.deal === 'trato') out.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente</i>');
+  const reasons = cleanReasons(o.reasons);
+  if (reasons.length) out.push(RULE, '⚠️ <b>Lo que no cuadra</b>', ...reasons.map((r) => `• ${escapeHtml(r)}`));
+  if (o.channel) out.push(reasons.length ? '' : RULE, `📢 ${escapeHtml(o.channel)}`);
+  return out.join('\n');
+}

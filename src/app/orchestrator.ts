@@ -25,6 +25,7 @@ import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
 import type { Logger } from '../observability/logger.js';
 import { dayLog } from '../present/day-log.js';
 import { dayListCard, menuCard, rangeListCard } from '../present/bet-list.js';
+import { reviewCard } from '../present/cards.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
@@ -126,6 +127,15 @@ export class Orchestrator {
     this.mutedAsked.add(u.channelId);
     const count = Object.entries(bad.reduce<Record<string, number>>((a, k) => ({ ...a, [k]: (a[k] ?? 0) + 1 }), {})).map(([k, n]) => `${n} ${k}`).join(', ');
     await this.d.notifier.send(`🔇 <b>${escapeHtml(channel)}</b>: ${bad.length} de sus últimos ${last.length} picks no se podían apostar (${count}). ¿Lo silencio?`, [[{ text: '🔇 Silenciar', data: `mute:${u.channelId}` }, { text: 'Seguir oyéndolo', data: `keep:${u.channelId}` }]]).catch(() => undefined);
+  }
+
+  /** Tarjeta ya armada en HTML (src/present/cards.ts). */
+  private async card(html: string, buttons?: Button[][]): Promise<void> {
+    try {
+      await this.d.notifier.send(html, buttons);
+    } catch (e) {
+      this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
+    }
   }
 
   static betId(u: Pick<TipUnit, 'channelId' | 'messageIds'>): string {
@@ -254,7 +264,7 @@ export class Orchestrator {
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
       const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
       if (ageMin <= STALE_NOTIFY_MAX_MIN) {
-        await this.notify(reviewLines(bet, ['revisa que no haya empezado y que la cuota siga'], `🕒 Pick atrasado · hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`}`), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
+        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
       }
       return;
     }
@@ -273,14 +283,14 @@ export class Orchestrator {
     } catch (e) {
       if (!(e instanceof RiskBlocked)) throw e;
       this.d.bets.upsert(bet, 'RISK_BLOCKED', { error_code: 'RISK_BLOCKED', error_message: e.reason });
-      await this.notify([`⛔ Apuesta NO preparada — gestión de riesgo: ${e.reason}`, ...reviewLines(bet, []).slice(1)], undefined, { channel });
+      await this.card(reviewCard({ icon: '⛔', title: 'No se preparó', subtitle: `Gestión de riesgo: ${e.reason}`, bet, channel }));
       return;
     }
     const auto = ib.status === 'OK' && this.d.cfg.risk.autoPrepare && ib.confidence >= this.d.cfg.risk.minConfidenceAuto;
     if (!auto) {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
-      await this.notify(reviewLines(bet, [...reasons, ...ib.warnings], '🟡 Revisar antes de preparar'), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]], { channel });
+      await this.card(reviewCard({ icon: '🟡', title: 'Revísala antes de prepararla', subtitle: 'La lectura tiene dudas', bet, reasons: [...reasons, ...ib.warnings], channel }), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
       this.compareLater(bet);
       return;
     }
@@ -343,7 +353,7 @@ export class Orchestrator {
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
     this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
     this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
-    await this.notify(reviewLines(bet, discrepancies, '🟠 La verificación encontró diferencias · cupón vaciado'), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]], { betId: bet.requestId });
+    await this.card(reviewCard({ icon: '🟠', title: 'Revísala antes de apostar', subtitle: 'La segunda lectura no coincide en todo · cupón vaciado', bet, reasons: discrepancies, channel: this.d.bets.get(bet.requestId)?.bet.source_channel ?? bet.source?.channel ?? undefined }), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]]);
     return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
   }
 

@@ -199,3 +199,16 @@ describe('provider selection', () => {
     expect(loadAppConfig({ GEMINI_API_KEY: 'k' }).llm).toMatchObject({ geminiModel: 'gemini-3.5-flash-lite', budgetMxn: 150, usdMxn: 19 });
   });
 });
+
+describe('capa gratuita: 500 llamadas/día POR modelo', () => {
+  it('si el modelo agota su cuota diaria, pasa al siguiente modelo gratis sin perder el pick', async () => {
+    const free = loadAppConfig({ GEMINI_API_KEY: 'k', QB_LLM_PROVIDER: 'gemini-gratis', GEMINI_MODEL: 'gemini-3.5-flash-lite' }).llm;
+    expect(free.geminiFallbacks).toEqual(['gemini-3.1-flash-lite']);
+    const perDay = Object.assign(new Error('{"error":{"code":429,"message":"quota GenerateRequestsPerDayPerProjectPerModel-FreeTier","retryDelay":"30756s"}}'), { status: 429 });
+    const { client, calls } = fakeClient((n) => (n === 1 ? perDay : ok(JSON.stringify(extraction))));
+    const g = new GeminiInterpreter(free, client, { sleep: instant });
+    await g.extract({ text: 'x', images: [] });
+    await g.extract({ text: 'y', images: [] });
+    expect(calls.map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite']);
+  });
+});

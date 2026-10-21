@@ -33,7 +33,7 @@ describe('PickDecision — comparison → where → amount → apostar', () => {
     const card = t.notifier.sent[0]!;
     expect(card.text).toMatch(/📢 MODO TRATO JUEVES/);
     expect(card.text).not.toMatch(/tg44-52/);
-    expect(card.text).toMatch(/★ Ivibet 2\.14 \(\+4\.4%\)/);
+    expect(card.text).toMatch(/★ Ivibet 2\.14  \+4\.4%/);
     expect(card.text).toMatch(/Playdoit 2\.05 ✓/);
     expect(card.buttons!.flat().map((b) => b.data)).toEqual(['dc:playdoit:tg44-52', 'dc:ivibet:tg44-52', 'dc:all:tg44-52', 'dc:skip:tg44-52']);
   });
@@ -252,6 +252,6 @@ describe('PickDecision — the four houses', () => {
     const same = (r: BetResult) => r;
     const t = four({ betway: same(leg(2.05, { betway: { ref: { eventId: 1, marketId: 1, outcomeId: 1, marketCName: 'x', odds: 2.05 }, url: 'u' } })), onex: leg(2.05, { onexbet: { url: 'v' } }) });
     await t.d.propose(bet, ready(2.05));
-    expect(t.notifier.sent[0]!.text).toMatch(/★ Ivibet 2\.14 .*Playdoit 2\.05 ✓ · 1xBet 2\.05 · Betway 2\.05/);
+    expect(t.notifier.sent[0]!.text).toMatch(/★ Ivibet 2\.14[^\n]*\n\s+Playdoit 2\.05 ✓\n\s+1xBet 2\.05\n\s+Betway 2\.05/);
   });
 });

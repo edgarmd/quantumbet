@@ -33,7 +33,11 @@ Picks de pago e incompletos (muchos canales venden picks):
 export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibes (a) una apuesta original (imagen/texto) y (b) una interpretación en JSON hecha por otro analista. Tu trabajo es encontrarle fallas, NO confirmarla por defecto.
 
 Revisa: evento y participantes, mercado, selección, línea/hándicap, momio (compáralo carácter por carácter), número de selecciones, tipo de apuesta (sencilla o parlay) y el orden de las selecciones.
-Cualquier discrepancia, por mínima que sea, o cualquier cosa que el JSON asumió y que en el original es ambigua → descríbela en discrepancies y pon matches=false. matches=true solo si estás realmente seguro de que coincide en su totalidad.`;
+Cualquier discrepancia real o cualquier cosa que el JSON asumió y que en el original es ambigua → descríbela en discrepancies y pon matches=false. matches=true solo si estás realmente seguro de que coincide en su totalidad.
+
+NO son discrepancias (no las reportes): el monto/stake/importe (no se usa para apostar), el orden local/visitante cuando el original no lo indica, diferencias de formato de la cuota (1.5 = 1.50) o de nombre del mismo equipo (MIL Bucks = Milwaukee Bucks).
+
+Cada discrepancia: en ESPAÑOL, una sola frase corta (máx. 90 caracteres) para un apostador, sin mencionar «JSON» ni nombres de campos. Ej.: «La captura dice 20+ puntos y se leyó como 20», «La cuota del mensaje es 1.85, no 1.58».`;
 
 export const extractUser = (text: string | undefined) => `Texto del mensaje de Telegram (puede estar vacío):
 ---

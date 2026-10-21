@@ -70,6 +70,14 @@ export class GeminiInterpreter implements Interpreter {
   }
 
   private nextAt = 0;
+  /** Modelos gratis con la cuota del día agotada (→ hasta cuándo): se pasa al siguiente de `geminiFallbacks`. */
+  private exhausted = new Map<string, number>();
+
+  /** El modelo a usar ahora: el principal, o el primer respaldo con cuota (capa gratuita: 500 llamadas/día POR modelo). */
+  private model(): string {
+    const all = [this.cfg.geminiModel, ...(this.cfg.geminiFallbacks ?? [])];
+    return all.find((m) => (this.exhausted.get(m) ?? 0) < Date.now()) ?? this.cfg.geminiModel;
+  }
 
   private async generate(kind: 'extract' | 'verify', system: string, input: TipInput, text: string, schema: unknown): Promise<GenerateContentResponse> {
     this.opts.guard?.assertAvailable();
@@ -79,8 +87,9 @@ export class GeminiInterpreter implements Interpreter {
       this.nextAt = Math.max(Date.now(), this.nextAt) + gap;
       if (wait > 0) await this.sleep(wait);
     }
-    const req: GenerateContentParameters = {
-      model: this.cfg.geminiModel,
+    let model = this.model();
+    let req: GenerateContentParameters = {
+      model,
       contents: this.parts(input, text),
       config: { systemInstruction: system, responseMimeType: 'application/json', responseJsonSchema: schema, temperature: 0, httpOptions: { timeout: this.cfg.timeoutMs } },
     };
@@ -92,12 +101,19 @@ export class GeminiInterpreter implements Interpreter {
       } catch (e) {
         last = e;
         const status = (e as { status?: number })?.status;
+        // cuota DIARIA agotada de este modelo: se marca hasta su reinicio y se intenta ya con el siguiente modelo gratis
+        if (status === 429 && /PerDay|per day/i.test(String((e as Error)?.message ?? e))) {
+          const secs = Number(/retryDelay"?:\s*"?(\d+)s/.exec(String((e as Error)?.message ?? ''))?.[1] ?? 8 * 3600);
+          this.exhausted.set(model, Date.now() + secs * 1000);
+          const next = this.model();
+          if (next !== model) { model = next; req = { ...req, model: next }; attempt--; continue; }
+        }
         // 429 en la capa gratuita = límite por minuto: esperar más que en un 5xx
         if (attempt < this.retries && (status === undefined || RETRY_STATUS.has(status))) { await this.sleep((status === 429 && gap > 0 ? 15_000 : 1000) * 2 ** attempt); continue; }
         break;
       }
       // metered outside the try: a ledger failure must not re-send (and re-bill) the request
-      this.opts.guard?.record(this.cfg.geminiModel, kind, usageOf(res));
+      this.opts.guard?.record(model, kind, usageOf(res));
       return res;
     }
     const status = (last as { status?: number })?.status;
