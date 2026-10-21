@@ -91,7 +91,8 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const warnings: string[] = [];
   if (!x.is_bet || !x.legs.length) return { status: 'NOT_A_BET', legs: [], reasons: reasons.length ? reasons : ['el mensaje no es una apuesta'], warnings, confidence: x.overall_confidence };
   const ignored = (ignore: IgnoreReason, why: string): InterpretedBet => ({ status: 'NOT_A_BET', ignore, legs: [], reasons: [why, ...reasons], warnings, confidence: x.overall_confidence });
-  if (x.is_paid_teaser) return ignored('paid', 'pick de pago: lo anuncia pero no lo revela');
+  // un trato con el pick a la vista es apostable aunque el modelo lo marque también como gancho
+  if (x.is_paid_teaser && !x.is_trato) return ignored('paid', 'pick de pago: lo anuncia pero no lo revela');
   // sin partido identificable (ni equipos, ni jugador, ni evento escrito) o sin selección, no hay nada que apostar
   // un equipo o jugador nombrado basta aunque no se diga el rival («Gana Djokovic segundo set», «Portugal gana o empata»): el
   // resolvedor busca su partido. El «missing: event» del modelo solo cuenta si de verdad nadie está nombrado.
@@ -161,7 +162,7 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
     odds: type === 'parlay' && combined ? (combined.format === 'american' ? { format: 'american' as const, value: combined.american! } : { format: 'decimal' as const, value: combined.decimal }) : undefined,
     stake: stake ? { amount: stake } : undefined,
     source: { channel: ctx.channel, messageIds: ctx.messageIds, rawText: ctx.rawText?.slice(0, 8000), imagePaths: ctx.imagePaths },
-    meta: { confidence: x.overall_confidence, ambiguities: reasons.length ? reasons : undefined },
+    meta: { confidence: x.overall_confidence, ambiguities: reasons.length ? reasons : undefined, ...(x.is_trato ? { deal: 'trato' as const } : {}) },
   };
   const parsed = BetSchema.safeParse(candidate);
   if (!parsed.success) {

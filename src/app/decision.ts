@@ -391,6 +391,7 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   }
   const meta = [ctx.channel ? `📢 ${escapeHtml(ctx.channel)}` : '', bet.stake?.amount ? `💵 $${bet.stake.amount}` : ''].filter(Boolean);
   if (meta.length) lines.push(meta.join(' · '));
+  if (bet.meta?.deal === 'trato') lines.push('🤝 Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)');
 
   const ok = prices.filter((p): p is BookPrice & { price: number } => p.price !== undefined).sort((a, b) => b.price - a.price);
   const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;

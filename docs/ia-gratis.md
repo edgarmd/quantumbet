@@ -85,6 +85,20 @@ ya usan el proveedor de `.env` (antes estaban fijos a Claude).
 - `npx tsx tools/llm/repasar.ts --avisa` repasa con las reglas actuales las interpretaciones reales ya guardadas, sin gastar modelo.
 - Playdoit: Cloudflare bloqueó la API de Altenar pedida desde Node; las lecturas salen ahora por la ventana del motor (759 eventos).
 
+## 3.2 Gratis vs pago en los mismos canales (LADY DOBLE LL, S.P.R.T.S APSTS)
+
+| Mensaje | Qué pasa |
+|---|---|
+| «STAKE 8 GRATUITO» / «PRONÓSTICO GRATUITO DEL DÍA … Veo valor en la victoria de Atalanta» | pick gratis normal: se avisa |
+| «MODO TRATO: stakazo gratis, Gana Osasuna @1.80 … si se gana me pagáis la siguiente» (el pick a la vista) | se avisa con **🤝 Trato: gratis; si gana, piden pagar la siguiente** (esa la decides tú) |
+| Pick completo con link o publicidad al pie | se avisa (el link no tapa el pick) |
+| «STAKAZO / STAKE 500 GRATIS» + link de pago, sin el pick en el texto | pago: no se avisa |
+| Solo explica el trato («yo te doy la apuesta antes de que me pagues, entrarás al grupo…») | pago: no se avisa |
+| Amaños, «ya ganada», «info 100 %», plazas, retos | pago: no se avisa, aunque traigan cuota |
+
+Filtro gratis: si el texto revela el pick (partido o equipo en Tipo Título + mercado + cuota) pasa aunque diga «trato» o traiga link.
+Modelo: campo `is_trato`. Medido con Gemini en los 5 casos de la tabla: 5/5.
+
 ## 4. Pendiente
 
 - Correr `npm run llm:eval` con la key gratis y ajustar el prompt con los fallos que salgan (lo hago en cuanto la pongas).

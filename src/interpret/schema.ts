@@ -44,6 +44,8 @@ export const ExtractionSchema = z.object({
   separate_singles: z.boolean().default(false),
   /** Gancho de un pick de PAGO: lo anuncia o lo vende pero no lo revela (grupo VIP, plazas, trato, amaño, enlace de cobro). */
   is_paid_teaser: z.boolean().optional(),
+  /** «Modo trato»: el pick se da GRATIS a la vista y, si gana, el tipster pide pagar el siguiente. Es apostable (no es teaser). */
+  is_trato: z.boolean().optional(),
   /** Lo que el pick NO dice ni se deduce del mensaje/imagen. Sin event o selection no se puede apostar. */
   missing: z.array(z.enum(['event', 'market', 'selection', 'odds'])).optional(),
   overall_confidence: z.number(),
@@ -72,7 +74,7 @@ const nenum = (values: readonly string[]) => ({ anyOf: [{ type: 'string', enum: 
 export const EXTRACTION_JSON_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['is_bet', 'bet_type', 'legs', 'combined_odds_raw', 'stake_raw', 'units', 'separate_singles', 'is_paid_teaser', 'missing', 'overall_confidence', 'ambiguity_reasons'],
+  required: ['is_bet', 'bet_type', 'legs', 'combined_odds_raw', 'stake_raw', 'units', 'separate_singles', 'is_paid_teaser', 'is_trato', 'missing', 'overall_confidence', 'ambiguity_reasons'],
   properties: {
     is_bet: { type: 'boolean', description: 'false when the message is not a bet (greeting, result, promo)' },
     bet_type: { type: 'string', enum: ['single', 'parlay', 'unknown'] },
@@ -110,6 +112,7 @@ export const EXTRACTION_JSON_SCHEMA = {
     units: nnum,
     separate_singles: { type: 'boolean', description: 'true when the message lists several INDEPENDENT singles (not a parlay)' },
     is_paid_teaser: { type: 'boolean', description: 'true when the message announces/sells a pick WITHOUT revealing it (pay, VIP/premium group, plazas, trato, amaño, payment link)' },
+    is_trato: { type: 'boolean', description: 'true for a «modo trato» pick shown FREE in the message (pay only the next one if it wins)' },
     missing: { type: 'array', items: { type: 'string', enum: ['event', 'market', 'selection', 'odds'] }, description: 'what the pick does NOT say and cannot be inferred from message or image' },
     overall_confidence: { type: 'number' },
     ambiguity_reasons: { type: 'array', items: str },

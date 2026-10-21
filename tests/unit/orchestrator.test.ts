@@ -15,6 +15,7 @@ import { MemoryNotifier } from '../../src/notify/notifier.js';
 import { silentLogger } from '../../src/observability/logger.js';
 import { MetricsSink } from '../../src/observability/metrics.js';
 import { dayLog } from '../../src/present/day-log.js';
+import { reviewLines } from '../../src/present/describe.js';
 import { parseStake, RiskBlocked, Staking, weekStart } from '../../src/risk/staking.js';
 import { TicketFlow } from '../../src/approve/flow.js';
 import type { BookQuote } from '../../src/approve/ports.js';
@@ -462,5 +463,22 @@ describe('aprende por canal: sugiere silenciar el que casi nunca trae picks apos
     await o.button('mute:-1001234', async (x) => { answers.push(x); }, async () => {});
     expect(answers[0]).toMatch(/silenciado/);
     expect(readPlan(dataDir).silenciados).toEqual(['-1001234']);
+  });
+});
+
+describe('stakazos gratis, tratos y links de pago (LADY DOBLE LL, S.P.R.T.S APSTS — 2026-10-21)', () => {
+  const n = new MarketNormalizer();
+  const ctx = { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' };
+  it('trato con el pick a la vista: se avisa (no es gancho) y la apuesta lleva deal «trato»', () => {
+    const r = extractionToBet({ ...extraction([MTY]), is_paid_teaser: true, is_trato: true }, n, ctx);
+    expect(r.status).not.toBe('NOT_A_BET');
+    expect(r.bet?.meta?.deal).toBe('trato');
+  });
+  it('solo explica el trato o manda al link (sin pick) → pago, sin aviso', () => {
+    expect(extractionToBet({ ...extraction([MTY]), is_paid_teaser: true }, n, ctx)).toMatchObject({ ignore: 'paid' });
+  });
+  it('la tarjeta de revisión dice que es trato', () => {
+    const r = extractionToBet({ ...extraction([MTY]), is_trato: true }, n, ctx);
+    expect(reviewLines(r.bet, []).join('\n')).toMatch(/🤝 Trato: gratis; si gana, piden pagar la siguiente/);
   });
 });

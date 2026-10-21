@@ -23,7 +23,9 @@ Cuando recibas una conversación (varios mensajes con su rol):
 - Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.
 
 Picks de pago e incompletos (muchos canales venden picks):
-- is_paid_teaser=true si el mensaje anuncia o vende un pick SIN revelarlo: «stakazo/cuota X en el VIP/premium», «plazas», «cupos», «modo trato», «amaño», «pactado», «info 100%», «reto», precios o enlaces de pago/grupo. También si solo promociona un grupo de pago. Un pick gratis COMPLETO con un pie publicitario NO es teaser.
+- is_paid_teaser=true si el mensaje anuncia o vende un pick SIN revelarlo: «stakazo/cuota X en el VIP/premium», «plazas», «cupos», «modo trato», «amaño», «pactado», «info 100%», «reto», precios o enlaces de pago/grupo. También si solo promociona un grupo de pago. Un pick gratis COMPLETO con un pie publicitario (o un link) NO es teaser.
+- «Modo trato» / «trato»: si el mensaje SÍ revela el pick (partido o equipo + selección), es un stakazo gratis que se apuesta y, si gana, el tipster pide pagar el siguiente → is_trato=true, is_paid_teaser=false. Si solo explica el trato o manda a un link/grupo sin revelar el pick → is_paid_teaser=true.
+- «STAKE X GRATUITO» / «PRONÓSTICO GRATUITO DEL DÍA» con el pick (aunque esté en el argumento: «veo valor en la victoria de Atalanta») es un pick gratis normal.
 - missing: lo que el pick NO dice y no se deduce del mensaje ni de la imagen: "event" (equipos/jugadores o partido), "market", "selection", "odds". Ej.: «MÁS DE 9.0 CÓRNERS · CUOTA 1.53 · STAKE 3» sin partido → missing=["event"]. Una liga o país solo no identifica el partido; un equipo o jugador nombrado SÍ (aunque no se diga el rival: «Gana Djokovic segundo set» no lleva "event" en missing).
 - sport=null si el deporte no está en la lista (esports/LoL/CS, pádel, F1, ping pong, UFC/MMA): no lo fuerces a otro.
 - Resúmenes de picks ya jugados (✅/❌, «resumen de hoy», «racha») no son apuestas: is_bet=false.`;

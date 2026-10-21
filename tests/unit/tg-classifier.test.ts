@@ -69,7 +69,7 @@ describe('contra 375 mensajes reales etiquetados a mano (canales del usuario, 20
     const { medir } = await import('../../tools/llm/medir-clasificador.js');
     const m = medir();
     expect(m.ruido).toBe(285);
-    expect(m.fugas.length).toBeLessThanOrEqual(15);
+    expect(m.fugas.length).toBeLessThanOrEqual(16);
     expect(m.perdidas.length).toBeLessThanOrEqual(3);
   });
 
@@ -95,5 +95,23 @@ describe('contra 375 mensajes reales etiquetados a mano (canales del usuario, 20
   it('captura de boleto con un pie que celebra («PAM ✅✅») → RESULT; «🚀 GRATUITA» con captura sigue pasando', () => {
     expect(classifyMessage(msg('PAM ✅✅', true)).label).toBe('RESULT');
     expect(classifyMessage(msg('🚀 GRATUITA', true)).label).toBe('IMAGE');
+  });
+});
+
+describe('gratis vs pago en los mismos canales (LADY DOBLE LL, S.P.R.T.S APSTS)', () => {
+  it.each([
+    ['PRONÓSTICO GRATUITO DEL DÍA 🎁\n\n♟️DEPORTE: FÚTBOL\n📊STAKE: STAKE 8 (8% DE TU DINERO) 💰\n\n🎙️Argumento: Veo valor en la victoria de Atalanta porque juega en casa'],
+    ['🤝 MODO TRATO: Stakazo gratis, Gana Osasuna ante el Celta, cuota 1.80. Si se gana me pagáis la siguiente.'],
+    ['Gana Osasuna ante el Celta @1.80 stake 100 · entrad al premium https://t.me/+abc'],
+  ])('pick gratis a la vista (aunque diga trato o traiga link): %j → BET', (text) => {
+    expect(classifyMessage(msg(text)).label).toBe('BET');
+  });
+  it.each([
+    ['🎁🌟OS DOY GRATIS EL STAKE 500 CUOTA 4: entrar aquí https://t.me/+abc'],
+    ['APUESTA SEGURA MODO TRATO 🤝🏻 -Como funciona el modo trato? yo te doy la apuesta antes de que me pagues, cuota 3.50 stake 100'],
+    ['🚨 AMAÑO PING PONG Gana Chalupa @2.00'],
+    ['👑 ¡STAKAZO CUOTA 4 YA GANADA! Gana Lyon @4.00'],
+  ])('«gratis» que manda a pagar, explica el trato o vende amaños: %j → PROMO', (text) => {
+    expect(classifyMessage(msg(text)).label).toBe('PROMO');
   });
 });

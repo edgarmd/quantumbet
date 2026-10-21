@@ -40,10 +40,17 @@ const MARKET = /\b(ml|moneyline|money line|gana|ganador|ganar|victoria|over|unde
 const TEAM_LINE = /\p{L}{3,}\s+[+-]\d{1,2}(?:[.,]\d{1,2})?(?!\d)/u;
 const ODDS = /(?:\([+-]\d{3,4}\)|@\s?\d{1,2}[.,]\d{1,3}\b|\bcuota:?\s*\d{1,2}[.,]\d{1,3}\b|\bmomio:?\s*[+-]?\d{2,4}\b|(?:^|\s)[+-]\d{3,4}\b|\bodds?:?\s*\d{1,2}[.,]\d{1,3}\b|\b\d[.,]\d{2}\b)/;
 const STAKE = /\b(stake|unidad(es)?|units?|\d+(\.\d+)?\s*u\b|\d{1,2}\s*\/\s*10\b|monto|inversion|apuesta de \$?\d+)/;
-const INTRO = /\b(vamos con|va(mos)? por|pick( del dia| de hoy)?|apuesta( del dia| de hoy)?|jugada|parlay|parley|combinada|combinado|sencilla|single|reto|free ?pick|pick gratis|mi pick|analisis|hoy juega|nos vamos con)\b/;
+const INTRO = /\b(vamos con|va(mos)? por|pick( del dia| de hoy)?|apuesta( del dia| de hoy)?|pronostico (gratuito|gratis|del dia)|apuesta (gratuita|gratis) (de|para|del)|veo valor en|jugada|parlay|parley|combinada|combinado|sencilla|single|reto|free ?pick|pick gratis|mi pick|analisis|hoy juega|nos vamos con)\b/;
 const SPORT_EMOJI = /[⚽🏀🎾🏈⚾🏒]/u;
 /** Capitalized words that are NOT pick vocabulary: a named team/player ("Monterrey ML @ 2.00"). */
 const NOT_NAMES = new Set(['cuota', 'stake', 'mercado', 'seleccion', 'selección', 'pick', 'parlay', 'parley', 'hoy', 'vamos', 'apuesta', 'total', 'over', 'under', 'ml', 'vip', 'today', 'combinada', 'sencilla', 'momio', 'monto', 'jugada', 'free', 'gratis', 'resultado', 'ganador', 'handicap', 'hándicap', 'más', 'menos', 'ambos', 'final', 'green', 'la', 'el', 'los', 'las', 'de', 'del', 'con', 'por', 'y']);
+/** Un equipo/jugador escrito en Tipo Título («Atalanta», «Real Madrid»): más fiable que las MAYÚSCULAS de los ganchos. */
+function namedTitle(raw: string): boolean {
+  for (const w of raw.match(/\b\p{Lu}\p{Ll}{2,}/gu) ?? []) if (!NOT_NAMES.has(w.toLowerCase()) && !COMMON_TITLE.has(w.toLowerCase())) return true;
+  return false;
+}
+const COMMON_TITLE = new Set(['como', 'muy', 'esta', 'este', 'para', 'pero', 'aqui', 'hoy', 'ayer', 'familia', 'buenos', 'buenas', 'gracias', 'atentos', 'recordar', 'apostar', 'entrar', 'click', 'link', 'grupo', 'canal', 'trato', 'modo', 'cuota', 'stake', 'veo', 'argumento', 'deporte', 'pronóstico', 'pronostico', 'gratis', 'gratuito', 'gratuita', 'si', 'yo', 'os', 'te', 'mis', 'otra', 'otro', 'una', 'uno', 'ya', 'todo', 'todos', 'que', 'qué', 'cómo', 'muchos', 'mañana', 'noche', 'semana', 'jueves', 'viernes', 'sábado', 'domingo', 'lunes', 'martes', 'miércoles']);
+
 function namedSelection(raw: string): boolean {
   for (const w of raw.match(/\p{Lu}[\p{L}]{2,}/gu) ?? []) if (!NOT_NAMES.has(w.toLowerCase())) return true;
   return false;
@@ -146,8 +153,12 @@ export function classifyMessage(m: Pick<TgMessage, 'text' | 'media' | 'photos' |
 
   const out = (label: MessageLabel, extra: string[] = []): Classification => ({ label, score: +bet.toFixed(2), reasons: [...reasons, ...extra], features: f });
 
-  // de pago / gancho (plazas, trato, amaño, enlaces de cobro, afiliados): manda aunque el mensaje traiga cuota y mercado
-  if (paid >= 2) return out('PROMO', promoReasons);
+  // de pago / gancho (plazas, trato, amaño, enlaces de cobro): manda aunque traiga cuota y mercado… SALVO que el mensaje revele el
+  // pick (partido o equipo en Tipo Título + mercado + cuota): el stakazo GRATIS de un «modo trato» (lo metes; si gana, piden pagar la
+  // siguiente) o un pick con link al pie. Amaños, plazas y retos nunca: lo que venden no está en el mensaje.
+  const revealed = f.odds && f.market && (f.matchup || namedTitle(raw)) && !/amano|pactado|plazas?|cupos?|megapack|reto|ya ganada|info(rmacion)? (100|privilegiada|top)/.test(t);
+  if (paid >= 2 && !revealed) return out('PROMO', promoReasons);
+  if (paid >= 2) return out('BET', [/trato/.test(t) ? 'trato con el pick a la vista' : 'pick a la vista con publicidad']);
   // results: a pick being graded (✅ + "ganada") — unless it clearly also carries a NEW pick with odds
   const newPick = f.odds && f.market && (f.matchup || namedSelection(raw));
   if (result >= 2 && !(newPick && result < 3)) return out('RESULT', resultReasons);

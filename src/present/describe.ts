@@ -81,6 +81,7 @@ const TECHNICAL = /\bevent: need|legs\.\d|event\.(home|away)|String must contain
 /** Interpreted bet waiting for a human decision. */
 export function reviewLines(bet: Bet | undefined, reasons: string[], title = '🟡 Apuesta para revisar'): string[] {
   const out = [title];
+  if (bet?.meta?.deal === 'trato') out.push('🤝 Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)');
   if (bet) bet.legs.forEach((l, i) => out.push(`${bet.legs.length > 1 ? `${i + 1}. ` : '• '}${legEventText(l)} — ${legLabel(l)}${l.odds ? ` · ${l.raw?.odds ?? l.odds.value}` : ''}`));
   for (const r of reasons.filter((x) => !TECHNICAL.test(x)).slice(0, 4)) out.push(`⚠ ${r.length > 120 ? `${r.slice(0, 117)}…` : r}`);
   return out;
