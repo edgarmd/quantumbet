@@ -45,7 +45,7 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 const legView = (r: ResolvedPick) =>
   r.ok
     ? { ok: true, row: r.req.row, event: r.event.name, competition: r.event.competition, minutes: r.event.minutes, market: r.marketCaption, selection: r.pick.caption, price: r.price, tableOdds: r.req.odds ?? null, warnings: r.warnings, notes: r.notes }
-    : { ok: false, row: r.req.row, error: r.error };
+    : { ok: false, row: r.req.row, error: r.error, options: r.options ?? null };
 
 async function meter(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   const ex = extractPicks(String(body.text ?? ''));
@@ -53,9 +53,15 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
   const mode = body.mode === 'single' || body.mode === 'parlay' ? body.mode : 'auto';
   if (!ex.picks.length) return { ok: false, error: 'No encontré ninguna jugada en el texto.', skipped: ex.skipped, legs: [] };
 
-  const resolved = await resolvePicks(slip, ex.picks);
+  // partido elegido en la lista para una jugada ambigua: fila → eventId
+  const choices: Record<string, number> = {};
+  if (body.choices && typeof body.choices === 'object') for (const [row, id] of Object.entries(body.choices as Record<string, unknown>)) if (Number.isInteger(Number(id)) && Number(id) > 0) choices[row] = Number(id);
+
+  const resolved = await resolvePicks(slip, ex.picks, { choices });
   const legs = resolved.map(legView);
   const failed = resolved.filter((r) => !r.ok).length;
+  const toChoose = resolved.filter((r) => !r.ok && r.options?.length).length;
+  if (failed && toChoose === failed) return { ok: false, choose: true, error: `${toChoose === 1 ? 'Una jugada coincide' : `${toChoose} jugadas coinciden`} con varios partidos: elige el correcto en la lista y se mete solo.`, skipped: ex.skipped, legs };
   if (failed) return { ok: false, error: `${failed} jugada${failed > 1 ? 's' : ''} no se pudo${failed > 1 ? 'ieron' : ''} resolver: no armé nada para no dejar el cupón a medias.`, skipped: ex.skipped, legs };
   const ok = resolved.filter((r): r is Extract<ResolvedPick, { ok: true }> => r.ok);
   const closed = ok.filter((r) => !r.available);

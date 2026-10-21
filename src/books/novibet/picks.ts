@@ -8,6 +8,7 @@
  *   "Kiel–Hertha      Goles Hertha +0.5 1.17"                                → goles del Hertha, más de 0.5
  *   "Rudeš–Rijeka     Córners −6.5"                                          → córners del partido, menos de 6.5
  *   "Rapid vs Hartberg más de 1.5 goles"                                     → también texto libre
+ *   "Birmingham vs QPR - Birmingham más de 0.5 goles"                        → partido y, tras el guion, el equipo del total
  *
  * `+N` = más de N · `−N` = menos de N (el signo unicode − y el guion largo también valen). Las filas marcadas 🔴/«Quitar»
  * se omiten. Las columnas que sobran (número, probabilidad, veredicto) se ignoran; la cuota de la tabla se conserva solo
@@ -137,8 +138,20 @@ export function parseRow(raw: string): PickRequest | RowSkip | null {
   matchText = matchText.replace(/\bpartido\b/gi, ' ').replace(/\s+/g, ' ').trim();
   if (!matchText) return { row, reason: 'falta el equipo o el partido' };
   const kind: PickKind = /c[oó]rners?|esquinas?/i.test(marketText) ? 'corners' : 'goals';
-  const team = marketText.replace(NOISE_WORDS, ' ').replace(/\s+/g, ' ').trim() || undefined;
-  const sp = splitMatch(matchText);
+  let team = marketText.replace(NOISE_WORDS, ' ').replace(/\s+/g, ' ').trim() || undefined;
+  matchText = matchText.replace(/[\s:–—-]+$/, '').trim();
+  // «Birmingham vs QPR - Birmingham más de 0.5 goles» / «Birmingham–QPR: Birmingham»: el partido y, tras el último
+  // separador, el equipo dueño del total (los dos puntos siempre lo marcan; el guion, solo si sobra un tercer nombre)
+  const colon = /^(.+?)\s*:\s*(.+)$/.exec(matchText);
+  let sp = colon ? undefined : splitMatch(matchText);
+  const tail = sp ? undefined : colon ?? /^(.+)(?:\s[-–—]\s|\s*[–—]\s*)(.+)$/.exec(matchText);
+  const tailSplit = tail ? splitMatch(tail[1]!.trim()) : undefined;
+  if (!tailSplit && colon) sp = splitMatch(matchText);
+  if (tail && tailSplit) {
+    sp = tailSplit;
+    matchText = tail[1]!.trim();
+    team ??= tail[2]!.trim();
+  }
   return {
     row,
     teams: matchText,
@@ -175,7 +188,7 @@ export function extractPicks(text: string): Extraction {
 
 const STOP = new Set(['fc', 'sk', 'nk', 'ask', 'tsv', 'sv', 'fk', 'ac', 'as', 'cd', 'ud', 'ca', 'sc', 'cf', 'afc', 'hnk', 'de', 'da', 'do', 'del', 'club']);
 /** Abreviaturas que un tipster escribe y el feed no usa. */
-const ABBR: Record<string, string> = { utd: 'united', spurs: 'tottenham', wolves: 'wolverhampton', nottm: 'nottingham', gladbach: 'monchengladbach' };
+const ABBR: Record<string, string> = { utd: 'united', spurs: 'tottenham', wolves: 'wolverhampton', nottm: 'nottingham', gladbach: 'monchengladbach', boro: 'middlesbrough', barca: 'barcelona', atleti: 'atletico' };
 const tokens = (s: string): string[] => {
   const all = fold(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean).map((x) => ABBR[x] ?? x);
   const kept = all.filter((x) => !STOP.has(x));
@@ -191,11 +204,19 @@ const lev1 = (a: string, b: string): boolean => {
 /** `w` (lo escrito) es la misma palabra que `f` (el feed): igual, abreviatura ("man" → "manchester") o una letra de diferencia. */
 const near = (w: string, f: string) => w === f || (w.length >= 3 && f.startsWith(w)) || (w.length >= 5 && f.length >= 5 && lev1(w, f));
 
+/** "qpr" son las iniciales de "Queens Park Rangers" (también "psg", "wba"). */
+const isAcronym = (w: string, feedName: string) => {
+  const all = fold(feedName).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+  const kept = all.filter((x) => !STOP.has(x));
+  return [all, kept].some((f) => f.length >= 2 && f.map((x) => x[0]).join('') === w);
+};
+
 /** 0 = no es ese equipo; hasta 1 = coincide exacto (menos si el feed trae palabras de más: "Rapid" ≈ "SK Rapid Viena"). */
 export function teamScore(written: string, feedName: string): number {
   const w = tokens(written);
   const f = tokens(feedName);
   if (!w.length || !f.length) return 0;
+  if (w.length === 1 && /^[a-z]{2,4}$/.test(w[0]!) && isAcronym(w[0]!, feedName)) return 1;
   if (!w.every((x) => f.some((y) => near(x, y)))) return 0;
   return w.length / f.length;
 }
@@ -209,11 +230,18 @@ export interface EventInfo {
   minutes: number;
 }
 
+/** Femenil, juveniles y filiales: «Everton (F)», «Hertha BSC Sub 19», «Rapid Vienna II». */
+const VARIANT = /\((?:f|w|fem)\)|\b(?:femenil|women|reservas?)\b|\b(?:sub|u)[\s-]?\d{2}\b|\s(?:ii|iii|b|w)$/;
+const isVariant = (name: string) => VARIANT.test(fold(name).trim());
+/** ¿`other` es otro equipo (no una filial/femenil de lo mismo que no se escribió) con el que se puede confundir lo escrito? */
+const confusable = (written: string, top: string, other: string) =>
+  fold(other) !== fold(top) && !(isVariant(other) && !isVariant(top) && !isVariant(written));
+
 const startOf = (m: NovibetMatch) => Date.parse(m.startDateTimeUtc);
 const byStart = (now: number) => (x: NovibetMatch, y: NovibetMatch) => Number(startOf(x) < now) - Number(startOf(y) < now) || startOf(x) - startOf(y);
 
 /** El partido de Novibet que corresponde a "Local–Visita": ambos equipos deben coincidir (así "Hertha" no es "Hertha Wels"). */
-export function findEvent(req: { home?: string; away?: string }, matches: NovibetMatch[], now = Date.now()): { match: NovibetMatch; alternatives: NovibetMatch[]; swapped: boolean } | undefined {
+export function findEvent(req: { home?: string; away?: string }, matches: NovibetMatch[], now = Date.now()): { match: NovibetMatch; alternatives: NovibetMatch[]; /** partidos de OTROS equipos que coinciden igual de bien: se pregunta cuál */ ambiguous: NovibetMatch[]; swapped: boolean } | undefined {
   if (!req.home || !req.away) return undefined;
   const { home, away } = req;
   const cands = matches
@@ -226,7 +254,10 @@ export function findEvent(req: { home?: string; away?: string }, matches: Novibe
     .sort((x, y) => Number(startOf(x.m) < now) - Number(startOf(y.m) < now) || y.s - x.s || startOf(x.m) - startOf(y.m));
   const best = cands[0];
   if (!best) return undefined;
-  return { match: best.m, alternatives: cands.slice(1).filter((c) => c.s >= best.s - 0.15).map((c) => c.m), swapped: best.swapped };
+  const alternatives = cands.slice(1).filter((c) => c.s >= best.s - 0.15).map((c) => c.m);
+  const name = (m: NovibetMatch) => `${m.home} vs ${m.away}`;
+  const ambiguous = alternatives.filter((m) => startOf(m) >= now && confusable(`${home} ${away}`, name(best.m), name(m)));
+  return { match: best.m, alternatives, ambiguous, swapped: best.swapped };
 }
 
 export interface TextEvent {
@@ -236,6 +267,8 @@ export interface TextEvent {
   mode: 'pair' | 'team';
   /** Con `team`: de qué lado juega ese equipo en el partido elegido. */
   side?: 'home' | 'away';
+  /** Partidos de OTROS equipos que coinciden con lo escrito («Birmingham» → Birmingham City y Birmingham Legion): se pregunta cuál. */
+  ambiguous: NovibetMatch[];
 }
 
 /**
@@ -264,7 +297,13 @@ export function findEventByText(teams: string, matches: NovibetMatch[], now = Da
   const top = cands[0];
   if (!top) return undefined;
   const rest = cands.slice(1).filter((c) => c.mode === top.mode && (top.mode === 'team' || c.s >= top.s - 0.15)).sort((x, y) => byStart(now)(x.m, y.m));
-  return { match: top.m, alternatives: rest.slice(0, 3).map((c) => c.m), mode: top.mode, ...(top.side ? { side: top.side } : {}) };
+  const label = (c: (typeof cands)[number]) => (c.mode === 'team' ? (c.side === 'home' ? c.m.home : c.m.away) : `${c.m.home} vs ${c.m.away}`);
+  const seen = new Set<string>([fold(label(top))]);
+  const ambiguous = rest
+    .filter((c) => startOf(c.m) >= now && (top.mode === 'pair' || c.s >= top.s * 0.5) && confusable(teams, label(top), label(c)))
+    .filter((c) => !seen.has(fold(label(c))) && !!seen.add(fold(label(c)))) // de cada equipo, solo su próximo partido
+    .map((c) => c.m);
+  return { match: top.m, alternatives: rest.slice(0, 3).map((c) => c.m), mode: top.mode, ...(top.side ? { side: top.side } : {}), ambiguous: ambiguous.slice(0, 5) };
 }
 
 // ── mercado: línea pedida → selección real ──────────────────────────────────────────────────────────────────
@@ -295,7 +334,16 @@ const describe = (r: PickRequest, scopeLabel?: string) =>
 
 export type ResolvedPick =
   | { ok: true; req: PickRequest; event: EventInfo; pick: NovibetPick; marketCaption: string; price: number; available: boolean; warnings: string[]; /** cómo se interpretó algo no literal */ notes: string[]; /** de quién es el total: el partido o uno de los dos equipos */ scope: 'match' | 'home' | 'away' }
-  | { ok: false; req: PickRequest; error: string };
+  | { ok: false; req: PickRequest; error: string; /** lo escrito coincide con varios partidos: la persona elige uno */ options?: MatchOption[] };
+
+/** Un partido posible para una jugada ambigua, con la cuota que tendría ahí (si Novibet ofrece esa línea). */
+export interface MatchOption {
+  eventId: number;
+  name: string;
+  competition: string;
+  startMs: number;
+  price?: number;
+}
 
 /** De qué equipo del partido habla el pick ("Hertha" → visita de Holstein Kiel–Hertha Berlin). */
 function teamSide(team: string, m: NovibetMatch): 'home' | 'away' | string {
@@ -351,7 +399,12 @@ export interface ResolveOptions {
   now?: number;
   /** Cuántos días del feed leer (0 = hoy, 1 = mañana…). */
   days?: number;
+  /** Partido que la persona eligió para una jugada ambigua: fila escrita → eventId. */
+  choices?: Record<string, number>;
 }
+
+/** Cuota de la tabla «parecida» a la de Novibet: ±0.05 o ±5 %. */
+const closeOdds = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.05, b * 0.05);
 
 /** Busca el partido y la selección de cada pick en el feed (solo lectura). El resultado va en el mismo orden que `reqs`. */
 export async function resolvePicks(feed: FeedSession, reqs: PickRequest[], opts: ResolveOptions = {}): Promise<ResolvedPick[]> {
@@ -374,24 +427,65 @@ export async function resolvePicks(feed: FeedSession, reqs: PickRequest[], opts:
     return cache.get(key)!;
   };
   const out: ResolvedPick[] = [];
+  const when = (m: NovibetMatch) => new Date(startOf(m)).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   for (const req of reqs) {
     let match: NovibetMatch;
     let alternatives: NovibetMatch[];
-    let forcedSide: 'home' | 'away' | undefined;
+    let ambiguous: NovibetMatch[];
+    let teamMode = false;
     if (req.home && req.away) {
       const f = findEvent(req, matches, now);
       if (!f) { out.push({ ok: false, req, error: `no encontré «${req.home}» vs «${req.away}» en Novibet (hoy ni en los próximos ${days - 1} días)` }); continue; }
-      ({ match, alternatives } = f);
+      ({ match, alternatives, ambiguous } = f);
     } else {
       const f = findEventByText(req.teams, matches, now);
       if (!f) { out.push({ ok: false, req, error: `no encontré «${req.teams}» en Novibet (hoy ni en los próximos ${days - 1} días)` }); continue; }
-      ({ match, alternatives } = f);
+      ({ match, alternatives, ambiguous } = f);
       // un solo equipo sin «Goles <equipo>»: el total es de ese equipo, salvo que escribas «partido»
-      if (f.mode === 'team' && !req.team && !req.wholeMatch) forcedSide = f.side;
+      teamMode = f.mode === 'team' && !req.team && !req.wholeMatch;
     }
-    const markets = (await Promise.all(aliasesFor(req).map((a) => marketsOf(match.eventId, a)))).flat();
-    const r = resolveInMarkets(req, match, markets, now, forcedSide);
-    if (r.ok && alternatives.length) r.warnings.push(`también coincide: ${alternatives.map((a) => `${a.home} vs ${a.away} (${new Date(Date.parse(a.startDateTimeUtc)).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })})`).join(', ')} — se usó el más próximo`);
+    const resolveAt = async (m: NovibetMatch) => {
+      const markets = (await Promise.all(aliasesFor(req).map((a) => marketsOf(m.eventId, a)))).flat();
+      const side = teamMode ? (teamScore(req.teams, m.home) >= teamScore(req.teams, m.away) ? 'home' : 'away') : undefined;
+      return resolveInMarkets(req, m, markets, now, side);
+    };
+
+    const chosenId = opts.choices?.[req.row];
+    if (chosenId !== undefined) {
+      const chosen = byId.get(chosenId);
+      if (!chosen) { out.push({ ok: false, req, error: 'el partido que elegiste ya no está en el listado de Novibet' }); continue; }
+      const r = await resolveAt(chosen);
+      if (r.ok) r.notes.push(`partido elegido por ti: ${r.event.name}`);
+      out.push(r);
+      continue;
+    }
+
+    if (ambiguous.length) {
+      const options = [match, ...ambiguous];
+      const tries = await Promise.all(options.map(resolveAt));
+      const okTries = tries.filter((t): t is Extract<ResolvedPick, { ok: true }> => t.ok);
+      // con la cuota de la tabla se desempata sola si solo un partido la tiene parecida
+      const byOdds = req.odds ? okTries.filter((t) => closeOdds(t.price, req.odds!)) : [];
+      if (byOdds.length === 1) {
+        const r = byOdds[0]!;
+        r.notes.push(`«${req.teams}» coincide con ${options.length} partidos; elegí ${r.event.name} porque su cuota (${r.price.toFixed(2)}) se parece a la tuya (${req.odds!.toFixed(2)})`);
+        out.push(r);
+        continue;
+      }
+      out.push({
+        ok: false,
+        req,
+        error: `«${req.home && req.away ? `${req.home} vs ${req.away}` : req.teams}» coincide con ${options.length} partidos de Novibet: elige cuál en la lista`,
+        options: options.map((m, i) => {
+          const t = tries[i]!;
+          return { eventId: m.eventId, name: `${m.home} vs ${m.away}`, competition: `${m.region} - ${m.competition}`, startMs: startOf(m), ...(t.ok ? { price: t.price } : {}) };
+        }),
+      });
+      continue;
+    }
+
+    const r = await resolveAt(match);
+    if (r.ok && alternatives.length) r.warnings.push(`también coincide: ${alternatives.map((a) => `${a.home} vs ${a.away} (${when(a)})`).join(', ')} — se usó el más próximo`);
     out.push(r);
   }
   return out;

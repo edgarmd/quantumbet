@@ -32,6 +32,8 @@
   .box.ok { background: #0e2a1c; border: 1px solid var(--ok); color: #bdf2d4; } .box.bad { background: #3a1818; border: 1px solid var(--bad); color: #ffb4b4; }
   .big { font-size: 15px; font-weight: 600; }
   .spin { display: none; color: var(--dim); font-size: 13px; margin-top: 10px; }
+  .leg select { margin-top: 6px; border-color: var(--warn); }
+  .box.ask { background: #3a2a0e; border: 1px solid var(--warn); color: #f3d9a4; }
 </style>
 </head>
 <body>
@@ -42,7 +44,7 @@
   </header>
   <div class="sub">Pega tus jugadas (o la tabla entera). Solo <b>arma</b> el cupón en la ventana de Novibet: el clic en <b>«Apostar»</b> siempre lo das tú.</div>
 
-  <textarea id="text" spellcheck="false" placeholder="Everton más de 0.5 goles&#10;Man City Ipswich gol primer tiempo&#10;Rapid–Hartberg Total goles +1.5    1.11&#10;Kiel–Hertha Goles Hertha +0.5"></textarea>
+  <textarea id="text" spellcheck="false" placeholder="Everton más de 0.5 goles&#10;Birmingham vs QPR - Birmingham más de 0.5 goles&#10;Man City Ipswich gol primer tiempo&#10;Rapid–Hartberg Total goles +1.5    1.11&#10;Kiel–Hertha Goles Hertha +0.5"></textarea>
 
   <div id="preview"></div>
 
@@ -64,6 +66,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var text = $('text'), go = $('go'), spin = $('spin'), result = $('result'), preview = $('preview');
   var picksCount = 0, busy = false;
+  var choices = {}; // jugada ambigua → partido elegido en la lista (fila escrita → eventId)
   try { var s = localStorage.getItem('nv_stake'); if (s) $('stake').value = s; var t = localStorage.getItem('nv_text'); if (t) text.value = t; } catch (e) {}
 
   function post(url, body) { return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
@@ -109,7 +112,14 @@
   text.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(extract, 250); });
   extract();
 
+  function when(ms) { return new Date(ms).toLocaleString('es-MX', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function legHtml(l) {
+    if (!l.ok && l.options && l.options.length) {
+      return '<div class="leg"><span class="warntxt">?</span> <b>' + esc(l.row) + '</b><div class="warntxt">' + esc(l.error) + '</div>' +
+        '<select class="choose" data-row="' + esc(l.row) + '"><option value="">— ¿a qué partido te refieres? —</option>' +
+        l.options.map(function (o) { return '<option value="' + o.eventId + '">' + esc(o.name + ' · ' + o.competition + ' · ' + when(o.startMs) + (o.price ? ' · cuota ' + o.price.toFixed(2) : ' · sin esa línea')) + '</option>'; }).join('') +
+        '</select></div>';
+    }
     if (!l.ok) return '<div class="leg"><span class="badtxt">✗</span> <b>' + esc(l.row) + '</b><div class="badtxt">' + esc(l.error) + '</div></div>';
     var mv = l.tableOdds && Math.abs(l.price - l.tableOdds) > 0.03;
     return '<div class="leg"><span class="good">✓</span> <b>' + esc(l.event) + '</b> <span class="dim">· ' + esc(l.competition) + '</span><div>' + esc(l.market) + ' → <b>' + esc(l.selection) + '</b> @ <b>' + l.price.toFixed(2) + '</b>' +
@@ -118,11 +128,21 @@
       (l.warnings || []).map(function (w) { return '<div class="warntxt">⚠ ' + esc(w) + '</div>'; }).join('') + '</div>';
   }
 
-  go.addEventListener('click', function () {
+  // elegir el partido en la lista vuelve a meter las apuestas con esa elección
+  result.addEventListener('change', function (ev) {
+    var sel = ev.target;
+    if (!sel.classList || !sel.classList.contains('choose') || !sel.value) return;
+    choices[sel.getAttribute('data-row')] = Number(sel.value);
+    meter();
+  });
+
+  go.addEventListener('click', meter);
+  function meter() {
+    if (busy) return;
     busy = true; refreshGo(); spin.style.display = 'block'; result.innerHTML = '';
     var stake = $('stake').value;
     try { localStorage.setItem('nv_stake', stake); } catch (e) {}
-    post('/api/meter', { text: text.value, stake: stake ? Number(stake) : undefined, mode: $('mode').value }).then(function (d) {
+    post('/api/meter', { text: text.value, stake: stake ? Number(stake) : undefined, mode: $('mode').value, choices: choices }).then(function (d) {
       var h = '';
       if (d.legs && d.legs.length) h += '<div class="card"><h2>Selecciones</h2>' + d.legs.map(legHtml).join('') + '</div>';
       if (d.ok) {
@@ -132,6 +152,8 @@
           '<div style="margin-top:6px">Revisa el cupón en esa ventana y da tú el clic en «Apostar».' + (d.stake && d.stakeOk === false ? ' <b class="warntxt">No pude escribir el monto: escríbelo tú.</b>' : '') + '</div></div>';
         (d.redundant || []).forEach(function (r) { h += '<div class="box" style="background:#3a2a0e;border:1px solid var(--warn);color:#f3d9a4"><b>⚠ Se pisan:</b> «' + esc(r.leg) + '» ya está incluida en «' + esc(r.because) + '». Novibet la quita del Bet Builder y no suma cuota (en el cupón sale «Eliminar selecciones innecesarias»).</div>'; });
         if (d.slip && d.slip.text) h += '<div class="card"><h2>Cupón (lo que ve Novibet)</h2><div class="dim">' + esc(d.slip.text) + '</div></div>';
+      } else if (d.choose) {
+        h += '<div class="box ask"><div class="big">Falta elegir el partido</div><div style="margin-top:4px">' + esc(d.error) + '</div></div>';
       } else {
         h += '<div class="box bad"><div class="big">No armé nada</div><div style="margin-top:4px">' + esc(d.error || 'Error') + '</div></div>';
       }
@@ -140,7 +162,7 @@
     }).catch(function (e) {
       result.innerHTML = '<div class="box bad"><div class="big">Error</div><div>' + esc(e) + '</div></div>';
     }).then(function () { busy = false; spin.style.display = 'none'; refreshGo(); poll(); });
-  });
+  }
 
   $('clear').addEventListener('click', function () { post('/api/limpiar').then(function () { result.innerHTML = '<div class="skip">cupón vaciado</div>'; }); });
 })();

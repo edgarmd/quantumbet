@@ -367,3 +367,76 @@ describe('texto libre: un equipo, nombres pegados y «gol primer tiempo»', () =
     });
   });
 });
+
+describe('partido + equipo, acrónimos y partidos ambiguos (caso Birmingham del 2026-10-16)', () => {
+  it('«Birmingham vs QPR - Birmingham más de 0.5 goles»: el partido y, tras el guion, el equipo del total', () => {
+    expect(parseRow('Birmingham vs QPR - Birmingham más de 0.5 goles')).toMatchObject({ teams: 'Birmingham vs QPR', home: 'Birmingham', away: 'QPR', team: 'Birmingham', side: 'O', line: 0.5 });
+    expect(parseRow('Birmingham–QPR: Birmingham +0.5 goles 1.30')).toMatchObject({ home: 'Birmingham', away: 'QPR', team: 'Birmingham', odds: 1.3 });
+    // sin el equipo detrás sigue siendo el total del partido
+    expect(parseRow('Birmingham vs QPR más de 2.5 goles')).toMatchObject({ home: 'Birmingham', away: 'QPR' });
+    expect((parseRow('Birmingham vs QPR más de 2.5 goles') as PickRequest).team).toBeUndefined();
+  });
+
+  it('acrónimos: QPR, PSG y WBA son las iniciales del nombre del feed', () => {
+    expect(teamScore('QPR', 'Queens Park Rangers')).toBe(1);
+    expect(teamScore('PSG', 'Paris Saint-Germain')).toBe(1);
+    expect(teamScore('WBA', 'West Bromwich Albion')).toBe(1);
+    expect(teamScore('QPR', 'Birmingham City')).toBe(0);
+  });
+
+  const at = (iso: string) => ({ startDateTimeUtc: iso, startDateTimeUnix: 0, competitionId: 1, competition: 'Championship', region: 'Inglaterra', path: 'matches/x', numMarkets: 1, competitionOrdering: 1, sportradarMatchId: null });
+  const feed: NovibetMatch[] = [
+    { eventId: 1, home: 'Birmingham City', away: 'Queens Park Rangers', ...at('2026-10-17T14:00:00+00:00') },
+    { eventId: 2, home: 'Birmingham Legion', away: 'Tampa Bay Rowdies', ...at('2026-10-17T23:00:00+00:00') },
+    { eventId: 3, home: 'Birmingham City (F)', away: 'Sunderland (F)', ...at('2026-10-18T11:00:00+00:00') },
+    { eventId: 4, home: 'Everton', away: 'Burnley', ...at('2026-10-17T14:00:00+00:00') },
+    { eventId: 5, home: 'Everton', away: 'Leeds', ...at('2026-10-24T14:00:00+00:00') },
+  ];
+  const now = Date.parse('2026-10-16T14:00:00Z');
+
+  it('con el partido escrito no hay duda: Birmingham vs QPR es Birmingham City–Queens Park Rangers', () => {
+    const f = findEvent({ home: 'Birmingham', away: 'QPR' }, feed, now)!;
+    expect(f.match.eventId).toBe(1);
+    expect(f.ambiguous).toEqual([]);
+  });
+  it('solo «Birmingham»: dos equipos distintos → se pregunta (el femenil no cuenta como duda)', () => {
+    const f = findEventByText('Birmingham', feed, now)!;
+    expect([f.match.eventId, ...f.ambiguous.map((m) => m.eventId)].sort()).toEqual([1, 2]);
+  });
+  it('el mismo equipo en dos jornadas no es ambiguo: se toma su próximo partido', () => {
+    expect(findEventByText('Everton', feed, now)!.ambiguous).toEqual([]);
+  });
+
+  describe('resolución: lista para elegir, elección y desempate por cuota', () => {
+    const CITY = { ...RAPID, home: 'Birmingham City', away: 'Queens Park Rangers' } as NovibetMatch;
+    const LEGION = { ...KIEL, home: 'Birmingham Legion', away: 'Tampa Bay Rowdies' } as NovibetMatch;
+    const run = (t: string, choices?: Record<string, number>) => resolvePicks(feedFor([CITY, LEGION]), extractPicks(t).picks, { now: NOW, days: 1, choices });
+
+    it('sin cuota ni elección: no adivina, devuelve los partidos posibles con su cuota', async () => {
+      const [r] = await run('Birmingham más de 0.5 goles');
+      expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/coincide con 2 partidos/) });
+      const opts = (r as { options: { eventId: number; price?: number }[] }).options;
+      expect(opts.map((o) => o.eventId).sort()).toEqual([CITY.eventId, LEGION.eventId].sort());
+      expect(opts.every((o) => typeof o.price === 'number')).toBe(true);
+    });
+    it('con el partido elegido en la lista se resuelve ese, con el total del equipo', async () => {
+      const row = 'Birmingham más de 0.5 goles';
+      const [r] = await run(row, { [row]: LEGION.eventId });
+      expect(r).toMatchObject({ ok: true, scope: 'home', event: { eventId: LEGION.eventId } });
+      expect(r!.ok && r!.notes.join(' ')).toMatch(/elegido por ti/);
+    });
+    it('con la cuota de la tabla se desempata sola si solo un partido la tiene parecida', async () => {
+      const [first] = await run('Birmingham más de 0.5 goles');
+      const opts = (first as { options: { eventId: number; price: number }[] }).options;
+      const [a, b] = opts;
+      if (Math.abs(a!.price - b!.price) <= Math.max(0.05, a!.price * 0.05)) return; // las dos cuotas reales se parecen: no hay desempate posible
+      const [r] = await run(`Birmingham más de 0.5 goles ${a!.price.toFixed(2)}`);
+      expect(r).toMatchObject({ ok: true, event: { eventId: a!.eventId } });
+      expect(r!.ok && r!.notes.join(' ')).toMatch(/se parece a la tuya/);
+    });
+    it('«Birmingham vs QPR - Birmingham» va directo al mercado del local de ese partido', async () => {
+      const [r] = await run('Birmingham vs QPR - Birmingham más de 0.5 goles');
+      expect(r).toMatchObject({ ok: true, scope: 'home', event: { eventId: CITY.eventId } });
+    });
+  });
+});

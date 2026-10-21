@@ -411,3 +411,27 @@ npx tsx tools/novibet_cotizar.mts parlay "…" "…"     # solo cotiza (no toca 
 - **Sigue pendiente**: el usuario prueba un armado a mano de principio a fin (iniciar sesión en la ventana propia y dar él
   el clic en «Apostar»); comprobar si la cookie de sesión persiste en `.profile-novibet`; la opción en el menú de Telegram
   (`decision.ts`, solo al final); y Novibet en `--casa todas` solo tras esa prueba.
+
+## 8.7 Metedor de apuestas (`npm run novibet:ui`): cómo lee lo que escribes (2026-10-21)
+
+El extractor es `src/books/novibet/picks.ts` (pruebas en `tests/unit/novibet-picks.test.ts`, con payloads reales del feed).
+Formas que entiende, una jugada por línea:
+
+| Escribes | Lo entiende como |
+|---|---|
+| `Rapid–Hartberg Total goles +1.5 1.11` | goles del partido, más de 1.5 (la cuota de la tabla solo sirve para avisar si se movió) |
+| `Kiel–Hertha Goles Hertha +0.5` | goles de Hertha (visita) |
+| `Everton más de 0.5 goles` | goles de Everton en su **próximo** partido (un solo equipo = total de ese equipo) |
+| `Everton partido más de 2.5 goles` | total del partido de Everton |
+| `Man City Ipswich gol Primer Tiempo` | equipos pegados: prueba todas las particiones y se queda con un partido real; «gol» en un tiempo sin número = más de 0.5 |
+| `Birmingham vs QPR - Birmingham más de 0.5 goles` | partido + equipo tras el guion: goles de Birmingham City en Birmingham City–Queens Park Rangers |
+| `Birmingham–QPR: Birmingham +0.5 goles` | igual, con dos puntos |
+
+- **Abreviaturas**: prefijos («Man» = Manchester), una letra de diferencia, `utd/spurs/wolves/nottm/gladbach/boro/barca/atleti`
+  y **acrónimos** (QPR = Queens Park Rangers, PSG, WBA).
+- **Nombres que coinciden con varios equipos** («Birmingham» = Birmingham City y Birmingham Legion): ya no se toma el más
+  próximo en silencio. Si escribiste la cuota y **solo un** partido la tiene parecida (±0.05 o ±5 %), se usa ese y lo dice.
+  Si no, la jugada sale con una **lista desplegable** (partido · liga · hora · cuota de esa línea en cada uno); al elegir,
+  se vuelve a meter todo con esa elección. No cuentan como duda el mismo equipo en otra jornada (se toma el próximo) ni su
+  femenil / Sub-19 / filial («Everton (F)», «Rapid Vienna II»), salvo que lo escribas.
+- Nada se sustituye por algo parecido: si la línea no existe dice cuáles sí ofrece Novibet; si no hay partido, lo dice.
