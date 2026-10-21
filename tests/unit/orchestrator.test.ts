@@ -427,3 +427,40 @@ describe('ajustes tras medir con Gemini gratis (2026-10-21)', () => {
     expect(extractionToBet(extraction([{ ...MTY, sport: null, team: 'Lyon' }]), n, { ...ctx, sourceText: 'GANA LYON STAKE 100. 🎮' })).toMatchObject({ ignore: 'unsupported' });
   });
 });
+
+describe('los avisos «No se reconoció» de las capturas del usuario (2026-10-21) ya no llegan', () => {
+  const n = new MarketNormalizer();
+  const ctx = { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' };
+  const vacio = { ...MTY, home: null, away: null, participants: [], team: null, player: null, event_text: null };
+  it('SISTEMA DE FÚTBOL: una pierna sin partido + otra «Liverpool» → incompleto, sin aviso', () => {
+    expect(extractionToBet(extraction([vacio, { ...MTY, home: null, away: null, participants: ['Liverpool'], team: 'Liverpool' }]), n, ctx)).toMatchObject({ ignore: 'incomplete' });
+  });
+  it('«Aurora vs 9z» sin deporte ni liga (esports) → no se avisa', () => {
+    expect(extractionToBet(extraction([{ ...MTY, sport: null, league: null, home: 'Aurora', away: '9z', team: 'Aurora' }]), n, ctx)).toMatchObject({ ignore: 'unsupported' });
+  });
+  it('rival vacío («Real Madrid» vs «») ya no rompe la validación', () => {
+    const r = extractionToBet(extraction([{ ...MTY, home: 'Real Madrid', away: '', team: 'Real Madrid', selection_text: 'Real Madrid' }]), n, ctx);
+    expect(r.reasons.join(' ')).not.toMatch(/String must contain/);
+  });
+});
+
+describe('aprende por canal: sugiere silenciar el que casi nunca trae picks apostables (2026-10-21)', () => {
+  it('10 ganchos de pago seguidos → una sola sugerencia con botón; el botón lo silencia en el plan del día', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { readPlan } = await import('../../src/config/day-plan.js');
+    const t = setup({ ...extraction([MTY]), is_paid_teaser: true });
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-mute-'));
+    const app = loadAppConfig({});
+    const o = new Orchestrator({ engine: t.engine, bets: t.bets, normalizer: new MarketNormalizer(t.aliases), staking: t.staking, notifier: t.notifier, interpreter: t.interpreter, cfg: app, log: silentLogger, plan: { dataDir, chats: () => [{ chat_id: '-1001234', title: 'Tips VIP', username: null, enabled: 1 }] } });
+    for (let i = 0; i < 10; i++) await o.handleUnit({ ...t.unit(`STAKAZO ${i} en el VIP, plazas cerradas 🔒`, 500 + i), classified: true });
+    const asks = t.notifier.sent.filter((m) => /¿Lo silencio\?/.test(m.text));
+    expect(asks).toHaveLength(1);
+    expect(asks[0]!.text).toMatch(/Tips VIP.*de pago/);
+    const answers: string[] = [];
+    await o.button('mute:-1001234', async (x) => { answers.push(x); }, async () => {});
+    expect(answers[0]).toMatch(/silenciado/);
+    expect(readPlan(dataDir).silenciados).toEqual(['-1001234']);
+  });
+});

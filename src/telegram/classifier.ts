@@ -67,7 +67,7 @@ const PROMO_WORDS: Array<[RegExp, number, string]> = [
  */
 const PAID_WORDS: Array<[RegExp, number, string]> = [
   [/\b(plazas?|cupos?)\b/, 2, 'plazas/cupos (pago)'],
-  [/\b(modo trato|trato (pago|stakazo|ufc|del dia|de hoy)|el trato|aceptas el trato|super trato)\b/, 2, 'trato (pago)'],
+  [/\b(modo trato|trato (pago|stakazo|ufc|del dia|de hoy)|el trato|aceptas el trato|super trato|trato [\w ]{2,25} disponible|ultimo trato|pagas cuando ganes|regalar un trato)\b/, 2, 'trato (pago)'],
   [/\b(amanos?|amanado|pactado|chivatazo|info(rmacion)? (100|privilegiada|top|real|muy top)|mega ?info|tengo info|ya ganada|partido unico)\b/, 2, 'amaño/info (pago)'],
   [/\b(megapack|mega reto|reto (seguro|x\d+|hasta)|haremos el reto|metodo seguro)\b/, 2, 'reto/pack (pago)'],
   [/\bstakazo (\d+ )?(diamante|estelar|nocturno|garantia|nations|historico|cuota \d)|stake 500\b/, 1.5, 'stakazo de pago'],
@@ -88,9 +88,12 @@ const RESULT_WORDS: Array<[RegExp, number, string]> = [
   [/\b(ganada|ganado|acertada|cobrada|cobramos|ganamos|green|verde|win|winner ✅|pagada|se cobro|cumplida)\b/, 1.5, 'won'],
   [/\b(perdida|perdimos|fallada|red|roja|se nos fue|no entro|no se dio|lose|lost)\b/, 1.5, 'lost'],
   [/\b(nula|void|push|reembolso|cashout|cash out)\b/, 1.5, 'void'],
-  [/\b(resumen (de|del) (hoy|ayer|la semana|sabado|domingo|lunes|martes|miercoles|jueves|viernes)|resumen apuestas|ultim[ao]s (apuestas|pronosticos|stakazos)|lectura perfecta|racha|pleno|plenazo|verdazo|en verde|para dentro|ya dentro|acertad[oa]s?|fallad[oa]|exhibicion|sin despeinarnos|doblete|numeros hablan|llevamos \d+\/\d+|\d+\/\d+ (apuestas|seguidas))\b/, 1.5, 'resumen/racha'],
+  [/\b(resumen (de|del) (hoy|ayer|la semana|sabado|domingo|lunes|martes|miercoles|jueves|viernes)|resumen apuestas|ultim[ao]s (apuestas|pronosticos|stakazos)|lectura perfecta|racha|pleno|plenazo|verdazo|en verde|para dentro|ya dentro|acertad[oa]s?|fallad[oa]|exhibicion|sin despeinarnos|doblete|numeros hablan|llevamos \d+\/\d+|\d+\/\d+ (apuestas|seguidas))\b/, 2, 'resumen/racha'],
   [/\b(win|ganado|ganada)\b.*✅|✅.*\b(win|ganado|ganada)\b/u, 1, 'ganada'],
   [/@\s?\d[.,]\d+ dentro|\bdentro\s?!/, 1.5, 'dentro'],
+  // formatos vistos en los canales del 8 al 21 de octubre
+  [/💔/u, 1, '💔'],
+  [/\b(resumen de (las|nuestras) apuestas|estadisticas (de las )?apuestas|balance (provisional|neto|semanal|mensual)|\d+ verdes y \d+ rojos|% de acierto|\+?\d+(?:[.,]\d+)? ?€ ganados|que paso con (el|la) (stakazo|cuota|apuesta)|ya se gano|se queda nula|con solo las apuestas gratuitas|resumen de la semana)\b/, 2, 'resumen/racha'],
   [/\b(ft|final|termino|finalizo|resultado:?)\b\s*\d+\s*[-:]\s*\d+/, 1, 'final score'],
 ];
 
@@ -114,7 +117,9 @@ export function classifyMessage(m: Pick<TgMessage, 'text' | 'media' | 'photos' |
   let promo = score(t, PROMO_WORDS, promoReasons) + paid + score(t, AFFILIATE_WORDS, promoReasons) + Math.min(2, (m.urls?.length ?? 0) * 1);
   if (m.urls?.length) promoReasons.push(`${m.urls.length} link(s)`);
   const checks = (raw.match(/✅|✔️/gu) ?? []).length;
-  const result = score(t + ' ' + raw, RESULT_WORDS, resultReasons) + (checks >= 3 ? (resultReasons.push(`${checks}×✅`), 1.5) : 0);
+  // varias líneas que empiezan con ✅/❌/💔 = lista de picks ya calificados («✅ Under 17.5 @2.00 · 💔 Swiatek segundo set»)
+  const markedLines = raw.split('\n').filter((l) => /^\s*[•▫️-]?\s*(✅|❌|💔|✔️|☑️|✖️)/u.test(l)).length;
+  let result = score(t + ' ' + raw, RESULT_WORDS, resultReasons) + (checks >= 3 ? (resultReasons.push(`${checks}×✅`), 2) : 0) + (markedLines >= 2 ? (resultReasons.push(`${markedLines} líneas calificadas`), 2) : 0);
   const f = {
     matchup: MATCHUP.test(raw) || MATCHUP.test(t),
     market: MARKET.test(t) || TEAM_LINE.test(raw),
@@ -125,6 +130,8 @@ export function classifyMessage(m: Pick<TgMessage, 'text' | 'media' | 'photos' |
     result,
     photo,
   };
+  // captura con un pie corto que celebra («PAM ✅✅», «Otro ✅ para la colección») y sin mercado ni cuota: boleto ya ganado
+  if (photo && checks >= 1 && t.length <= 60 && !f.odds && !f.market) { result += 2; resultReasons.push('captura celebrando'); }
   let bet = 0;
   if (f.matchup) { bet += 2; reasons.push('matchup'); }
   if (f.market) { bet += 1.5; reasons.push('market words'); }

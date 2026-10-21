@@ -104,6 +104,25 @@ export class Orchestrator {
     }
   }
 
+  private mutedAsked = new Set<string>();
+
+  /**
+   * Aprende por canal: si casi todo lo que manda un canal no se puede apostar (de pago, sin partido, de otro deporte o
+   * irreconocible), lo dice UNA vez con un botón para silenciarlo (plan del día). No silencia nada por su cuenta.
+   */
+  private async suggestMute(u: TipUnit): Promise<void> {
+    const channel = u.channelName ?? u.channelId;
+    if (!this.d.plan || this.mutedAsked.has(u.channelId)) return;
+    const last = this.d.bets.channelRecent(channel, 12);
+    if (last.length < 8) return;
+    const why = (r: (typeof last)[number]): string | undefined => (r.summary?.startsWith('Pick de pago') ? 'de pago' : r.summary?.startsWith('Pick incompleto') ? 'sin partido' : r.summary?.startsWith('Deporte no soportado') ? 'otro deporte' : r.error_code === 'MARKET_UNRECOGNIZED' ? 'irreconocible' : undefined);
+    const bad = last.map(why).filter((x): x is string => !!x);
+    if (bad.length < Math.ceil(last.length * 0.8)) return;
+    this.mutedAsked.add(u.channelId);
+    const count = Object.entries(bad.reduce<Record<string, number>>((a, k) => ({ ...a, [k]: (a[k] ?? 0) + 1 }), {})).map(([k, n]) => `${n} ${k}`).join(', ');
+    await this.d.notifier.send(`🔇 <b>${escapeHtml(channel)}</b>: ${bad.length} de sus últimos ${last.length} picks no se podían apostar (${count}). ¿Lo silencio?`, [[{ text: '🔇 Silenciar', data: `mute:${u.channelId}` }, { text: 'Seguir oyéndolo', data: `keep:${u.channelId}` }]]).catch(() => undefined);
+  }
+
   static betId(u: Pick<TipUnit, 'channelId' | 'messageIds'>): string {
     return `tg${u.channelId.replace(/^-100/, '').replace(/^-/, '')}-${u.messageIds[0]}`;
   }
@@ -202,12 +221,14 @@ export class Orchestrator {
       // de pago, incompleto o deporte no soportado: queda en el registro (qb bets) pero NO se avisa por Telegram
       const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)' : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${ib.reasons[0]?.replace(/^pick incompleto: /, '') ?? ''}` : ib.ignore === 'unsupported' ? 'Deporte no soportado (no se avisa)' : 'Mensaje sin apuesta';
       this.d.bets.upsertRaw(id, { status: 'IGNORED', summary, rawText: u.text, channel, receivedAt: u.receivedAt, ...(ib.ignore ? { data: { extraction, ignore: ib.ignore } } : {}) });
-      if (ib.ignore) this.d.log.info(`[orchestrator] ${id}: ${summary}`);
+      if (ib.ignore) { this.d.log.info(`[orchestrator] ${id}: ${summary}`); await this.suggestMute(u); }
       return;
     }
     if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
       this.d.bets.upsertRaw(id, { status: ib.status === 'UNRECOGNIZED' ? 'UNRECOGNIZED' : 'NEEDS_REVIEW', type: extraction.legs.length > 1 ? 'parlay' : 'single', legs: extraction.legs.length, summary: `${extraction.legs.length > 1 ? `Parlay ${extraction.legs.length} selecciones` : 'Single'} — no reconocida`, rawText: u.text, channel, error: { code: 'MARKET_UNRECOGNIZED', message: ib.reasons.join('; ') }, receivedAt: u.receivedAt, data: { extraction } });
-      await this.notify(reviewLines(undefined, ib.reasons, '✗ No se reconoció la apuesta'), undefined, { channel });
+      // no se puede apostar algo que no se reconoce: queda en `qb failed`, sin ruido en el chat (QB_NOTIFY_UNRECOGNIZED=1 lo devuelve)
+      if (process.env.QB_NOTIFY_UNRECOGNIZED === '1') await this.notify(reviewLines(undefined, ib.reasons, '✗ No se reconoció la apuesta'), undefined, { channel });
+      else { this.d.log.info(`[orchestrator] ${id}: no reconocida (no se avisa): ${ib.reasons.slice(0, 2).join('; ')}`); await this.suggestMute(u); }
       return;
     }
     const bet = ib.bet;
@@ -354,6 +375,11 @@ export class Orchestrator {
       return;
     }
     if (!id) return;
+    if (action === 'mute' || action === 'keep') {
+      if (action === 'keep') { await answer('Sigo oyéndolo'); return; }
+      try { await answer(runPlan('silenciar', [data.slice(5)], {}, this.d.plan!)[0] ?? 'Silenciado'); } catch (e) { await answer(e instanceof Error ? e.message.slice(0, 180) : 'No pude silenciarlo'); }
+      return;
+    }
     if (action === 'prep' || action === 'retry') {
       const bet = this.loadBet(id);
       if (!bet) { await answer('No encontré esa apuesta'); return; }

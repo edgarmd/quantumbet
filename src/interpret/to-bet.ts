@@ -57,10 +57,10 @@ export function missingOdds(x: Extraction, source: string): string[] {
 
 function rawLeg(l: ExtractedLeg) {
   const odds = parseOddsText(l.odds_raw);
-  const participants = l.participants.filter((p) => p && p !== l.home && p !== l.away);
+  const participants = l.participants.filter((p) => p?.trim() && p !== l.home && p !== l.away);
   const event = {
-    home: l.home ?? undefined,
-    away: l.away ?? undefined,
+    home: l.home?.trim() || undefined,
+    away: l.away?.trim() || undefined,
     participants: !l.home && !l.away && participants.length ? participants.slice(0, 2) : undefined,
   };
   if (!event.home && !event.away && !event.participants && l.team) event.participants = [l.team];
@@ -95,14 +95,15 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // sin partido identificable (ni equipos, ni jugador, ni evento escrito) o sin selección, no hay nada que apostar
   // un equipo o jugador nombrado basta aunque no se diga el rival («Gana Djokovic segundo set», «Portugal gana o empata»): el
   // resolvedor busca su partido. El «missing: event» del modelo solo cuenta si de verdad nadie está nombrado.
-  const noEvent = (l: ExtractedLeg) => !l.home && !l.away && !l.participants.length && !l.team && !l.player && !l.event_text;
+  const noEvent = (l: ExtractedLeg) => !l.home?.trim() && !l.away?.trim() && !l.participants.some((p) => p?.trim()) && !l.team?.trim() && !l.player?.trim() && !l.event_text?.trim();
   const named = (l: ExtractedLeg) => !!(l.home || l.away || l.team || l.player || l.participants.length);
-  if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.every(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
+  if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.some(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
   if (x.missing?.includes('selection') || x.legs.every((l) => !l.selection_text && !l.market_text)) return ignored('incomplete', 'pick incompleto: no dice la selección');
   // una sola pierna de un deporte que no se apuesta tumba la combinada (no se puede armar); el mensaje también delata el deporte (🎮 🏓 «pádel»)
   const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const sourceUnsupported = !!ctx.sourceText && (UNSUPPORTED.test(fold(ctx.sourceText)) || /🎮|🏓|🏎/u.test(ctx.sourceText));
-  const unsupported = (l: ExtractedLeg) => !l.sport && (sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
+  // sin deporte NI liga: casi siempre esports con nombres de equipo («Aurora vs 9z»); con liga (Liga MX) va a revisión como antes
+  const unsupported = (l: ExtractedLeg) => !l.sport && (!l.league || sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
   if (x.legs.some(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
 
   const results: NormalizeResult[] = [];

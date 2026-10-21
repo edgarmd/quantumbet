@@ -294,6 +294,12 @@ export class BetStore {
     return rows.map((r) => ({ id: r.id, channel: r.source_channel ?? 'sin canal', title: betTitle(r, r.leg_event), price: r.combined_odds ?? r.leg_price ?? null, startsAt: r.starts_at ?? r.leg_start ?? null, status: r.status, placedBook: null, result: null }));
   }
 
+  /** Últimos picks interpretados de un canal (sin los que siguen «Interpretando…»), para medir si el canal vale la pena. */
+  channelRecent(channel: string, limit = 12): Array<Pick<BetRow, 'status' | 'summary' | 'error_code'>> {
+    this.store.flush();
+    return this.store.all(`SELECT status, summary, error_code FROM bets WHERE source_channel = ? AND status != 'RECEIVED' ORDER BY created_at DESC LIMIT ?`, channel, limit);
+  }
+
   recent(limit = 20): BetRow[] {
     this.store.flush();
     return this.store.all<BetRow>('SELECT * FROM bets ORDER BY created_at DESC LIMIT ?', limit);

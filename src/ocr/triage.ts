@@ -23,6 +23,8 @@ const MARKET = /\b(ganador|resultado|total|mas de|menos de|over|under|handicap|a
 const TICKET = /\b(boleto|ticket|apuesta total|apuesta|parlay|combinada|sencilla|cupon|bet ?slip|stake|monto|ganancia potencial|posible ganancia|a ganar)\b/;
 const MATCHUP = /[\p{L}.]{3,}\s+(?:vs\.?|v\.?|@|-)\s+[\p{L}]{3,}/iu;
 const PROOF = /\b(ganancia total|cobrado|cobrada|pagado|ganada ✅|ganadas|resultados de la|unidades (este|del)|profit|balance|historial|racha|retiro|retirado)\b/;
+const SETTLED = /^\s*(GANADOR|GANADA|GANADO|PERDIDA|PERDIDO|WON|LOST|PAGADA|COBRADA)\s*$|^\s*(Ganada|Ganado|Perdida|Perdido|Pagada|Cobrada)\b/m;
+const LIVE_TICKET = /posesion del balon|\b\d{1,3}:\d{2}\b.*\bposesion\b/;
 const PROMO = /\b(vip|unete|suscribete|descuento|precio|t\.me\/|codigo|premium)\b/;
 
 export function triageImage(ocr: OcrResult | undefined, hints: { captionBetLike?: boolean; contextBetLike?: boolean; tipsterImageFirst?: boolean } = {}): Triage {
@@ -39,7 +41,9 @@ export function triageImage(ocr: OcrResult | undefined, hints: { captionBetLike?
     if (MARKET.test(t)) { score += 1.5; reasons.push('market words'); }
     if (TICKET.test(t)) { score += 1.5; reasons.push('ticket words'); }
     if (MATCHUP.test(ocr.text)) { score += 2; reasons.push('matchup'); }
-    const proof = PROOF.test(t);
+    // boleto ya resuelto o en juego: la casa le pone «GANADOR»/«GANADA»/«PERDIDA» arriba, o trae estadísticas en vivo
+    // (minuto y posesión) — es un resultado, no un pick nuevo (visto en «SISTEMA DE FÚTBOL», 2026-10-21)
+    const proof = PROOF.test(t) || SETTLED.test(ocr.text) || LIVE_TICKET.test(t);
     const promo = PROMO.test(t);
     if (proof || promo) {
       reasons.push(proof ? 'profit/proof screenshot' : 'promo text');

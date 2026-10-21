@@ -13,10 +13,10 @@ Cada mensaje de un canal pasa por dos capas:
    «STAKAZO 10 @1.72 DENTRO»). Todo eso se queda aquí: no gasta OCR, ni tokens, ni avisos.
    **Medido contra 375 mensajes reales de tus canales, etiquetados a mano** (`tests/fixtures/telegram/etiquetado-2026-10.jsonl`):
 
-   | | antes | ahora |
-   |---|---|---|
-   | ruido (pago, resultados, promo, plática) que llegaba al modelo/OCR | 76 de 260 | **20 de 260** (−74 %) |
-   | picks reales perdidos | 3 de 77 | 3 de 77 (los mismos: tenis en textos larguísimos) |
+   | | antes | 1.er ajuste | 2.º ajuste (431 mensajes, con los del 8 al 21 de oct.) |
+   |---|---|---|---|
+   | ruido (pago, resultados, promo, plática) que llegaba al modelo/OCR | 76 de 260 | 20 de 260 | **15 de 285** |
+   | picks reales perdidos | 3 de 77 | 3 de 77 | 3 de 91 (los mismos: tenis en textos larguísimos) |
 
    `npm run llm:clasificador` muestra la medición caso por caso; una prueba fija estos números para que no empeoren.
 
@@ -70,6 +70,20 @@ ya usan el proveedor de `.env` (antes estaban fijos a Claude).
 - **Entrenar** aquí significa: etiquetar mensajes reales, medir y ajustar reglas/prompt hasta que los números mejoren (no se re-entrena
   el modelo). Para ampliar la muestra: agrega líneas a `etiquetado-2026-10.jsonl` (`label`: PICK, PICK_IMG, INCOMPLETE, UNSUPPORTED,
   PAID, RESULT, PROMO o CHATTER), corre `npm run llm:clasificador` y `npm run llm:eval`, y ajusta `classifier.ts` / `prompts.ts`.
+
+## 3.1 Segundo ajuste (2026-10-21, con el servicio prendido)
+
+- **Gemini gratis medido**: 90/95 (95 %), los 25 picks reales avisados, $0. `gemini-2.5-flash-lite` ya no se da a cuentas nuevas:
+  el modelo es `gemini-3.5-flash-lite`.
+- **Lo que llegaba al chat y ya no**: «✗ No se reconoció la apuesta» (queda en `qb failed`; `QB_NOTIFY_UNRECOGNIZED=1` lo regresa),
+  combinadas con una pierna sin partido («SISTEMA DE FÚTBOL»), esports sin deporte ni liga («Aurora vs 9z»), y los motivos técnicos
+  en inglés de los avisos de revisión.
+- **Capturas de boletos ya ganados** («GANADOR», «Ganada • 60:05», minuto y posesión en vivo): el triaje de imágenes las corta antes
+  del modelo — 129 de 924 capturas guardadas (14 %), sin falsos positivos en las 97 capturas de picks reales.
+- **Aprende por canal**: si ≥ 80 % de los últimos picks de un canal no se pueden apostar (de pago, sin partido, otro deporte,
+  irreconocible), el bot lo dice una vez con botón «🔇 Silenciar» (va al plan del día). No silencia nada por su cuenta.
+- `npx tsx tools/llm/repasar.ts --avisa` repasa con las reglas actuales las interpretaciones reales ya guardadas, sin gastar modelo.
+- Playdoit: Cloudflare bloqueó la API de Altenar pedida desde Node; las lecturas salen ahora por la ventana del motor (759 eventos).
 
 ## 4. Pendiente
 

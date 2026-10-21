@@ -68,8 +68,8 @@ describe('contra 375 mensajes reales etiquetados a mano (canales del usuario, 20
   it('el ruido de pago / resultados / promo casi no pasa (gasta OCR y modelo) y los picks no se pierden', async () => {
     const { medir } = await import('../../tools/llm/medir-clasificador.js');
     const m = medir();
-    expect(m.ruido).toBe(260);
-    expect(m.fugas.length).toBeLessThanOrEqual(20);
+    expect(m.ruido).toBe(285);
+    expect(m.fugas.length).toBeLessThanOrEqual(15);
     expect(m.perdidas.length).toBeLessThanOrEqual(3);
   });
 
@@ -86,7 +86,14 @@ describe('contra 375 mensajes reales etiquetados a mano (canales del usuario, 20
   it.each([
     ['🗓️ RESUMEN DE HOY\n✅ STAKE 30 VIP ACERTADO\n✅ STAKE 5 GRATIS ACERTADO\n💔 STAKE 30 GRATIS FALLADO'],
     ['✅✅✅✅✅✅✅✅\n💎 ¡STAKAZO 10 @1.72 DENTRO! 💎\n10 córners vimos'],
+    ['✅ Under 17.5 juegos @2.00\n✅ Jodar más aces @2.00\n💔 Swiatek segundo set @1.80'],
+    ['RESUMEN DE LAS APUESTAS DEL DÍA 3/3:\n✅ APUESTA GRATUITA STAKE 15'],
   ])('resúmenes y rachas: %j → RESULT', (text) => {
     expect(classifyMessage(msg(text)).label).toBe('RESULT');
+  });
+
+  it('captura de boleto con un pie que celebra («PAM ✅✅») → RESULT; «🚀 GRATUITA» con captura sigue pasando', () => {
+    expect(classifyMessage(msg('PAM ✅✅', true)).label).toBe('RESULT');
+    expect(classifyMessage(msg('🚀 GRATUITA', true)).label).toBe('IMAGE');
   });
 });
