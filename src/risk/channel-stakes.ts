@@ -176,3 +176,24 @@ export function recordLines(records: ChannelRecord[], cfg: StakeConfig = DEFAULT
   out.push('', 'Reportado = lo que el canal publica (casi nadie publica sus fallos). Verificado = calificado con el marcador real (qb picks verificar).', 'El monto solo baja con mala racha o con récord verificado flojo.');
   return out;
 }
+
+/** CSV del mes por canal (con BOM para que Excel/Numbers muestren bien los emojis). `picksBy` = picks registrados por canal. */
+export function recordsCsv(records: ChannelRecord[], picksBy: Map<string, { total: number; won: number; lost: number; void: number }>): string {
+  const cell = (s: string | number) => { const t = String(s); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const pct = (w: number, n: number) => (n ? `${Math.round((100 * w) / n)} %` : '—');
+  const head = ['Canal', 'Picks registrados', '✅ Verificados ganados', '❌ Verificados perdidos', '↩️ Nulos', '⏳ Sin resultado', '% acierto verificado', '✅ Reporta ganados', '❌ Reporta perdidos', '% acierto que reporta', 'Últimos reportados', 'Diagnóstico'];
+  const rows = records.map((r) => {
+    const p = picksBy.get(r.channel) ?? { total: 0, won: 0, lost: 0, void: 0 };
+    const v = p.won + p.lost;
+    const rep = r.wins + r.losses;
+    const diag = v >= 5 && rep >= 5 && (100 * r.wins) / rep - (100 * p.won) / v >= 20 ? '⚠️ infla su récord'
+      : rep >= 5 && badStreak(r) ? '⚠️ mala racha'
+      : v >= 5 && p.won / v >= 0.6 ? `✅ cumple${r.losses === 0 ? ' (aunque no publica fallos)' : ''}`
+      : v >= 5 ? '❌ flojo'
+      : rep >= 10 && r.losses === 0 ? 'no publica fallos · faltan verificados'
+      : 'pocos datos verificados';
+    return [r.channel, p.total, p.won, p.lost, p.void, p.total - p.won - p.lost - p.void, pct(p.won, v), r.wins, r.losses, pct(r.wins, rep), r.recent.slice(-5).map((o) => (o === 'W' ? '✅' : '❌')).join(''), diag];
+  });
+  rows.sort((a, b) => Number(b[1]) - Number(a[1]));
+  return '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\n') + '\n';
+}

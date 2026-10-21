@@ -19,7 +19,7 @@ Sistema
   qb plan carpeta Principal [--dia …] [--siempre]                       Carpeta de Telegram de donde se leen los canales
   qb plan silenciar "Rey Analista" [--dia hoy] · qb plan activar "Rey Analista" · qb plan limpiar [--dia …]
   qb plan monto 20 · qb plan stakazo 150        Montos: normal (alto = ×1.5) y stakazo fijo [--dia …]
-  qb canales                     Récord que reporta cada canal, racha, verificado y stake típico
+  qb canales [--csv [--desde D]]  Récord que reporta cada canal, racha, verificado y stake típico (--csv: salidas/canales-<mes>.csv)
   qb picks [--desde D] [--canal X] [--csv]   Todos los picks con su resultado (✅ ❌ ↩️ ⏳)
   qb picks verificar [--desde D]  Califica con SofaScore los terminados (gratis) · qb picks marcar <id> ganada|perdida|nula · qb picks importar picks.csv
   qb telegram login              Crea la sesión de Telegram de QuantumBet (solo lectura)

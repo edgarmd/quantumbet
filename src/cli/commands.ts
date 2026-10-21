@@ -153,11 +153,29 @@ export const commands: Record<string, Cmd> = {
   },
 
   /** qb canales — récord que reporta cada canal (y el verificado), racha y montos del plan del día */
-  async canales() {
+  async canales(_a, o) {
     const { channelRecords, recordLines } = await import('../risk/channel-stakes.js');
     const { readPlan, effectivePlan, localDay } = await import('../config/day-plan.js');
     const s = db();
     const p = effectivePlan(readPlan(s.app.dataDir), localDay());
+    if (o.csv) {
+      // del mes en curso (o --desde AAAA-MM-DD): récord que reporta cada canal + sus picks verificados con el marcador real
+      const { recordsCsv } = await import('../risk/channel-stakes.js');
+      const { listPicks } = await import('../verify/pick-ledger.js');
+      const since = typeof o.desde === 'string' ? o.desde : `${localDay().slice(0, 7)}-01`;
+      const by = new Map<string, { total: number; won: number; lost: number; void: number }>();
+      for (const r of listPicks(s.store, { since })) {
+        const x = by.get(r.channel) ?? { total: 0, won: 0, lost: 0, void: 0 };
+        x.total++;
+        if (r.result) x[r.result]++;
+        by.set(r.channel, x);
+      }
+      const file = `salidas/canales-${since}.csv`;
+      fs.mkdirSync('salidas', { recursive: true });
+      fs.writeFileSync(file, recordsCsv(channelRecords(s.store, { since }), by));
+      print(`Estadísticas de los canales desde ${since} → ${file}`);
+      return;
+    }
     print(recordLines(channelRecords(s.store), { base: p.monto, stakazo: p.stakazo }));
   },
 
