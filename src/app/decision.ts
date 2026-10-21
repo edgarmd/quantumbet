@@ -389,7 +389,7 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
     lines.push(`${icon} <b>Parlay de ${bet.legs.length}</b>`);
     bet.legs.forEach((_, i) => lines.push(`${i + 1}. ${eventOf(i)} — ${legText(i)}`));
   }
-  const meta = [ctx.channel ? `📢 ${escapeHtml(ctx.channel)}` : '', bet.stake?.amount ? `💵 $${bet.stake.amount}` : ''].filter(Boolean);
+  const meta = [ctx.channel ? `📢 ${escapeHtml(ctx.channel)}` : '', bet.stake?.amount ? `💵 $${bet.stake.amount}${bet.meta?.stakeWhy ? ` (${escapeHtml(bet.meta.stakeWhy)})` : ''}` : ''].filter(Boolean);
   if (meta.length) lines.push(meta.join(' · '));
   if (bet.meta?.deal === 'trato') lines.push('🤝 Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)');
 

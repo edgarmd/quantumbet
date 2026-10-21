@@ -18,6 +18,8 @@ Sistema
   qb plan casas playdoit,novibet [--dia mañana|AAAA-MM-DD] [--siempre]   Casas de hoy (o de ese día, o de siempre)
   qb plan carpeta Principal [--dia …] [--siempre]                       Carpeta de Telegram de donde se leen los canales
   qb plan silenciar "Rey Analista" [--dia hoy] · qb plan activar "Rey Analista" · qb plan limpiar [--dia …]
+  qb plan monto 20 · qb plan stakazo 150        Montos: normal (alto = ×1.5) y stakazo fijo [--dia …]
+  qb canales                     Récord que reporta cada canal, racha, verificado y stake típico
   qb telegram login              Crea la sesión de Telegram de QuantumBet (solo lectura)
   qb telegram chats [--buscar X] [--carpeta X] | folders | enable <id>… | enable --carpeta X   Canales a monitorear (marca local, por id)
   qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm]

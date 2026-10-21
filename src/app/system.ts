@@ -9,6 +9,7 @@ import { BooksAdapter } from '../approve/adapter.js';
 import { TicketFlow } from '../approve/flow.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import { DayPlanReader } from '../config/day-plan.js';
+import { channelRecords, recordLines, suggestStake, type ChannelRecord } from '../risk/channel-stakes.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
@@ -219,7 +220,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() } }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader) }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
@@ -429,4 +430,18 @@ async function syncFolder(tg: GramjsSource, store: TelegramStore, app: AppConfig
   for (const id of plan.enable) store.setEnabled(id, true);
   for (const id of plan.disable) store.setEnabled(id, false);
   return plan;
+}
+
+/** Récord por canal (cacheado 10 min: se lee de todo el historial guardado) + montos del plan del día. */
+function channelStakesFor(store: Stores['store'], plan: DayPlanReader) {
+  let cache: { at: number; records: ChannelRecord[] } | undefined;
+  const records = () => {
+    if (!cache || Date.now() - cache.at > 10 * 60_000) cache = { at: Date.now(), records: channelRecords(store) };
+    return cache.records;
+  };
+  const cfg = () => { const p = plan.current(); return { base: p.monto, stakazo: p.stakazo }; };
+  return {
+    suggest: (channel: string, text: string, stakeRaw: string | null | undefined) => suggestStake(text, stakeRaw, records().find((r) => r.channel === channel), cfg()),
+    lines: () => recordLines(records(), cfg()),
+  };
 }

@@ -103,6 +103,15 @@ export const commands: Record<string, Cmd> = {
     await telegramCommand(a, o);
   },
 
+  /** qb canales — récord que reporta cada canal (y el verificado), racha y montos del plan del día */
+  async canales() {
+    const { channelRecords, recordLines } = await import('../risk/channel-stakes.js');
+    const { readPlan, effectivePlan, localDay } = await import('../config/day-plan.js');
+    const s = db();
+    const p = effectivePlan(readPlan(s.app.dataDir), localDay());
+    print(recordLines(channelRecords(s.store), { base: p.monto, stakazo: p.stakazo }));
+  },
+
   /** qb plan [casas X,Y | carpeta NOMBRE | silenciar CANAL | activar CANAL | limpiar] [--dia hoy|mañana|AAAA-MM-DD] [--siempre] */
   async plan(a, o) {
     const { runPlan } = await import('../app/plan-commands.js');

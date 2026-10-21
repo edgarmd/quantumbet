@@ -57,6 +57,7 @@ export function showPlan(d: PlanDeps): string[] {
     `  Casas:   ${eff.casas.join(', ')}  (${eff.origen.casas})`,
     `  Carpeta: ${eff.carpeta ?? '— (sin carpeta: canales marcados a mano)'}  (${eff.origen.carpeta})`,
     `  Silenciados: ${eff.silenciados.size ? [...eff.silenciados].map((id) => title(chats, id)).join(' · ') : 'ninguno'}`,
+    `  Montos: normal $${eff.monto} · alto $${eff.monto * 1.5} · stakazo $${eff.stakazo}`,
   ];
   const next = Object.entries(plan.dias ?? {}).filter(([day]) => day > today).sort(([a], [b]) => a.localeCompare(b));
   for (const [day, p] of next) {
@@ -112,6 +113,14 @@ export function runPlan(sub: string | undefined, args: string[], flags: PlanFlag
       save(next);
       return [was ? `🔔 ${found[0]!.title} vuelve a mandar señales` : `${found[0]!.title} no estaba silenciado`];
     }
+    case 'monto':
+    case 'stakazo': {
+      const n = Number(String(args[0] ?? '').replace(/[$\s]/g, ''));
+      if (!Number.isFinite(n) || n <= 0) throw new Error(`falta el monto en pesos (p. ej. qb plan ${sub} ${sub === 'monto' ? 20 : 150})`);
+      const day = scope(flags, 'siempre', now);
+      save(updatePlan(plan, day, (p) => { if (sub === 'monto') p.monto = n; else p.stakazo = n; }));
+      return [`${sub === 'monto' ? `Monto por pick: $${n} (alto $${n * 1.5})` : `Stakazo: $${n} fijo`} ${scopeLabel(day, now)}`, '', ...showPlan(d)];
+    }
     case 'limpiar': {
       const day = flags.dia ? parseDay(flags.dia, now) : localDay(now);
       const next: DayPlanFile = JSON.parse(JSON.stringify(plan));
@@ -120,6 +129,6 @@ export function runPlan(sub: string | undefined, args: string[], flags: PlanFlag
       return [`Quité lo especial del ${day}: queda el plan general.`, '', ...showPlan(d)];
     }
     default:
-      throw new Error(`subcomando desconocido: ${sub} (usa: casas, carpeta, silenciar, activar, limpiar)`);
+      throw new Error(`subcomando desconocido: ${sub} (usa: casas, carpeta, silenciar, activar, monto, stakazo, limpiar)`);
   }
 }

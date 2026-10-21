@@ -41,3 +41,22 @@ siendo la de `.env` (`Principal`).
 
 Código: `src/config/day-plan.ts` (archivo, prioridad, lector con caché) · `src/app/plan-commands.ts` (CLI y bot) · pruebas en
 `tests/unit/day-plan.test.ts`.
+
+## Montos por pick y récord por canal (2026-10-21)
+
+| Terminal | Bot | Qué hace |
+|---|---|---|
+| `qb plan monto 20` | — | MXN por pick normal (alto = ×1.5) |
+| `qb plan stakazo 150` | — | MXN fijos por stakazo |
+| `qb canales` | `/canales` | Récord que **reporta** cada canal (con deporte y últimos 5), récord **verificado**, racha y stake típico |
+
+**Nivel del pick** (`src/risk/channel-stakes.ts`): se compara el stake del tipster con la escala de **ese** canal (uno usa 1–10, otro
+1–100, otro 500): ≤ su típico × 1.3 → normal · más → alto · ≥ 3 × su típico, o «stakazo / all in / stake máximo» → stakazo.
+
+**El récord solo puede BAJAR el monto, nunca subirlo**: medido sobre 3,000 mensajes, casi todos los canales salen al 93–100 % porque
+**solo publican lo que ganan** (`qb canales` marca «no publica fallos»). Baja a la mitad (un stakazo, al monto alto) si:
+- el propio canal reconoce mala racha (2 fallos en sus últimos 3 resultados reportados), o
+- el récord **verificado** por QuantumBet (≥ 5 picks resueltos) es flojo.
+
+La tarjeta del pick dice el monto y por qué: «💵 $150 (stakazo · reporta 17/17 ✅ (no publica fallos))».
+Las compuertas de riesgo (pausa, stop-loss diario/semanal, `MAX_STAKE_ABS`) siguen mandando.

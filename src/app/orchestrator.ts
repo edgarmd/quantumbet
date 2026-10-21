@@ -8,6 +8,7 @@
  * finished — a failed verification empties the slip and asks for review.
  */
 import { runPlan, type PlanDeps } from './plan-commands.js';
+import type { StakeSuggestion } from '../risk/channel-stakes.js';
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
@@ -56,6 +57,8 @@ export interface OrchestratorDeps {
   verifier?: { run: (o?: { limit?: number }) => Promise<{ checked: number; settled: number }> };
   /** Plan del día por el bot (/plan, /casas, /carpeta, /silenciar, /activar). Optional. */
   plan?: PlanDeps;
+  /** Monto por pick según el nivel del stake y el canal (src/risk/channel-stakes.ts); `/canales`. Optional. */
+  channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
 }
 
 const REMOTE_FLAG = 'remote_mode';
@@ -186,7 +189,7 @@ export class Orchestrator {
       else await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
       return 'FAILED';
     }
-    const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x), sourceText: u.transcript ?? u.text };
+    const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x, channel, u.transcript ?? u.text ?? ''), sourceText: u.transcript ?? u.text };
     if (extraction.separate_singles && extraction.legs.length > 1) {
       // several independent singles in one message: one bet per selection
       const statuses: string[] = [];
@@ -200,6 +203,8 @@ export class Orchestrator {
       return statuses.includes('OK') ? 'OK' : (statuses[0] as InterpretedBet['status']);
     }
     const interpreted = extractionToBet(extraction, this.d.normalizer, { ...base, requestId: id });
+    const why = this.lastStakeWhy.get(channel);
+    if (interpreted.bet && why) interpreted.bet.meta = { ...interpreted.bet.meta, stakeWhy: why };
     this.timing(id, 'normalize', performance.now() - t0 - (this.timings.get(id)?.extract ?? 0));
     this.recent.set(u.channelId, { betId: id, at: Date.now(), unit: u });
     this.d.bets.log(id, 'interpreted', { extraction, status: interpreted.status, reasons: interpreted.reasons, warnings: interpreted.warnings });
@@ -207,8 +212,17 @@ export class Orchestrator {
     return interpreted.status;
   }
 
-  private stakeFor(x: Extraction): number | undefined {
+  private lastStakeWhy = new Map<string, string>();
+
+  private stakeFor(x: Extraction, channel?: string, text = ''): number | undefined {
     try {
+      if (this.d.channelStakes && channel) {
+        // montos fijos del plan (normal / alto / stakazo) que solo bajan con mala racha; las compuertas de riesgo siguen mandando
+        this.d.staking.checkGates();
+        const s = this.d.channelStakes.suggest(channel, text, x.stake_raw);
+        this.lastStakeWhy.set(channel, s.why);
+        return this.d.cfg.risk.maxStakeAbs > 0 ? Math.min(s.amount, this.d.cfg.risk.maxStakeAbs) : s.amount;
+      }
       return this.d.staking.stake(parseStake(x.stake_raw, x.units));
     } catch {
       return undefined; // gates are checked (and reported) before preparing
@@ -407,7 +421,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -424,6 +438,11 @@ export class Orchestrator {
         } catch (e) {
           await reply(`⚠️ ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
         }
+        return;
+      }
+      case 'canales': {
+        if (!this.d.channelStakes) { await reply('Las estadísticas por canal no están disponibles en este proceso'); return; }
+        await pre(this.d.channelStakes.lines());
         return;
       }
       case 'remoto': {

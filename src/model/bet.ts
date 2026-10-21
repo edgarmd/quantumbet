@@ -93,7 +93,7 @@ export const BetSchema = z
       .refine((p) => p.mode === 'any' || p.value !== undefined, 'value required for this mode')
       .optional(),
     source: z.object({ channel: z.string().optional(), messageIds: z.array(z.string()).optional(), rawText: z.string().max(8000).optional(), imagePaths: z.array(z.string()).optional() }).optional(),
-    meta: z.object({ confidence: z.number().min(0).max(1).optional(), ambiguities: z.array(z.string()).optional(), /** «trato»: gratis; si gana, el tipster pide pagar el siguiente */ deal: z.enum(['trato']).optional() }).optional(),
+    meta: z.object({ confidence: z.number().min(0).max(1).optional(), ambiguities: z.array(z.string()).optional(), /** «trato»: gratis; si gana, el tipster pide pagar el siguiente */ deal: z.enum(['trato']).optional(), /** por qué ese monto: «stakazo · mala racha ↓» */ stakeWhy: z.string().optional() }).optional(),
   })
   .superRefine((b, ctx) => {
     if (b.type === 'single' && b.legs.length !== 1) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['legs'], message: 'a single has exactly one leg' });

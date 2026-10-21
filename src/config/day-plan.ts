@@ -24,6 +24,9 @@ export interface PlanPart {
   casas?: BookId[];
   carpeta?: string;
   silenciados?: string[];
+  /** MXN por pick normal (alto = × 1.5) y MXN fijos por stakazo (src/risk/channel-stakes.ts). */
+  monto?: number;
+  stakazo?: number;
 }
 
 export interface DayPlanFile extends PlanPart {
@@ -35,6 +38,8 @@ export interface EffectivePlan {
   casas: BookId[];
   carpeta?: string;
   silenciados: Set<string>;
+  monto: number;
+  stakazo: number;
   /** De dónde salió cada valor (para `qb plan` y /plan). */
   origen: { casas: 'día' | 'plan' | '.env' | 'por omisión'; carpeta: 'día' | 'plan' | '.env' | 'ninguna' };
 }
@@ -73,7 +78,7 @@ export function readPlan(dataDir: string): DayPlanFile {
 }
 
 export function writePlan(dataDir: string, plan: DayPlanFile, today = localDay()): void {
-  const dias = Object.fromEntries(Object.entries(plan.dias ?? {}).filter(([d, p]) => d >= today && (p.casas?.length || p.carpeta || p.silenciados?.length)));
+  const dias = Object.fromEntries(Object.entries(plan.dias ?? {}).filter(([d, p]) => d >= today && (p.casas?.length || p.carpeta || p.silenciados?.length || p.monto || p.stakazo)));
   const clean: DayPlanFile = { ...plan, ...(Object.keys(dias).length ? { dias } : {}) };
   if (!Object.keys(dias).length) delete clean.dias;
   if (!clean.silenciados?.length) delete clean.silenciados;
@@ -93,6 +98,8 @@ export function effectivePlan(plan: DayPlanFile, day: string, env: NodeJS.Proces
     casas,
     ...(carpeta ? { carpeta } : {}),
     silenciados: new Set([...(plan.silenciados ?? []), ...(d.silenciados ?? [])]),
+    monto: d.monto ?? plan.monto ?? 20,
+    stakazo: d.stakazo ?? plan.stakazo ?? 150,
     origen: {
       casas: d.casas?.length ? 'día' : plan.casas?.length ? 'plan' : envBooks.length ? '.env' : 'por omisión',
       carpeta: d.carpeta ? 'día' : plan.carpeta ? 'plan' : env.TG_FOLDER ? '.env' : 'ninguna',
