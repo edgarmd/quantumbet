@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { FeedSession, NovibetMatch } from '../../src/books/novibet/feed.js';
 import { listMatches, eventMarkets } from '../../src/books/novibet/feed.js';
-import { buildSlip, checkLegs, extractPicks, findEvent, fold, parseRow, resolveInMarkets, resolvePicks, teamScore, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
+import { buildSlip, checkLegs, extractPicks, findEvent, findEventByText, fold, parseRow, resolveInMarkets, resolvePicks, teamScore, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
 import type { NovibetPick, NovibetSlipView } from '../../src/books/novibet/slip.js';
 
 // La tabla del usuario (2026-10-16), tal cual: columnas separadas por tabulador, signo − unicode, guion largo en el partido.
@@ -271,5 +271,99 @@ describe('checkLegs — piernas que se pisan', () => {
   it('goles del partido y goles de un equipo, o partidos distintos, no se pisan', async () => {
     const c = await run('Kiel–Hertha Goles Hertha +0.5\nKiel–Hertha Total goles +1.5\nRapid–Hartberg Total goles +1.5');
     expect(c).toEqual({ redundant: [], impossible: [] });
+  });
+});
+
+// ── formas de escribir de un tipster (captura del usuario, 2026-10-16) ─────────────────────────────────────
+
+describe('texto libre: un equipo, nombres pegados y «gol primer tiempo»', () => {
+  const LINEAS = 'Everton más de 0.5 goles\nBrentford más de 0.5 goles\nMan City Ipswich gol Primer Tiempo';
+
+  it('las 3 líneas exactas del usuario se entienden (antes: 0 jugadas y el botón quedaba apagado)', () => {
+    const ex = extractPicks(LINEAS);
+    expect(ex.skipped).toEqual([]);
+    expect(ex.picks).toHaveLength(3);
+    expect(ex.picks[0]).toMatchObject({ teams: 'Everton', kind: 'goals', period: 'full', side: 'O', line: 0.5 });
+    expect(ex.picks[0]!.home).toBeUndefined();
+    expect(ex.picks[1]).toMatchObject({ teams: 'Brentford', side: 'O', line: 0.5 });
+    expect(ex.picks[2]).toMatchObject({ teams: 'Man City Ipswich', kind: 'goals', period: '1H', side: 'O', line: 0.5 });
+    expect(ex.picks[2]!.note).toMatch(/más de 0\.5 goles en ese tiempo/);
+  });
+
+  it('tiempo de juego en varias formas', () => {
+    expect(parseRow('Rapid–Hartberg Total goles +0.5 primer tiempo')).toMatchObject({ period: '1H', line: 0.5, side: 'O' });
+    expect(parseRow('Rapid–Hartberg Total goles +1.5 1T')).toMatchObject({ period: '1H' });
+    expect(parseRow('Rapid–Hartberg Córners +4.5 segunda mitad')).toMatchObject({ period: '2H', kind: 'corners' });
+    expect(parseRow('Rapid–Hartberg Total goles +1.5')).toMatchObject({ period: 'full' });
+  });
+
+  it('un «gol» sin tiempo ni número es ambiguo: se pide la línea, no se adivina', () => {
+    expect(parseRow('Man City Ipswich gol')).toMatchObject({ reason: expect.stringMatching(/línea/) });
+  });
+
+  it('«partido» con un solo equipo marca que el total es del partido', () => {
+    expect(parseRow('Everton partido más de 2.5 goles')).toMatchObject({ teams: 'Everton', wholeMatch: true });
+  });
+
+  describe('partido por texto', () => {
+    const at = (iso: string) => ({ startDateTimeUtc: iso, startDateTimeUnix: 0, competitionId: 1, competition: 'Premier League', region: 'Inglaterra', path: 'matches/x', numMarkets: 1, competitionOrdering: 1, sportradarMatchId: null });
+    const feed: NovibetMatch[] = [
+      { eventId: 1, home: 'Everton', away: 'Burnley', ...at('2026-10-17T14:00:00+00:00') },
+      { eventId: 2, home: 'Everton (F)', away: 'Arsenal (F)', ...at('2026-10-16T20:00:00+00:00') },
+      { eventId: 3, home: 'Everton', away: 'Leeds', ...at('2026-10-24T14:00:00+00:00') },
+      { eventId: 4, home: 'Manchester City', away: 'Ipswich Town', ...at('2026-10-17T16:30:00+00:00') },
+      { eventId: 5, home: 'Manchester United', away: 'Ipswich Town', ...at('2026-10-18T16:30:00+00:00') },
+      { eventId: 6, home: 'Brentford', away: 'Fulham', ...at('2026-10-17T14:00:00+00:00') },
+    ];
+    const now = Date.parse('2026-10-16T14:00:00Z');
+
+    it('un equipo: su próximo partido, y avisa de los siguientes', () => {
+      const f = findEventByText('Everton', feed, now)!;
+      expect(f).toMatchObject({ mode: 'team', side: 'home' });
+      expect(f.match.eventId).toBe(1); // el exacto más próximo, no el femenil
+      expect(f.alternatives.map((a) => a.eventId)).toContain(3);
+    });
+    it('dos equipos pegados con abreviatura: «Man City Ipswich» es Manchester City–Ipswich Town, no el United', () => {
+      const f = findEventByText('Man City Ipswich', feed, now)!;
+      expect(f).toMatchObject({ mode: 'pair' });
+      expect(f.match.eventId).toBe(4);
+    });
+    it('un equipo que no está no se inventa', () => expect(findEventByText('Chelsea', feed, now)).toBeUndefined());
+    it('«Man City» solo es Manchester City (no Manchester United)', () => expect(findEventByText('Man City', feed, now)!.match.eventId).toBe(4));
+  });
+
+  describe('resolución con payloads reales', () => {
+    const fake = (home: string, away: string, eventId = 48245893): NovibetMatch => ({ ...RAPID, eventId, home, away, startDateTimeUtc: '2026-10-16T17:30:00+00:00' });
+    const run = (t: string, m: NovibetMatch) => resolvePicks(feedFor([m]), extractPicks(t).picks, { now: NOW, days: 1 });
+
+    it('un solo equipo → total de ESE equipo (usa el mercado del local, no el del partido)', async () => {
+      const [r] = await run('Rapid más de 0.5 goles', RAPID);
+      expect(r).toMatchObject({ ok: true, scope: 'home' });
+      expect(r!.ok && r!.marketCaption).toMatch(/Rapid/);
+      expect(r!.ok && r!.notes.join(' ')).toMatch(/es un solo equipo/);
+    });
+    it('con «partido» o con Local–Visita sigue siendo el total del partido', async () => {
+      const [a] = await run('Rapid partido más de 1.5 goles', RAPID);
+      expect(a).toMatchObject({ ok: true, scope: 'match', pick: { caption: 'Más de 1.5' } });
+      const [b] = await run('Rapid Hartberg más de 1.5 goles', RAPID);
+      expect(b).toMatchObject({ ok: true, scope: 'match' });
+    });
+    it('«gol primer tiempo» → más de 0.5 goles del 1.er tiempo (mercado de la mitad)', async () => {
+      const [r] = await run('Rapid Hartberg gol primer tiempo', RAPID);
+      expect(r).toMatchObject({ ok: true, scope: 'match', pick: { caption: expect.stringMatching(/0\.5/) } });
+      expect(r!.ok && r!.marketCaption).toMatch(/1ª Mitad|1st Half|Mitad/i);
+      expect(r!.ok && r!.notes.join(' ')).toMatch(/primer tiempo/);
+    });
+    it('goles del 2.º tiempo', async () => {
+      const [r] = await run('Rapid Hartberg Total goles +0.5 segundo tiempo', RAPID);
+      expect(r).toMatchObject({ ok: true });
+      expect(r!.ok && r!.marketCaption).toMatch(/2ª Mitad|2nd Half|Mitad/i);
+    });
+    it('1.er tiempo y todo el partido no se pisan entre sí', async () => {
+      const rs = await run('Rapid Hartberg gol primer tiempo\nRapid Hartberg Total goles +1.5', RAPID);
+      const oks = rs.filter((x): x is Extract<typeof x, { ok: true }> => x.ok);
+      expect(oks).toHaveLength(2);
+      expect(checkLegs(oks)).toEqual({ redundant: [], impossible: [] });
+    });
   });
 });

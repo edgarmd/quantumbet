@@ -19,19 +19,29 @@ import { baseSysname, lineOf } from './markets.js';
 import type { NovibetPick, NovibetSlipView } from './slip.js';
 
 export type PickKind = 'goals' | 'corners';
+/** Tiempo de juego del mercado: todo el partido, 1.er tiempo o 2.º tiempo. */
+export type Period = 'full' | '1H' | '2H';
 
 export interface PickRequest {
   /** La fila tal como se escribió (para mostrarla en errores). */
   row: string;
-  home: string;
-  away: string;
+  /** Los equipos tal como se escribieron: "Rapid–Hartberg", "Everton" o "Man City Ipswich" (sin separador). */
+  teams: string;
+  /** Local y visita, solo cuando venían separados ("Rapid–Hartberg", "Rapid vs Hartberg"). */
+  home?: string;
+  away?: string;
   kind: PickKind;
-  /** Equipo dueño del total, como se escribió ("Hertha"); sin valor = total del partido. */
+  period?: Period;
+  /** Equipo dueño del total, como se escribió ("Hertha"); sin valor = total del partido (o, con un solo equipo, de ese equipo). */
   team?: string;
+  /** Se escribió «partido»: con un solo equipo nombrado, el total es el del partido y no el del equipo. */
+  wholeMatch?: boolean;
   side: 'O' | 'U';
   line: number;
   /** Cuota que traía la tabla; solo sirve para avisar si cambió. */
   odds?: number;
+  /** Cómo se interpretó algo que no estaba escrito literal (p. ej. «gol primer tiempo» = más de 0.5). */
+  note?: string;
 }
 
 export interface RowSkip {
@@ -50,8 +60,10 @@ export const fold = (s: string): string =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[łđøßæœı]/g, (c) => FOLD[c] ?? c);
 
 const num = (x: string) => Number(x.replace(',', '.'));
-const KEYWORD = /\b(?:total(?:es)?|goles?|c[oó]rners?|esquinas?)\b/i;
-const NOISE_WORDS = /\b(?:total(?:es)?|goles?|c[oó]rners?|esquinas?|de|del|equipo|partido)\b/gi;
+const KEYWORD = /\b(?:total(?:es)?|gol(?:es)?|c[oó]rners?|esquinas?)\b/i;
+const NOISE_WORDS = /\b(?:total(?:es)?|gol(?:es)?|c[oó]rners?|esquinas?|de|del|equipo|partido|en|el|la|los|las|durante|tiempo|mitad)\b/gi;
+const P1 = /\b(?:primer[oa]?\s+(?:tiempo|mitad|parte)|1\s*(?:er|ro|[º°o])?\s*(?:tiempo|mitad|t)\b|1h\b|1st\s+half|first\s+half)/i;
+const P2 = /\b(?:segund[oa]\s+(?:tiempo|mitad|parte)|2\s*(?:do|da|[º°o])?\s*(?:tiempo|mitad|t)\b|2h\b|2nd\s+half|second\s+half)/i;
 
 /** La línea de la apuesta: `+1.5` / `-4.5` (más / menos de) o "más de 1.5" / "menos de 4.5" / "over" / "under". */
 function findLine(t: string): { index: number; length: number; side: 'O' | 'U'; line: number } | undefined {
@@ -62,7 +74,7 @@ function findLine(t: string): { index: number; length: number; side: 'O' | 'U'; 
   return { index: m.index, length: m[0].length, side: /^(m[aá]s|over)$/i.test(m[3]!) ? 'O' : 'U', line: num(m[4]!) };
 }
 
-/** "Rapid–Hartberg" / "Rapid vs Hartberg" / "Rapid - Hartberg" → [local, visita]. */
+/** "Rapid–Hartberg" / "Rapid vs Hartberg" / "Rapid - Hartberg" → [local, visita]; sin separador → undefined. */
 function splitMatch(text: string): [string, string] | undefined {
   let parts = text.split(/\s+(?:vs\.?|v\.?|contra)\s+|\s*[–—]\s*|\s+-\s+/i).map((p) => p.trim()).filter(Boolean);
   if (parts.length === 1 && (text.match(/-/g) ?? []).length === 1) parts = text.split('-').map((p) => p.trim()).filter(Boolean);
@@ -87,8 +99,20 @@ export function parseRow(raw: string): PickRequest | RowSkip | null {
     .replace(/[\t ]+/g, ' ')
     .trim();
 
-  const ln = findLine(t);
-  if (!ln) return { row, reason: 'no encontré la línea: escribe +1.5 / −2.5 (o «más de 1.5» / «menos de 2.5»)' };
+  // tiempo de juego: «primer tiempo» / «1T» / «segunda mitad»…
+  let period: Period = 'full';
+  if (P1.test(t)) { period = '1H'; t = t.replace(P1, ' ').replace(/\s+/g, ' ').trim(); }
+  else if (P2.test(t)) { period = '2H'; t = t.replace(P2, ' ').replace(/\s+/g, ' ').trim(); }
+
+  let note: string | undefined;
+  let ln = findLine(t);
+  if (!ln) {
+    // «Man City Ipswich gol primer tiempo»: un «gol» en un tiempo, sin número, es más de 0.5 goles de ese tiempo
+    if (period !== 'full' && /\bgol(?:es)?\b/i.test(t) && !/c[oó]rners?|esquinas?/i.test(t)) {
+      ln = { index: t.length, length: 0, side: 'O', line: 0.5 };
+      note = `«gol ${period === '1H' ? 'en el primer tiempo' : 'en el segundo tiempo'}» lo leí como más de 0.5 goles en ese tiempo`;
+    } else return { row, reason: 'no encontré la línea: escribe +1.5 / −2.5 (o «más de 1.5» / «menos de 2.5»)' };
+  }
   const before = t.slice(0, ln.index).trim();
   const after = t.slice(ln.index + ln.length).trim();
   const oddsMatch = after.match(/(\d+[.,]\d+)/);
@@ -108,12 +132,26 @@ export function parseRow(raw: string): PickRequest | RowSkip | null {
     matchText = before;
     marketText = after.slice(ka).replace(/[\d.,]+/g, ' '); // sin la cuota que pueda venir detrás
   }
-  if (!/goles?|c[oó]rners?|esquinas?/i.test(marketText)) return { row, reason: 'falta «goles» o «córners» en el mercado' };
-  const sp = splitMatch(matchText);
-  if (!sp) return { row, reason: 'no entendí el partido: escríbelo como Local–Visita' };
+  if (!/gol(?:es)?|c[oó]rners?|esquinas?/i.test(marketText)) return { row, reason: 'falta «goles» o «córners» en el mercado' };
+  const wholeMatch = /\bpartido\b/i.test(matchText) || undefined;
+  matchText = matchText.replace(/\bpartido\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (!matchText) return { row, reason: 'falta el equipo o el partido' };
   const kind: PickKind = /c[oó]rners?|esquinas?/i.test(marketText) ? 'corners' : 'goals';
   const team = marketText.replace(NOISE_WORDS, ' ').replace(/\s+/g, ' ').trim() || undefined;
-  return { row, home: sp[0], away: sp[1], kind, ...(team ? { team } : {}), side: ln.side, line: ln.line, ...(odds ? { odds } : {}) };
+  const sp = splitMatch(matchText);
+  return {
+    row,
+    teams: matchText,
+    ...(sp ? { home: sp[0], away: sp[1] } : {}),
+    kind,
+    period,
+    ...(team ? { team } : {}),
+    ...(wholeMatch ? { wholeMatch } : {}),
+    side: ln.side,
+    line: ln.line,
+    ...(odds ? { odds } : {}),
+    ...(note ? { note } : {}),
+  };
 }
 
 /** Texto pegado (una fila por línea) → picks + filas omitidas con su razón. Sin duplicados. */
@@ -125,7 +163,7 @@ export function extractPicks(text: string): Extraction {
     const r = parseRow(line);
     if (!r) continue;
     if ('reason' in r) { skipped.push(r); continue; }
-    const key = [r.home, r.away, r.kind, r.team ?? '', r.side, r.line].map((x) => fold(String(x))).join('|');
+    const key = [r.home && r.away ? `${r.home}|${r.away}` : r.teams, r.kind, r.period, r.team ?? '', r.side, r.line].map((x) => fold(String(x))).join('|');
     if (seen.has(key)) { skipped.push({ row: r.row, reason: 'repetida' }); continue; }
     seen.add(key);
     picks.push(r);
@@ -136,8 +174,10 @@ export function extractPicks(text: string): Extraction {
 // ── partido: nombres escritos → evento del feed ─────────────────────────────────────────────────────────────
 
 const STOP = new Set(['fc', 'sk', 'nk', 'ask', 'tsv', 'sv', 'fk', 'ac', 'as', 'cd', 'ud', 'ca', 'sc', 'cf', 'afc', 'hnk', 'de', 'da', 'do', 'del', 'club']);
+/** Abreviaturas que un tipster escribe y el feed no usa. */
+const ABBR: Record<string, string> = { utd: 'united', spurs: 'tottenham', wolves: 'wolverhampton', nottm: 'nottingham', gladbach: 'monchengladbach' };
 const tokens = (s: string): string[] => {
-  const all = fold(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean);
+  const all = fold(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean).map((x) => ABBR[x] ?? x);
   const kept = all.filter((x) => !STOP.has(x));
   return kept.length ? kept : all;
 };
@@ -148,7 +188,8 @@ const lev1 = (a: string, b: string): boolean => {
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 };
-const near = (a: string, b: string) => a === b || (a.length >= 5 && b.length >= 5 && lev1(a, b));
+/** `w` (lo escrito) es la misma palabra que `f` (el feed): igual, abreviatura ("man" → "manchester") o una letra de diferencia. */
+const near = (w: string, f: string) => w === f || (w.length >= 3 && f.startsWith(w)) || (w.length >= 5 && f.length >= 5 && lev1(w, f));
 
 /** 0 = no es ese equipo; hasta 1 = coincide exacto (menos si el feed trae palabras de más: "Rapid" ≈ "SK Rapid Viena"). */
 export function teamScore(written: string, feedName: string): number {
@@ -169,13 +210,16 @@ export interface EventInfo {
 }
 
 const startOf = (m: NovibetMatch) => Date.parse(m.startDateTimeUtc);
+const byStart = (now: number) => (x: NovibetMatch, y: NovibetMatch) => Number(startOf(x) < now) - Number(startOf(y) < now) || startOf(x) - startOf(y);
 
 /** El partido de Novibet que corresponde a "Local–Visita": ambos equipos deben coincidir (así "Hertha" no es "Hertha Wels"). */
-export function findEvent(req: Pick<PickRequest, 'home' | 'away'>, matches: NovibetMatch[], now = Date.now()): { match: NovibetMatch; alternatives: NovibetMatch[]; swapped: boolean } | undefined {
+export function findEvent(req: { home?: string; away?: string }, matches: NovibetMatch[], now = Date.now()): { match: NovibetMatch; alternatives: NovibetMatch[]; swapped: boolean } | undefined {
+  if (!req.home || !req.away) return undefined;
+  const { home, away } = req;
   const cands = matches
     .map((m) => {
-      const a = teamScore(req.home, m.home) * teamScore(req.away, m.away);
-      const b = teamScore(req.home, m.away) * teamScore(req.away, m.home);
+      const a = teamScore(home, m.home) * teamScore(away, m.away);
+      const b = teamScore(home, m.away) * teamScore(away, m.home);
       return { m, s: Math.max(a, b), swapped: b > a };
     })
     .filter((c) => c.s > 0)
@@ -185,21 +229,72 @@ export function findEvent(req: Pick<PickRequest, 'home' | 'away'>, matches: Novi
   return { match: best.m, alternatives: cands.slice(1).filter((c) => c.s >= best.s - 0.15).map((c) => c.m), swapped: best.swapped };
 }
 
+export interface TextEvent {
+  match: NovibetMatch;
+  alternatives: NovibetMatch[];
+  /** `pair`: el texto nombra los dos equipos del partido · `team`: nombra uno solo (se toma su próximo partido). */
+  mode: 'pair' | 'team';
+  /** Con `team`: de qué lado juega ese equipo en el partido elegido. */
+  side?: 'home' | 'away';
+}
+
+/**
+ * Partido a partir de nombres SIN separador: «Everton» (un equipo → su próximo partido) o «Man City Ipswich» (dos equipos
+ * pegados → se prueban todas las formas de partir el texto y gana la que coincide con un partido real).
+ */
+export function findEventByText(teams: string, matches: NovibetMatch[], now = Date.now()): TextEvent | undefined {
+  const words = teams.split(/\s+/).filter(Boolean);
+  const best = new Map<number, { m: NovibetMatch; s: number; mode: 'pair' | 'team'; side?: 'home' | 'away' }>();
+  const offer = (c: { m: NovibetMatch; s: number; mode: 'pair' | 'team'; side?: 'home' | 'away' }) => {
+    const prev = best.get(c.m.eventId);
+    if (!prev || (c.mode === 'pair' && prev.mode === 'team') || (c.mode === prev.mode && c.s > prev.s)) best.set(c.m.eventId, c);
+  };
+  for (const m of matches) {
+    const sh = teamScore(teams, m.home);
+    const sa = teamScore(teams, m.away);
+    if (sh > 0 || sa > 0) offer({ m, s: Math.max(sh, sa), mode: 'team', side: sh >= sa ? 'home' : 'away' });
+    for (let k = 1; k < words.length; k++) {
+      const A = words.slice(0, k).join(' ');
+      const B = words.slice(k).join(' ');
+      const s = Math.max(teamScore(A, m.home) * teamScore(B, m.away), teamScore(A, m.away) * teamScore(B, m.home));
+      if (s > 0) offer({ m, s, mode: 'pair' });
+    }
+  }
+  const cands = [...best.values()].sort((x, y) => Number(startOf(x.m) < now) - Number(startOf(y.m) < now) || Number(y.mode === 'pair') - Number(x.mode === 'pair') || y.s - x.s || startOf(x.m) - startOf(y.m));
+  const top = cands[0];
+  if (!top) return undefined;
+  const rest = cands.slice(1).filter((c) => c.mode === top.mode && (top.mode === 'team' || c.s >= top.s - 0.15)).sort((x, y) => byStart(now)(x.m, y.m));
+  return { match: top.m, alternatives: rest.slice(0, 3).map((c) => c.m), mode: top.mode, ...(top.side ? { side: top.side } : {}) };
+}
+
 // ── mercado: línea pedida → selección real ──────────────────────────────────────────────────────────────────
 
-const SYS: Record<PickKind, { total: string; home: string; away: string }> = {
-  goals: { total: 'SOCCER_UNDER_OVER', home: 'SOCCER_HOME_UNDER_OVER', away: 'SOCCER_AWAY_UNDER_OVER' },
-  corners: { total: 'SOCCER_CORNERS_UNDER_OVER', home: 'SOCCER_CORNERS_HOME_UNDER_OVER', away: 'SOCCER_CORNERS_AWAY_UNDER_OVER' },
+type SysSet = { total: string; home: string; away: string };
+const SYS: Record<PickKind, Record<Period, SysSet>> = {
+  goals: {
+    full: { total: 'SOCCER_UNDER_OVER', home: 'SOCCER_HOME_UNDER_OVER', away: 'SOCCER_AWAY_UNDER_OVER' },
+    '1H': { total: 'SOCCER_FIRST_HALF_UNDER_OVER', home: 'SOCCER_FIRST_HALF_HOME_UNDER_OVER', away: 'SOCCER_FIRST_HALF_AWAY_UNDER_OVER' },
+    '2H': { total: 'SOCCER_SECOND_HALF_UNDER_OVER', home: 'SOCCER_SECOND_HALF_HOME_UNDER_OVER', away: 'SOCCER_SECOND_HALF_AWAY_UNDER_OVER' },
+  },
+  corners: {
+    full: { total: 'SOCCER_CORNERS_UNDER_OVER', home: 'SOCCER_CORNERS_HOME_UNDER_OVER', away: 'SOCCER_CORNERS_AWAY_UNDER_OVER' },
+    '1H': { total: 'SOCCER_CORNERS_FIRST_HALF_UNDER_OVER', home: 'SOCCER_CORNERS_FIRST_HALF_HOME_UNDER_OVER', away: 'SOCCER_CORNERS_FIRST_HALF_AWAY_UNDER_OVER' },
+    '2H': { total: 'SOCCER_CORNERS_SECOND_HALF_UNDER_OVER', home: 'SOCCER_CORNERS_SECOND_HALF_HOME_UNDER_OVER', away: 'SOCCER_CORNERS_SECOND_HALF_AWAY_UNDER_OVER' },
+  },
 };
 
-/** Categorías del feed donde vive cada pick (la línea principal sale en MAIN y las demás en GOALS/CORNERS). */
-export const aliasesFor = (req: Pick<PickRequest, 'kind' | 'team'>): MarketFilterAlias[] =>
-  req.kind === 'goals' ? (req.team ? ['GOALS'] : ['MAIN', 'GOALS']) : req.team ? ['CORNERS'] : ['MAIN', 'CORNERS'];
+/** Categorías del feed donde vive cada pick (la línea principal sale en MAIN; las demás en GOALS/CORNERS; los tiempos en HALVES). */
+export const aliasesFor = (req: Pick<PickRequest, 'kind' | 'period'>): MarketFilterAlias[] => {
+  const half = (req.period ?? 'full') !== 'full';
+  return req.kind === 'goals' ? (half ? ['MAIN', 'GOALS', 'HALVES'] : ['MAIN', 'GOALS']) : half ? ['CORNERS', 'HALVES'] : ['MAIN', 'CORNERS'];
+};
 
-const describe = (r: PickRequest) => `${r.kind === 'goals' ? 'goles' : 'córners'}${r.team ? ` de ${r.team}` : ' del partido'} ${r.side === 'O' ? 'más' : 'menos'} de ${r.line}`;
+const PERIOD_ES: Record<Period, string> = { full: '', '1H': ' en el 1.er tiempo', '2H': ' en el 2.º tiempo' };
+const describe = (r: PickRequest, scopeLabel?: string) =>
+  `${r.kind === 'goals' ? 'goles' : 'córners'}${scopeLabel ? ` de ${scopeLabel}` : r.team ? ` de ${r.team}` : ' del partido'}${PERIOD_ES[r.period ?? 'full']} ${r.side === 'O' ? 'más' : 'menos'} de ${r.line}`;
 
 export type ResolvedPick =
-  | { ok: true; req: PickRequest; event: EventInfo; pick: NovibetPick; marketCaption: string; price: number; available: boolean; warnings: string[]; /** de quién es el total: el partido o uno de los dos equipos */ scope: 'match' | 'home' | 'away' }
+  | { ok: true; req: PickRequest; event: EventInfo; pick: NovibetPick; marketCaption: string; price: number; available: boolean; warnings: string[]; /** cómo se interpretó algo no literal */ notes: string[]; /** de quién es el total: el partido o uno de los dos equipos */ scope: 'match' | 'home' | 'away' }
   | { ok: false; req: PickRequest; error: string };
 
 /** De qué equipo del partido habla el pick ("Hertha" → visita de Holstein Kiel–Hertha Berlin). */
@@ -211,34 +306,45 @@ function teamSide(team: string, m: NovibetMatch): 'home' | 'away' | string {
   return h === 0 ? `«${team}» no es ninguno de los dos equipos (${m.home} / ${m.away})` : `«${team}» podría ser cualquiera de los dos equipos (${m.home} / ${m.away})`;
 }
 
-export function resolveInMarkets(req: PickRequest, m: NovibetMatch, markets: NovibetMarket[], now = Date.now()): ResolvedPick {
+/**
+ * `forcedSide`: el pick nombraba UN solo equipo («Everton más de 0.5 goles»): el total es de ese equipo y `req.team` no
+ * existe; el lado lo da el partido que se encontró.
+ */
+export function resolveInMarkets(req: PickRequest, m: NovibetMatch, markets: NovibetMarket[], now = Date.now(), forcedSide?: 'home' | 'away'): ResolvedPick {
   const startMs = startOf(m);
   const event: EventInfo = { eventId: m.eventId, name: `${m.home} vs ${m.away}`, competition: `${m.region} - ${m.competition}`, startMs, minutes: Math.round((startMs - now) / 60000) };
   const fail = (error: string): ResolvedPick => ({ ok: false, req, error });
   if (event.minutes < 0) return fail(`${event.name} ya empezó (Novibet lo muestra en vivo; los mercados pre-partido ya no están)`);
 
-  let target = SYS[req.kind].total;
+  const set = SYS[req.kind][req.period ?? 'full'];
+  let target = set.total;
   let scope: 'match' | 'home' | 'away' = 'match';
-  if (req.team) {
+  const notes: string[] = req.note ? [req.note] : [];
+  let scopeLabel: string | undefined;
+  if (forcedSide) {
+    scope = forcedSide;
+    target = set[forcedSide];
+    scopeLabel = forcedSide === 'home' ? m.home : m.away;
+    notes.push(`«${req.teams}» es un solo equipo: tomé ${req.kind === 'goals' ? 'los goles' : 'los córners'} de ${scopeLabel} (si querías el total del partido, escribe Local–Visita o añade «partido»)`);
+  } else if (req.team) {
     const side = teamSide(req.team, m);
     if (side !== 'home' && side !== 'away') return fail(side);
-    target = SYS[req.kind][side];
+    target = set[side];
     scope = side;
   }
   const same = markets.filter((x) => baseSysname(x.sysname) === target);
-  const code = req.side;
   for (const mk of same) {
-    const sel = mk.selections.find((s) => s.code === code && Number(lineOf(s)) === req.line);
+    const sel = mk.selections.find((s) => s.code === req.side && Number(lineOf(s)) === req.line);
     if (!sel) continue;
     const warnings: string[] = [];
     if (event.minutes < 12) warnings.push(`empieza en ${event.minutes} min: Novibet cierra el pre-partido unos 10 min antes, puede fallar`);
     if (!sel.isAvailable) warnings.push('Novibet la marca como no disponible ahora');
     const price = Number(sel.price.toFixed(2));
     if (req.odds && Math.abs(price - req.odds) > 0.03) warnings.push(`la cuota hoy es ${price.toFixed(2)} (tu tabla decía ${req.odds.toFixed(2)})`);
-    return { ok: true, req, event, pick: { eventId: m.eventId, url: matchUrl(m), marketId: mk.marketId, caption: sel.caption, alias: mk.filterAlias }, marketCaption: mk.caption, price, available: sel.isAvailable, warnings, scope };
+    return { ok: true, req, event, pick: { eventId: m.eventId, url: matchUrl(m), marketId: mk.marketId, caption: sel.caption, alias: mk.filterAlias }, marketCaption: mk.caption, price, available: sel.isAvailable, warnings, notes, scope };
   }
-  const lines = [...new Set(same.flatMap((x) => x.selections.filter((s) => s.code === code).map((s) => lineOf(s))).filter((x): x is string => !!x))].sort((p, q) => Number(p) - Number(q));
-  return fail(lines.length ? `Novibet no tiene ${describe(req)} en ${event.name}; líneas ${req.side === 'O' ? 'más' : 'menos'} que sí ofrece: ${lines.join(', ')}` : `Novibet no ofrece ese mercado (${describe(req)}) en ${event.name}`);
+  const lines = [...new Set(same.flatMap((x) => x.selections.filter((s) => s.code === req.side).map((s) => lineOf(s))).filter((x): x is string => !!x))].sort((p, q) => Number(p) - Number(q));
+  return fail(lines.length ? `Novibet no tiene ${describe(req, scopeLabel)} en ${event.name}; líneas ${req.side === 'O' ? 'más' : 'menos'} que sí ofrece: ${lines.join(', ')}` : `Novibet no ofrece ese mercado (${describe(req, scopeLabel)}) en ${event.name}`);
 }
 
 export interface ResolveOptions {
@@ -269,11 +375,23 @@ export async function resolvePicks(feed: FeedSession, reqs: PickRequest[], opts:
   };
   const out: ResolvedPick[] = [];
   for (const req of reqs) {
-    const found = findEvent(req, matches, now);
-    if (!found) { out.push({ ok: false, req, error: `no encontré «${req.home}» vs «${req.away}» en Novibet (hoy ni en los próximos ${days - 1} días)` }); continue; }
-    const markets = (await Promise.all(aliasesFor(req).map((a) => marketsOf(found.match.eventId, a)))).flat();
-    const r = resolveInMarkets(req, found.match, markets, now);
-    if (r.ok && found.alternatives.length) r.warnings.push(`también coincide: ${found.alternatives.map((a) => `${a.home} vs ${a.away}`).join(', ')} (se usó el más próximo)`);
+    let match: NovibetMatch;
+    let alternatives: NovibetMatch[];
+    let forcedSide: 'home' | 'away' | undefined;
+    if (req.home && req.away) {
+      const f = findEvent(req, matches, now);
+      if (!f) { out.push({ ok: false, req, error: `no encontré «${req.home}» vs «${req.away}» en Novibet (hoy ni en los próximos ${days - 1} días)` }); continue; }
+      ({ match, alternatives } = f);
+    } else {
+      const f = findEventByText(req.teams, matches, now);
+      if (!f) { out.push({ ok: false, req, error: `no encontré «${req.teams}» en Novibet (hoy ni en los próximos ${days - 1} días)` }); continue; }
+      ({ match, alternatives } = f);
+      // un solo equipo sin «Goles <equipo>»: el total es de ese equipo, salvo que escribas «partido»
+      if (f.mode === 'team' && !req.team && !req.wholeMatch) forcedSide = f.side;
+    }
+    const markets = (await Promise.all(aliasesFor(req).map((a) => marketsOf(match.eventId, a)))).flat();
+    const r = resolveInMarkets(req, match, markets, now, forcedSide);
+    if (r.ok && alternatives.length) r.warnings.push(`también coincide: ${alternatives.map((a) => `${a.home} vs ${a.away} (${new Date(Date.parse(a.startDateTimeUtc)).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })})`).join(', ')} — se usó el más próximo`);
     out.push(r);
   }
   return out;
@@ -282,7 +400,7 @@ export async function resolvePicks(feed: FeedSession, reqs: PickRequest[], opts:
 // ── piernas que se pisan entre sí ────────────────────────────────────────────────────────────────────────────
 
 type OkPick = Extract<ResolvedPick, { ok: true }>;
-const legLabel = (r: OkPick) => `${r.pick.caption} ${r.req.kind === 'goals' ? 'goles' : 'córners'}${r.req.team ? ` de ${r.req.team}` : ''}`;
+const legLabel = (r: OkPick) => `${r.pick.caption} ${r.req.kind === 'goals' ? 'goles' : 'córners'}${r.req.team ? ` de ${r.req.team}` : ''}${PERIOD_ES[r.req.period ?? 'full']}`;
 
 export interface LegCheck {
   /** Piernas que otra del mismo partido ya incluye (más de 9.5 incluye más de 7.5): Novibet las quita del Bet Builder y no suman cuota. */
@@ -296,7 +414,7 @@ export function checkLegs(picks: OkPick[]): LegCheck {
   const out: LegCheck = { redundant: [], impossible: [] };
   const groups = new Map<string, OkPick[]>();
   for (const r of picks) {
-    const k = `${r.event.eventId}|${r.req.kind}|${r.scope}`;
+    const k = `${r.event.eventId}|${r.req.kind}|${r.req.period ?? 'full'}|${r.scope}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
   const pickBy = (xs: OkPick[], better: (a: number, b: number) => boolean) => xs.reduce((a, b) => (better(b.req.line, a.req.line) ? b : a), xs[0]!);

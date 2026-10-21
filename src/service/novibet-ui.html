@@ -42,7 +42,7 @@
   </header>
   <div class="sub">Pega tus jugadas (o la tabla entera). Solo <b>arma</b> el cupón en la ventana de Novibet: el clic en <b>«Apostar»</b> siempre lo das tú.</div>
 
-  <textarea id="text" spellcheck="false" placeholder="Rapid–Hartberg    Total goles +1.5    1.11&#10;Kiel–Hertha    Goles Hertha +0.5    1.17&#10;Rapid vs Hartberg más de 7.5 córners"></textarea>
+  <textarea id="text" spellcheck="false" placeholder="Everton más de 0.5 goles&#10;Man City Ipswich gol primer tiempo&#10;Rapid–Hartberg Total goles +1.5    1.11&#10;Kiel–Hertha Goles Hertha +0.5"></textarea>
 
   <div id="preview"></div>
 
@@ -93,8 +93,11 @@
       if (d.picks.length) {
         h += '<div class="card"><h2>Lo que entendí (' + d.picks.length + ')</h2>';
         d.picks.forEach(function (p) {
-          var what = (p.kind === 'goals' ? 'goles' : 'córners') + (p.team ? ' de ' + p.team : ' del partido') + ' · ' + (p.side === 'O' ? 'más' : 'menos') + ' de ' + p.line;
-          h += '<div class="leg"><b>' + esc(p.home) + ' vs ' + esc(p.away) + '</b> — ' + esc(what) + (p.odds ? ' <span class="dim">· tu cuota ' + p.odds.toFixed(2) + '</span>' : '') + '</div>';
+          var per = p.period === '1H' ? ' en el 1.er tiempo' : p.period === '2H' ? ' en el 2.º tiempo' : '';
+          var who = p.team ? ' de ' + p.team : (p.home && p.away) ? ' del partido' : p.wholeMatch ? ' del partido' : '';
+          var what = (p.kind === 'goals' ? 'goles' : 'córners') + who + per + ' · ' + (p.side === 'O' ? 'más' : 'menos') + ' de ' + p.line;
+          var title = (p.home && p.away) ? p.home + ' vs ' + p.away : p.teams;
+          h += '<div class="leg"><b>' + esc(title) + '</b> — ' + esc(what) + (p.odds ? ' <span class="dim">· tu cuota ' + p.odds.toFixed(2) + '</span>' : '') + (p.note ? '<div class="dim">ℹ ' + esc(p.note) + '</div>' : '') + '</div>';
         });
         h += '</div>';
       }
@@ -111,6 +114,7 @@
     var mv = l.tableOdds && Math.abs(l.price - l.tableOdds) > 0.03;
     return '<div class="leg"><span class="good">✓</span> <b>' + esc(l.event) + '</b> <span class="dim">· ' + esc(l.competition) + '</span><div>' + esc(l.market) + ' → <b>' + esc(l.selection) + '</b> @ <b>' + l.price.toFixed(2) + '</b>' +
       (l.tableOdds ? ' <span class="' + (mv ? 'warntxt' : 'dim') + '">(tu tabla: ' + l.tableOdds.toFixed(2) + ')</span>' : '') + '</div>' +
+      (l.notes || []).map(function (n) { return '<div class="dim">ℹ ' + esc(n) + '</div>'; }).join('') +
       (l.warnings || []).map(function (w) { return '<div class="warntxt">⚠ ' + esc(w) + '</div>'; }).join('') + '</div>';
   }
 

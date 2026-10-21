@@ -44,7 +44,7 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 
 const legView = (r: ResolvedPick) =>
   r.ok
-    ? { ok: true, row: r.req.row, event: r.event.name, competition: r.event.competition, minutes: r.event.minutes, market: r.marketCaption, selection: r.pick.caption, price: r.price, tableOdds: r.req.odds ?? null, warnings: r.warnings }
+    ? { ok: true, row: r.req.row, event: r.event.name, competition: r.event.competition, minutes: r.event.minutes, market: r.marketCaption, selection: r.pick.caption, price: r.price, tableOdds: r.req.odds ?? null, warnings: r.warnings, notes: r.notes }
     : { ok: false, row: r.req.row, error: r.error };
 
 async function meter(body: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -117,7 +117,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/extract') {
       const b = await readBody(req);
       const ex = extractPicks(String(b.text ?? ''));
-      return send(res, 200, { picks: ex.picks.map((p: PickRequest) => ({ row: p.row, home: p.home, away: p.away, kind: p.kind, team: p.team ?? null, side: p.side, line: p.line, odds: p.odds ?? null })), skipped: ex.skipped });
+      return send(res, 200, { picks: ex.picks.map((p: PickRequest) => ({ row: p.row, teams: p.teams, home: p.home ?? null, away: p.away ?? null, kind: p.kind, period: p.period ?? 'full', team: p.team ?? null, wholeMatch: !!p.wholeMatch, side: p.side, line: p.line, odds: p.odds ?? null, note: p.note ?? null })), skipped: ex.skipped });
     }
     if (req.method === 'POST' && path === '/api/meter') {
       if (busy) return send(res, 409, { ok: false, error: 'Ya estoy armando otra apuesta; espera a que termine.' });
