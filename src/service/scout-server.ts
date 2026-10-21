@@ -7,6 +7,7 @@
  * Rutas:
  *   GET /scout/health
  *   GET /scout/novibet/partidos?dia=0            (0=hoy, 1=mañana, 2=pasado, ...)
+ *   GET /scout/novibet/principales               («Partidos Populares de Fútbol» + «Competiciones populares» de Novibet)
  *   GET /scout/novibet/mercados?eventId=123[&alias=CORNERS]   (sin alias: todas las categorías fusionadas)
  *   GET /scout/playdoit/partidos?dias=2           (respaldo; próximos N días, todas las ligas)
  *   GET /scout/playdoit/mercados?eventId=123
@@ -16,7 +17,7 @@ import http from 'node:http';
 import { AltenarClient } from '../altenar/client.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import type { AListResponse } from '../altenar/types.js';
-import { eventMarkets, eventMarketsAll, listMatches, MARKET_FILTER_ALIASES, type MarketFilterAlias } from '../books/novibet/feed.js';
+import { eventMarkets, eventMarketsAll, listMatches, listPopularMatches, MARKET_FILTER_ALIASES, popularCompetitions, type MarketFilterAlias } from '../books/novibet/feed.js';
 import type { NovibetSession } from '../books/novibet/session.js';
 import type { ScoutWeb } from './scout-web.js';
 import type { Logger } from '../observability/logger.js';
@@ -106,6 +107,12 @@ export function startScoutServer(deps: { novibet: NovibetSession; altenar: Alten
         const dia = Number(url.searchParams.get('dia') ?? '0');
         const matches = await listMatches(deps.novibet, dia);
         return send(res, 200, { dia, count: matches.length, matches });
+      }
+
+      if (url.pathname === '/scout/novibet/principales') {
+        const partidos = await listPopularMatches(deps.novibet);
+        const competiciones = await popularCompetitions(deps.novibet);
+        return send(res, 200, { count: partidos.length, matches: partidos, competiciones });
       }
 
       if (url.pathname === '/scout/novibet/mercados') {

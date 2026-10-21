@@ -111,23 +111,14 @@ class ScoutClient:
     def partidos_novibet(self, dia: int = 0) -> list[Match]:
         """`dia`: 0=hoy, 1=mañana, 2=pasado mañana, etc. (ventana rodante ~24h desde ahora en Novibet)."""
         data = self._get("/scout/novibet/partidos", {"dia": dia})
-        out = []
-        for m in data.get("matches", []):
-            out.append(
-                Match(
-                    fuente="novibet",
-                    event_id=str(m["eventId"]),
-                    home=m.get("home") or "",
-                    away=m.get("away") or "",
-                    competition=m.get("competition"),
-                    region=m.get("region"),
-                    start_utc=_parse_dt(m.get("startDateTimeUtc")),
-                    num_markets=m.get("numMarkets"),
-                    competition_ordering=m.get("competitionOrdering"),
-                    sportradar_match_id=m.get("sportradarMatchId"),
-                )
-            )
-        return out
+        return [_match_from_novibet(m) for m in data.get("matches", [])]
+
+    def principales_novibet(self) -> tuple[list[Match], list[tuple[str | None, str]]]:
+        """Lo que Novibet considera principal en fútbol: el carrusel «Partidos Populares de Fútbol» (de varios días) y las
+        «Competiciones populares» del menú como (región, competición) — ver src/books/novibet/feed.ts."""
+        data = self._get("/scout/novibet/principales")
+        comps = [(c.get("region"), c["competition"]) for c in data.get("competiciones", []) if c.get("competition")]
+        return [_match_from_novibet(m) for m in data.get("matches", [])], comps
 
     def mercados_novibet(self, event_id: str, alias: str | None = None) -> MatchMarkets:
         params = {"eventId": event_id, **({"alias": alias} if alias else {})}
@@ -209,6 +200,21 @@ def _parse_dt(value: str | None) -> datetime | None:
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
     except ValueError:
         return None
+
+
+def _match_from_novibet(m: dict[str, Any]) -> Match:
+    return Match(
+        fuente="novibet",
+        event_id=str(m["eventId"]),
+        home=m.get("home") or "",
+        away=m.get("away") or "",
+        competition=m.get("competition"),
+        region=m.get("region"),
+        start_utc=_parse_dt(m.get("startDateTimeUtc")),
+        num_markets=m.get("numMarkets"),
+        competition_ordering=m.get("competitionOrdering"),
+        sportradar_match_id=m.get("sportradarMatchId"),
+    )
 
 
 def _safe_json(r: httpx.Response) -> Any:

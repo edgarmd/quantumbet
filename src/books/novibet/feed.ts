@@ -49,14 +49,15 @@ export interface NovibetMatch {
 
 interface RawLocationItem {
   eventBetContextId: number;
-  competitionId: number;
+  /** No viene en el carrusel de populares (sí en el listado diario). */
+  competitionId?: number;
   competitionCaption: string;
   regionCaption: string;
   startDateTime: string;
-  startDateTimeUnix: number;
+  startDateTimeUnix?: number;
   path: string;
   numMarkets: number;
-  competitionOrdering: number;
+  competitionOrdering?: number;
   sportradarMatchId: number | null;
   additionalCaptions?: { competitor1?: string; competitor2?: string };
 }
@@ -65,30 +66,65 @@ interface RawLocationResponse {
   betViews?: Array<{ items?: RawLocationItem[] }>;
 }
 
-/** Partidos de fútbol para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
-export async function listMatches(session: FeedSession, dayOffset = 0): Promise<NovibetMatch[]> {
-  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${SOCCER_COUPON_LOCATION_ID}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
-  const raw = await session.fetchJson<RawLocationResponse[]>(path);
+function matchesOf(raw: RawLocationResponse[]): NovibetMatch[] {
   const items = raw.flatMap((group) => group.betViews?.flatMap((bv) => bv.items ?? []) ?? []).filter((it): it is RawLocationItem => it != null);
   const seen = new Map<number, NovibetMatch>();
   for (const it of items) {
     if (seen.has(it.eventBetContextId)) continue;
     seen.set(it.eventBetContextId, {
       eventId: it.eventBetContextId,
-      competitionId: it.competitionId,
+      competitionId: it.competitionId ?? 0,
       home: it.additionalCaptions?.competitor1 ?? '',
       away: it.additionalCaptions?.competitor2 ?? '',
       competition: it.competitionCaption,
       region: it.regionCaption,
       startDateTimeUtc: it.startDateTime,
-      startDateTimeUnix: it.startDateTimeUnix,
+      startDateTimeUnix: it.startDateTimeUnix ?? Math.round(Date.parse(it.startDateTime) / 1000),
       path: it.path,
       numMarkets: it.numMarkets,
-      competitionOrdering: it.competitionOrdering,
+      competitionOrdering: it.competitionOrdering ?? 32767,
       sportradarMatchId: it.sportradarMatchId ?? null,
     });
   }
   return [...seen.values()];
+}
+
+/** Partidos de fútbol para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
+export async function listMatches(session: FeedSession, dayOffset = 0): Promise<NovibetMatch[]> {
+  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${SOCCER_COUPON_LOCATION_ID}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
+  return matchesOf(await session.fetchJson<RawLocationResponse[]>(path));
+}
+
+/**
+ * Lo que Novibet considera «principal» en fútbol (recon en vivo 2026-10-21, tools/research/novibet-principales-recon.mts):
+ *  - el carrusel «Partidos Populares de Fútbol» de la portada (~12 partidos elegidos por la casa, de varios días):
+ *      GET /spt/feed/marketviews/location/v2/4324/4807908/
+ *  - las «Competiciones populares» del menú de fútbol (`isPopular` en el cupón de navegación: Liga MX, Expansión, Champions,
+ *    Libertadores, Sudamericana, Premier, LaLiga, Serie A, Bundesliga, Ligue 1, Primeira, Brasileirao, MLS, Liga Profesional):
+ *      GET /spt/feed/navigation/coupon/v2/4324/4372606
+ *    Su id (`marketViewGroupId`) NO es el `competitionId` del listado diario: se cruzan por región + nombre.
+ */
+const POPULAR_SOCCER_LOCATION_ID = 4807908;
+
+export interface PopularCompetition {
+  region: string | null;
+  competition: string;
+}
+
+export async function listPopularMatches(session: FeedSession): Promise<NovibetMatch[]> {
+  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${POPULAR_SOCCER_LOCATION_ID}/?${COMMON_QS}&timestamp=${Date.now()}`;
+  return matchesOf(await session.fetchJson<RawLocationResponse[]>(path));
+}
+
+interface RawCouponNav {
+  items?: Array<{ caption?: string; regionCaption?: string | null; isPopular?: boolean; marketViewGroupSysname?: string }>;
+}
+
+export async function popularCompetitions(session: FeedSession): Promise<PopularCompetition[]> {
+  const raw = await session.fetchJson<RawCouponNav>(`/spt/feed/navigation/coupon/v2/${CONTENT_GROUP_ID}/${SOCCER_SPORT_ID}?${COMMON_QS}`);
+  return (raw.items ?? [])
+    .filter((i) => i.isPopular && i.caption && i.regionCaption) // sin región = «Anticipadas» (futuros), no son partidos
+    .map((i) => ({ region: i.regionCaption ?? null, competition: i.caption! }));
 }
 
 export interface NovibetSelection {

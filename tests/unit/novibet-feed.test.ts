@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { eventMarkets, eventMarketsAll, listMatches, type MarketFilterAlias } from '../../src/books/novibet/feed.js';
+import { eventMarkets, eventMarketsAll, listMatches, listPopularMatches, popularCompetitions, type MarketFilterAlias } from '../../src/books/novibet/feed.js';
 import type { NovibetSession } from '../../src/books/novibet/session.js';
 
 /** Payloads reales (recortados) capturados 2026-10-16 — ver docs/novibet.md §7. */
@@ -65,5 +65,26 @@ describe('novibet/feed eventMarkets / eventMarketsAll', () => {
     const ids = markets.map((m) => m.marketId);
     expect(new Set(ids).size).toBe(ids.length);
     expect(tournamentRound).toBe(EVENT.MAIN.metadata?.tournamentRound);
+  });
+});
+
+describe('novibet/feed «principales»: carrusel de populares y competiciones populares (payloads reales 2026-10-21)', () => {
+  const POPULARES = JSON.parse(fs.readFileSync(new URL('../fixtures/novibet/principales/populares_4807908.json', import.meta.url), 'utf8'));
+  const NAV = JSON.parse(fs.readFileSync(new URL('../fixtures/novibet/principales/coupon_nav_4372606.json', import.meta.url), 'utf8'));
+  const session = { fetchJson: async (path: string) => (path.includes('/4807908/') ? POPULARES : path.includes('/navigation/coupon/v2/4324/4372606') ? NAV : []) } as unknown as NovibetSession;
+
+  it('el carrusel trae los 12 partidos que Novibet destaca, aunque no traiga competitionId ni ordering', async () => {
+    const ms = await listPopularMatches(session);
+    expect(ms).toHaveLength(12);
+    expect(ms[0]).toMatchObject({ eventId: 48592565, home: 'Atlas FC', away: 'CF América', region: 'México', competition: 'Liga MX', competitionOrdering: 32767 });
+    expect(ms.every((m) => m.startDateTimeUnix > 0)).toBe(true);
+  });
+
+  it('competiciones populares: las de isPopular con región (sin «Anticipadas», que son futuros)', async () => {
+    const cs = await popularCompetitions(session);
+    expect(cs).toContainEqual({ region: 'México', competition: 'Liga MX' });
+    expect(cs).toContainEqual({ region: 'Inglaterra', competition: 'Premier League' });
+    expect(cs.some((c) => c.competition === 'Europa League')).toBe(false); // no es popular en el menú
+    expect(cs.some((c) => c.competition === 'Anticipadas')).toBe(false);
   });
 });

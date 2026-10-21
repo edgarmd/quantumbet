@@ -90,12 +90,20 @@ class ScoutFalso:
         self.router = router
         self.precio = 1.90
         self.mercados_con_error: set[int] = set()
+        # «principales» de Novibet: (ids del carrusel de populares, [(región, competición)] populares). Vacío = no hay en la ventana
+        self.principales: tuple[list[int], list[tuple[str, str]]] = ([], [])
         router.get("/scout/novibet/partidos").mock(side_effect=self._partidos)
+        router.get("/scout/novibet/principales").mock(side_effect=self._principales)
         router.get("/scout/novibet/mercados").mock(side_effect=self._mercados)
         router.get("/scout/web").mock(return_value=httpx.Response(200, json={"status": 200, "json": {}}))  # el paso de detalle pide por aquí
 
     def _partidos(self, request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"dia": 0, "count": len(PARTIDOS), "matches": PARTIDOS})
+
+    def _principales(self, request: httpx.Request) -> httpx.Response:
+        ids, comps = self.principales
+        matches = [p for i in ids for p in PARTIDOS if p["eventId"] == i]
+        return httpx.Response(200, json={"count": len(matches), "matches": matches, "competiciones": [{"region": r, "competition": c} for r, c in comps]})
 
     def _mercados(self, request: httpx.Request) -> httpx.Response:
         eid = int(request.url.params["eventId"])

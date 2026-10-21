@@ -10,6 +10,7 @@ Solo lectura: todo pasa por ScoutClient (HTTP) contra el boundary de solo lectur
 from __future__ import annotations
 
 import json
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -112,7 +113,22 @@ class Evaluado:
     evaluacion: Evaluacion
 
 
-def _candidatos(vigentes: list[Match], cfg: dict, modo: str, max_evaluar: int) -> tuple[list[Match], list[tuple[Match, str]]]:
+def _fold(t: str | None) -> str:
+    return unicodedata.normalize("NFD", t or "").encode("ascii", "ignore").decode().lower().strip()
+
+
+def _solo_principales(pool: list[Match], principales: tuple[list[Match], list[tuple[str | None, str]]]) -> list[Match]:
+    """Los de la ventana que Novibet tiene como principales: los del carrusel «Partidos Populares de Fútbol» (en su orden) y luego
+    los de sus «Competiciones populares» (Liga MX, Champions, Premier…), por hora."""
+    populares, comps = principales
+    orden = {p.event_id: i for i, p in enumerate(populares)}
+    ligas = {(_fold(r), _fold(c)) for r, c in comps}
+    elegidos = [m for m in pool if m.event_id in orden or (_fold(m.region), _fold(m.competition)) in ligas]
+    fin = datetime.max.replace(tzinfo=timezone.utc)
+    return sorted(elegidos, key=lambda m: (orden.get(m.event_id, 10**6), m.start_utc or fin))
+
+
+def _candidatos(vigentes: list[Match], cfg: dict, modo: str, max_evaluar: int, principales: tuple[list[Match], list[tuple[str | None, str]]] | None = None) -> tuple[list[Match], list[tuple[Match, str]]]:
     """(a evaluar, excluidos por patrón). Los excluidos (femenil, juveniles, amateur…) no gastan ninguna llamada."""
     excluidos: list[tuple[Match, str]] = []
     pool: list[Match] = []
@@ -122,7 +138,9 @@ def _candidatos(vigentes: list[Match], cfg: dict, modo: str, max_evaluar: int) -
             excluidos.append((m, f'excluido por patrón de liga: "{patron}"'))
         else:
             pool.append(m)
-    if modo == "destacados":
+    if modo == "principales" and principales is not None:
+        pool = _solo_principales(pool, principales)
+    elif modo == "destacados":
         pool = _pool_candidatos(pool)
     else:  # todos, por popularidad nativa de Novibet y luego por hora
         pool = sorted(pool, key=lambda m: (m.competition_ordering if m.competition_ordering is not None else 999999, m.start_utc or datetime.max.replace(tzinfo=timezone.utc)))
@@ -187,7 +205,7 @@ def run(
     max: int = typer.Option(None, help="máximo de partidos a procesar a fondo (default: config/filtro.yaml)"),
     partidos: Optional[str] = typer.Option(None, help="ids de eventId de Novibet separados por coma — se evalúan y se procesan aunque no pasen el filtro"),
     no_interactivo: bool = typer.Option(False, "--no-interactivo", help="no preguntar nada; entran los Nivel 1 y Nivel 2 por puntaje, hasta el máximo"),
-    pool: Optional[str] = typer.Option(None, help="todos | destacados — qué partidos evaluar (default: config/filtro.yaml)"),
+    pool: Optional[str] = typer.Option(None, help="principales | todos | destacados — qué partidos evaluar (default: config/filtro.yaml)"),
     mercados: Optional[str] = typer.Option(None, help="relevantes | todos — qué mercados de Novibet salen en la sección 4 (default: config/filtro.yaml)"),
     max_evaluar: int = typer.Option(None, help="tope de partidos a evaluar (default: config/filtro.yaml)"),
 ) -> None:
@@ -198,8 +216,8 @@ def run(
     if max is None:
         max = int(cfg.get("max_partidos_default", 15))
     modo = (pool or cfg.get("pool", {}).get("modo", "todos")).lower()
-    if modo not in ("todos", "destacados"):
-        raise typer.BadParameter("--pool: todos | destacados")
+    if modo not in ("principales", "todos", "destacados"):
+        raise typer.BadParameter("--pool: principales | todos | destacados")
     tope_eval = int(max_evaluar if max_evaluar is not None else cfg.get("pool", {}).get("max_evaluar", 60))
 
     if ventana is None:
@@ -211,8 +229,25 @@ def run(
         matches = client.partidos_novibet(dia)
         vigentes = _partidos_vigentes(matches, cutoff)
         proveedor = crear_proveedor(settings, client)
-        candidatos, excluidos = _candidatos(vigentes, cfg, modo, tope_eval)
-        console.print(f"[dim]{len(vigentes)} partidos vigentes; {len(excluidos)} excluidos por patrón; evalúo {len(candidatos)} con tus 6 criterios (pool={modo}, tope {tope_eval})…[/dim]")
+        principales = None
+        if modo == "principales":
+            # los principales de Novibet DEFINEN de qué partidos se piden estadísticas: se salta el paso de seleccionar con los
+            # 6 criterios entre decenas de partidos (los criterios se siguen calculando, como información, con los mismos datos)
+            try:
+                principales = client.principales_novibet()
+            except ScoutServerError as e:
+                console.print(f"[yellow]No pude leer los partidos principales de Novibet ({e}); uso pool=todos.[/yellow]")
+                modo = "todos"
+        candidatos, excluidos = _candidatos(vigentes, cfg, modo, tope_eval, principales)
+        if modo == "principales" and not candidatos:
+            console.print(f"[yellow]Novibet no tiene partidos principales en la ventana '{ventana}'; uso pool=todos con tus 6 criterios.[/yellow]")
+            modo = "todos"
+            candidatos, excluidos = _candidatos(vigentes, cfg, modo, tope_eval)
+        if modo == "principales":
+            candidatos = candidatos[:max]
+            console.print(f"[dim]{len(vigentes)} partidos vigentes; {len(excluidos)} excluidos por patrón; {len(candidatos)} principales de Novibet (sin el paso de selección: entran todos, hasta {max})…[/dim]")
+        else:
+            console.print(f"[dim]{len(vigentes)} partidos vigentes; {len(excluidos)} excluidos por patrón; evalúo {len(candidatos)} con tus 6 criterios (pool={modo}, tope {tope_eval})…[/dim]")
         evaluados = _evaluar_todos(client, proveedor, candidatos, ccfg)
         evaluados.sort(key=lambda e: _orden_seleccion(e, cfg))
         _tabla_evaluados(evaluados)
@@ -227,7 +262,10 @@ def run(
                 continue
             evaluados.append(_evaluar_uno(client, proveedor, m, ccfg))
 
-        elegibles = [e for e in evaluados if e.evaluacion.nivel in ("profundo", "cautela")]
+        if modo == "principales":  # entran todos los principales con mercados de goles o córners (los criterios solo informan)
+            elegibles = [e for e in evaluados if not e.evaluacion.corte]
+        else:
+            elegibles = [e for e in evaluados if e.evaluacion.nivel in ("profundo", "cautela")]
         if pedidos:
             elegidos = [e for e in evaluados if str(e.match.event_id) in pedidos]
         elif no_interactivo:
@@ -257,6 +295,8 @@ def run(
         ev = e.evaluacion
         if str(e.match.event_id) in elegidos_ids:
             expl = f" (elegido con --partidos aunque es {NIVELES[ev.nivel][2].lower()})" if pedidos and ev.nivel == "descartar" else ""
+            if modo == "principales" and not pedidos:
+                expl = " (entra por ser partido principal de Novibet; los criterios son informativos)"
             filtro = ResultadoFiltro(ev.nivel, float(ev.puntaje), f"criterios {ev.resumen} — {ev.porque()}{expl}")
             procesados.append(PartidoProcesado(match=e.match, filtro=filtro, mercados=e.mercados, stats=e.stats, criterios=ev))
         elif ev.nivel == "descartar":

@@ -227,3 +227,41 @@ def test_el_cliente_solo_hace_get_a_rutas_scout(scout):
     assert llamadas, "no hubo llamadas HTTP"
     assert {c.method for c in llamadas} == {"GET"}
     assert all(c.url.path.startswith("/scout/") for c in llamadas)
+
+
+# ── pool=principales: los partidos principales de Novibet definen de cuáles se piden estadísticas (docs/jornada.md §15) ──
+
+
+def test_principales_solo_pide_estadisticas_de_los_principales_y_entran_todos(scout, tmp_path):
+    scout.principales = ([6], [("Inglaterra", "Premier League")])  # Liverpool en el carrusel + la Premier como competición popular
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--pool", "principales"])
+    assert r.exit_code == 0, r.output
+    assert "principales de Novibet" in r.output.replace("\n", " ")
+    data = _salida(tmp_path)
+    assert _ids(data["procesados"]) == {"1", "6"}
+    assert scout.proveedor.llamadas == ["Liverpool", "Arsenal"]  # primero el del carrusel; el HNL y la liga lejana ni se consultan
+    assert all("partido principal de Novibet" in p["filtro"]["motivo"] for p in data["procesados"])
+
+
+def test_principales_entra_aunque_tus_criterios_digan_descartar(scout, tmp_path):
+    scout.principales = ([7], [])  # liga lejana: 1/6 con tus criterios, pero Novibet la destaca
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--pool", "principales"])
+    assert r.exit_code == 0, r.output
+    data = _salida(tmp_path)
+    assert _ids(data["procesados"]) == {"7"}
+    assert data["procesados"][0]["criterios"]["nivel"] == "descartar"  # el puntaje sigue saliendo, como información
+
+
+def test_principales_sin_mercados_de_goles_ni_corners_no_entra(scout, tmp_path):
+    scout.principales = ([4, 1], [])  # la liga rara solo trae 1X2
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--pool", "principales"])
+    assert r.exit_code == 0, r.output
+    data = _salida(tmp_path)
+    assert _ids(data["procesados"]) == {"1"} and "4" in _ids(data["descartados"])
+
+
+def test_principales_vacio_cae_a_todos_con_tus_criterios(scout, tmp_path):
+    r = runner.invoke(app, ["run", "--ventana", "hoy", "--no-interactivo", "--pool", "principales"])
+    assert r.exit_code == 0, r.output
+    assert "uso pool=todos" in r.output
+    assert _ids(_salida(tmp_path)["procesados"]) == {"1", "2", "6"}

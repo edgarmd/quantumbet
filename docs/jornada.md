@@ -409,3 +409,28 @@ con minutos, H2H sin amistosos, fuente caída) y `tests/unit/novibet-feed.test.t
 2. SofaScore **suma los penales de la tanda en `current`** (Boca–Talleres de copa: `current 9-8` = `display 1-1` + penales 8-7). Eso inflaba el
    promedio de goles de los H2H **y** los goles a favor/en contra de cada equipo (que alimentan tu criterio 3, «estilo»). Ahora se usa
    `display` (marcador real, con tiempo extra y sin penales), luego `normaltime`, luego `current`.
+
+## 15. Los «principales» de Novibet deciden de qué partidos se piden estadísticas (2026-10-21)
+
+**Qué cambió.** Antes, `jornada` pedía estadísticas (SofaScore + FotMob) de **hasta 60 partidos** solo para elegir con tus 6 criterios cuáles
+analizar a fondo (§13). Ahora, por omisión (`pool.modo: principales` en `config/filtro.yaml`), **la lista la da Novibet** y ese paso de
+selección se salta:
+
+1. Se leen los «principales» de Novibet (recon en vivo de hoy, `tools/research/novibet-principales-recon.mts`):
+   - el carrusel **«Partidos Populares de Fútbol»** de la portada (~12 partidos que la casa elige, de varios días):
+     `GET /spt/feed/marketviews/location/v2/4324/4807908/`;
+   - las **«Competiciones populares»** del menú de fútbol (`isPopular`: Liga MX, Expansión MX, Champions, Libertadores, Sudamericana,
+     Premier, LaLiga, Serie A, Bundesliga, Ligue 1, Primeira, Brasileirao, MLS, Liga Profesional):
+     `GET /spt/feed/navigation/coupon/v2/4324/4372606`. Su id no es el `competitionId` del listado diario: se cruzan por región + nombre.
+2. De la ventana (`hoy`, `12h`, `manana`…) entran **solo** esos partidos (primero los del carrusel, en su orden), menos los excluidos por
+   patrón (femenil, Sub-21, virtuales SRL…). Ruta nueva del scout-server: `GET /scout/novibet/principales`.
+3. Se piden mercados y estadísticas **solo de ellos** y **entran todos** a la jornada (hasta `max_partidos_default`), salvo los que no traen
+   ni goles ni córners. Tus 6 criterios se siguen calculando con los mismos datos y salen en el markdown **como información** (no descartan).
+4. Si Novibet no tiene principales en la ventana (o la ruta falla), cae solo a `todos` con tus 6 criterios, y lo avisa.
+
+**Medido hoy (2026-10-21, ventana `hoy`)**: 41 partidos vigentes → 8 principales (5 de Liga MX, Libertadores, Sudamericana, MLS) en vez de
+evaluar 60. Menos llamadas a SofaScore/FotMob y una corrida mucho más corta.
+
+`--pool todos` (o `modo: todos` en el YAML) vuelve al flujo de §13. Pruebas: `tests_fkg/test_cli.py` (4 nuevas: solo se consultan los
+principales, entran aunque los criterios digan descartar, sin goles/córners no entran, vacío → `todos`) y `tests/unit/novibet-feed.test.ts`
+(payloads reales del carrusel y del menú).

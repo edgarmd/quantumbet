@@ -87,7 +87,13 @@ incluir_cautela_por_default: true
 # solo sirven para desempatar el orden. Lo que NO se pueda medir se marca «no medible» y no cuenta a favor ni en contra.
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
 pool:
-  modo: todos          # todos = todos los partidos de la ventana (menos los excluidos por patrón); destacados = solo los que Novibet destaca
+  # principales = los que Novibet tiene como principales (carrusel «Partidos Populares de Fútbol» + «Competiciones populares»: Liga MX,
+  #               Champions, Premier, LaLiga…). Solo de ESOS se piden estadísticas y entran todos (hasta max_partidos_default): se salta
+  #               el paso de seleccionar con los 6 criterios, que siguen saliendo como información. Si no hay principales en la ventana,
+  #               cae solo a «todos». (docs/jornada.md §15)
+  # todos       = todos los partidos de la ventana (menos los excluidos por patrón), seleccionados con tus 6 criterios
+  # destacados  = solo ligas con prioridad de Novibet (competitionOrdering), seleccionados con tus 6 criterios
+  modo: principales
   max_evaluar: 60      # tope (por popularidad nativa de Novibet) para no tardar de más; sube el número si quieres evaluar más
 
 criterios:
