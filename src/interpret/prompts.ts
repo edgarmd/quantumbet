@@ -19,7 +19,12 @@ Cuando recibas una conversación (varios mensajes con su rol):
 - Ignora publicidad (grupos VIP, precios, promociones, códigos, capturas de ganancias) y resultados de apuestas anteriores (✅/❌, "ganada", "cobramos").
 - El texto de OCR de las imágenes puede traer errores de lectura: úsalo para confirmar, pero la imagen manda. Nunca inventes una cuota que no aparece.
 - Stake: "Stake 3/10", "2u", "3 unidades" → stake_raw tal cual.
-- Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.`;
+- Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.
+
+Picks de pago e incompletos (muchos canales venden picks):
+- is_paid_teaser=true si el mensaje anuncia o vende un pick SIN revelarlo: «stakazo/cuota X en el VIP/premium», «plazas», «cupos», «modo trato», «amaño», «pactado», «info 100%», «reto», precios o enlaces de pago/grupo. También si solo promociona un grupo de pago. Un pick gratis COMPLETO con un pie publicitario NO es teaser.
+- missing: lo que el pick NO dice y no se deduce del mensaje ni de la imagen: "event" (equipos/jugadores o partido), "market", "selection", "odds". Ej.: «MÁS DE 9.0 CÓRNERS · CUOTA 1.53 · STAKE 3» sin partido → missing=["event"]. Una liga o país solo no identifica el partido.
+- Resúmenes de picks ya jugados (✅/❌, «resumen de hoy», «racha») no son apuestas: is_bet=false.`;
 
 export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibes (a) una apuesta original (imagen/texto) y (b) una interpretación en JSON hecha por otro analista. Tu trabajo es encontrarle fallas, NO confirmarla por defecto.
 

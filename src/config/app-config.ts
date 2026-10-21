@@ -12,8 +12,12 @@ const list = (v: string | undefined) => (v ? v.split(',').map((x) => x.trim()).f
 const llmProvider = (env: NodeJS.ProcessEnv): 'gemini' | 'qwen' | 'anthropic' => {
   const v = (env.QB_LLM_PROVIDER ?? '').toLowerCase();
   if (v === 'gemini' || v === 'qwen' || v === 'anthropic') return v;
+  // atajos gratis (docs/ia-gratis.md): la capa gratuita de Google AI Studio y NVIDIA Build (endpoint compatible con OpenAI)
+  if (v === 'gemini-gratis' || v === 'gemini-free') return 'gemini';
+  if (v === 'nvidia') return 'qwen';
   return env.GEMINI_API_KEY ? 'gemini' : env.QWEN_API_KEY ? 'qwen' : 'anthropic';
 };
+const nvidia = (env: NodeJS.ProcessEnv) => (env.QB_LLM_PROVIDER ?? '').toLowerCase() === 'nvidia';
 const json = (v: string | undefined, d: Record<string, unknown>): Record<string, unknown> => {
   if (!v) return d;
   try { const x = JSON.parse(v); return x && typeof x === 'object' && !Array.isArray(x) ? x : d; } catch { return d; }
@@ -55,6 +59,8 @@ export interface AppConfig {
     model: string;
     geminiApiKey?: string;
     geminiModel: string;
+    /** Capa GRATUITA de Gemini (QB_LLM_PROVIDER=gemini-gratis o GEMINI_TIER=free): costo $0 y ritmo ≤ ~14 peticiones/min. */
+    geminiFree: boolean;
     /** Qwen (or any OpenAI-compatible endpoint: OpenRouter, NVIDIA…): key, base URL, model. */
     qwenApiKey?: string;
     qwenBaseUrl: string;
@@ -120,9 +126,10 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       model: env.ANTHROPIC_MODEL || 'claude-opus-5',
       geminiApiKey: env.GEMINI_API_KEY || undefined,
       geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
-      qwenApiKey: env.QWEN_API_KEY || undefined,
-      qwenBaseUrl: (env.QWEN_BASE_URL || 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1').replace(/\/+$/, ''),
-      qwenModel: env.QWEN_MODEL || 'qwen3.8-flash',
+      geminiFree: ['gemini-gratis', 'gemini-free'].includes((env.QB_LLM_PROVIDER ?? '').toLowerCase()) || (env.GEMINI_TIER ?? '').toLowerCase() === 'free',
+      qwenApiKey: env.QWEN_API_KEY || (nvidia(env) ? env.NVIDIA_API_KEY : undefined) || undefined,
+      qwenBaseUrl: (env.QWEN_BASE_URL || (nvidia(env) ? 'https://integrate.api.nvidia.com/v1' : 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1')).replace(/\/+$/, ''),
+      qwenModel: env.QWEN_MODEL || (nvidia(env) ? 'deepseek-ai/deepseek-v4.1-flash' : 'qwen3.8-flash'),
       qwenExtraBody: json(env.QWEN_EXTRA_BODY, { enable_thinking: false }),
       qwenJsonMode: env.QWEN_JSON_MODE === 'json_schema' ? 'json_schema' : 'json_object',
       qwenSearch: bool(env.QWEN_SEARCH, false),

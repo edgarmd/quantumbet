@@ -50,6 +50,8 @@ export interface GeminiOptions {
   /** Back-off between attempts (tests pass an instant one). */
   sleep?: (ms: number) => Promise<void>;
   retries?: number;
+  /** Pausa mínima entre llamadas (capa gratuita: 15/min → 4.3 s). 0 = sin pausa. */
+  minGapMs?: number;
 }
 
 export class GeminiInterpreter implements Interpreter {
@@ -67,8 +69,16 @@ export class GeminiInterpreter implements Interpreter {
     return [{ role: 'user', parts: [...input.images.map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data.toString('base64') } })), { text }] }];
   }
 
+  private nextAt = 0;
+
   private async generate(kind: 'extract' | 'verify', system: string, input: TipInput, text: string, schema: unknown): Promise<GenerateContentResponse> {
     this.opts.guard?.assertAvailable();
+    const gap = this.opts.minGapMs ?? 0;
+    if (gap > 0) {
+      const wait = this.nextAt - Date.now();
+      this.nextAt = Math.max(Date.now(), this.nextAt) + gap;
+      if (wait > 0) await this.sleep(wait);
+    }
     const req: GenerateContentParameters = {
       model: this.cfg.geminiModel,
       contents: this.parts(input, text),
@@ -82,7 +92,8 @@ export class GeminiInterpreter implements Interpreter {
       } catch (e) {
         last = e;
         const status = (e as { status?: number })?.status;
-        if (attempt < this.retries && (status === undefined || RETRY_STATUS.has(status))) { await this.sleep(1000 * 2 ** attempt); continue; }
+        // 429 en la capa gratuita = límite por minuto: esperar más que en un 5xx
+        if (attempt < this.retries && (status === undefined || RETRY_STATUS.has(status))) { await this.sleep((status === 429 && gap > 0 ? 15_000 : 1000) * 2 ** attempt); continue; }
         break;
       }
       // metered outside the try: a ledger failure must not re-send (and re-bill) the request

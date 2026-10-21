@@ -9,8 +9,13 @@ import type { Extraction, ExtractedLeg } from './schema.js';
 
 export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
 
+/** Por qué un mensaje que parecía pick NO se avisa: de pago, incompleto (sin partido o sin selección) o de un deporte que no se apuesta. */
+export type IgnoreReason = 'paid' | 'incomplete' | 'unsupported';
+
 export interface InterpretedBet {
   status: InterpretedStatus;
+  /** Con NOT_A_BET: por qué se descarta en silencio (sin aviso). */
+  ignore?: IgnoreReason;
   bet?: Bet;
   /** Per-leg normalization outcome (same order as the extraction legs). */
   legs: NormalizeResult[];
@@ -31,6 +36,9 @@ export interface ToBetContext {
   /** Everything the tip really says (messages + OCR). Odds the model extracted must appear in it. */
   sourceText?: string;
 }
+
+/** Deportes que el motor no apuesta: un pick de estos sin `sport` se descarta en silencio (los demás sin `sport` van a revisión). */
+const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
 /** Digits of an odds token, format-insensitive ("+100" ~ "100", "1,85" ~ "1.85"). */
 const oddsKey = (s: string) => s.replace(',', '.').replace(/^\+/, '').replace(/\s/g, '');
@@ -82,6 +90,14 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const reasons = [...x.ambiguity_reasons];
   const warnings: string[] = [];
   if (!x.is_bet || !x.legs.length) return { status: 'NOT_A_BET', legs: [], reasons: reasons.length ? reasons : ['message is not a bet'], warnings, confidence: x.overall_confidence };
+  const ignored = (ignore: IgnoreReason, why: string): InterpretedBet => ({ status: 'NOT_A_BET', ignore, legs: [], reasons: [why, ...reasons], warnings, confidence: x.overall_confidence });
+  if (x.is_paid_teaser) return ignored('paid', 'pick de pago: lo anuncia pero no lo revela');
+  // sin partido identificable (ni equipos, ni jugador, ni evento escrito) o sin selección, no hay nada que apostar
+  const noEvent = (l: ExtractedLeg) => !l.home && !l.away && !l.participants.length && !l.team && !l.player && !l.event_text;
+  if (x.missing?.includes('event') || x.legs.every(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
+  if (x.missing?.includes('selection') || x.legs.every((l) => !l.selection_text && !l.market_text)) return ignored('incomplete', 'pick incompleto: no dice la selección');
+  const unsupported = (l: ExtractedLeg) => !l.sport && UNSUPPORTED.test([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  if (x.legs.every(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
 
   const results: NormalizeResult[] = [];
   const legs: Leg[] = [];

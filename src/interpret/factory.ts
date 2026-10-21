@@ -35,8 +35,10 @@ export function buildLlm(llm: AppConfig['llm'], usage: LlmUsageStore, alert: (me
   if (llm.provider === 'gemini') {
     if (!geminiClient && !llm.geminiApiKey) throw new Error('GEMINI_API_KEY not configured (QB_LLM_PROVIDER=gemini)');
     const client = geminiClient ?? (new GoogleGenAI({ apiKey: llm.geminiApiKey }) as unknown as GeminiClientLike);
-    const guard = new BudgetGuard(usage, { provider: 'gemini', budgetMxn: llm.budgetMxn, usdMxn: llm.usdMxn }, alert);
-    return { interpreter: new GeminiInterpreter(llm, client, { guard }), lookup: buildGeminiLookup(llm, client, guard), guard, label: llm.geminiModel };
+    const guard = new BudgetGuard(usage, { provider: llm.geminiFree ? 'gemini-gratis' : 'gemini', budgetMxn: llm.budgetMxn, usdMxn: llm.usdMxn, free: llm.geminiFree }, alert);
+    const interpreter = new GeminiInterpreter(llm, client, { guard, ...(llm.geminiFree ? { minGapMs: 4300 } : {}) });
+    // la búsqueda de resultados con Google Search no entra en la capa gratuita: sin ella en modo gratis
+    return { interpreter, lookup: llm.geminiFree ? undefined : buildGeminiLookup(llm, client, guard), guard, label: `${llm.geminiModel}${llm.geminiFree ? ' (gratis)' : ''}` };
   }
   if (llm.provider === 'qwen') {
     if (!llm.qwenApiKey) throw new Error('QWEN_API_KEY not configured (QB_LLM_PROVIDER=qwen)');

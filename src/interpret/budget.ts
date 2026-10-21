@@ -12,6 +12,8 @@ export interface BudgetConfig {
   provider: string;
   budgetMxn: number;
   usdMxn: number;
+  /** Capa gratuita (p. ej. Gemini de AI Studio sin facturación): se registran los tokens, el costo es $0. */
+  free?: boolean;
 }
 
 export class BudgetGuard {
@@ -33,7 +35,7 @@ export class BudgetGuard {
 
   /** Records one call and returns its estimated cost in MXN. */
   record(model: string, kind: string, u: Usage, searches = 0): number {
-    const usd = costUsd(model, u);
+    const usd = this.cfg.free ? 0 : costUsd(model, u);
     const mxn = usd * this.cfg.usdMxn;
     this.usage.record({ provider: this.cfg.provider, model, kind, inputTokens: u.inputTokens, outputTokens: u.outputTokens, cachedTokens: u.cachedTokens, thoughtTokens: u.thoughtTokens, searches, costUsd: usd, costMxn: mxn });
     this.checkThresholds(model);

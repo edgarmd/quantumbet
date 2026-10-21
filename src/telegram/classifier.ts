@@ -60,12 +60,37 @@ const PROMO_WORDS: Array<[RegExp, number, string]> = [
   [/\b(testimonio|gracias por confiar|clientes|miembros|seguidores)\b/, 1.5, 'testimonial'],
 ];
 
+/**
+ * Picks de PAGO y sus ganchos (medido contra 375 mensajes reales etiquetados, tests/fixtures/telegram/etiquetado-2026-10.jsonl):
+ * plazas/cupos, «modo trato», amaños/pactados/«info 100 %», stakazos de pago (diamante, estelar…), grupos privados, retos,
+ * precios y enlaces de cobro. Cuentan como publicidad: no gastan OCR ni modelo ni llegan como aviso.
+ */
+const PAID_WORDS: Array<[RegExp, number, string]> = [
+  [/\b(plazas?|cupos?)\b/, 2, 'plazas/cupos (pago)'],
+  [/\b(modo trato|trato (pago|stakazo|ufc|del dia|de hoy)|el trato|aceptas el trato|super trato)\b/, 2, 'trato (pago)'],
+  [/\b(amanos?|amanado|pactado|chivatazo|info(rmacion)? (100|privilegiada|top|real|muy top)|mega ?info|tengo info|ya ganada|partido unico)\b/, 2, 'amaño/info (pago)'],
+  [/\b(megapack|mega reto|reto (seguro|x\d+|hasta)|haremos el reto|metodo seguro)\b/, 2, 'reto/pack (pago)'],
+  [/\bstakazo (\d+ )?(diamante|estelar|nocturno|garantia|nations|historico|cuota \d)|stake 500\b/, 1.5, 'stakazo de pago'],
+  [/\b(grupos? (vip|premium|privados?|stakazo)|servicios? (premium|privados?)|en el (vip|premium)|del vip|las de pago|apuesta de pago|grupo de pago)\b/, 1.5, 'grupo de pago'],
+  [/(\d+(?:[.,]\d+)?\s?(€|eur\b|euros|dolares|usd)|\$\s?\d{2,3}[.,]\d{3}|\b\d+ ?€)/, 1, 'precio'],
+  [/(t\.me\/\+|t\.me\/joinchat|premiumpay|kunfupay|overoption|tipsterpage|hotmart|pay\.|store\.)/, 2, 'enlace de pago/grupo'],
+  [/🔒|🔐/u, 1, 'candado'],
+];
+
+/** Publicidad de casas / afiliados: «Cuota Winamax 📲 Click aquí 🔞 +18 Juego responsable», «crea tu cuenta», «bono». */
+const AFFILIATE_WORDS: Array<[RegExp, number, string]> = [
+  [/\b(click aqui|haz click|crea tu cuenta|reclama tus|registrate aqui|bono de bienvenida|juego responsable|se aplica t&c|la comunidad numero)\b/, 2, 'afiliado'],
+];
+
 const RESULT_WORDS: Array<[RegExp, number, string]> = [
   [/✅|✔️|☑️/u, 1, '✅'],
   [/❌|✖️|🔴/u, 1, '❌'],
   [/\b(ganada|ganado|acertada|cobrada|cobramos|ganamos|green|verde|win|winner ✅|pagada|se cobro|cumplida)\b/, 1.5, 'won'],
   [/\b(perdida|perdimos|fallada|red|roja|se nos fue|no entro|no se dio|lose|lost)\b/, 1.5, 'lost'],
   [/\b(nula|void|push|reembolso|cashout|cash out)\b/, 1.5, 'void'],
+  [/\b(resumen (de|del) (hoy|ayer|la semana|sabado|domingo|lunes|martes|miercoles|jueves|viernes)|resumen apuestas|ultim[ao]s (apuestas|pronosticos|stakazos)|lectura perfecta|racha|pleno|plenazo|verdazo|en verde|para dentro|ya dentro|acertad[oa]s?|fallad[oa]|exhibicion|sin despeinarnos|doblete|numeros hablan|llevamos \d+\/\d+|\d+\/\d+ (apuestas|seguidas))\b/, 1.5, 'resumen/racha'],
+  [/\b(win|ganado|ganada)\b.*✅|✅.*\b(win|ganado|ganada)\b/u, 1, 'ganada'],
+  [/@\s?\d[.,]\d+ dentro|\bdentro\s?!/, 1.5, 'dentro'],
   [/\b(ft|final|termino|finalizo|resultado:?)\b\s*\d+\s*[-:]\s*\d+/, 1, 'final score'],
 ];
 
@@ -84,9 +109,12 @@ export function classifyMessage(m: Pick<TgMessage, 'text' | 'media' | 'photos' |
   const photo = hasPhoto(m as TgMessage);
   const promoReasons: string[] = [];
   const resultReasons: string[] = [];
-  let promo = score(t, PROMO_WORDS, promoReasons) + Math.min(2, (m.urls?.length ?? 0) * 1);
+  const paid = score(t + ' ' + raw, PAID_WORDS, promoReasons);
+  // el pie de afiliado («código promocional», «click aquí») es publicidad, pero no tapa un pick que venga arriba
+  let promo = score(t, PROMO_WORDS, promoReasons) + paid + score(t, AFFILIATE_WORDS, promoReasons) + Math.min(2, (m.urls?.length ?? 0) * 1);
   if (m.urls?.length) promoReasons.push(`${m.urls.length} link(s)`);
-  const result = score(t + ' ' + raw, RESULT_WORDS, resultReasons);
+  const checks = (raw.match(/✅|✔️/gu) ?? []).length;
+  const result = score(t + ' ' + raw, RESULT_WORDS, resultReasons) + (checks >= 3 ? (resultReasons.push(`${checks}×✅`), 1.5) : 0);
   const f = {
     matchup: MATCHUP.test(raw) || MATCHUP.test(t),
     market: MARKET.test(t) || TEAM_LINE.test(raw),
@@ -111,8 +139,11 @@ export function classifyMessage(m: Pick<TgMessage, 'text' | 'media' | 'photos' |
 
   const out = (label: MessageLabel, extra: string[] = []): Classification => ({ label, score: +bet.toFixed(2), reasons: [...reasons, ...extra], features: f });
 
+  // de pago / gancho (plazas, trato, amaño, enlaces de cobro, afiliados): manda aunque el mensaje traiga cuota y mercado
+  if (paid >= 2) return out('PROMO', promoReasons);
   // results: a pick being graded (✅ + "ganada") — unless it clearly also carries a NEW pick with odds
-  if (result >= 2 && !(f.matchup && f.odds && f.market && result < 3)) return out('RESULT', resultReasons);
+  const newPick = f.odds && f.market && (f.matchup || namedSelection(raw));
+  if (result >= 2 && !(newPick && result < 3)) return out('RESULT', resultReasons);
   // advertising wins over weak bet evidence; strong picks with a small promo footer stay picks
   if (promo >= 2.5 && bet < 5) return out('PROMO', promoReasons);
   if (promo >= 1.5 && bet < 3) return out('PROMO', promoReasons);

@@ -62,3 +62,31 @@ describe('message classifier', () => {
     expect((performance.now() - s) / 1000).toBeLessThan(0.5);
   });
 });
+
+describe('contra 375 mensajes reales etiquetados a mano (canales del usuario, 2026-09/10)', () => {
+  // tools/llm/medir-clasificador.mts --detalle muestra cada caso. Antes de este ajuste: 76/260 fugas, 3/77 picks perdidos.
+  it('el ruido de pago / resultados / promo casi no pasa (gasta OCR y modelo) y los picks no se pierden', async () => {
+    const { medir } = await import('../../tools/llm/medir-clasificador.js');
+    const m = medir();
+    expect(m.ruido).toBe(260);
+    expect(m.fugas.length).toBeLessThanOrEqual(20);
+    expect(m.perdidas.length).toBeLessThanOrEqual(3);
+  });
+
+  it.each([
+    ['• STAKAZO 15 NOCTURNO\n•Plazas cerradas 🔒', true],
+    ['APUESTA SEGURA MODO TRATO 🤝🏻\n-Como funciona el modo trato? yo te doy la apuesta antes de que me pagues, cuota 3.50 stake 100', false],
+    ['🗣 INFO 100% GANADA 2.0\n📝 Plazas 26/30 ocupadas\n📎 ACCEDE A LA INFO AQUÍ: https://premiumpay.pro/961/x', false],
+    ['🚨 AMAÑO PING PONG 🏓 CUOTA 2', true],
+    ['Cuota Winamax📲Click aquí🔞\nApuesta @canal\n+18 Juego responsable. Se aplica T&C', true],
+  ])('de pago o publicidad: %j → PROMO', (text, photo) => {
+    expect(classifyMessage(msg(text, photo)).label).toBe('PROMO');
+  });
+
+  it.each([
+    ['🗓️ RESUMEN DE HOY\n✅ STAKE 30 VIP ACERTADO\n✅ STAKE 5 GRATIS ACERTADO\n💔 STAKE 30 GRATIS FALLADO'],
+    ['✅✅✅✅✅✅✅✅\n💎 ¡STAKAZO 10 @1.72 DENTRO! 💎\n10 córners vimos'],
+  ])('resúmenes y rachas: %j → RESULT', (text) => {
+    expect(classifyMessage(msg(text)).label).toBe('RESULT');
+  });
+});

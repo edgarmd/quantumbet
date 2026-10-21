@@ -394,3 +394,21 @@ describe('Orchestrator + /remoto (2026-10-01)', () => {
     expect(t.notifier.last()).toMatch(/listo en el cupón/);
   });
 });
+
+describe('picks de pago, incompletos y de deportes que no se apuestan: se registran pero no se avisan (2026-10-21)', () => {
+  const n = new MarketNormalizer();
+  const ctx = { requestId: 'x', receivedAt: '2026-01-01T00:00:00Z' };
+  it('gancho de pago → NOT_A_BET «paid»', () => {
+    expect(extractionToBet({ ...extraction([MTY]), is_paid_teaser: true }, n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'paid' });
+  });
+  it('sin partido (el modelo lo marca o ninguna pierna lo dice) → «incomplete»', () => {
+    expect(extractionToBet({ ...extraction([MTY]), missing: ['event'] }, n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
+    const sinPartido = { ...MTY, home: null, away: null, participants: [], team: null, player: null, event_text: null };
+    expect(extractionToBet(extraction([sinPartido]), n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
+  });
+  it('esports / F1 sin deporte soportado → «unsupported»; un equipo de fútbol sin deporte sigue a revisión', () => {
+    const lol = { ...MTY, sport: null, league: 'LoL LCS', home: 'Maryville University', away: 'Zeu5 Esports', market_text: 'Total de inhibidores' };
+    expect(extractionToBet(extraction([lol]), n, ctx)).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
+    expect(extractionToBet(extraction([{ ...MTY, sport: null }]), n, ctx).status).toBe('REVIEW');
+  });
+});

@@ -199,7 +199,10 @@ export class Orchestrator {
   private async route(id: string, u: TipUnit, ib: InterpretedBet, input: TipInput, extraction: Extraction): Promise<void> {
     const channel = u.channelName ?? u.channelId;
     if (ib.status === 'NOT_A_BET') {
-      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Mensaje sin apuesta', rawText: u.text, channel, receivedAt: u.receivedAt });
+      // de pago, incompleto o deporte no soportado: queda en el registro (qb bets) pero NO se avisa por Telegram
+      const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)' : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${ib.reasons[0]?.replace(/^pick incompleto: /, '') ?? ''}` : ib.ignore === 'unsupported' ? 'Deporte no soportado (no se avisa)' : 'Mensaje sin apuesta';
+      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary, rawText: u.text, channel, receivedAt: u.receivedAt, ...(ib.ignore ? { data: { extraction, ignore: ib.ignore } } : {}) });
+      if (ib.ignore) this.d.log.info(`[orchestrator] ${id}: ${summary}`);
       return;
     }
     if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
