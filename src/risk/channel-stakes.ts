@@ -50,9 +50,9 @@ const sportOf = (t: string) => SPORTS.find(([re]) => re.test(t))?.[1] ?? '?';
 const WIN_LINE = /^\s*[•▫️-]?\s*(✅|✔️|☑️)/u;
 const LOSS_LINE = /^\s*[•▫️-]?\s*(❌|💔|✖️)/u;
 const WIN_WORD = /\b(acertad[oa]|ganad[oa]|green|verde|cobrad[oa]|dentro)\b|✅|✔️/iu;
-const LOSS_WORD = /\b(fallad[oa]|perdid[oa]|rojo|se nos fue|se nos va|toca marcar el rojo)\b|❌|💔/iu;
-const SETTLED_WIN = /^\s*(GANADOR|GANADA|GANADO)\s*$|^\s*Ganad[ao]\b/m;
-const SETTLED_LOSS = /^\s*(PERDIDA|PERDIDO|LOST)\s*$|^\s*Perdid[ao]\b/m;
+const LOSS_WORD = /\b(fallad[oa]|perdid[oa]|rojo|en rojo|se nos fue|se nos va|toca marcar el rojo|toca(?:ba)? fallar|toc[oó] fallar|no pudo ser|fallamos|perdimos|no (?:entr[oó]|sali[oó])|nos meten en el ultimo|nos meten en el último|mala mia|mala mía)\b|❌|💔|✖️/iu;
+export const SETTLED_WIN = /^\s*(GANADOR|GANADA|GANADO)\s*$|^\s*Ganad[ao]\b/m;
+export const SETTLED_LOSS = /^\s*(PERDIDA|PERDIDO|LOST)\s*$|^\s*Perdid[ao]\b/m;
 
 /** Resultados que reporta UN mensaje: una por línea calificada; si no hay lista, uno por el tono del mensaje; boletos por OCR. */
 export function outcomesOf(text: string, ocr = ''): Array<{ o: Outcome; sport: string }> {
@@ -79,11 +79,11 @@ export const stakeNumber = (t: string | null | undefined): number | undefined =>
 const STAKAZO = /\b(stakazo|stake (maximo|máximo|all in)|all in|stake 500)\b/i;
 
 /** Lee el historial guardado (tg_messages + bets) y arma el récord de cada canal. Solo lectura. */
-export function channelRecords(store: Store, opts: { since?: string } = {}): ChannelRecord[] {
+export function channelRecords(store: Store, opts: { since?: string; onlyEnabled?: boolean } = {}): ChannelRecord[] {
   const since = opts.since ?? '2000-01-01';
   const rows = store.all<{ title: string | null; chat_id: string; text: string | null; ocr_text: string | null; classification: string | null; date: string }>(
     `SELECT c.title, m.chat_id, m.text, m.ocr_text, m.classification, m.date FROM tg_messages m JOIN tg_chats c ON c.chat_id = m.chat_id
-     WHERE m.date >= ? ORDER BY m.date`, since,
+     WHERE m.date >= ? ${opts.onlyEnabled ? 'AND c.enabled = 1' : ''} ORDER BY m.date`, since,
   );
   const by = new Map<string, ChannelRecord>();
   const seen = new Set<string>();
@@ -111,8 +111,9 @@ export function channelRecords(store: Store, opts: { since?: string } = {}): Cha
       r.recent.push(o);
     }
   }
+  const enabled = opts.onlyEnabled ? new Set(store.all<{ title: string }>('SELECT title FROM tg_chats WHERE enabled = 1').map((r) => r.title)) : undefined;
   for (const v of store.all<{ ch: string | null; result: string }>(`SELECT source_channel AS ch, result FROM bets WHERE result IN ('won', 'lost') AND created_at >= ?`, since)) {
-    if (!v.ch) continue;
+    if (!v.ch || (enabled && !enabled.has(v.ch))) continue;
     const r = rec(v.ch);
     if (v.result === 'won') r.verified.wins++; else r.verified.losses++;
   }
@@ -177,22 +178,28 @@ export function recordLines(records: ChannelRecord[], cfg: StakeConfig = DEFAULT
   return out;
 }
 
-/** CSV del mes por canal (con BOM para que Excel/Numbers muestren bien los emojis). `picksBy` = picks registrados por canal. */
-export function recordsCsv(records: ChannelRecord[], picksBy: Map<string, { total: number; won: number; lost: number; void: number }>): string {
+export interface ChannelPickStats { total: number; won: number; lost: number; void: number; silence: number; lostAdmitted: number; lostSilent: number; silenceVerified: number; silenceLost: number }
+export const emptyPickStats = (): ChannelPickStats => ({ total: 0, won: 0, lost: 0, void: 0, silence: 0, lostAdmitted: 0, lostSilent: 0, silenceVerified: 0, silenceLost: 0 });
+
+/** CSV del mes por canal (con BOM para que Excel/Numbers muestren bien los emojis). */
+export function recordsCsv(records: ChannelRecord[], picksBy: Map<string, ChannelPickStats>): string {
   const cell = (s: string | number) => { const t = String(s); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const pct = (w: number, n: number) => (n ? `${Math.round((100 * w) / n)} %` : '—');
-  const head = ['Canal', 'Picks registrados', '✅ Verificados ganados', '❌ Verificados perdidos', '↩️ Nulos', '⏳ Sin resultado', '% acierto verificado', '✅ Reporta ganados', '❌ Reporta perdidos', '% acierto que reporta', 'Últimos reportados', 'Diagnóstico'];
-  const rows = records.map((r) => {
-    const p = picksBy.get(r.channel) ?? { total: 0, won: 0, lost: 0, void: 0 };
+  const head = ['Canal', 'Picks', '✅ Ganados (real)', '❌ Perdidos (real)', '↩️ Nulos', '⏳ Sin resultado', '% acierto real', '✅ Ganados que publica', '❌ Fallos que publica', '% que presume', '🤐 Picks de los que no dijo nada', '❌ Perdidos que reconoció', '❌ Perdidos que calló', '¿Su silencio = perdió?', 'Últimos que publica', 'Diagnóstico'];
+  const names = new Set([...records.map((r) => r.channel), ...picksBy.keys()]);
+  const rows = [...names].map((ch) => {
+    const r = records.find((x) => x.channel === ch) ?? { channel: ch, wins: 0, losses: 0, bySport: {}, recent: [], stakes: [], picks: 0, verified: { wins: 0, losses: 0 } };
+    const p = picksBy.get(ch) ?? emptyPickStats();
     const v = p.won + p.lost;
     const rep = r.wins + r.losses;
+    const silenceRule = p.silenceVerified >= 3 ? `${pct(p.silenceLost, p.silenceVerified)} de las veces (${p.silenceLost}/${p.silenceVerified})` : 'pocos datos';
     const diag = v >= 5 && rep >= 5 && (100 * r.wins) / rep - (100 * p.won) / v >= 20 ? '⚠️ infla su récord'
       : rep >= 5 && badStreak(r) ? '⚠️ mala racha'
-      : v >= 5 && p.won / v >= 0.6 ? `✅ cumple${r.losses === 0 ? ' (aunque no publica fallos)' : ''}`
+      : v >= 5 && p.won / v >= 0.6 ? `✅ cumple${p.lostSilent > p.lostAdmitted ? ' (pero calla sus fallos)' : ''}`
       : v >= 5 ? '❌ flojo'
       : rep >= 10 && r.losses === 0 ? 'no publica fallos · faltan verificados'
       : 'pocos datos verificados';
-    return [r.channel, p.total, p.won, p.lost, p.void, p.total - p.won - p.lost - p.void, pct(p.won, v), r.wins, r.losses, pct(r.wins, rep), r.recent.slice(-5).map((o) => (o === 'W' ? '✅' : '❌')).join(''), diag];
+    return [ch, p.total, p.won, p.lost, p.void, p.total - p.won - p.lost - p.void, pct(p.won, v), r.wins, r.losses, pct(r.wins, rep), p.silence, p.lostAdmitted, p.lostSilent, silenceRule, r.recent.slice(-5).map((o) => (o === 'W' ? '✅' : '❌')).join(''), diag];
   });
   rows.sort((a, b) => Number(b[1]) - Number(a[1]));
   return '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\n') + '\n';

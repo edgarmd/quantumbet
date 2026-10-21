@@ -68,3 +68,23 @@ describe('CSV de picks para llenar resultados a mano', () => {
     expect([parseVerdict('Perdida'), parseVerdict('❌'), parseVerdict('nula'), parseVerdict('quién sabe')]).toEqual(['lost', 'lost', 'void', undefined]);
   });
 });
+
+describe('qué dijo el canal de cada pick (60 h siguientes; silencio = no dijo nada)', () => {
+  it('captura GANADOR que nombra al equipo → ✅; «hoy toca fallar» → ❌; nada → 🤐 silencio', async () => {
+    const { Store } = await import('../../src/store/db.js');
+    const { attachReports } = await import('../../src/verify/pick-ledger.js');
+    const st = Store.memory();
+    st.run("INSERT INTO tg_chats (chat_id, title, type, enabled, first_seen, last_seen) VALUES ('-1', 'ID ALL SPORTS', 'channel', 1, '2026-10-01', '2026-10-01')");
+    const msg = (id: number, date: string, text: string, ocr: string | null, cls: string) =>
+      st.run('INSERT INTO tg_messages (chat_id, message_id, date, text, ocr_text, classification, stored_at) VALUES (?, ?, ?, ?, ?, ?, ?)', '-1', id, date, text, ocr, cls, date);
+    msg(1, '2026-10-17T20:00:00Z', 'PAM ✅✅', 'Ganada • 60:05\nGetafe 2 - 0 FC Andorra', 'RESULT'); // un día y medio después
+    msg(2, '2026-10-18T22:00:00Z', 'Pues chicos hoy toca fallar, Osasuna no pudo', null, 'CHATTER');
+    const base = { channel: 'ID ALL SPORTS', result: null, source: null };
+    const rows = await attachReports(st, [
+      { ...base, id: 'a', date: '2026-10-16T09:00:00Z', pick: 'Getafe gana', teams: ['Getafe CF'] },
+      { ...base, id: 'b', date: '2026-10-18T09:00:00Z', pick: 'Osasuna gana', teams: ['Osasuna'] },
+      { ...base, id: 'c', date: '2026-10-10T09:00:00Z', pick: 'Betis gana', teams: ['Real Betis'] },
+    ], Date.parse('2026-10-21T12:00:00Z'));
+    expect(rows.map((r) => r.reported)).toEqual(['W', 'L', 'silence']);
+  });
+});

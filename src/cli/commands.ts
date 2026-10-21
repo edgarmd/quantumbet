@@ -126,6 +126,15 @@ export const commands: Record<string, Cmd> = {
       print(`${r.applied} resultados cargados · ${r.skipped} filas sin resultado reconocible`);
       return;
     }
+    if (sub === 'releer') {
+      // los picks que llegaron sin intérprete se leen ahora (sin aviso ni cupón) para la trazabilidad
+      const { backfillPicks } = await import('../verify/backfill.js');
+      const { buildLlm } = await import('../interpret/factory.js');
+      const w = buildLlm(s.app.llm, s.llmUsage, (m) => print(c.yellow(m)));
+      const r = await backfillPicks({ store: s.store, bets: s.bets, interpreter: w.interpreter, normalizer: s.normalizer }, { since: since ?? `${localDay().slice(0, 7)}-01`, onlyEnabled: !o.all, onProgress: (l) => print(l) });
+      print(c.bold(`\n${r.picks} picks registrados · ${r.ignored} no eran pick · ${r.prefiltered} descartados sin gastar modelo · ${r.errors} errores`));
+      return;
+    }
     if (sub === 'verificar') {
       const { openSofaScore } = await import('../verify/sofascore-reader.js');
       const { createLogger } = await import('../observability/logger.js');
@@ -159,21 +168,31 @@ export const commands: Record<string, Cmd> = {
     const s = db();
     const p = effectivePlan(readPlan(s.app.dataDir), localDay());
     if (o.csv) {
-      // del mes en curso (o --desde AAAA-MM-DD): récord que reporta cada canal + sus picks verificados con el marcador real
-      const { recordsCsv } = await import('../risk/channel-stakes.js');
-      const { listPicks } = await import('../verify/pick-ledger.js');
+      // del mes en curso (o --desde AAAA-MM-DD), solo los canales de la carpeta (los activos): por canal y pick por pick
+      const { recordsCsv, emptyPickStats } = await import('../risk/channel-stakes.js');
+      const { listPicks, attachReports, picksCsv } = await import('../verify/pick-ledger.js');
+      const os = await import('node:os');
+      const path = await import('node:path');
       const since = typeof o.desde === 'string' ? o.desde : `${localDay().slice(0, 7)}-01`;
-      const by = new Map<string, { total: number; won: number; lost: number; void: number }>();
-      for (const r of listPicks(s.store, { since })) {
-        const x = by.get(r.channel) ?? { total: 0, won: 0, lost: 0, void: 0 };
+      const picks = await attachReports(s.store, listPicks(s.store, { since, onlyEnabled: !o.all }));
+      const by = new Map<string, ReturnType<typeof emptyPickStats>>();
+      for (const r of picks) {
+        const x = by.get(r.channel) ?? emptyPickStats();
         x.total++;
         if (r.result) x[r.result]++;
+        if (r.reported === 'silence') x.silence++;
+        if (r.result === 'lost') { if (r.reported === 'L') x.lostAdmitted++; else if (r.reported === 'silence') x.lostSilent++; }
+        if (r.reported === 'silence' && (r.result === 'won' || r.result === 'lost')) { x.silenceVerified++; if (r.result === 'lost') x.silenceLost++; }
         by.set(r.channel, x);
       }
-      const file = `salidas/canales-${since}.csv`;
       fs.mkdirSync('salidas', { recursive: true });
-      fs.writeFileSync(file, recordsCsv(channelRecords(s.store, { since }), by));
-      print(`Estadísticas de los canales desde ${since} → ${file}`);
+      const files = [[`salidas/canales-${since}.csv`, recordsCsv(channelRecords(s.store, { since, onlyEnabled: !o.all }), by)], [`salidas/picks-${since}.csv`, picksCsv(picks)]] as const;
+      const desk = path.join(os.homedir(), 'Desktop');
+      for (const [f, body] of files) {
+        fs.writeFileSync(f, body);
+        try { fs.copyFileSync(f, path.join(desk, path.basename(f))); } catch { /* sin Escritorio: queda en salidas/ */ }
+      }
+      print([`Estadísticas desde ${since} (${o.all ? 'todos los canales' : 'carpeta Principal'}):`, ...files.map(([f]) => `  ${f}  (copia en ~/Desktop/${path.basename(f)})`)]);
       return;
     }
     print(recordLines(channelRecords(s.store), { base: p.monto, stakazo: p.stakazo }));

@@ -13,7 +13,9 @@ import { localDay, nowIso } from './db.js';
 export type BetRecordStatus =
   | 'RECEIVED' | 'NEEDS_REVIEW' | 'UNRECOGNIZED' | 'IGNORED' | 'RISK_BLOCKED'
   | 'READY' | 'UNAVAILABLE' | 'REJECTED' | 'FAILED'
-  | 'PLACED' | 'DISMISSED' | 'EXPIRED' | 'CHANGED' | 'RELEASED';
+  | 'PLACED' | 'DISMISSED' | 'EXPIRED' | 'CHANGED' | 'RELEASED'
+  /** Pick leído DESPUÉS (relectura del historial para la trazabilidad): nunca se ofreció ni se armó. */
+  | 'HISTORIC';
 
 export interface BetRow {
   id: string;

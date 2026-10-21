@@ -26,10 +26,14 @@ export interface PickRow {
   odds?: string;
   result: 'won' | 'lost' | 'void' | null;
   source: string | null;
+  /** Lo que el CANAL dijo de este pick en las 60 h siguientes: W/L, «silence» (no dijo nada) o «pending» (aún no pasan 60 h). */
+  reported?: 'W' | 'L' | 'silence' | 'pending';
+  /** Equipos del pick (para cruzarlo con los mensajes de resultados del canal). */
+  teams?: string[];
 }
 
 /** Estados que son un pick (los demás: ignorados, sin interpretar, con error). */
-const PICK_STATUSES = `('READY','NEEDS_REVIEW','UNAVAILABLE','UNRECOGNIZED','EXPIRED','RELEASED','PLACED','DISMISSED','REJECTED')`;
+const PICK_STATUSES = `('READY','NEEDS_REVIEW','UNAVAILABLE','UNRECOGNIZED','EXPIRED','RELEASED','PLACED','DISMISSED','REJECTED','HISTORIC')`;
 
 interface BetDbRow { id: string; created_at: string; source_channel: string | null; data_json: string; result: string | null; result_source: string | null; summary: string | null; starts_at: string | null; tip_odds: number | null; combined_odds: number | null }
 
@@ -45,10 +49,10 @@ const betOf = (r: BetDbRow): Bet | undefined => {
 
 const fmtDate = (iso: string, tz = process.env.QB_TIMEZONE || 'America/Mexico_City') => new Intl.DateTimeFormat('es-MX', { timeZone: tz, day: 'numeric', month: 'short' }).format(new Date(iso));
 
-export function listPicks(store: Store, opts: { since?: string; channel?: string } = {}): PickRow[] {
+export function listPicks(store: Store, opts: { since?: string; channel?: string; onlyEnabled?: boolean } = {}): PickRow[] {
   const rows = store.all<BetDbRow>(
     `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds FROM bets
-     WHERE status IN ${PICK_STATUSES} AND created_at >= ? ORDER BY created_at`, opts.since ?? '2000-01-01');
+     WHERE status IN ${PICK_STATUSES} AND created_at >= ? ${opts.onlyEnabled ? 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)' : ''} ORDER BY created_at`, opts.since ?? '2000-01-01');
   const ch = opts.channel?.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   return rows
     .filter((r) => !ch || (r.source_channel ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(ch))
@@ -56,7 +60,8 @@ export function listPicks(store: Store, opts: { since?: string; channel?: string
       const b = betOf(r);
       const pick = b ? b.legs.map((l) => `${legEventText(l)} — ${legLabel(l)}`).join(' + ') : (r.summary ?? '?');
       const odds = r.combined_odds ?? r.tip_odds;
-      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2) } : {}), result: (r.result as PickRow['result']) ?? null, source: r.result_source };
+      const teams = b ? [...new Set(b.legs.flatMap((l) => [l.event.home, l.event.away, ...(l.event.participants ?? []), l.selection.team]).filter((x): x is string => !!x))] : [];
+      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2) } : {}), result: (r.result as PickRow['result']) ?? null, source: r.result_source, teams };
     });
 }
 
@@ -202,4 +207,58 @@ export async function verifyPicks(get: WebGet, store: Store, bets: BetStore, opt
     opts.onProgress?.(`${ICON[s.verdict] ?? '❔'} ${fmtDate(r.created_at)} · ${r.source_channel ?? '?'} · ${s.detail.slice(0, 160)}`);
   }
   return { checked: rows.length, settled, unknown };
+}
+
+// ── ¿Qué dijo el canal de cada pick? ────────────────────────────────────────────────────────────────────────
+const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const STOPW = new Set(['real', 'club', 'atletico', 'deportivo', 'united', 'city', 'sporting', 'union', 'the', 'los', 'las', 'del', 'fc', 'cf', 'sc']);
+/** Palabras distintivas de un equipo («Real Madrid» → «madrid»; «MIL Bucks» → «bucks»). */
+const keyWords = (team: string) => fold(team).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOPW.has(w));
+
+/**
+ * Cruza cada pick con los mensajes de resultado del MISMO canal en las 60 h siguientes (texto y OCR de capturas): si alguno nombra a
+ * uno de sus equipos, lo que ese mensaje reporta (✅/❌, GANADOR/PERDIDA, «hoy toca fallar»…) es lo que el canal dijo del pick.
+ * Si nada lo nombra y ya pasaron 60 h → «silence». 60 h porque hay canales que mandan la captura ganadora día y medio después.
+ */
+export async function attachReports(store: Store, picks: PickRow[], now = Date.now()): Promise<PickRow[]> {
+  const { outcomesOf, SETTLED_WIN, SETTLED_LOSS } = await import('../risk/channel-stakes.js');
+  const msgs = store.all<{ title: string | null; date: string; text: string | null; ocr_text: string | null; classification: string | null }>(
+    `SELECT c.title, m.date, m.text, m.ocr_text, m.classification FROM tg_messages m JOIN tg_chats c USING(chat_id)
+     WHERE m.date >= ? AND (m.classification IN ('RESULT', 'IMAGE', 'FRAGMENT', 'CHATTER', 'PROMO') OR m.ocr_text IS NOT NULL) ORDER BY m.date`,
+    picks[0]?.date ?? new Date(now).toISOString());
+  const byChannel = new Map<string, typeof msgs>();
+  for (const m of msgs) {
+    const k = m.title ?? '';
+    const resultish = m.classification === 'RESULT' || (m.ocr_text && (SETTLED_WIN.test(m.ocr_text) || SETTLED_LOSS.test(m.ocr_text))) || /✅|❌|💔|toca fallar|no pudo ser|se nos (fue|va)/iu.test(m.text ?? '');
+    if (!resultish) continue;
+    byChannel.set(k, [...(byChannel.get(k) ?? []), m]);
+  }
+  const H60 = 60 * 3600_000;
+  return picks.map((p) => {
+    const t0 = Date.parse(p.date);
+    const words = (p.teams ?? []).flatMap(keyWords);
+    const hit = words.length
+      ? (byChannel.get(p.channel) ?? []).find((m) => {
+          const t = Date.parse(m.date);
+          if (t <= t0 || t > t0 + H60) return false;
+          const hay = fold(`${m.text ?? ''} ${m.ocr_text ?? ''}`);
+          return words.some((w) => hay.includes(w));
+        })
+      : undefined;
+    let reported: PickRow['reported'] = now - t0 < H60 ? 'pending' : 'silence';
+    if (hit) {
+      const o = outcomesOf(hit.text ?? '', hit.ocr_text ?? '');
+      reported = o.some((x) => x.o === 'L') && !o.some((x) => x.o === 'W') ? 'L' : o.length ? 'W' : reported;
+    }
+    return { ...p, reported };
+  });
+}
+
+const REP: Record<string, string> = { W: '✅ reportó ganado', L: '❌ reportó perdido', silence: '🤐 silencio', pending: '⏳ aún no' };
+const VER: Record<string, string> = { won: '✅ ganado', lost: '❌ perdido', void: '↩️ nulo' };
+
+/** CSV pick por pick: fecha, canal, pick, cuota, resultado real (SofaScore/manual) y lo que dijo el canal. */
+export function picksCsv(rows: PickRow[]): string {
+  const head = ['Fecha', 'Canal', 'Pick', 'Cuota', 'Resultado real', 'Lo que dijo el canal', 'id'];
+  return '\uFEFF' + [head, ...rows.map((r) => [r.date.slice(0, 10), r.channel, r.pick, r.odds ?? '', VER[r.result ?? ''] ?? '⏳ sin resultado', REP[r.reported ?? ''] ?? '', r.id])].map((x) => x.map((v) => csvCell(String(v))).join(',')).join('\n') + '\n';
 }
