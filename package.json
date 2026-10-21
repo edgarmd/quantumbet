@@ -19,6 +19,8 @@
     "serve": "tsx src/cli/qb.ts serve",
     "scout:serve": "tsx src/cli/scout-serve.ts",
     "novibet:ui": "tsx src/cli/novibet-ui.ts",
+    "llm:eval": "tsx tools/llm/evaluar.ts",
+    "llm:clasificador": "tsx tools/llm/medir-clasificador.ts --detalle",
     "report": "tsx src/cli/qb.ts report",
     "fixtures:refresh": "tsx tools/build-fixtures.ts",
     "bench": "tsx tools/bench-engine.ts",

@@ -18,7 +18,8 @@ import { openStores } from '../app/system.js';
 import { loadAppConfig } from '../config/app-config.js';
 import { loadConfig } from '../config/config.js';
 import { PlaydoitEngine } from '../engine/engine.js';
-import { ClaudeInterpreter, type Interpreter } from '../interpret/interpreter.js';
+import { buildLlm } from '../interpret/factory.js';
+import type { Interpreter } from '../interpret/interpreter.js';
 import { createLogger } from '../observability/logger.js';
 import { MetricsSink } from '../observability/metrics.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
@@ -167,6 +168,8 @@ async function folderChatIds(src: GramjsSource, name: string): Promise<Set<strin
 async function testCommand(o: Opts, tg: TelegramStore): Promise<void> {
   const app = loadAppConfig();
   const stores = openStores();
+  // el proveedor de .env (Gemini gratis, NVIDIA, Qwen o Claude), con su medidor de tokens
+  const liveInterpreter = () => buildLlm(app.llm, openStores().llmUsage, (m) => print(c.yellow(m))).interpreter;
   let source: MessageSource;
   let messages: TgMessage[] = [];
   let interpreter: Interpreter | undefined;
@@ -179,7 +182,7 @@ async function testCommand(o: Opts, tg: TelegramStore): Promise<void> {
       messages.push(...f.messages);
       for (const [k, v] of Object.entries(f.fixture.extractions ?? {})) rec.set(k, v);
     }
-    interpreter = o['no-llm'] ? undefined : o.llm ? new ClaudeInterpreter(app.llm) : new RecordedInterpreter(rec);
+    interpreter = o['no-llm'] ? undefined : o.llm ? liveInterpreter() : new RecordedInterpreter(rec);
   } else {
     const chat = str(o.chat);
     const src = await connectReadOnly();
@@ -188,7 +191,7 @@ async function testCommand(o: Opts, tg: TelegramStore): Promise<void> {
     const chats = chat ? [tg.chat(chat)].filter(Boolean) : tg.chats({ enabled: true });
     if (!chats.length) throw new Error(chat ? `chat "${chat}" no encontrado (qb telegram chats)` : 'no hay chats monitoreados: --chat <id> o qb telegram enable <id>');
     for (const ch of chats) messages.push(...(await src.history(ch!.chat_id, { limit: num(o.limit, 50), since: sinceArg(str(o.since) ?? '24h') })));
-    interpreter = o['no-llm'] ? undefined : new ClaudeInterpreter(app.llm);
+    interpreter = o['no-llm'] ? undefined : liveInterpreter();
   }
   const vision = new VisionOcr();
   const ocr: OcrEngine = vision.available ? vision : new NoOcr();
@@ -198,7 +201,7 @@ async function testCommand(o: Opts, tg: TelegramStore): Promise<void> {
     engine = new PlaydoitEngine(loadConfig(), { logger: createLogger({ level: 'warn', dir: null }), metrics: new MetricsSink(null) });
     await engine.start({ browser: !!o.slip, index: true });
   }
-  print(c.dim(`${messages.length} mensajes · OCR ${ocr.available ? 'Vision (local)' : 'no disponible'} · intérprete ${interpreter instanceof RecordedInterpreter ? 'grabado (fixtures)' : interpreter ? app.llm.model : 'desactivado'} · Playdoit ${engine ? (o.slip ? 'cupón real (sin colocar)' : 'resolución sin cupón') : 'no'}`));
+  print(c.dim(`${messages.length} mensajes · OCR ${ocr.available ? 'Vision (local)' : 'no disponible'} · intérprete ${interpreter instanceof RecordedInterpreter ? 'grabado (fixtures)' : interpreter ? app.llm.provider : 'desactivado'} · Playdoit ${engine ? (o.slip ? 'cupón real (sin colocar)' : 'resolución sin cupón') : 'no'}`));
   const report = await runDryRun({ source, messages, ocr, normalizer: stores.normalizer, interpreter, engine, slip: !!o.slip, onRow: (r) => printRow(r) });
   printSummary(report);
   if (str(o['save-fixtures'])) saveFixtures(report, source, path.resolve(str(o['save-fixtures'])!));

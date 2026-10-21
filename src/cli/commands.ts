@@ -6,7 +6,7 @@ import { buildSystem, openStores, type Stores } from '../app/system.js';
 import { loadAppConfig } from '../config/app-config.js';
 import { loadConfig } from '../config/config.js';
 import { FootballExplorer, type ExplorerEvent } from '../football/explorer.js';
-import { ClaudeInterpreter } from '../interpret/interpreter.js';
+import { buildLlm } from '../interpret/factory.js';
 import { extractionToBet } from '../interpret/to-bet.js';
 import { CATALOG } from '../markets/catalog/index.js';
 import { KIND_LABEL, PERIOD_LABEL, SPORTS, type SportKey } from '../model/market.js';
@@ -174,7 +174,7 @@ export const commands: Record<string, Cmd> = {
     if (o.text !== undefined) {
       const app = loadAppConfig();
       const s = db();
-      const interpreter = new ClaudeInterpreter(app.llm);
+      const interpreter = buildLlm(app.llm, s.llmUsage, (m) => print(c.yellow(m))).interpreter;
       const text = String(o.text);
       const { extraction, ms } = await interpreter.extract({ text, images: [] });
       const ib = extractionToBet(extraction, s.normalizer, { requestId: `cli-${Date.now()}`, receivedAt: new Date().toISOString(), rawText: text, stakeFor: (x) => { try { return s.staking.stake(parseStake(x.stake_raw, x.units)); } catch { return undefined; } } });
