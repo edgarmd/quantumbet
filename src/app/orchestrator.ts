@@ -7,6 +7,7 @@
  * in parallel with the engine (QB_VERIFY_MODE=parallel) and the READY card is sent only when both
  * finished — a failed verification empties the slip and asks for review.
  */
+import { runPlan, type PlanDeps } from './plan-commands.js';
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
@@ -53,6 +54,8 @@ export interface OrchestratorDeps {
   decision?: PickDecision;
   /** Settles non-bot bets whose event ended (web lookup). Optional. */
   verifier?: { run: (o?: { limit?: number }) => Promise<{ checked: number; settled: number }> };
+  /** Plan del día por el bot (/plan, /casas, /carpeta, /silenciar, /activar). Optional. */
+  plan?: PlanDeps;
 }
 
 const REMOTE_FLAG = 'remote_mode';
@@ -375,8 +378,25 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
+      case 'plan':
+      case 'casas':
+      case 'carpeta':
+      case 'silenciar':
+      case 'activar': {
+        if (!this.d.plan) { await reply('El plan del día no está disponible en este proceso'); return; }
+        // /casas y /carpeta son solo para hoy; «siempre» al final los deja para todos los días. /silenciar es para siempre; «hoy» al final, solo hoy
+        const words = [...args];
+        const last = words[words.length - 1]?.toLowerCase();
+        const flags = last === 'siempre' ? (words.pop(), { siempre: true }) : last === 'hoy' || last === 'mañana' || last === 'manana' ? (words.pop(), { dia: last }) : {};
+        try {
+          await pre(runPlan(cmd === 'plan' ? words.shift() : cmd, words, flags, this.d.plan));
+        } catch (e) {
+          await reply(`⚠️ ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
+        }
+        return;
+      }
       case 'remoto': {
         if (!this.d.ticketFlow || !this.d.tickets) { await reply('Modo remoto no configurado todavía'); return; }
         const want = args[0]?.toLowerCase();

@@ -31,6 +31,8 @@ export interface PipelineOptions {
   albumDebounceMs: number;
   /** Dry-run: process historical messages as if live (never auto-prepared by the orchestrator). */
   historical?: boolean;
+  /** Canal silenciado en el plan del día (`qb plan silenciar`): el mensaje se guarda pero no se clasifica, ni OCR, ni modelo. */
+  isMuted?: (chatId: string) => boolean;
 }
 
 export const DEFAULT_PIPELINE: PipelineOptions = { context: DEFAULT_CONTEXT, maxAgeMs: 15 * 60_000, albumDebounceMs: 400 };
@@ -59,7 +61,7 @@ export class TelegramPipeline {
   private ocrText = new Map<string, string>();
   private images = new Map<string, TipImage>();
   private queue: Promise<unknown> = Promise.resolve();
-  stats = { messages: 0, duplicates: 0, labels: {} as Record<string, number>, imagesDownloaded: 0, imagesSkipped: 0, contexts: 0 };
+  stats = { messages: 0, duplicates: 0, muted: 0, labels: {} as Record<string, number>, imagesDownloaded: 0, imagesSkipped: 0, contexts: 0 };
 
   constructor(
     private readonly source: MessageSource,
@@ -113,6 +115,7 @@ export class TelegramPipeline {
   }
 
   private async process(m: TgMessage): Promise<void> {
+    if (this.opts.isMuted?.(m.chatId)) { this.stats.muted++; return; }
     const t0 = performance.now();
     this.stats.messages++;
     const validated = this.tg.validatedSignatures(m.chatId).has(signature(m));

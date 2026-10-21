@@ -8,7 +8,7 @@ import http from 'node:http';
 import { BooksAdapter } from '../approve/adapter.js';
 import { TicketFlow } from '../approve/flow.js';
 import { SPORT_IDS } from '../altenar/enums.js';
-import { activeBookIds } from '../books/registry.js';
+import { DayPlanReader } from '../config/day-plan.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
@@ -164,6 +164,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   // Remote confirmation tickets (Fase 2, 2026-10-01) — books beyond Playdoit (QB_BOOKS=playdoit,ivibet)
   // compare in dryRun only; Fase 3 (the real click) stays unimplemented per book until its exact
   // placement endpoint is identified, see docs/casas-de-apuestas.md §1.1.1 and PROGRESO.md.
+  // plan del día (data/plan.json, `qb plan`): casas, carpeta de Telegram y canales silenciados, sin tocar .env
+  const planReader = new DayPlanReader(app.dataDir);
   const tickets = new TicketStore(stores.store);
   let ticketFlow: TicketFlow | undefined;
   const otherBooks = new Map<BookId, BookEngine>();
@@ -172,7 +174,9 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   let novibetSlip: NovibetSlip | undefined;
   if (engine) {
     const books = new Map<BookId, BookEngine>();
-    for (const id of activeBookIds()) {
+    const casas = planReader.current();
+    log.info(`[plan] casas del día ${casas.day}: ${casas.casas.join(', ')} (${casas.origen.casas}) — se cambian con \`qb plan casas …\``);
+    for (const id of casas.casas) {
       if (id === 'playdoit') books.set('playdoit', engine);
       else if (id === 'ivibet') {
         // REST only (no browser): the index of upcoming events is pre-loaded in the background
@@ -215,18 +219,18 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() } }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });
       const status = await o.handleUnit({ ...u, betId });
       if (status === 'OK' || status === 'REVIEW') { tgStore.markBet(u.channelId); p.learnPattern(u.context); }
-    }, { ...DEFAULT_PIPELINE, albumDebounceMs: app.telegram.albumDebounceMs }, log));
+    }, { ...DEFAULT_PIPELINE, albumDebounceMs: app.telegram.albumDebounceMs, isMuted: (chatId) => planReader.isMuted(chatId) }, log));
   }
 
   const tasks: Promise<unknown>[] = [];
   if (engine) tasks.push(engine.start({ browser: opts.browser !== false, index: opts.index !== false }));
-  if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log).then((p) => (poller = p)));
+  if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log, planReader).then((p) => (poller = p)));
   await Promise.all(tasks);
   await notifier.start().catch((e) => log.warn(`notifier not started: ${e instanceof Error ? e.message : e}`));
 
@@ -307,26 +311,47 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     watchdog.start();
   }
 
-  // TG_FOLDER: follow the folder while running — added channels start being watched, removed ones stop
+  // carpeta del plan del día (o TG_FOLDER): se sigue mientras corre — canales añadidos empiezan a leerse, los quitados no; si el
+  // plan cambia de carpeta (otro día, o `qb plan carpeta X`), la siguiente sincronización ya usa la nueva
   let folderSync: ReturnType<typeof setInterval> | undefined;
-  if (telegram && app.telegram.folder) {
+  if (telegram) {
     const tg = telegram;
+    let lastFolder = planReader.current().carpeta;
     folderSync = setInterval(() => void (async () => {
-      const plan = await syncFolder(tg, tgStore, app, log);
+      const folder = planReader.current().carpeta;
+      if (!folder) return;
+      const changed = folder !== lastFolder;
+      lastFolder = folder;
+      const plan = await syncFolder(tg, tgStore, app, log, true, folder);
       if (!plan || (!plan.enable.length && !plan.disable.length)) return;
       tg.setWatched(tgStore.chats({ enabled: true }).map((c) => c.chat_id));
       const title = (id: string) => escapeHtml(tgStore.chat(id)?.title ?? id);
-      log.info(`[telegram] carpeta "${app.telegram.folder}": +${plan.enable.length} −${plan.disable.length}`, { enable: plan.enable, disable: plan.disable });
-      await notifier.send([`📁 Carpeta <b>${escapeHtml(app.telegram.folder!)}</b> actualizada`, ...plan.enable.map((id) => `+ ${title(id)}`), ...plan.disable.map((id) => `− ${title(id)}`)].join('\n')).catch(() => undefined);
+      log.info(`[telegram] carpeta "${folder}": +${plan.enable.length} −${plan.disable.length}`, { enable: plan.enable, disable: plan.disable });
+      await notifier.send([`📁 Carpeta <b>${escapeHtml(folder)}</b> ${changed ? 'activada (plan del día)' : 'actualizada'}`, ...plan.enable.map((id) => `+ ${title(id)}`), ...plan.disable.map((id) => `− ${title(id)}`)].join('\n')).catch(() => undefined);
     })().catch((e) => log.warn(`[telegram] folder sync failed: ${e}`)), app.telegram.folderSyncMs);
     folderSync.unref();
   }
+
+  // las casas se arman al arrancar: si el plan cambia de casas (otro día, o `qb plan casas …`), se avisa una vez para reiniciar
+  const bootBooks = planReader.current().casas.join(',');
+  let warnedBooks = bootBooks;
+  const booksWatch = setInterval(() => {
+    const now = planReader.current();
+    const want = now.casas.join(',');
+    if (want === warnedBooks) return;
+    warnedBooks = want;
+    if (want === bootBooks) return;
+    log.warn(`[plan] las casas del día cambiaron a ${want} (corriendo con ${bootBooks}): reinicia para aplicarlas`);
+    void notifier.send(`🏦 Casas del plan (${now.day}): <b>${escapeHtml(want)}</b>. Ahora corro con ${escapeHtml(bootBooks)}: reinicia el servicio para aplicarlas (<code>tools/service.sh restart</code>).`).catch(() => undefined);
+  }, 60_000);
+  booksWatch.unref();
 
   return {
     ...stores, cfg, log, engine, interpreter, notifier, telegram, pipeline, orchestrator, server, statusLines,
     async stop() {
       if (ticketSweep) clearInterval(ticketSweep);
       if (folderSync) clearInterval(folderSync);
+      clearInterval(booksWatch);
       poller?.stop();
       watchdog?.stop();
       if (verifySweep) clearInterval(verifySweep);
@@ -360,13 +385,16 @@ async function prepareViaOrchestrator(o: Orchestrator, engine: PlaydoitEngine, b
  * Connect read-only, refresh the chat list (local), catch up each monitored chat INCREMENTALLY from
  * the last processed message id, then subscribe to server-pushed updates.
  */
-async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store: TelegramStore, app: AppConfig, log: Logger): Promise<TelegramPoller> {
+async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store: TelegramStore, app: AppConfig, log: Logger, planReader: DayPlanReader): Promise<TelegramPoller> {
   await tg.connect();
   log.info(`[telegram] connected (read-only) as ${await tg.me()}`);
   store.upsertChats(await tg.dialogs());
   for (const c of app.telegram.channels) if (!store.setEnabled(c, true)) log.warn(`[telegram] TG_CHANNELS entry "${c}" is not one of your chats (chats are never joined automatically)`);
-  const plan = await syncFolder(tg, store, app, log, false).catch((e) => { log.warn(`[telegram] folder sync failed: ${e}`); return undefined; });
-  if (plan) log.info(`[telegram] carpeta "${app.telegram.folder}": ${plan.enable.length} añadidos, ${plan.disable.length} quitados`);
+  const folder = planReader.current().carpeta;
+  const plan = await syncFolder(tg, store, app, log, false, folder).catch((e) => { log.warn(`[telegram] folder sync failed: ${e}`); return undefined; });
+  if (plan) log.info(`[telegram] carpeta "${folder}": ${plan.enable.length} añadidos, ${plan.disable.length} quitados`);
+  const muted = planReader.current().silenciados;
+  if (muted.size) log.info(`[plan] canales silenciados: ${[...muted].map((id) => store.chat(id)?.title ?? id).join(' · ')}`);
   const chats = store.chats({ enabled: true });
   if (!chats.length) log.warn('[telegram] no monitored chats: `qb telegram chats` then `qb telegram enable <id>`');
   for (const c of chats) {
@@ -378,7 +406,7 @@ async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store
   }
   await tg.subscribe(chats.map((c) => c.chat_id), (m, edited) => void pipeline.push(m, edited));
   // pushed updates for channels are not guaranteed: poll every monitored chat as well (read-only, deduplicated)
-  const poller = new TelegramPoller({ history: (c, o) => tg.history(c, o), chats: () => tg.watchedIds(), lastId: (c) => store.lastMessageId(c), push: (m) => pipeline.push(m), intervalMs: app.telegram.pollMs, log });
+  const poller = new TelegramPoller({ history: (c, o) => tg.history(c, o), chats: () => tg.watchedIds().filter((id) => !planReader.isMuted(id)), lastId: (c) => store.lastMessageId(c), push: (m) => pipeline.push(m), intervalMs: app.telegram.pollMs, log });
   poller.start();
   log.info(`[telegram] poll every ${Math.round(app.telegram.pollMs / 1000)} s over ${chats.length} chats (safety net for push)`);
   return poller;
@@ -388,13 +416,13 @@ async function startTelegram(tg: GramjsSource, pipeline: TelegramPipeline, store
  * TG_FOLDER: make the monitored chats equal to the Telegram folder (local flags only; READ requests:
  * GetDialogs + GetDialogFilters). Returns the changes, or undefined when TG_FOLDER is not set/found.
  */
-async function syncFolder(tg: GramjsSource, store: TelegramStore, app: AppConfig, log: Logger, refresh = true): Promise<{ enable: string[]; disable: string[] } | undefined> {
-  if (!app.telegram.folder) return undefined;
+async function syncFolder(tg: GramjsSource, store: TelegramStore, app: AppConfig, log: Logger, refresh = true, folder = app.telegram.folder): Promise<{ enable: string[]; disable: string[] } | undefined> {
+  if (!folder) return undefined;
   if (refresh) store.upsertChats(await tg.dialogs());
   const folders = await tg.folders();
-  const f = findFolder(folders, app.telegram.folder);
+  const f = findFolder(folders, folder);
   if (!f) {
-    log.warn(`[telegram] TG_FOLDER "${app.telegram.folder}" no existe; tus carpetas: ${folders.map((x) => `"${x.title}"`).join(', ') || '(ninguna)'}`);
+    log.warn(`[telegram] carpeta "${folder}" no existe; tus carpetas: ${folders.map((x) => `"${x.title}"`).join(', ') || '(ninguna)'}`);
     return undefined;
   }
   const plan = folderSyncPlan((f as typeof f & { chatIds: string[] }).chatIds, store.chats(), app.telegram.channels);

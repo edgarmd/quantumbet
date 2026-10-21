@@ -103,6 +103,20 @@ export const commands: Record<string, Cmd> = {
     await telegramCommand(a, o);
   },
 
+  /** qb plan [casas X,Y | carpeta NOMBRE | silenciar CANAL | activar CANAL | limpiar] [--dia hoy|mañana|AAAA-MM-DD] [--siempre] */
+  async plan(a, o) {
+    const { runPlan } = await import('../app/plan-commands.js');
+    const { TelegramStore } = await import('../store/telegram.js');
+    const s = db();
+    const tg = new TelegramStore(s.store);
+    try {
+      print(runPlan(a[0], a.slice(1), { dia: typeof o.dia === 'string' ? o.dia : undefined, siempre: !!o.siempre }, { dataDir: s.app.dataDir, chats: () => tg.chats() }));
+    } catch (e) {
+      print(c.red(e instanceof Error ? e.message : String(e)));
+      process.exitCode = 1;
+    }
+  },
+
   async status() {
     const s = db();
     const live = await service<{ lines: string[] }>('/v2/status');

@@ -25,3 +25,4 @@ salidas/*
 !salidas/.gitkeep
 
 .venv-fkg/
+data/plan.json

@@ -3,7 +3,7 @@
 ## Sistema (vigente)
 
 - [Arquitectura](architecture.md) · [Parlays](parlays.md) · [Mercados](markets.md) · [Normalización de mercados](market-normalization.md)
-- [Operación 24/7](operacion-24-7.md) · [Colocación real: especificación para implementar/auditar](colocacion-real-spec.md) · [Varias casas: Playdoit, Ivibet, Betway](casas-de-apuestas.md) · [1xBet México (borrador)](onexbet.md) · [Betway México (borrador)](betway.md) · [Novibet México (investigación inicial)](novibet.md) · [Telegram (solo lectura)](telegram.md) · [Memoria de cuotas](odds-memory.md) · [Explorador de fútbol](football-events.md) · [CLI](cli.md) · [Rendimiento](performance.md)
+- [Plan del día: casas, carpeta y canales silenciados](plan-del-dia.md) · [Operación 24/7](operacion-24-7.md) · [Colocación real: especificación para implementar/auditar](colocacion-real-spec.md) · [Varias casas: Playdoit, Ivibet, Betway](casas-de-apuestas.md) · [1xBet México (borrador)](onexbet.md) · [Betway México (borrador)](betway.md) · [Novibet México (investigación inicial)](novibet.md) · [Telegram (solo lectura)](telegram.md) · [Memoria de cuotas](odds-memory.md) · [Explorador de fútbol](football-events.md) · [CLI](cli.md) · [Rendimiento](performance.md)
 
 > Los documentos de `diseno/` describen el motor v1 (una selección por apuesta); el modelo vigente es
 > `Bet` v2 (ver [parlays](parlays.md)) y la integración ya no es entre dos proyectos (ver [arquitectura](architecture.md)).

@@ -10,6 +10,7 @@ const OPTIONS = {
   chat: { type: 'string' }, since: { type: 'string' }, fixtures: { type: 'string' }, 'no-llm': { type: 'boolean' }, llm: { type: 'boolean' }, 'no-resolve': { type: 'boolean' }, slip: { type: 'boolean' }, 'save-fixtures': { type: 'string' },
   buscar: { type: 'string' }, search: { type: 'string' }, carpeta: { type: 'string' },
   casa: { type: 'string' }, monto: { type: 'string' },
+  dia: { type: 'string' }, siempre: { type: 'boolean' },
 } as const;
 
 // Telegram channel ids are negative numbers (-100…): parseArgs would read them as short flags and drop them
