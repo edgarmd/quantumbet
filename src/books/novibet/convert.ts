@@ -7,7 +7,7 @@ import type { ADetailsMarket, AEventDetails, AOdd } from '../../altenar/types.js
 import type { IndexedEvent } from '../../catalog/event-index.js';
 import { normalizeName } from '../../catalog/normalize.js';
 import { hashId } from '../betway/convert.js';
-import type { MarketFilterAlias, NovibetMarket, NovibetMatch } from './feed.js';
+import type { MarketFilterAlias, NovibetFeedSport, NovibetMarket, NovibetMatch } from './feed.js';
 import { classify } from './markets.js';
 
 /** Where an Altenar-shaped odd came from in Novibet (what the cupón needs to find the selection again). */
@@ -27,7 +27,7 @@ export interface NovibetRef {
 
 export type NovibetEventDetails = AEventDetails & { novibetRefs: Record<number, NovibetRef> };
 
-export function toIndexedEvent(m: NovibetMatch, now = Date.now()): IndexedEvent | undefined {
+export function toIndexedEvent(m: NovibetMatch, now = Date.now(), sport: NovibetFeedSport = 'soccer'): IndexedEvent | undefined {
   if (!m.home || !m.away) return undefined;
   const home = { id: hashId(m.home), name: m.home, norm: normalizeName(m.home) };
   const away = { id: hashId(m.away), name: m.away, norm: normalizeName(m.away) };
@@ -36,7 +36,7 @@ export function toIndexedEvent(m: NovibetMatch, now = Date.now()): IndexedEvent 
     id: m.eventId,
     name: `${home.name} vs. ${away.name}`,
     // the Altenar sport id, so EventResolver (which filters by SPORT_IDS[sport]) works unchanged
-    sportId: SPORT_IDS.soccer,
+    sportId: SPORT_IDS[sport],
     champId: m.competitionId,
     catId: hashId(m.region),
     champName,

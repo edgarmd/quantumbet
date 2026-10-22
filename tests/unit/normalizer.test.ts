@@ -208,6 +208,14 @@ describe('MarketNormalizer — review regressions (no false positives)', () => {
     expect(norm.normalize({ sport: 'basketball', event: BOS, selectionText: 'Tatum 25+ pts y 10+ reb', suggested: { kind: 'player_points' } }).status).not.toBe('OK');
   });
 
+  it('bet365 «Crear apuesta» 3-way integer lines: «Más de 0 goles» = over 0.5 when the AI says so (no review)', () => {
+    const r = norm.normalize({ sport: 'soccer', event: { home: 'Kairat Almaty', away: 'Panathinaikos' }, marketText: '1ª mitad - Goles', selectionText: 'Más de 0 goles en la 1ª mitad', suggested: { kind: 'total', line: 0.5 } });
+    expect(r.status).toBe('OK');
+    expect(r.leg).toMatchObject({ market: { kind: 'total', period: 'first_half' }, selection: { side: 'over', line: 0.5 } });
+    // a real disagreement still goes to review
+    expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Más de 2.5 goles', suggested: { kind: 'total', line: 3.5 } }).status).toBe('REVIEW');
+  });
+
   it('"Altas 2.5" is a total, not the team Atlas', () => {
     expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Altas 2.5' }).leg).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
   });

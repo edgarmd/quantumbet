@@ -255,3 +255,59 @@ describe('PickDecision — the four houses', () => {
     expect(t.notifier.sent[0]!.text).toMatch(/★ Ivibet 2\.14[^\n]*\n\s+Playdoit 2\.05 ✓\n\s+1xBet 2\.05\n\s+Betway 2\.05/);
   });
 });
+
+describe('PickDecision — Novibet (2026-10-22)', () => {
+  const nvReady = (price: number): BetResult => ({ requestId: 'tg44-52', type: 'single', status: 'READY', failedLegs: [], warnings: [], legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'Grecia - Países Bajos' }, market: { name: 'Resultado' }, selection: { name: 'Países Bajos', priceDecimal: price } }, novibet: { url: 'https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9', ref: { eventId: 9, marketId: 90, caption: 'Países Bajos', alias: 'MAIN' } } }] } as unknown as BetResult);
+  function nv(opts: { slipFails?: boolean } = {}) {
+    const calls: Array<[string, unknown]> = [];
+    const engine = {
+      prepareBet: async () => ready(2.05),
+      releaseSlip: () => true,
+      clearSlipFor: async () => { calls.push(['pd.clear', null]); return true; },
+    } as unknown as PickDecision['d']['engine'];
+    const novibet = { prepareBet: async () => nvReady(2.12) } as unknown as BookEngine;
+    const view = { selected: [], text: '', combinable: true, betBuilders: [] };
+    const novibetSlip = {
+      clear: async () => { calls.push(['nv.clear', null]); },
+      add: async (p: unknown) => { if (opts.slipFails) throw new Error('ventana cerrada'); calls.push(['nv.add', p]); return view; },
+      createBetBuilders: async () => view,
+      setStake: async (amount: number, mode: string) => { calls.push(['nv.stake', { amount, mode }]); return true; },
+      release: () => calls.push(['nv.release', null]),
+      panelText: async () => 'Cupón',
+    };
+    const notifier = new MemoryNotifier();
+    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, novibet]]), novibetSlip, notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    const press = (data: string) => d.button(data, async () => {}, async (t) => { await notifier.send(t); });
+    return { d, notifier, calls, press };
+  }
+
+  it('the card puts the channel first and offers Novibet next to Playdoit', async () => {
+    const t = nv();
+    await t.d.propose(bet, ready(2.05), { channel: 'OLIMPIA BASKET 🏀' });
+    const card = t.notifier.sent[0]!;
+    expect(card.text.split('\n')[0]).toBe('📢 OLIMPIA BASKET 🏀');
+    expect(card.text).toMatch(/★ Novibet 2\.12/);
+    expect(card.buttons!.flat().map((b) => b.text)).toEqual(['Playdoit 2.05', 'Novibet 2.12', 'Todas', 'Dejar pasar']);
+  });
+
+  it('choosing Novibet arms its cupón with the amount, releases Playdoit and leaves Apostar to the user', async () => {
+    const t = nv();
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:novibet:tg44-52');
+    expect(t.calls).toContainEqual(['pd.clear', null]);
+    await t.press('da:40:tg44-52');
+    expect(t.calls).toContainEqual(['nv.add', [{ eventId: 9, url: 'https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9', marketId: 90, caption: 'Países Bajos', alias: 'MAIN' }]]);
+    expect(t.calls).toContainEqual(['nv.stake', { amount: 40, mode: 'single' }]);
+    expect(t.notifier.sent.map((m) => m.text).join('\n')).toMatch(/🟢 Novibet: cupón armado en la ventana de tu Mac con \$40 @ 2\.12 · pago \$84\.80/);
+  });
+
+  it('if the window fails, Novibet says so and gives the match link', async () => {
+    const t = nv({ slipFails: true });
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:novibet:tg44-52');
+    await t.press('da:20:tg44-52');
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toMatch(/✗ Novibet: no se pudo armar el cupón — ventana cerrada/);
+    expect(text).toContain('https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9');
+  });
+});

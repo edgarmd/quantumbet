@@ -32,6 +32,23 @@ function fakeSession() {
 const sel = (code: string, caption: string, price = 2, instanceCaption: string | null = null): NovibetSelection => ({ code, caption, instanceCaption, price, oddsText: '', isAvailable: true });
 const bet = (over: Record<string, unknown>) => ({ version: 1, requestId: 'x', sport: 'soccer', event: { home: 'Necaxa', away: 'Atlas' }, odds: { format: 'decimal', value: 1.8 }, stake: { amount: 10 }, ...over });
 
+describe('novibet/markets classify — basketball (live NBA feed 2026-10-22)', () => {
+  const sel = (code: string, caption: string, price = 1.9): NovibetSelection => ({ code, caption, instanceCaption: null, price, oddsText: String(price), isAvailable: true });
+  it('winner (incl. OT) → 219, handicap → 223 with the home line as sv, totals → 225/227/228, 1st half → 64/66/68', () => {
+    expect(classify({ sysname: 'BASKETBALL_MATCH_RESULT_NODRAW_PRELIVE', selections: [sel('2', 'CLE Cavaliers'), sel('1', 'PHI 76ers')] }, 'PHI 76ers', 'CLE Cavaliers')).toMatchObject({ typeId: 219, outcomes: [{ typeId: 3 }, { typeId: 1 }] });
+    expect(classify({ sysname: 'BASKETBALL_MATCH_RESULT_HANDICAP_ADDITIONAL', selections: [sel('2', 'CLE Cavaliers -8.5'), sel('1', 'PHI 76ers +8.5')] }, 'PHI 76ers', 'CLE Cavaliers')).toMatchObject({ typeId: 223, sv: '8.5', outcomes: [{ typeId: 1714, name: 'PHI 76ers (+8.5)' }, { typeId: 1715 }] });
+    expect(classify({ sysname: 'BASKETBALL_UNDER_OVER_ADDITIONAL', selections: [sel('O', 'Más de 230.5'), sel('U', 'Menos de 230.5')] }, 'A', 'B')).toMatchObject({ typeId: 225, sv: '230.5' });
+    expect(classify({ sysname: 'BASKETBALL_AWAY_UNDER_OVER', selections: [sel('O', 'Más de 110.5'), sel('U', 'Menos de 110.5')] }, 'A', 'B')?.typeId).toBe(228);
+    expect(classify({ sysname: 'BASKETBALL_FIRST_HALF_RESULT_NODRAW', selections: [sel('1', 'A'), sel('2', 'B')] }, 'A', 'B')?.typeId).toBe(64);
+    expect(classify({ sysname: 'BASKETBALL_FIRST_HALF_RESULT_HANDICAP', selections: [sel('2', 'B -1.5'), sel('1', 'A +1.5')] }, 'A', 'B')).toMatchObject({ typeId: 66, sv: '1.5' });
+    expect(classify({ sysname: 'BASKETBALL_FIRST_HALF_UNDER_OVER', selections: [sel('O', 'Más de 116.5'), sel('U', 'Menos de 116.5')] }, 'A', 'B')?.typeId).toBe(68);
+  });
+  it('a handicap whose sides do not mirror, and the 3-way regulation result, are not offered', () => {
+    expect(classify({ sysname: 'BASKETBALL_MATCH_RESULT_HANDICAP', selections: [sel('2', 'B +2.5'), sel('1', 'A +1.5')] }, 'A', 'B')).toBeUndefined();
+    expect(classify({ sysname: 'BASKETBALL_MATCH_RESULT', selections: [sel('2', 'B'), sel('X', 'Empate'), sel('1', 'A')] }, 'A', 'B')).toBeUndefined();
+  });
+});
+
 describe('novibet/markets classify', () => {
   it('quita el sufijo _PRELIVE', () => {
     expect(baseSysname('SOCCER_MATCH_RESULT_PRELIVE')).toBe('SOCCER_MATCH_RESULT');
@@ -102,7 +119,7 @@ describe('NovibetEngine (draft only)', () => {
     const { engine } = make();
     const placed = await engine.prepareBet(bet({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } }));
     expect(placed.status).toBe('FAILED');
-    const nba = await engine.prepareBet(bet({ sport: 'basketball', market: { kind: 'moneyline' }, selection: { side: 'home' } }), { dryRun: true });
+    const nba = await engine.prepareBet(bet({ sport: 'tennis', market: { kind: 'moneyline' }, selection: { side: 'home' } }), { dryRun: true });
     expect(nba.legs[0]!.status).toBe('UNAVAILABLE');
   });
 

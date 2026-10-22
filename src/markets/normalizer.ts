@@ -125,6 +125,7 @@ export class MarketNormalizer {
     let source: NormalizationSource | undefined = alias ? 'alias' : r.kind ? 'rule' : undefined;
     let confidence = alias ? 1 : r.confidence;
     let review = false;
+    let lineOverride: number | undefined;
     if (alias && r.kind && !sameMarket(alias.target.kind, r.kind, r.side)) {
       // a validated alias says one market, the wording of the selection another: a human decides
       review = true;
@@ -144,7 +145,13 @@ export class MarketNormalizer {
         if (sp && period && sp !== period) { review = true; notes.push(`LLM period ${sp} ≠ ${period}`); }
         if (sp && !period && sp !== 'full_game') { review = true; notes.push(`LLM period ${sp} not in the text`); }
         const line = r.line ?? raw.line;
-        if (sug.line !== undefined && line !== undefined && Math.abs(sug.line - line) > 1e-9) { review = true; notes.push(`LLM line ${sug.line} ≠ ${line}`); }
+        // «Más de 0 goles» / «Más de 8 córners» de un «Crear apuesta» de 3 opciones (más / exactamente / menos): más de N entero
+        // gana desde N+1, igual que más de N.5. La IA lo da como N.5 y es lo que se busca en la casa (la línea entera asiática casi no existe).
+        const side = r.side ?? sug.side;
+        if (sug.line !== undefined && line !== undefined && Number.isInteger(line) && ((side === 'over' && sug.line === line + 0.5) || (side === 'under' && sug.line === line - 0.5))) {
+          lineOverride = sug.line;
+          notes.push(`línea entera ${line} de 3 opciones → ${sug.line}`);
+        } else if (sug.line !== undefined && line !== undefined && Math.abs(sug.line - line) > 1e-9) { review = true; notes.push(`LLM line ${sug.line} ≠ ${line}`); }
         if (sug.side && r.side && sug.side !== r.side && !(kind === 'moneyline' || kind === 'match_result' || kind === 'handicap')) { review = true; notes.push(`LLM side ${sug.side} ≠ ${r.side}`); }
       } else {
         kind = sug.kind;
@@ -187,7 +194,7 @@ export class MarketNormalizer {
       selection: {
         side: r.side ?? sug.side,
         team: r.team ?? sug.team,
-        line: r.line ?? raw.line ?? sug.line,
+        line: lineOverride ?? r.line ?? raw.line ?? sug.line,
         player: r.player ?? sug.player,
         value: r.value ?? sug.value,
       },

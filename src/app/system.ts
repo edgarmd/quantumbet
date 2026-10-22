@@ -16,6 +16,7 @@ import type { BookEngine, BookId } from '../books/types.js';
 import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
 import { BetwaySlip } from '../books/betway/slip.js';
+import { NovibetEngine } from '../books/novibet/engine.js';
 import { NovibetSlip } from '../books/novibet/slip.js';
 import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
@@ -206,10 +207,11 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       }
       else if (id === 'novibet') {
         // Novibet México: una ventana propia (perfil .profile-novibet) lee el feed y arma el cupón (selecciones, Bet Builder y monto,
-        // nunca colocado). Solo atiende el ticket HTTP / la CLI: NO entra a la comparación de Telegram (no es un BookEngine suelto:
-        // abriría el navegador en cada pick). Perezoso: nada se abre hasta que alguien pide Novibet.
+        // nunca colocado). Atiende el ticket HTTP / la CLI y, desde 2026-10-22, también los avisos de Telegram: se cotiza por la
+        // MISMA ventana (Cloudflare solo confía en un navegador real). Perezoso: nada se abre hasta el primer pick que pueda tener.
         novibetSlip = new NovibetSlip({ log });
-        log.info('[novibet] disponible para el ticket (--casa novibet / web): ventana propia, nada se abre hasta usarla');
+        books.set('novibet', new NovibetEngine({ session: novibetSlip, warmSports: [] }, log));
+        log.info('[novibet] activa en los avisos y el ticket: ventana propia, se abre con el primer pick que pueda tener');
       }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);
@@ -220,7 +222,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, totpSecret, notifier, bets, log });
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log) }));
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
@@ -373,6 +375,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       if (verifySweep) clearInterval(verifySweep);
       await ivibetSlip?.close().catch(() => undefined);
       await betwaySlip?.close().catch(() => undefined);
+      for (const b of otherBooks.values()) await b.stop().catch(() => undefined);
       await novibetSlip?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);

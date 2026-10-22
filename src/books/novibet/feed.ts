@@ -25,10 +25,16 @@ export interface FeedSession {
 const CONTENT_GROUP_ID = 4324;
 const SOCCER_COUPON_LOCATION_ID = 5117425;
 export const SOCCER_SPORT_ID = 4372606;
+/**
+ * Cupón diario (todos los partidos del día, ligas mezcladas) por deporte: `dailyCouponInfo.locationId` del cupón de navegación
+ * (`navigation/coupon/v2/4324/<deporte>`; recon 2026-10-22, tools/research/novibet-menu-recon.mts). Básquetbol = 4372811.
+ */
+export const DAILY_LOCATION = { soccer: SOCCER_COUPON_LOCATION_ID, basketball: 5117403 } as const;
+export type NovibetFeedSport = keyof typeof DAILY_LOCATION;
 
 const COMMON_QS = 'lang=es-MX&timeZ=Central%20Standard%20Time%20(Mexico)&oddsR=3&usrGrp=MX';
 
-export const MARKET_FILTER_ALIASES = ['MAIN', 'GOALS', 'HALVES', 'PLAYERS', 'PLAYER_SPECIALS', 'CORNERS', 'CARDS', 'STATS', 'SPECIALS', 'ASIAN'] as const;
+export const MARKET_FILTER_ALIASES = ['MAIN', 'GOALS', 'HALVES', 'PLAYERS', 'PLAYER_SPECIALS', 'CORNERS', 'CARDS', 'STATS', 'SPECIALS', 'ASIAN', 'TEAMS', 'PERIODS'] as const;
 export type MarketFilterAlias = (typeof MARKET_FILTER_ALIASES)[number];
 
 export interface NovibetMatch {
@@ -89,9 +95,9 @@ function matchesOf(raw: RawLocationResponse[]): NovibetMatch[] {
   return [...seen.values()];
 }
 
-/** Partidos de fútbol para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
-export async function listMatches(session: FeedSession, dayOffset = 0): Promise<NovibetMatch[]> {
-  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${SOCCER_COUPON_LOCATION_ID}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
+/** Partidos de un deporte (fútbol por omisión) para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
+export async function listMatches(session: FeedSession, dayOffset = 0, sport: NovibetFeedSport = 'soccer'): Promise<NovibetMatch[]> {
+  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${DAILY_LOCATION[sport]}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
   return matchesOf(await session.fetchJson<RawLocationResponse[]>(path));
 }
 

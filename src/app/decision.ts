@@ -20,6 +20,9 @@ import { formatOdds } from '../altenar/odds.js';
 import { betwayInfoOf } from '../books/betway/engine.js';
 import type { BetwaySlip } from '../books/betway/slip.js';
 import { ivibetRefsOf } from '../books/ivibet/engine.js';
+import { novibetInfoOf } from '../books/novibet/engine.js';
+import { buildSlip } from '../books/novibet/picks.js';
+import type { NovibetPick, NovibetSlip } from '../books/novibet/slip.js';
 import type { IvibetSlip } from '../books/ivibet/slip.js';
 import { onexInfoOf } from '../books/onexbet/engine.js';
 import type { BookEngine, BookId } from '../books/types.js';
@@ -56,6 +59,8 @@ export interface DecisionDeps {
   ivibetSlip?: Pick<IvibetSlip, 'add' | 'remove'>;
   /** Betway's cupón in a visible browser (selections only, never placed). Without it Betway gets a draft ticket + link. */
   betwaySlip?: Pick<BetwaySlip, 'add' | 'remove'> & Partial<Pick<BetwaySlip, 'setStake'>>;
+  /** Novibet's cupón in its own browser window (selections, Bet Builder and amount; never placed). Without it Novibet is quote-only. */
+  novibetSlip?: Pick<NovibetSlip, 'clear' | 'add' | 'createBetBuilders' | 'setStake' | 'release' | 'panelText'>;
   notifier: Notifier;
   bets: Pick<BetStore, 'log' | 'setStatus'>;
   log: Logger;
@@ -84,6 +89,8 @@ interface Pending {
   ivibetAdded?: number[];
   /** Betway selections this bot armed in the browser cupón (removed if the choice changes / is skipped). */
   betwayAdded?: Array<{ eventId: number; outcomeId: number }>;
+  /** Novibet selections this bot armed (the cupón is emptied if the choice changes / is skipped). */
+  novibetAdded?: NovibetPick[];
   /** Idempotency: set the instant "Apostar" is pressed, before any await — blocks double taps. */
   placing?: boolean;
   placed?: boolean;
@@ -188,6 +195,7 @@ export class PickDecision {
     if (!keep.includes('playdoit')) await this.d.engine.clearSlipFor(id).catch(() => false);
     if (!keep.includes('ivibet') && p.ivibetAdded?.length) await this.d.ivibetSlip?.remove(p.ivibetAdded).catch(() => undefined);
     if (!keep.includes('betway') && p.betwayAdded?.length) await this.d.betwaySlip?.remove(p.betwayAdded).catch(() => undefined);
+    if (!keep.includes('novibet') && p.novibetAdded?.length) await this.d.novibetSlip?.clear().catch(() => undefined);
     const releasedNote = !keep.includes('playdoit') && p.playdoitReady ? ' · cupón de Playdoit liberado' : '';
     if (p.messageId) await this.d.notifier.edit(p.messageId, `${p.card}\n\n➡️ <b>${label(choice, p.available)}</b>${releasedNote}`).catch(() => undefined);
     if (choice === 'skip') {
@@ -242,6 +250,7 @@ export class PickDecision {
       } else if (pr.price) lines.push(`📲 Ivibet: métela tú — ${escapeHtml(pr.label ?? legLabel(bet.legs[0]!))} @ ${am(pr.price)} · $${amount}`);
       else lines.push(`✗ Ivibet: ya no está disponible — ${escapeHtml(pr.reason ?? 'sin respuesta')}`);
     }
+    if (books.includes('novibet')) anyReady = (await this.prepareNovibet(p, bet, amount, lines)) || anyReady;
     if (books.includes('betway')) anyReady = (await this.prepareBetway(id, p, bet, amount, lines)) || anyReady;
     if (books.includes('onexbet')) await this.prepareDraft('onexbet', bet, amount, lines);
     this.d.bets.log(id, 'amount', { amount, choice: p.choice });
@@ -276,7 +285,7 @@ export class PickDecision {
     p.placing = true; // set before any await: a second tap now hits the guard above
     try {
       const books = this.chosen(p);
-      // only Playdoit and Ivibet can be placed from the bot; Betway's browser cupón and 1xBet's ticket are placed by hand
+      // only Playdoit and Ivibet can be placed from the bot; Novibet's and Betway's browser cupones and 1xBet's ticket are placed by hand
       const auto = books.filter((b) => b === 'playdoit' || b === 'ivibet');
       const manual = books.filter((b) => b !== 'playdoit' && b !== 'ivibet');
       if (!this.d.placeBet || !auto.length) {
@@ -298,6 +307,35 @@ export class PickDecision {
     } finally {
       p.placing = false;
       if (p.placed) this.pending.delete(id);
+    }
+  }
+
+  /** Novibet: fresh quote, then the cupón armed in its window (Bet Builder per match, amount typed). The final click is the user's. */
+  private async prepareNovibet(p: Pending, bet: Bet, amount: number, lines: string[]): Promise<boolean> {
+    const nv = this.d.otherBooks?.get('novibet');
+    const r = nv ? await nv.prepareBet(bet, { dryRun: true }).catch(failedResult) : failedResult('novibet no activo');
+    const pr = priceOf('novibet', r);
+    if (!pr.price) { lines.push(`✗ Novibet: ya no está disponible — ${escapeHtml(pr.reason ?? 'sin respuesta')}`); return false; }
+    const infos = novibetInfoOf(r);
+    const picks: NovibetPick[] = infos.flatMap((x) => (x.ref ? [{ eventId: x.ref.eventId, url: x.url, marketId: x.ref.marketId, caption: x.ref.caption, alias: x.ref.alias }] : []));
+    const link = infos[0]?.url;
+    if (!this.d.novibetSlip || picks.length !== bet.legs.length) {
+      lines.push(`📲 Novibet: métela tú @ ${am(pr.price)} · $${amount}${link ? `\n${link}` : ''}`);
+      return false;
+    }
+    try {
+      const b = await buildSlip(this.d.novibetSlip, picks, { stake: amount });
+      p.novibetAdded = picks;
+      const v = b.view;
+      const house = v.parleyDecimal ?? (v.betBuilders.length === 1 ? v.betBuilders[0]!.decimal : undefined) ?? pr.price;
+      lines.push(`🟢 Novibet: cupón armado en la ventana de tu Mac${b.stakeOk ? ` con $${amount}` : ` (escribe tú $${amount})`} @ ${am(house)} · pago $${(amount * house).toFixed(2)}`);
+      if (Math.abs(house / pr.price - 1) > 0.04) lines.push(`⚠ Novibet movió la cuota: cotizada ${am(pr.price)}, el cupón dice ${am(house)}`);
+      if (v.redundant) lines.push('⚠ Novibet quitó una pierna redundante del Bet Builder: revisa el cupón');
+      if (/Iniciar sesi[oó]n/i.test(await this.d.novibetSlip.panelText().catch(() => ''))) lines.push('⚠ Inicia sesión en la ventana de Novibet (una sola vez) para poder apostar.');
+      return true;
+    } catch (e) {
+      lines.push(`✗ Novibet: no se pudo armar el cupón — ${escapeHtml(e instanceof Error ? e.message : String(e))}${link ? `\n${link}` : ''}`);
+      return false;
     }
   }
 
@@ -359,11 +397,11 @@ function label(c: Choice, available: BookId[] = []): string {
 
 /** The card text (HTML). Exported for tests. */
 /**
- * Tarjeta del pick (2026-10-21, estilo limpio): partido y hora · el pick en grande y su mercado en cursiva · una línea por casa con la
- * mejor marcada (★ y cuánto paga de más) · monto y por qué · canal y lo que presume. Los motivos largos se quedan en el registro.
+ * Tarjeta del pick (2026-10-21, estilo limpio): el canal arriba · partido y hora · el pick en grande y su mercado en cursiva · una línea por casa con la
+ * mejor marcada (★ y cuánto paga de más) · monto y por qué. Los motivos largos se quedan en el registro.
  */
 export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[], ctx: { channel?: string; warnings?: string[] } = {}): string {
-  const lines = picksBlock(bet, playdoit);
+  const lines = [...(ctx.channel ? [`📢 <b>${escapeHtml(ctx.channel)}</b>`, ''] : []), ...picksBlock(bet, playdoit)];
   if (bet.meta?.deal === 'trato') lines.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)</i>');
   lines.push(RULE);
   const ok = prices.filter((p): p is BookPrice & { price: number } => p.price !== undefined).sort((a, b) => b.price - a.price);
@@ -377,7 +415,6 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   if (ok.length >= 2 && !best) lines.push('      <i>misma cuota en todas</i>');
   const [tier, ...why] = (bet.meta?.stakeWhy ?? '').split(' · ').filter(Boolean);
   if (bet.stake?.amount) lines.push(`💵 <b>$${bet.stake.amount}</b>${tier ? ` · ${escapeHtml(tier)}` : ''}`);
-  if (ctx.channel) lines.push(`📢 ${escapeHtml(ctx.channel)}`);
   if (why.length) lines.push(`<i>${escapeHtml(why.join(' · '))}</i>`);
   for (const w of ctx.warnings ?? []) lines.push(`⚠️ <i>${escapeHtml(w)}</i>`);
   return lines.join('\n');

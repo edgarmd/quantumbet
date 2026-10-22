@@ -19,7 +19,7 @@ export interface BookPrice {
   label?: string;
 }
 
-const NAMES: Record<string, string> = { playdoit: 'Playdoit', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
+const NAMES: Record<string, string> = { playdoit: 'Playdoit', novibet: 'Novibet', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
 const bookName = (b: string) => NAMES[b] ?? b;
 const am = (d: number) => formatOdds(d);
 

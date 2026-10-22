@@ -1,6 +1,8 @@
 /**
- * Tarjetas del bot de Telegram (HTML), estilo limpio (2026-10-21): una idea por línea, jerarquía clara (partido → pick → cuota →
- * monto → canal), separadores finos y lo secundario en cursiva. Todo en español; los motivos técnicos no se muestran.
+ * Tarjetas del bot de Telegram (HTML), estilo limpio (2026-10-21): una idea por línea, jerarquía clara (canal → partido → pick →
+ * cuota → monto), separadores finos y lo secundario en cursiva. Todo en español; los motivos técnicos no se muestran.
+ *
+ *   📢 OLIMPIA BASKET · reporta 23/23 ✅
  *
  *   🏀 MIL Bucks @ WAS Wizards
  *   🕔 17:00 · NBA
@@ -10,7 +12,6 @@
  *   ─────────────
  *   💰 Playdoit 1.51 ✓
  *   💵 $20 · normal
- *   📢 OLIMPIA BASKET · reporta 23/23 ✅
  */
 import { formatOdds } from '../altenar/odds.js';
 import { legEventText, type Bet, type Leg } from '../model/bet.js';
@@ -24,10 +25,21 @@ const NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '
 
 export const hhmm = (iso?: string | null) => (iso ? new Intl.DateTimeFormat('es-MX', { timeZone: process.env.QB_TIMEZONE || 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) : '');
 
-/** Motivos internos (validador/normalizador en inglés, rutas de campos): nunca al chat. */
-const TECHNICAL = /\b(event: need|legs\.\d|event\.(home|away)|String must contain|LLM (read|side)|rules read|read as team total|JSON)\b/i;
+/** Motivos internos del validador (rutas de campos, inglés de zod): nunca al chat. */
+const TECHNICAL = /\b(event: need|legs\.\d|event\.(home|away)|String must contain|JSON)\b/i;
+const KIND_ES = (k: string) => (KIND_LABEL as Record<string, string>)[k]?.toLowerCase() ?? k;
+/** Las notas del normalizador (en inglés, para el registro) dichas en español para el aviso. */
+const SPANISH: Array<[RegExp, (...m: string[]) => string]> = [
+  [/LLM line (\S+) ≠ (\S+)/, (_, a, b) => `la IA leyó la línea ${a} y el texto dice ${b}`],
+  [/LLM read (\w+), rules read (\w+)/, (_, a, b) => `la IA lo leyó como ${KIND_ES(a)} y el texto como ${KIND_ES(b)}`],
+  [/LLM side (\S+) ≠ (\S+)/, () => 'la IA leyó el otro lado de la apuesta'],
+  [/LLM period (\S+) (?:≠ (\S+)|not in the text)/, () => 'la IA leyó otro periodo (tiempo/mitad) del que dice el texto'],
+  [/total read as team total of "([^"]+)"/, (_, t) => `el total parece ser solo de ${t}`],
+  [/inferred (\w+) \(rule [^)]*\) without confirmation/, (_, k) => `se dedujo ${KIND_ES(k)} sin confirmarlo`],
+];
+const toSpanish = (r: string) => SPANISH.reduce((t, [re, f]) => t.replace(re, (...m: string[]) => f(...m)), r);
 export const cleanReasons = (reasons: string[] = [], max = 3) =>
-  reasons.filter((r) => r && !TECHNICAL.test(r)).slice(0, max).map((r) => (r.length > 110 ? `${r.slice(0, 107)}…` : r));
+  reasons.map(toSpanish).filter((r) => r && !TECHNICAL.test(r) && !/\bLLM\b/.test(r)).slice(0, max).map((r) => (r.length > 110 ? `${r.slice(0, 107)}…` : r));
 
 /** Lo que quede en inglés de las etiquetas canónicas («Over 2.5», «Yes») → español. */
 const es = (t: string) => t.replace(/\bOver\b/g, 'Más de').replace(/\bUnder\b/g, 'Menos de').replace(/\bYes\b/g, 'Sí').replace(/\bDraw\b/g, 'Empate').replace(/\bHome\b/g, 'Local').replace(/\bAway\b/g, 'Visita');
@@ -79,14 +91,19 @@ const legOdds = (bet: Bet) => (i: number) => {
   return l?.odds ? (l.odds.format === 'decimal' ? l.odds.value.toFixed(2) : formatOdds(l.odds.format === 'american' ? (l.odds.value > 0 ? 1 + l.odds.value / 100 : 1 + 100 / Math.abs(l.odds.value)) : l.odds.value)) : undefined;
 };
 
-/** Tarjeta de revisión / aviso (🟡 revisar · 🟠 la segunda lectura no coincide · 🕒 atrasado · ⛔ riesgo). */
-export function reviewCard(o: { icon: string; title: string; subtitle?: string; bet?: Bet; reasons?: string[]; channel?: string }): string {
-  const out = [`${o.icon} <b>${escapeHtml(o.title)}</b>`];
-  if (o.subtitle) out.push(`<i>${escapeHtml(o.subtitle)}</i>`);
-  if (o.bet) out.push('', ...picksBlock(o.bet, undefined, legOdds(o.bet)));
+/**
+ * Tarjeta de revisión / aviso (🟡 revisar · 🟠 la segunda lectura no coincide · 🕒 atrasado · ⛔ riesgo). Arriba el canal (de quién
+ * es), luego el pick y lo que no cuadra, y la leyenda al final, junto a los botones.
+ */
+export function reviewCard(o: { icon: string; title: string; subtitle?: string; bet?: Bet; reasons?: string[]; channel?: string; notes?: string[] }): string {
+  const out: string[] = [];
+  if (o.channel) out.push(`📢 <b>${escapeHtml(o.channel)}</b>`, '');
+  if (o.bet) out.push(...picksBlock(o.bet, undefined, legOdds(o.bet)));
   if (o.bet?.meta?.deal === 'trato') out.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente</i>');
   const reasons = cleanReasons(o.reasons);
   if (reasons.length) out.push(RULE, '⚠️ <b>Lo que no cuadra</b>', ...reasons.map((r) => `• ${escapeHtml(r)}`));
-  if (o.channel) out.push(reasons.length ? '' : RULE, `📢 ${escapeHtml(o.channel)}`);
+  for (const n of o.notes ?? []) out.push(n);
+  out.push(reasons.length || o.notes?.length ? '' : RULE, `${o.icon} <b>${escapeHtml(o.title)}</b>`);
+  if (o.subtitle) out.push(`<i>${escapeHtml(o.subtitle)}</i>`);
   return out.join('\n');
 }

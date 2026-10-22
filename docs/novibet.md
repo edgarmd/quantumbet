@@ -435,3 +435,18 @@ Formas que entiende, una jugada por línea:
   se vuelve a meter todo con esa elección. No cuentan como duda el mismo equipo en otra jornada (se toma el próximo) ni su
   femenil / Sub-19 / filial («Everton (F)», «Rapid Vienna II»), salvo que lo escribas.
 - Nada se sustituye por algo parecido: si la línea no existe dice cuáles sí ofrece Novibet; si no hay partido, lo dice.
+
+## 8.8 Novibet en los avisos de Telegram y básquetbol (2026-10-22)
+
+- **Avisos**: con `novibet` en las casas del día (`qb plan casas playdoit,novibet`), cada pick se cotiza también en Novibet y
+  la tarjeta trae su botón («Novibet 2.12»). Al elegirla y poner monto, el bot arma el cupón en la ventana propia
+  (`.profile-novibet`): selecciones, Bet Builder si hay ≥2 piernas del mismo partido y el monto. «Apostar» lo pulsas tú.
+  La ventana se abre con el primer pick que Novibet pueda tener (fútbol o básquetbol) y la cotización y el cupón comparten
+  esa misma ventana (Cloudflare solo confía en un navegador real; la versión sin ventana recibe 403).
+- **Básquetbol**: el cupón diario de básquetbol es `location/v2/4324/5117403/<día>/` (sale de `dailyCouponInfo` del
+  cupón de navegación `navigation/coupon/v2/4324/4372811`; `tools/research/novibet-menu-recon.mts`). Se leen las pestañas
+  MAIN, HALVES y TEAMS. Mapeado (`markets.ts`): Ganador (incl. prórroga) → 219, Handicap y Handicap (adicional) → 223,
+  Total de puntos (+ adicional) → 225, totales por equipo → 227/228, y la 1ª mitad → 64/66/68/69/70. El resultado a 3
+  opciones (tiempo regular) no tiene equivalente y no se ofrece.
+- Probado en vivo el 22/10 con PHI 76ers vs CLE Cavaliers: las 5 cotizaciones (ganador, hándicap +8.5, total 230.5,
+  1ª mitad 116.5, total de CLE) y un Bet Builder de 2 piernas armado con $20 (cuota 2.00), después vaciado.

@@ -32,18 +32,20 @@ import { americanToDecimal } from '../../altenar/odds.js';
 import { NOVIBET_PLACE_TEXT, novibetRequestBlocked } from './guard.js';
 import { profileHolderPid } from './profile.js';
 
-/** Tab label of the match page per feed category (confirmed 2026-10-16 on a Liga MX match). */
-export const TAB_BY_ALIAS: Record<MarketFilterAlias, string> = {
-  MAIN: 'Apuestas Principales',
-  GOALS: 'Goles',
-  HALVES: 'Mitades',
-  PLAYERS: 'Jugadores',
-  PLAYER_SPECIALS: 'Especiales para jugadores',
-  CORNERS: 'Córners',
-  CARDS: 'Tarjetas',
-  STATS: 'Estadísticas',
-  SPECIALS: 'Especiales',
-  ASIAN: 'Lineas Asiáticas',
+/** Tab label(s) of the match page per feed category (soccer confirmed 2026-10-16 on a Liga MX match; basketball 2026-10-22 on NBA). */
+export const TAB_BY_ALIAS: Record<MarketFilterAlias, string[]> = {
+  MAIN: ['Apuestas Principales'],
+  GOALS: ['Goles'],
+  HALVES: ['Mitades', 'Apuestas a la mitad'],
+  PLAYERS: ['Jugadores'],
+  PLAYER_SPECIALS: ['Especiales para jugadores'],
+  CORNERS: ['Córners'],
+  CARDS: ['Tarjetas'],
+  STATS: ['Estadísticas'],
+  SPECIALS: ['Especiales'],
+  ASIAN: ['Lineas Asiáticas'],
+  TEAMS: ['Apuestas al equipo'],
+  PERIODS: ['Apuestas al cuarto'],
 };
 
 export interface NovibetSlipOptions {
@@ -232,7 +234,7 @@ export class NovibetSlip {
     if (first) return first;
     const order = [...(pick.alias ? [pick.alias] : []), ...(Object.keys(TAB_BY_ALIAS) as MarketFilterAlias[]).filter((a) => a !== pick.alias)];
     for (const alias of order) {
-      const tab = page.locator('.marketCategories_carouselItem').filter({ hasText: new RegExp(`^\\s*${escapeRe(TAB_BY_ALIAS[alias])}\\s*$`) });
+      const tab = page.locator('.marketCategories_carouselItem').filter({ hasText: new RegExp(`^\\s*(?:${TAB_BY_ALIAS[alias].map(escapeRe).join('|')})\\s*$`) });
       if (!(await tab.count())) continue;
       await tab.first().click({ timeout: 4000 }).catch(() => undefined);
       await page.waitForTimeout(1200);

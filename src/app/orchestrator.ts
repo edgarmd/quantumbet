@@ -130,6 +130,16 @@ export class Orchestrator {
   }
 
   /** Tarjeta ya armada en HTML (src/present/cards.ts). */
+  /** «Preparar» busca en TODAS las casas del día (Playdoit + las demás): el botón lo dice para que no parezca solo Playdoit. */
+  private prepButtons(id: string, anyway = false): Button[][] {
+    const NAMES: Record<string, string> = { playdoit: 'Playdoit', novibet: 'Novibet', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
+    const prep = anyway ? '✅ Preparar igual' : '✅ Preparar';
+    const drop = { text: '❌ Descartar', data: `drop:${id}` };
+    if (!this.d.otherBooks?.size) return [[{ text: prep, data: `prep:${id}` }, drop]];
+    const books = ['playdoit', ...this.d.otherBooks.keys()].map((b) => NAMES[b] ?? b).join(' + ');
+    return [[{ text: `${prep} · ${books}`, data: `prep:${id}` }], [drop]];
+  }
+
   private async card(html: string, buttons?: Button[][]): Promise<void> {
     try {
       await this.d.notifier.send(html, buttons);
@@ -264,7 +274,7 @@ export class Orchestrator {
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
       const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
       if (ageMin <= STALE_NOTIFY_MAX_MIN) {
-        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
+        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), this.prepButtons(id));
       }
       return;
     }
@@ -290,7 +300,7 @@ export class Orchestrator {
     if (!auto) {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
-      await this.card(reviewCard({ icon: '🟡', title: 'Revísala antes de prepararla', subtitle: 'La lectura tiene dudas', bet, reasons: [...reasons, ...ib.warnings], channel }), [[{ text: '✅ Preparar', data: `prep:${id}` }, { text: '❌ Descartar', data: `drop:${id}` }]]);
+      await this.card(reviewCard({ icon: '🟡', title: 'Revísala antes de prepararla', subtitle: 'La lectura tiene dudas', bet, reasons: [...reasons, ...ib.warnings], channel }), this.prepButtons(id));
       this.compareLater(bet);
       return;
     }
@@ -353,7 +363,7 @@ export class Orchestrator {
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
     this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
     this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
-    await this.card(reviewCard({ icon: '🟠', title: 'Revísala antes de apostar', subtitle: 'La segunda lectura no coincide en todo · cupón vaciado', bet, reasons: discrepancies, channel: this.d.bets.get(bet.requestId)?.bet.source_channel ?? bet.source?.channel ?? undefined }), [[{ text: '✅ Preparar igual', data: `prep:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }]]);
+    await this.card(reviewCard({ icon: '🟠', title: 'Revísala antes de apostar', subtitle: 'La segunda lectura no coincide en todo · cupón vaciado', bet, reasons: discrepancies, channel: this.d.bets.get(bet.requestId)?.bet.source_channel ?? bet.source?.channel ?? undefined }), this.prepButtons(bet.requestId, true));
     return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
   }
 

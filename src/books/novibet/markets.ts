@@ -20,14 +20,19 @@
  *   SOCCER_*_UNDER_OVER_3_WAY ("Más de 7 / Exacta 7 / Menos de 7") — NOT a normal over/under (it has a middle outcome).
  * The same sysname appears in MAIN (the main line) and in GOALS/CORNERS (the other lines) with different marketIds:
  * each line is its own marketId.
+ *
+ * Basketball (live NBA feed 2026-10-22, tools/research/novibet-menu-recon.mts): «Ganador» (NODRAW, incl. prórroga) → 219,
+ * «Handicap» / «Handicap (adicional)» → 223 (the line is in each selection's caption, «CLE Cavaliers +2.5»), «Total de puntos»
+ * (+ adicional) → 225, per-team totals → 227/228, and the 1st-half versions → 64/66/68/69/70 (US template of the catalog).
+ * BASKETBALL_MATCH_RESULT (3 options, regulation time) has no catalog equivalent for basketball and is left out.
  */
 import type { SportKey } from '../../model/market.js';
 import { oddName } from '../ivibet/convert.js';
 import type { NovibetMarket, NovibetSelection } from './feed.js';
 
-export type NovibetSport = Extract<SportKey, 'soccer'>;
+export type NovibetSport = Extract<SportKey, 'soccer' | 'basketball'>;
 
-type Shape = 'win3' | 'dc' | 'overUnder' | 'yesNo';
+type Shape = 'win3' | 'win2' | 'hcp2' | 'dc' | 'overUnder' | 'yesNo';
 
 /** Soccer market type ids by period (src/markets/catalog/soccer.ts). */
 const TABLE: Record<string, { shape: Shape; typeId: number }> = {
@@ -50,9 +55,22 @@ const TABLE: Record<string, { shape: Shape; typeId: number }> = {
   SOCCER_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 70 },
   SOCCER_SECOND_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 91 },
   SOCCER_SECOND_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 92 },
+  // basketball (US template: src/markets/catalog/us-sports.ts)
+  BASKETBALL_MATCH_RESULT_NODRAW: { shape: 'win2', typeId: 219 },
+  BASKETBALL_MATCH_RESULT_HANDICAP: { shape: 'hcp2', typeId: 223 },
+  BASKETBALL_MATCH_RESULT_HANDICAP_ADDITIONAL: { shape: 'hcp2', typeId: 223 },
+  BASKETBALL_UNDER_OVER: { shape: 'overUnder', typeId: 225 },
+  BASKETBALL_UNDER_OVER_ADDITIONAL: { shape: 'overUnder', typeId: 225 },
+  BASKETBALL_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 227 },
+  BASKETBALL_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 228 },
+  BASKETBALL_FIRST_HALF_RESULT_NODRAW: { shape: 'win2', typeId: 64 },
+  BASKETBALL_FIRST_HALF_RESULT_HANDICAP: { shape: 'hcp2', typeId: 66 },
+  BASKETBALL_FIRST_HALF_UNDER_OVER: { shape: 'overUnder', typeId: 68 },
+  BASKETBALL_FIRST_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 69 },
+  BASKETBALL_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 70 },
 };
 
-const OUT = { home: 1, draw: 2, away: 3, hOrD: 9, hOrA: 10, dOrA: 11, over: 12, under: 13, yes: 74, no: 76 };
+const OUT = { home: 1, draw: 2, away: 3, hOrD: 9, hOrA: 10, dOrA: 11, over: 12, under: 13, yes: 74, no: 76, hcpHome: 1714, hcpAway: 1715 };
 
 /** Novibet appends `_PRELIVE` to some sysnames on pre-match markets (`SOCCER_MATCH_RESULT_PRELIVE`). */
 export const baseSysname = (sysname: string): string => sysname.replace(/_PRELIVE$/, '');
@@ -65,7 +83,7 @@ export interface MappedOutcome {
 export interface Mapped {
   /** Altenar market type id. */
   typeId: number;
-  /** Line carried as `sv` (totals). */
+  /** Line carried as `sv` (totals; the HOME line for handicaps). */
   sv?: string;
   outcomes: MappedOutcome[];
 }
@@ -74,6 +92,12 @@ export interface Mapped {
 export function lineOf(s: NovibetSelection): string | undefined {
   if (s.instanceCaption && /^[+-]?\d+(\.\d+)?$/.test(s.instanceCaption)) return s.instanceCaption;
   return s.caption.match(/(\d+(?:\.\d+)?)\s*$/)?.[1];
+}
+
+/** The signed line of a handicap selection: «CLE Cavaliers +2.5» → +2.5 (or its `instanceCaption`). */
+export function handicapOf(s: NovibetSelection): number | undefined {
+  const t = s.instanceCaption && /^[+-]?\d+(\.\d+)?$/.test(s.instanceCaption) ? s.instanceCaption : s.caption.match(/([+-]\d+(?:\.\d+)?)\s*$/)?.[1];
+  return t === undefined ? undefined : Number(t);
 }
 
 /** Maps every selection or drops the whole market (never a partial family). */
@@ -96,6 +120,20 @@ export function classify(market: Pick<NovibetMarket, 'sysname' | 'selections'>, 
     case 'win3': {
       const outcomes = all(sels, (s) => (s.code === '1' ? n(OUT.home) : s.code === 'X' ? n(OUT.draw) : s.code === '2' ? n(OUT.away) : undefined));
       return outcomes && outcomes.length === 3 ? { typeId: entry.typeId, outcomes } : undefined;
+    }
+    case 'win2': {
+      const outcomes = all(sels, (s) => (s.code === '1' ? n(OUT.home) : s.code === '2' ? n(OUT.away) : undefined));
+      return outcomes && outcomes.length === 2 ? { typeId: entry.typeId, outcomes } : undefined;
+    }
+    case 'hcp2': {
+      const h = sels.find((s) => s.code === '1');
+      const a = sels.find((s) => s.code === '2');
+      const hl = h && handicapOf(h);
+      const al = a && handicapOf(a);
+      // the two sides must mirror each other (home -2.5 / away +2.5); anything else is not offered
+      if (hl === undefined || al === undefined || hl !== -al || sels.length !== 2) return undefined;
+      const spec = { hcp: String(hl) };
+      return { typeId: entry.typeId, sv: String(hl), outcomes: [{ selection: h!, ...n(OUT.hcpHome, spec) }, { selection: a!, ...n(OUT.hcpAway, spec) }] };
     }
     case 'dc': {
       const outcomes = all(sels, (s) => (s.code === '1X' ? n(OUT.hOrD) : s.code === '12' ? n(OUT.hOrA) : s.code === 'X2' ? n(OUT.dOrA) : undefined));
