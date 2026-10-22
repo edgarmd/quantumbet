@@ -1,6 +1,6 @@
 /**
  * BaseBookEngine — everything a DRAFT-only book engine shares, extracted from the 1xBet engine so a new book is a
- * feed + a converter, not a third copy of the engine (docs/plan/02-plan-1xbet-betway-draftea.md §3–§4).
+ * feed + a converter, not a third copy of the engine (docs/archivo/plan/02-plan-1xbet-betway-draftea.md §3–§4).
  *
  * Provided here: the per-sport index with TTL, in-flight de-duplication, background refresh (light between full
  * crawls), event/market resolution with Playdoit's EventResolver and MarketResolver (unchanged, over the book's data

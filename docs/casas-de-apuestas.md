@@ -124,7 +124,7 @@ la decisión de §1.1.1 (opción 2 — leer la página real, no el protocolo Web
 `Michelsen, Alex @ 5.4` y `total under 20.5 → 1.88`, ambos exactos contra lo visto manualmente. Tests
 unitarios con fixtures para el catálogo y el parseo de texto (`tests/unit/ivibet-{catalog,parse}.test.ts`).
 No hay todavía `tests/integration`/`tests/e2e` para Ivibet (pendiente, igual que lectura de saldo real y
-F3/cupón real) — ver PROGRESO.md 2026-10-01 para el resto.
+F3/cupón real) — ver archivo/PROGRESO-hasta-2026-10-02.md 2026-10-01 para el resto.
 
 ### 1.4 Cuotas de Ivibet por REST, sin navegador (vigente desde 2026-10-01)
 

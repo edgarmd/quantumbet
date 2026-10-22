@@ -78,7 +78,7 @@ Con eso reinicio el bot con este proveedor y pruebo un pick real de punta a punt
 ## 3. Qué haré yo cuando me confirmes
 
 1. Repetir con este modelo los mensajes guardados de tus canales y comparar contra lo que Claude/Gemini ya habían
-   extraído (igual que el plan para Gemini en [gemini-pago-y-pasos.md §3](gemini-pago-y-pasos.md)).
+   extraído (igual que el plan para Gemini en [gemini-pago-y-pasos.md §3](archivo/gemini-pago-y-pasos.md)).
 2. Si `deepseek-v4.1-flash` falla mucho (429 constantes, respuestas mal formadas), cambio a `moonshotai/kimi-k3` sin
    tocar código, solo `.env`.
 3. Al cumplirse la semana de pausa de Gemini, te aviso para decidir si vuelves a Gemini, te quedas con NVIDIA (gratis

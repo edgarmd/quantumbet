@@ -1,6 +1,6 @@
 # IA gratis para leer los picks + filtro de picks de pago (2026-10-21)
 
-Retoma lo que quedó a medias en [nvidia-llm-gratis.md](nvidia-llm-gratis.md) y [gemini-pago-y-pasos.md](gemini-pago-y-pasos.md): el
+Retoma lo que quedó a medias en [nvidia-llm-gratis.md](nvidia-llm-gratis.md) y [archivo/gemini-pago-y-pasos.md](archivo/gemini-pago-y-pasos.md): el
 intérprete puede correr con una IA **gratis**, y el bot ya **no avisa** los picks de pago ni los incompletos.
 
 ## 1. Qué cambió (y cuánto ahorra)

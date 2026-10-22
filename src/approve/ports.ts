@@ -4,7 +4,7 @@
  * already be both Playdoit and Ivibet (QB_BOOKS=playdoit,ivibet), not just Playdoit, since Ivibet's F1
  * (dryRun) landed the same night as this. `confirmPlacement` is Fase 3: deliberately unimplemented
  * (throws) until a book's real placement endpoint is identified and explicitly wired — see
- * docs/casas-de-apuestas.md §1.1.1 and PROGRESO.md 2026-10-01.
+ * docs/casas-de-apuestas.md §1.1.1 and docs/archivo/PROGRESO-hasta-2026-10-02.md 2026-10-01.
  */
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';

@@ -1,98 +1,34 @@
 # QuantumBet
 
-Sistema único que recibe apuestas de canales de Telegram, las interpreta (texto o captura), normaliza cada
-selección, **arma singles y parlays en el cupón de Playdoit** y avisa por Telegram — **sin colocar nunca**:
-la confirmación final es siempre humana. Además guarda memoria de cuotas, un registro diario y explora los
-partidos de fútbol para análisis.
-
-Integra en un solo proyecto TypeScript el antiguo *betbot* (Telegram, intérprete con visión, banca) y el
-motor de Playdoit (resolución por API, cupón por SDK). Decisiones: [`docs/plan/00-plan-de-integracion.md`](docs/plan/00-plan-de-integracion.md).
+Lee tus canales de tipsters en Telegram, entiende cada pick (texto o captura) con una IA gratis, lo busca en **Playdoit** y
+**Novibet** (y opcionalmente Ivibet, Betway y 1xBet), te avisa por un bot con la mejor cuota y **arma el cupón** en la casa que
+elijas. **Nunca coloca**: el clic de «Apostar» siempre es tuyo. Además lleva el registro de cada pick con su resultado, el récord
+de cada canal y una corrida de análisis de partidos (Jornada).
 
 ```text
-Telegram → intérprete (Claude) → normalizador de mercados → Bet {single|parlay, legs[]} → riesgo
-        → motor: evento → mercado → selección exacta (todas las piernas a la vez) → cupón validado
-        → READY / NO DISPONIBLE (con alternativas y última cuota conocida) → registro · aviso
+Telegram (solo lectura) → filtro (gratis / de pago / ruido) → IA lee el pick → mercados normalizados
+   → Playdoit + Novibet: partido · mercado · línea (o la vecina más fácil de ganar) · «Crear apuesta» si es del mismo partido
+   → aviso en el bot (pick original + tarjeta + 👍/👎) → tú eliges casa y monto → cupón armado → tú apuestas
 ```
 
-- **Parlays de primera clase**: resolución concurrente, un solo snapshot, cupón en un paso, validación del
-  estado real (modo Parlay, monto de combinada, momio combinado), la pierna exacta que falló.
-- **Precisión antes que coincidencia**: nunca se cambia la selección pedida; si la línea no existe se
-  informa qué hay disponible. La IA transcribe, el código decide el mercado; alias solo validados.
-- **Rápido**: single p50 ~90 ms, parlay de 3 piernas p50 ~150 ms (motor, sitio real). Ver [`docs/performance.md`](docs/performance.md).
+**➡️ Cómo usarlo: [GUIA.md](GUIA.md)** (todo con su comando, breve). Detalle técnico: [`docs/00-indice.md`](docs/00-indice.md).
 
-> ⚠️ Las casas de apuestas suelen prohibir herramientas automatizadas. El sistema mantiene la confirmación
-> humana y no evade protecciones anti-bot, pero el riesgo para la cuenta existe.
-
-## Requisitos
-
-- Node.js ≥ 22.5 (usa `node:sqlite`)
-- Chromium/Chrome: `npx playwright install chromium` o `QB_BROWSER_EXECUTABLE=/ruta/a/chrome`
-  (con ventana: Cloudflare bloquea headless en playdoit.mx)
-- Para Telegram: `TG_API_ID`/`TG_API_HASH` (my.telegram.org), un bot de @BotFather, `ANTHROPIC_API_KEY`
-
-## Puesta en marcha
+## Instalar (una vez)
 
 ```bash
-npm ci
-npx playwright install chromium
-cp .env.example .env            # completa Telegram, bot, Anthropic y banca
-npm link                        # instala el comando `qb`
-
-qb login                        # inicia sesión en Playdoit en la ventana del motor (tú, manualmente)
-qb telegram login               # sesión propia de QuantumBet, SOLO LECTURA
-qb telegram chats --buscar X    # tus chats; luego: qb telegram enable <id> [<id>…]
-qb telegram test --chat <id> --limit 30   # práctica con historial, sin colocar
-qb run                          # sistema completo 24/7
+npm ci && npx playwright install chromium
+cp .env.example .env     # Telegram (TG_API_ID/HASH, bot, TG_ADMIN_CHAT_ID) y GEMINI_API_KEY (capa gratis)
+npm link                 # comandos qb, bet y jornada en el PATH
+qb telegram login        # sesión de Telegram de QuantumBet, solo lectura
+qb login                 # sesión de Playdoit en la ventana del motor (tú, a mano)
+npm start                # o 24/7: tools/service.sh install
 ```
 
-Envía `/start` a tu bot: si `TG_ADMIN_CHAT_ID` no está configurado te responde tu chat id. Para colocar tú
-mismo desde la ventana del motor, arranca con `QB_BLOCK_PLACEMENT=0` (el motor sigue sin pulsar nunca el botón).
+Requisitos: Node.js ≥ 22.5, Brave o Chromium con ventana (Cloudflare bloquea el modo sin ventana en las casas).
 
-## Uso diario
+## Pruebas
 
-```bash
-qb status                         # salud, banca, resumen
-qb bets                           # registro del día
-qb bet <id>                       # detalle de una apuesta
-qb failed                         # no disponibles y errores, con alternativas
-qb football events --days 3       # partidos ordenados por relevancia
-qb aliases pending                # equivalencias sugeridas por aprobar
-qb prepare --text "Parlay: Monterrey ML, Over 2.5 Xolos-Atlas" --dry
-```
+`npm test` (unitarias, sin red) · `npm run test:integration` (API en vivo, solo lectura) · `npm run llm:eval` (precisión de la IA).
 
-Todos los comandos: [`docs/cli.md`](docs/cli.md). En Telegram: `/hoy`, `/estado`, `/fallidas`, `/siguiente`,
-`/pausar`, `/reanudar` y botones ✅/❌/⏭ en cada tarjeta.
-
-## Documentación
-
-| | |
-|---|---|
-| [architecture](docs/architecture.md) | Flujo, módulos, decisiones |
-| [parlays](docs/parlays.md) | Modelo, construcción en Playdoit, fallos por pierna, cupón retenido |
-| [markets](docs/markets.md) | Catálogo por deporte, cómo añadir un mercado |
-| [market-normalization](docs/market-normalization.md) | Niveles, gramática, alias y su ciclo de vida |
-| [odds-memory](docs/odds-memory.md) | Qué se guarda, muestreo, última cuota conocida |
-| [football-events](docs/football-events.md) | Explorador y ranking |
-| [cli](docs/cli.md) | Comandos |
-| [performance](docs/performance.md) | Mediciones y optimizaciones |
-| [telegram](docs/telegram.md) | Fuente de solo lectura: frontera de seguridad, clasificador, contexto, OCR, práctica |
-| [investigación](docs/00-indice.md) | Playdoit/Altenar: API, SDK, cupón, parlays, catálogo real |
-
-## Tests
-
-| Suite | Comando | Qué cubre |
-|---|---|---|
-| Unitarios (offline, fixtures reales) | `npm test` | modelo, parlays, catálogo, 125+ frases de normalización, resolvedores, disponibilidad, cupón, memoria de cuotas, registro, orquestador, riesgo, bot, ranking |
-| Integración (API en vivo, solo lectura) | `npm run test:integration` | catálogo contra partidos reales de hoy, parlay de 3 piernas resuelto |
-| E2E (navegador real, sin sesión) | `npm run test:e2e` | singles, parlay de 3 en modo Parlay, incompatibilidad mismo-evento, 0 peticiones de colocación |
-
-## HTTP local
-
-`POST /v2/bets/prepare[?hold=1]` (Bet v2 o v1 → BetResult) · `POST /v2/betslip/release` · `GET /v2/status` ·
-`POST /v1/bets/prepare` (compatibilidad) · `GET /v1/health` · `GET /v1/metrics` · `GET /v1/schema`.
-
-## Seguridad operativa
-
-El código nunca interactúa con el botón de colocación (guard en el fallback UI); por defecto la ventana del
-motor aborta los endpoints de colocación; el cupón se vacía si una preparación falla después de tocarlo;
-sin evasión anti-bot. Detalle: [`docs/diseno/06-seguridad-operativa.md`](docs/diseno/06-seguridad-operativa.md).
+> ⚠️ Las casas suelen prohibir herramientas automatizadas. QuantumBet no evade protecciones y deja siempre el clic final a la
+> persona, pero el riesgo para la cuenta existe.

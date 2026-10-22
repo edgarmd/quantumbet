@@ -186,7 +186,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   // Remote confirmation tickets (Fase 2, 2026-10-01) — books beyond Playdoit (QB_BOOKS=playdoit,ivibet)
   // compare in dryRun only; Fase 3 (the real click) stays unimplemented per book until its exact
-  // placement endpoint is identified, see docs/casas-de-apuestas.md §1.1.1 and PROGRESO.md.
+  // placement endpoint is identified, see docs/casas-de-apuestas.md §1.1.1 and docs/archivo/PROGRESO-hasta-2026-10-02.md.
   // plan del día (data/plan.json, `qb plan`): casas, carpeta de Telegram y canales silenciados, sin tocar .env
   const planReader = new DayPlanReader(app.dataDir);
   const tickets = new TicketStore(stores.store);

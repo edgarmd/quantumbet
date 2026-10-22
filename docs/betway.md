@@ -3,7 +3,7 @@
 Integración de Betway como cuarta casa, **solo borrador**: resuelve un pick a evento, mercado y selección con su cuota
 actual, la referencia de la selección (`outcomeId`) y el enlace al partido. **No inicia sesión, no coloca y no toca el
 cupón**: la apuesta la hace el usuario. Misma arquitectura que 1xBet (ver [onexbet.md](onexbet.md)); el plan completo
-está en [plan/02-plan-1xbet-betway-draftea.md](plan/02-plan-1xbet-betway-draftea.md).
+está en [archivo/plan/02-plan-1xbet-betway-draftea.md](archivo/plan/02-plan-1xbet-betway-draftea.md).
 
 ## Acceso (spike B0, resuelto)
 

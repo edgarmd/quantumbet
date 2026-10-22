@@ -79,7 +79,7 @@ Leyenda de estabilidad: **A** = alta (API/semántica), **M** = media (displayNam
 > El texto del botón final con sesión iniciada no se ha verificado (no se inició sesión durante la
 > investigación). La salvaguarda del motor no depende del texto: **nunca** interactúa con
 > `[class*="PlaceBetButton"]` y, por defecto, bloquea a nivel de red los endpoints de colocación
-> (ver `docs/diseno/06-seguridad-operativa.md`).
+> (ver `docs/archivo/diseno/06-seguridad-operativa.md`).
 
 ## Recetas Playwright
 

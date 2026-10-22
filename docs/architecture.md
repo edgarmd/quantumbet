@@ -3,7 +3,7 @@
 QuantumBet es **un solo proyecto TypeScript y un solo proceso** (`qb run`) que integra lo que antes eran
 dos sistemas: *betbot* (Python: Telegram, intérprete con visión, banca) y el *motor de Playdoit*
 (TypeScript: resolución por API, cupón por SDK). El análisis y las decisiones de la fusión están en
-[`plan/00-plan-de-integracion.md`](plan/00-plan-de-integracion.md).
+[`archivo/plan/00-plan-de-integracion.md`](archivo/plan/00-plan-de-integracion.md).
 
 ## Flujo
 

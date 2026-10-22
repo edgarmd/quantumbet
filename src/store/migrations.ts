@@ -236,7 +236,7 @@ export const MIGRATIONS: string[] = [
   );
   `,
   // 2 — remote confirmation tickets (Telegram bot: compare books, choose stake, click for real once
-  // approved). See docs/casas-de-apuestas.md and PROGRESO.md 2026-10-01.
+  // approved). See docs/casas-de-apuestas.md and docs/archivo/PROGRESO-hasta-2026-10-02.md 2026-10-01.
   `
   CREATE TABLE kv_flags (
     key TEXT PRIMARY KEY,
