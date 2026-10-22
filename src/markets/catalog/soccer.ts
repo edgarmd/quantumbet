@@ -23,6 +23,16 @@ function period(p: 'full_game' | 'regulation' | 'first_half' | 'second_half'): M
     out.push(total('cards_total', [t(139, 152, 0)], { labels: ['Total de tarjetas', 'Total Cards'] }));
   }
   if (full) {
+    // remates (live Playdoit 2026-10-22, Flamengo vs Estudiantes): «X Remates a Puerta totales» 15726/15727, del partido 15737;
+    // «Remates Totales» 15738 y por equipo 15728/15729. Varias líneas por mercado, como los córners (la línea va en el nombre).
+    out.push(
+      total('shots_on_target_total', [15737], { priority: 'P1', labels: ['Remates a Puerta totales', 'Total Shots On Target'] }),
+      ...pair('team_shots_on_target', [15726], [15727], { over: [12], under: [13] }, { line: 'total', priority: 'P1', labels: ['Remates a Puerta totales', 'Team Shots On Target'] }),
+      total('shots_total', [15738], { priority: 'P1', labels: ['Remates Totales', 'Total Shots'] }),
+      ...pair('team_shots', [15728], [15729], { over: [12], under: [13] }, { line: 'total', priority: 'P1', labels: ['Remates Totales', 'Team Shots'] }),
+    );
+  }
+  if (full) {
     out.push(
       m('ht_ft', [47], {}, { value: 'ht_ft', priority: 'P1', labels: ['Primera mitad/final del partido', 'Half Time/Full Time'] }),
       m('result_btts', [35], {}, { value: 'result_btts', priority: 'P1', labels: ['1x2 y ambos equipos marcan', 'Result & BTTS'] }),

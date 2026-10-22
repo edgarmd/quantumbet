@@ -23,7 +23,29 @@ export interface NormName {
   flags: TeamFlags;
 }
 
-const STOPWORDS = new Set(['fc', 'cf', 'sc', 'ac', 'cd', 'ca', 'afc', 'cfc', 'fk', 'sk', 'bk', 'club', 'de', 'del', 'la', 'el', 'los', 'las', 'the', 'vs', 'v']);
+const STOPWORDS = new Set(['fc', 'cf', 'sc', 'ac', 'cd', 'ca', 'afc', 'cfc', 'fk', 'sk', 'bk', 'club', 'de', 'del', 'la', 'el', 'los', 'las', 'the', 'vs', 'v',
+  // club-form prefixes that one feed writes and another drops («TSG 1899 Hoffenheim» / «Hoffenheim», «SSC Napoli», «1. FSV Mainz 05»)
+  'tsg', 'vfb', 'vfl', 'fsv', 'ssc', 'sv', 'rcd', 'gnk', 'hnk', 'nk', 'kv', 'krc', 'pfc', 'cska']);
+/** Pure numbers (founding years «1899», «05») say nothing about the team when the words already match. */
+const NUMERIC = /^\d+$/;
+/**
+ * The same city written in another language by another feed («Sparta Praha» / «Sparta Prague» / «Sparta Praga»,
+ * «Bayern München» / «Bayern de Múnich», «BC Wien» / «BC Viena»): folded to one spelling before comparing.
+ */
+const CITY_SPELLING: Record<string, string> = {
+  praha: 'prague', praga: 'prague', munchen: 'munich', munique: 'munich', wien: 'vienna', viena: 'vienna', lisboa: 'lisbon',
+  koln: 'cologne', colonia: 'cologne', moskva: 'moscow', moscu: 'moscow', bucuresti: 'bucharest', bucarest: 'bucharest',
+  beograd: 'belgrade', belgrado: 'belgrade', kobenhavn: 'copenhagen', copenhague: 'copenhagen', warszawa: 'warsaw', varsovia: 'warsaw',
+  athina: 'athens', atenas: 'athens', brugge: 'bruges', brujas: 'bruges', londres: 'london', marsella: 'marseille', estambul: 'istanbul',
+  istanbul: 'istanbul', napoles: 'napoli', milano: 'milan', torino: 'turin', roma: 'rome', genova: 'genoa', sevilla: 'seville',
+  basilea: 'basel', ginebra: 'geneva', zurich: 'zurich', amberes: 'antwerp', antwerpen: 'antwerp', gante: 'gent', ghent: 'gent',
+  oporto: 'porto', eindhoven: 'eindhoven', esmirna: 'izmir', kiev: 'kyiv', kyiv: 'kyiv', jarkov: 'kharkiv', kharkov: 'kharkiv',
+};
+/** Words too common to identify a club on their own («Olympique», «Sparta», «Real»…): never enough for a containment match. */
+export const GENERIC_CLUB_WORDS = new Set(['united', 'city', 'real', 'sporting', 'athletic', 'atletico', 'deportivo', 'racing', 'olympique', 'olympic', 'internacional',
+  'inter', 'dynamo', 'dinamo', 'spartak', 'sparta', 'lokomotiv', 'lokomotiva', 'red', 'star', 'union', 'rangers', 'wanderers', 'rovers', 'town',
+  'county', 'albion', 'young', 'boys', 'nacional', 'universidad', 'independiente', 'san', 'santa', 'saint', 'sport', 'esporte', 'clube', 'basket',
+  'basketball', 'women', 'national', 'academy', 'stars', 'unido', 'juniors', 'central', 'atletica', 'america']);
 /** City words identify the franchise far less than the nickname ("NY Mets" vs "NY Yankees"). */
 const CITY_WEIGHT = 0.25;
 
@@ -82,7 +104,9 @@ export function normalizeName(raw: string): NormName {
     .replace(/\s+/g, ' ')
     .trim();
   if (flags.reserve) t = t.replace(/\s(b|ii)$/, '').trim();
-  const tokens = t.split(' ').filter((x) => x && !STOPWORDS.has(x));
+  const words = t.split(' ').filter((x) => x && !STOPWORDS.has(x)).map((x) => CITY_SPELLING[x] ?? x);
+  // numbers only go when there are words left («Mainz 05» → «mainz»; «1860» alone stays)
+  const tokens = words.some((x) => !NUMERIC.test(x)) ? words.filter((x) => !NUMERIC.test(x)) : words;
   const city = tokens.map((x) => cityWords.has(x) || (x.length <= 3 && !!expansionOf(x)?.length));
   return { raw, text: tokens.join(' '), tokens, city, flags };
 }
@@ -180,7 +204,13 @@ export function teamSimilarity(query: string | NormName, candidate: string | Nor
     const q = alt === qn.text ? qn : normalizeName(alt);
     if (!q.tokens.length || !c.tokens.length) continue;
     if (q.text === c.text) return 1;
-    const s = 0.7 * coverage(q, c) + 0.3 * coverage(c, q);
+    const qc = coverage(q, c);
+    const cq = coverage(c, q);
+    let s = 0.7 * qc + 0.3 * cq;
+    // one name contains the other («Olympiacos Piraeus» ⊃ «Olympiacos», «Hoffenheim» ⊂ «TSG Hoffenheim»): enough when the shorter
+    // one has a distinctive word, not just «Olympique» or «Sparta»
+    const [short, full] = qc === 1 ? [q, c] : cq === 1 ? [c, q] : [undefined, undefined];
+    if (short && full && short.tokens.some((t, i) => !short.city[i] && t.length >= 5 && !GENERIC_CLUB_WORDS.has(t))) s = Math.max(s, 0.86);
     if (s > best) best = s;
   }
   return best;

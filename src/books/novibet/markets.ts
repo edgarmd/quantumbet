@@ -32,7 +32,7 @@ import type { NovibetMarket, NovibetSelection } from './feed.js';
 
 export type NovibetSport = Extract<SportKey, 'soccer' | 'basketball'>;
 
-type Shape = 'win3' | 'win2' | 'hcp2' | 'dc' | 'overUnder' | 'yesNo';
+type Shape = 'win3' | 'win2' | 'hcp2' | 'dc' | 'overUnder' | 'overUnderAlt' | 'yesNo';
 
 /** Soccer market type ids by period (src/markets/catalog/soccer.ts). */
 const TABLE: Record<string, { shape: Shape; typeId: number }> = {
@@ -55,6 +55,14 @@ const TABLE: Record<string, { shape: Shape; typeId: number }> = {
   SOCCER_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 70 },
   SOCCER_SECOND_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 91 },
   SOCCER_SECOND_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 92 },
+  // shots (pestaña «Estadísticas», recon 2026-10-22 en Flamengo vs Estudiantes): la línea principal trae Más/Menos; las alternativas,
+  // solo «Más de» (overUnderAlt). Del partido y por equipo; los de 1ª mitad no tienen equivalente en el catálogo.
+  SOCCER_SHOTSONTARGET_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15737 },
+  SOCCER_SHOTSONTARGET_HOME_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15726 },
+  SOCCER_SHOTSONTARGET_AWAY_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15727 },
+  SOCCER_SHOTS_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15738 },
+  SOCCER_SHOTS_HOME_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15728 },
+  SOCCER_SHOTS_AWAY_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15729 },
   // basketball (US template: src/markets/catalog/us-sports.ts)
   BASKETBALL_MATCH_RESULT_NODRAW: { shape: 'win2', typeId: 219 },
   BASKETBALL_MATCH_RESULT_HANDICAP: { shape: 'hcp2', typeId: 223 },
@@ -143,14 +151,16 @@ export function classify(market: Pick<NovibetMarket, 'sysname' | 'selections'>, 
       const outcomes = all(sels, (s) => (s.code === 'Y' ? n(OUT.yes) : s.code === 'N' ? n(OUT.no) : undefined));
       return outcomes && outcomes.length === 2 ? { typeId: entry.typeId, outcomes } : undefined;
     }
-    case 'overUnder': {
+    case 'overUnder':
+    case 'overUnderAlt': {
       const lines = new Set(sels.map(lineOf));
       const line = [...lines][0];
       // both sides must sit on the same line; a market with mixed/unknown lines is not offered
       if (lines.size !== 1 || line === undefined) return undefined;
       const spec = { total: line };
       const outcomes = all(sels, (s) => (s.code === 'O' ? n(OUT.over, spec) : s.code === 'U' ? n(OUT.under, spec) : undefined));
-      return outcomes && outcomes.length === 2 ? { typeId: entry.typeId, sv: line, outcomes } : undefined;
+      const enough = entry.shape === 'overUnderAlt' ? outcomes?.length : outcomes?.length === 2;
+      return outcomes && enough ? { typeId: entry.typeId, sv: line, outcomes } : undefined;
     }
   }
 }

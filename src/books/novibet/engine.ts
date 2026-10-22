@@ -19,8 +19,8 @@ import { toEventDetails, toIndexedEvent, type NovibetEventDetails, type NovibetR
 import { eventMarketsAll, listMatches, type FeedSession, type MarketFilterAlias, type NovibetFeedSport, type NovibetMatch } from './feed.js';
 import { NovibetSession } from './session.js';
 
-/** Tabs that hold what markets.ts maps (main lines, goals/team totals, halves, corners, cards); PLAYERS/SPECIALS/ASIAN/… have nothing mapped. */
-const MAPPED_ALIASES: readonly MarketFilterAlias[] = ['MAIN', 'GOALS', 'HALVES', 'CORNERS', 'CARDS'];
+/** Tabs that hold what markets.ts maps (main lines, goals/team totals, halves, corners, cards, shots in STATS); PLAYERS/SPECIALS/ASIAN/… have nothing mapped. */
+const MAPPED_ALIASES: readonly MarketFilterAlias[] = ['MAIN', 'GOALS', 'HALVES', 'CORNERS', 'CARDS', 'STATS'];
 /** Basketball: winner/handicaps/totals (MAIN), 1st half (HALVES) and the other team-total lines (TEAMS). */
 const BASKETBALL_ALIASES: readonly MarketFilterAlias[] = ['MAIN', 'HALVES', 'TEAMS'];
 const FEED_SPORT = (s: SportKey): NovibetFeedSport => (s === 'basketball' ? 'basketball' : 'soccer');

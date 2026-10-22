@@ -216,6 +216,15 @@ describe('MarketNormalizer — review regressions (no false positives)', () => {
     expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Más de 2.5 goles', suggested: { kind: 'total', line: 3.5 } }).status).toBe('REVIEW');
   });
 
+  it('«tiros al arco» / «remates a puerta» are shots on target; of a team when it names one (user correction 2026-10-22)', () => {
+    const FLA = { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' };
+    expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Más de 2.5 Flamengo RJ Tiros al Arco' }).leg).toMatchObject({ market: { kind: 'team_shots_on_target', team: 'home' }, selection: { side: 'over', line: 2.5 } });
+    expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Estudiantes +1.5 remates a puerta' }).leg).toMatchObject({ market: { kind: 'team_shots_on_target', team: 'away' }, selection: { side: 'over', line: 1.5 } });
+    expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Más de 8.5 remates a puerta' }).leg).toMatchObject({ market: { kind: 'shots_on_target_total' }, selection: { side: 'over', line: 8.5 } });
+    expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Over 23.5 remates' }).leg).toMatchObject({ market: { kind: 'shots_total' }, selection: { side: 'over', line: 23.5 } });
+    expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Pedro más de 1.5 tiros a puerta' }).status).not.toBe('OK');
+  });
+
   it('"Altas 2.5" is a total, not the team Atlas', () => {
     expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Altas 2.5' }).leg).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
   });

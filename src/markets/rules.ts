@@ -6,7 +6,7 @@
  * team, player, value). Only explicit patterns are recognized; anything else is left undefined so the
  * caller asks for review instead of guessing. See docs/market-normalization.md.
  */
-import { normalizeName, teamSimilarity } from '../catalog/normalize.js';
+import { GENERIC_CLUB_WORDS, normalizeName, teamSimilarity } from '../catalog/normalize.js';
 import type { MarketKind, Period, Side, SportKey } from '../model/market.js';
 import { norm } from './text.js';
 
@@ -61,7 +61,7 @@ const PERIOD_RULES: Array<[RegExp, Period]> = [
 const OVER_RE = new RegExp(`\\b(?:over|mas de|mas|altas?|alta|o|arriba de|arriba|encima de)\\s*${N}`);
 const UNDER_RE = new RegExp(`\\b(?:under|menos de|menos|bajas?|baja|u|abajo de|abajo|debajo de)\\s*${N}`);
 /** "+2.5 goles" / "-3.5 goles" (Latin-American slang for totals): sign + number + unit. */
-const SIGNED_TOTAL_RE = new RegExp(`(?:^|\\s)([+-])\\s*${N}\\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards)\\b`);
+const SIGNED_TOTAL_RE = new RegExp(`(?:^|\\s)([+-])\\s*${N}\\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards|remates|tiros|disparos)\\b`);
 const SIGNED_RE = /(?:^|[\s(])([+-]\s?\d+(?:\.\d+)?)(?=$|[\s)]|,)/;
 const SCORE_RE = /\b(\d{1,2})\s*[-:]\s*(\d{1,2})\b/;
 const MILESTONE_RE = /\b(\d{1,3})\s*\+\s*(puntos|pts|points|rebotes|reb|rebounds|asistencias|ast|assists|triples|3pts|threes|pra)?/;
@@ -69,6 +69,9 @@ const MILESTONE_RE = /\b(\d{1,3})\s*\+\s*(puntos|pts|points|rebotes|reb|rebounds
 const W = {
   corners: /\b(corners?|c[o]rners?|tiros de esquina|esquinas|saques de esquina)\b/,
   cards: /\b(tarjetas|cards|bookings|amonestaciones)\b/,
+  // «tiros al arco» = «remates a puerta» = «disparos a puerta» (shots on target); «remates» / «tiros totales» = all shots
+  shotsOnTarget: /\b(?:remates?|tiros?|disparos?)\s+(?:a|al|en)\s+(?:puerta|arco|porteria|marco)\b|\bshots? on (?:target|goal)\b|\bsot\b/,
+  shots: /\b(?:remates|disparos|tiros totales|total de tiros|tiros|shots)\b/,
   scorer: /\b(goleador|anotador|anota|anotara|marca gol|marcara|to score|scorer|goalscorer|anytime)\b/,
   scorerFirst: /\b(primer goleador|primer anotador|first goalscorer|first scorer|anota primero|marca primero)\b/,
   scorerLast: /\b(ultimo goleador|ultimo anotador|last goalscorer|last scorer)\b/,
@@ -137,14 +140,17 @@ function findTeams(t: string, ctx: RuleContext): TeamHit[] {
   ];
   for (const c of cands) if (mentions(t, c.name) && !out.some((o) => o.name === c.name)) out.push(c);
   if (out.length) return out;
-  // players and many clubs are named by their last word only ("Sinner", "Alcaraz"): accept a distinctive last token
+  // players and many clubs are named by one word only: the last («Sinner», «Alcaraz») or a distinctive first one («Estudiantes» de
+  // La Plata, «Flamengo» RJ); never a generic one («Real», «Sporting») nor one the other side also has
   const toks = new Set(t.replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(Boolean));
   for (const c of cands) {
     const mine = normalizeName(c.name).tokens;
-    const last = mine[mine.length - 1];
-    if (!last || last.length < 4 || mine.length < 2) continue;
+    if (mine.length < 2) continue;
     const others = cands.filter((o) => o !== c).flatMap((o) => normalizeName(o.name).tokens);
-    if (toks.has(last) && !others.includes(last)) out.push(c);
+    const last = mine[mine.length - 1]!;
+    const first = mine[0]!;
+    const hit = (w: string, min: number) => w.length >= min && toks.has(w) && !others.includes(w);
+    if (hit(last, 4) || (hit(first, 5) && !GENERIC_CLUB_WORDS.has(first))) out.push(c);
   }
   return out;
 }
@@ -264,6 +270,21 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
   if (W.cards.test(t)) {
     kind('cards_total', 'cards');
     Object.assign(r, { side: oux.side, line: oux.line });
+    return r;
+  }
+  if (ctx.sport === 'soccer' && (W.shotsOnTarget.test(t) || W.shots.test(t))) {
+    const onTarget = W.shotsOnTarget.test(t);
+    // de un equipo si nombra a uno solo (y no «del partido»); con otro nombre que no es equipo, es de un jugador: no se ofrece
+    const rest = leftover(original, t.replace(W.shotsOnTarget, ' ').replace(W.shots, ' '), [ctx.home, ctx.away, ...(ctx.participants ?? [])].filter((x): x is string => !!x));
+    const restWords = (rest ?? '').split(/\s+/).filter((w) => w.length > 2 && !/^(totales?|equipo|partido|remates?|tiros?|disparos?|arco|puerta|porteria|marco|shots?|target|goal|al|del|los|las)$/i.test(norm(w)) && !MARKET_WORDS.has(norm(w)));
+    if (!team && restWords.length && restWords.length <= 4) {
+      r.notes.push(`shots of a player ("${restWords.join(' ')}") are not supported`);
+      return r;
+    }
+    const teamScoped = !!team && teams.length === 1 && !W.match.test(t);
+    kind(teamScoped ? (onTarget ? 'team_shots_on_target' : 'team_shots') : onTarget ? 'shots_on_target_total' : 'shots_total', onTarget ? 'shots_on_target' : 'shots');
+    Object.assign(r, { side: oux.side, line: oux.line });
+    if (teamScoped) { setTeam(team); r.marketTeam = team!.slot; }
     return r;
   }
 

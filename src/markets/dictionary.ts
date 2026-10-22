@@ -30,6 +30,8 @@ const CURATED: Entry[] = [
   { phrases: ['ambos marcan', 'ambos anotan', 'ambos equipos marcan', 'ambos equipos anotan', 'btts', 'both teams to score'], target: { kind: 'btts' } },
   { phrases: ['corners', 'tiros de esquina', 'total corners', 'total de corners', 'total tiros de esquina', 'esquinas'], target: { kind: 'corners_total' } },
   { phrases: ['tarjetas', 'total de tarjetas', 'cards', 'total cards'], target: { kind: 'cards_total' } },
+  { sport: 'soccer', phrases: ['remates a puerta', 'tiros a puerta', 'tiros al arco', 'remates al arco', 'disparos a puerta', 'total de remates a puerta', 'remates a puerta totales', 'shots on target'], target: { kind: 'shots_on_target_total' } },
+  { sport: 'soccer', phrases: ['remates', 'remates totales', 'total de remates', 'tiros totales', 'disparos', 'total shots'], target: { kind: 'shots_total' } },
   { phrases: ['marcador exacto', 'resultado exacto', 'correct score', 'exact score'], target: { kind: 'correct_score' } },
   { phrases: ['medio tiempo/final', 'ht/ft', 'descanso/final', 'primera mitad/final'], target: { kind: 'ht_ft' } },
   { phrases: ['par/impar', 'odd/even'], target: { kind: 'odd_even' } },

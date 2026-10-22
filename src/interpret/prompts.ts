@@ -11,6 +11,7 @@ Reglas estrictas:
 - sport: soccer (fútbol), basketball, tennis, american_football, baseball, ice_hockey.
 - home/away solo si el orden local/visitante es claro ("A vs B" → home A, away B); si no, usa participants.
 - line: número con signo desde el punto de vista de la selección ("Atlas +0.5" → 0.5; "Más de 2.5" → 2.5).
+- Remates (fútbol): «tiros al arco», «remates a puerta», «remates al arco», «disparos a puerta», «shots on target» son lo mismo = remates a puerta → suggested_kind team_shots_on_target si es de un equipo («Más de 2.5 Flamengo tiros al arco»: team = ese equipo) o shots_on_target_total si es del partido. «Remates», «tiros totales», «disparos» sin «a puerta/al arco» → team_shots o shots_total. Si es de un jugador, va en player.
 - Líneas enteras de un «Crear apuesta» / total «3 opciones» (bet365: «Más de 0 goles», «Más de 8 córners»): más de N gana desde N+1, así que line = N+0.5 (menos de N → N-0.5).
 - suggested_* es tu interpretación canónica: kinds ${MARKET_KINDS.join(', ')}; periods ${PERIODS.join(', ')}; sides ${SIDES.join(', ')}. Si no aplica, null.
 - confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.
