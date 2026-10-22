@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { FeedSession, NovibetMatch } from '../../src/books/novibet/feed.js';
 import { listMatches, eventMarkets } from '../../src/books/novibet/feed.js';
-import { buildSlip, checkLegs, extractPicks, findEvent, findEventByText, fold, parseRow, resolveInMarkets, resolvePicks, teamScore, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
+import { buildSlip, checkLegs, extractPicks, findEvent, findEventByText, fold, parseRow, picksToBetLegs, resolveInMarkets, resolvePicks, teamScore, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
 import type { NovibetPick, NovibetSlipView } from '../../src/books/novibet/slip.js';
 
 // La tabla del usuario (2026-10-16), tal cual: columnas separadas por tabulador, signo − unicode, guion largo en el partido.
@@ -438,5 +438,17 @@ describe('partido + equipo, acrónimos y partidos ambiguos (caso Birmingham del 
       const [r] = await run('Birmingham vs QPR - Birmingham más de 0.5 goles');
       expect(r).toMatchObject({ ok: true, scope: 'home', event: { eventId: CITY.eventId } });
     });
+  });
+});
+
+describe('picksToBetLegs — jugadas de Novibet como apuesta del motor para Playdoit (2026-10-22)', () => {
+  it('goles del partido, goles de un equipo y córners de un equipo por mitad, con los nombres de Novibet', () => {
+    const ev = { eventId: 1, name: 'Birmingham City vs Queens Park Rangers', competition: 'x', startMs: 0, minutes: 60 };
+    const ok = (req: Partial<PickRequest>, scope: 'match' | 'home' | 'away') => ({ ok: true as const, req: { row: 'r', teams: 't', kind: 'goals', side: 'O', line: 0.5, ...req } as PickRequest, event: ev, pick: {} as never, marketCaption: '', price: 1.5, available: true, warnings: [], notes: [], scope });
+    expect(picksToBetLegs([ok({ line: 2.5 }, 'match'), ok({}, 'home'), ok({ kind: 'corners', side: 'U', line: 4.5, period: '1H' }, 'away')])).toEqual([
+      { sport: 'soccer', event: { home: 'Birmingham City', away: 'Queens Park Rangers' }, market: { kind: 'total', period: 'full_game' }, selection: { side: 'over', line: 2.5 } },
+      { sport: 'soccer', event: { home: 'Birmingham City', away: 'Queens Park Rangers' }, market: { kind: 'team_total', period: 'full_game', team: 'home' }, selection: { side: 'over', line: 0.5, team: 'Birmingham City' } },
+      { sport: 'soccer', event: { home: 'Birmingham City', away: 'Queens Park Rangers' }, market: { kind: 'team_corners', period: 'first_half', team: 'away' }, selection: { side: 'under', line: 4.5, team: 'Queens Park Rangers' } },
+    ]);
   });
 });

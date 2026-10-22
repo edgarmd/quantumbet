@@ -1,21 +1,25 @@
 /**
- * Interfaz web mínima para meter jugadas en el cupón de Novibet: pegas jugadas (una por línea, o directo la tabla de
- * un tipster), ves lo que se entendió, pulsas «Meter apuestas» y se arma la sencilla o el parlay en una ventana del
- * navegador (Bet Builder cuando hay ≥2 piernas del mismo partido). JAMÁS pulsa «Apostar»: ese clic es de la persona.
+ * Interfaz web mínima para meter jugadas en el cupón de **Novibet, Playdoit o las dos** (2026-10-22): pegas jugadas (una por
+ * línea, o directo la tabla de un tipster), ves lo que se entendió, pulsas «Meter apuestas» y se arma la sencilla o el parlay.
+ * Novibet: en una ventana del navegador (Bet Builder cuando hay ≥2 piernas del mismo partido). Playdoit: los partidos ya
+ * identificados (nombres de Novibet, con la lista para elegir cuando un nombre es ambiguo) van al motor de QuantumBet
+ * (`POST /v2/bets/prepare?hold=1` del servicio encendido), que arma su cupón — con «Crear apuesta» si hay piernas del mismo
+ * partido. JAMÁS pulsa «Apostar»: ese clic es de la persona.
  *
  *   npm run novibet:ui            → http://127.0.0.1:8790   (solo escucha en esta máquina)
  *   npm run novibet:ui -- --port=8791 --profile=.profile-novibet
  *
- * Camino directo y ligero: no levanta el motor completo ni el catálogo multicasa; lee el feed de Novibet por la misma
- * ventana donde arma el cupón (src/books/novibet/picks.ts). La ventana se abre al cargar la página, para que el primer
- * «Meter apuestas» ya la encuentre lista.
+ * Camino directo y ligero: no levanta el motor; lee el feed de Novibet por la misma ventana donde arma el cupón
+ * (src/books/novibet/picks.ts); para Playdoit le pasa las jugadas al servicio de QuantumBet ya encendido. La ventana se abre al
+ * cargar la página, para que el primer «Meter apuestas» ya la encuentre lista.
  */
 import fs from 'node:fs';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { listMatches } from '../books/novibet/feed.js';
-import { buildSlip, checkLegs, extractPicks, resolvePicks, type PickRequest, type ResolvedPick } from '../books/novibet/picks.js';
+import { buildSlip, checkLegs, extractPicks, picksToBetLegs, resolvePicks, type PickRequest, type ResolvedPick } from '../books/novibet/picks.js';
 import { NovibetSlip } from '../books/novibet/slip.js';
+import { whyNot } from '../present/cards.js';
 
 const flag = (n: string) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const PORT = Number(flag('port') ?? process.env.NOVIBET_UI_PORT ?? 8790);
@@ -42,6 +46,25 @@ function warm(): void {
 const americanToDecimal = (a: number) => (a > 0 ? 1 + a / 100 : 1 + 100 / Math.abs(a));
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
+const QB_URL = process.env.QB_HTTP_URL ?? `http://127.0.0.1:${process.env.QB_HTTP_PORT ?? 8787}`;
+/** Arma en Playdoit con el motor del servicio de QuantumBet (que retiene el cupón hasta que apuestes o lo liberes). */
+async function playdoit(ok: Array<Extract<ResolvedPick, { ok: true }>>, stake: number | undefined): Promise<{ ok: boolean; price?: number; message: string }> {
+  const legs = picksToBetLegs(ok);
+  const bet = { version: 2, requestId: `ui-${Date.now()}`, type: legs.length > 1 ? 'parlay' : 'single', ...(stake ? { stake: { amount: stake } } : {}), legs };
+  let r: { status?: string; combined?: { priceDecimal?: number }; legs?: Array<{ resolved?: { selection?: { priceDecimal?: number } }; error?: { message?: string } }>; error?: { message?: string }; warnings?: Array<{ code: string; message: string }> };
+  try {
+    const res = await fetch(`${QB_URL}/v2/bets/prepare?hold=1`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(bet), signal: AbortSignal.timeout(90_000) });
+    r = (await res.json()) as typeof r;
+  } catch {
+    return { ok: false, message: 'Playdoit: el servicio de QuantumBet no está encendido (npm start). Novibet sí funciona sin él.' };
+  }
+  const price = r.combined?.priceDecimal ?? r.legs?.[0]?.resolved?.selection?.priceDecimal;
+  const builder = r.warnings?.some((w) => w.code === 'BET_BUILDER') ? ' · Crear apuesta' : '';
+  if (r.status === 'READY') return { ok: true, price, message: `Listo en la ventana de Playdoit${builder}${price ? ` · cuota ${price.toFixed(2)}` : ''}${stake ? ` · monto $${stake}` : ''}. Da tú el clic en «Apostar».${r.warnings?.some((w) => w.code === 'NOT_LOGGED_IN') ? ' (Inicia sesión en esa ventana: qb login.)' : ''}` };
+  const why = r.legs?.find((l) => l.error)?.error?.message ?? r.error?.message ?? r.status ?? 'sin respuesta';
+  return { ok: false, message: `Playdoit: no se pudo — ${whyNot(why)}` };
+}
+
 const legView = (r: ResolvedPick) =>
   r.ok
     ? { ok: true, row: r.req.row, event: r.event.name, competition: r.event.competition, minutes: r.event.minutes, market: r.marketCaption, selection: r.pick.caption, price: r.price, tableOdds: r.req.odds ?? null, warnings: r.warnings, notes: r.notes }
@@ -51,6 +74,7 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
   const ex = extractPicks(String(body.text ?? ''));
   const stake = Number(body.stake) > 0 ? Number(body.stake) : undefined;
   const mode = body.mode === 'single' || body.mode === 'parlay' ? body.mode : 'auto';
+  const casa = body.casa === 'playdoit' || body.casa === 'ambas' ? body.casa : 'novibet';
   if (!ex.picks.length) return { ok: false, error: 'No encontré ninguna jugada en el texto.', skipped: ex.skipped, legs: [] };
 
   // partido elegido en la lista para una jugada ambigua: fila → eventId
@@ -70,6 +94,10 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
   const check = checkLegs(ok);
   if (check.impossible.length) return { ok: false, error: `Esas jugadas no pueden cumplirse juntas: ${check.impossible.join('; ')}.`, skipped: ex.skipped, legs };
 
+  // Playdoit (o las dos): el motor del servicio arma su cupón con los partidos ya identificados
+  const pd = casa === 'novibet' ? undefined : await playdoit(ok, stake);
+  if (casa === 'playdoit') return { ok: pd!.ok, casa, legs, skipped: ex.skipped, playdoit: pd, ...(pd!.ok ? {} : { error: pd!.message }) };
+
   log(`armando ${ok.length} selección(es), monto ${stake ?? '—'}, modo ${mode}`);
   try {
     const built = await buildSlip(slip, ok.map((r) => r.pick), { stake, mode });
@@ -77,6 +105,8 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
     const house = v.parleyAmerican ? r2(americanToDecimal(Number(v.parleyAmerican))) : v.betBuilders.length === 1 ? r2(americanToDecimal(Number(v.betBuilders[0]!.american))) : undefined;
     return {
       ok: true,
+      casa,
+      ...(pd ? { playdoit: pd } : {}),
       legs,
       skipped: ex.skipped,
       mode: built.mode,
@@ -92,7 +122,7 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
     await slip.clear().catch(() => undefined); // un cupón a medias engaña: se vacía
     const msg = e instanceof Error ? e.message : String(e);
     log(`falló el armado: ${msg}`);
-    return { ok: false, error: `${msg}. Vacié el cupón para no dejarlo a medias.`, skipped: ex.skipped, legs };
+    return { ok: false, casa, ...(pd ? { playdoit: pd } : {}), error: `Novibet: ${msg}. Vacié el cupón para no dejarlo a medias.`, skipped: ex.skipped, legs };
   }
 }
 

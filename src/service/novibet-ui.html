@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novibet · meter apuestas</title>
+<title>Meter apuestas · Novibet y Playdoit</title>
 <style>
   :root { color-scheme: dark; --bg: #0b0d10; --panel: #15181d; --border: #262b33; --text: #e8eaed; --dim: #9aa3af; --accent: #3fa9f5; --ok: #3ecf7e; --bad: #f05a5a; --warn: #e0a93e; }
   * { box-sizing: border-box; }
@@ -39,7 +39,7 @@
 <body>
 <main>
   <header>
-    <h1>Novibet · meter apuestas</h1>
+    <h1>Meter apuestas · Novibet y Playdoit</h1>
     <span id="nav" class="pill wait">navegador: …</span> <span id="ses" class="pill wait" style="display:none"></span>
   </header>
   <div class="sub">Pega tus jugadas (o la tabla entera). Solo <b>arma</b> el cupón en la ventana de Novibet: el clic en <b>«Apostar»</b> siempre lo das tú.</div>
@@ -50,12 +50,14 @@
 
   <div class="row">
     <div><label for="stake">Monto (MXN)</label><input id="stake" type="number" min="0" step="1" value="10"></div>
+    <div><label for="casa">Casa</label>
+      <select id="casa"><option value="novibet">Novibet</option><option value="playdoit">Playdoit</option><option value="ambas">Las dos</option></select></div>
     <div><label for="mode">Tipo</label>
       <select id="mode"><option value="auto">Auto (1 = sencilla · 2+ = parlay)</option><option value="single">Sencilla</option><option value="parlay">Parlay</option></select></div>
   </div>
 
   <button id="go" disabled>Meter apuestas</button>
-  <div class="spin" id="spin">Armando en Novibet… (busca los partidos, mete las selecciones y escribe el monto)</div>
+  <div class="spin" id="spin">Armando… (busca los partidos en Novibet, mete las selecciones y escribe el monto; Playdoit lo arma el motor de QuantumBet)</div>
   <div id="result"></div>
   <p class="sub" style="margin-top:22px">Ventana de Novibet: revisa el cupón ahí y da tú el clic final. <button class="ghost" id="clear">Vaciar cupón</button></p>
 </main>
@@ -67,7 +69,7 @@
   var text = $('text'), go = $('go'), spin = $('spin'), result = $('result'), preview = $('preview');
   var picksCount = 0, busy = false;
   var choices = {}; // jugada ambigua → partido elegido en la lista (fila escrita → eventId)
-  try { var s = localStorage.getItem('nv_stake'); if (s) $('stake').value = s; var t = localStorage.getItem('nv_text'); if (t) text.value = t; } catch (e) {}
+  try { var s = localStorage.getItem('nv_stake'); if (s) $('stake').value = s; var t = localStorage.getItem('nv_text'); if (t) text.value = t; var c = localStorage.getItem('nv_casa'); if (c) $('casa').value = c; } catch (e) {}
 
   function post(url, body) { return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); }); }
   function refreshGo() { go.disabled = busy || picksCount === 0; }
@@ -141,11 +143,14 @@
     if (busy) return;
     busy = true; refreshGo(); spin.style.display = 'block'; result.innerHTML = '';
     var stake = $('stake').value;
-    try { localStorage.setItem('nv_stake', stake); } catch (e) {}
-    post('/api/meter', { text: text.value, stake: stake ? Number(stake) : undefined, mode: $('mode').value, choices: choices }).then(function (d) {
+    try { localStorage.setItem('nv_stake', stake); localStorage.setItem('nv_casa', $('casa').value); } catch (e) {}
+    post('/api/meter', { text: text.value, stake: stake ? Number(stake) : undefined, mode: $('mode').value, casa: $('casa').value, choices: choices }).then(function (d) {
       var h = '';
       if (d.legs && d.legs.length) h += '<div class="card"><h2>Selecciones</h2>' + d.legs.map(legHtml).join('') + '</div>';
-      if (d.ok) {
+      if (d.playdoit) h += '<div class="box ' + (d.playdoit.ok ? 'ok' : 'bad') + '"><div class="big">' + (d.playdoit.ok ? '✔ ' : '✗ ') + 'Playdoit</div><div style="margin-top:4px">' + esc(d.playdoit.message) + '</div></div>';
+      if (d.ok && d.casa === 'playdoit') {
+        // Playdoit ya se mostró arriba
+      } else if (d.ok) {
         var kind = d.betBuilder ? 'Bet Builder' : d.mode === 'single' ? 'Sencilla' : 'Parlay';
         var odds = d.houseDecimal ? 'cuota de la casa <b>' + d.houseDecimal.toFixed(2) + '</b>' + (d.productDecimal && d.productDecimal !== d.houseDecimal ? ' <span class="dim">(producto ' + d.productDecimal.toFixed(2) + ')</span>' : '') : 'cuota ' + (d.productDecimal ? d.productDecimal.toFixed(2) : '');
         h += '<div class="box ok"><div class="big">✔ Listo en la ventana de Novibet — ' + esc(kind) + ' · ' + odds + (d.stake ? ' · monto $' + d.stake : '') + '</div>' +
@@ -154,8 +159,8 @@
         if (d.slip && d.slip.text) h += '<div class="card"><h2>Cupón (lo que ve Novibet)</h2><div class="dim">' + esc(d.slip.text) + '</div></div>';
       } else if (d.choose) {
         h += '<div class="box ask"><div class="big">Falta elegir el partido</div><div style="margin-top:4px">' + esc(d.error) + '</div></div>';
-      } else {
-        h += '<div class="box bad"><div class="big">No armé nada</div><div style="margin-top:4px">' + esc(d.error || 'Error') + '</div></div>';
+      } else if (!(d.casa === 'playdoit' && d.playdoit)) {
+        h += '<div class="box bad"><div class="big">' + (d.playdoit && d.playdoit.ok ? 'Novibet no se armó' : 'No armé nada') + '</div><div style="margin-top:4px">' + esc(d.error || 'Error') + '</div></div>';
       }
       (d.skipped || []).forEach(function (s) { h += '<div class="skip">omitida: ' + esc(s.row) + ' — ' + esc(s.reason) + '</div>'; });
       result.innerHTML = h;

@@ -462,3 +462,13 @@ Hacen falta las cabeceras `x-gw-*` de la app (sin ellas Novibet responde 400) y 
 ya viene en el feed. Medido en vivo: «Flamengo o empate + Más de 2.5» = 2.20 (producto 2.23); con CLE Cavaliers (2.15) = 4.73.
 Si el perfil nuevo choca con Cloudflare, se abre una vez con ventana. En la tarjeta: «Novibet 2.20 · Bet Builder»; si no se pudo
 cotizar, el producto con «Bet Builder, cuota aprox.».
+
+## 8.10 La página «Meter apuestas» arma en Novibet, Playdoit o las dos (2026-10-22)
+
+`npm run novibet:ui` (http://127.0.0.1:8790) tiene el selector **Casa: Novibet · Playdoit · Las dos**. El lector de jugadas es el
+mismo (abreviaturas, «A vs B - Equipo», lista para elegir partido cuando un nombre es ambiguo). Para Playdoit, las jugadas ya
+resueltas con los nombres de Novibet se convierten en apuesta v2 (`picksToBetLegs` en `picks.ts`: total / goles de un equipo /
+córners del partido o de un equipo, por mitad) y van a `POST /v2/bets/prepare?hold=1` del servicio de QuantumBet encendido, que
+arma su cupón (con «Crear apuesta» si hay piernas del mismo partido). Probado en vivo: «Flamengo vs Estudiantes más de 2.5 goles»
++ «… - Flamengo más de 1.5 goles», $20, Las dos → Playdoit «Crear apuesta» 2.30 · Novibet Bet Builder 2.22 (sin apostar).
+Sin el servicio encendido, Playdoit lo dice y Novibet funciona igual.

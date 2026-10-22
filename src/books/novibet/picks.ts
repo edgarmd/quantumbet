@@ -565,3 +565,18 @@ export async function buildSlip(slip: SlipLike, picks: NovibetPick[], opts: { st
   slip.release();
   return { view, mode, betBuilder: wantBB, ...(opts.stake ? { stake: opts.stake, stakeOk } : {}) };
 }
+
+// ── a otras casas ───────────────────────────────────────────────────────────────────────────────────────────
+
+const PERIOD: Record<string, 'full_game' | 'first_half' | 'second_half'> = { full: 'full_game', '1H': 'first_half', '2H': 'second_half' };
+
+/** Las jugadas ya resueltas en Novibet como apuesta v2 del motor: el partido con los nombres de la casa, sin adivinar nada. */
+export function picksToBetLegs(ok: Array<Extract<ResolvedPick, { ok: true }>>): unknown[] {
+  return ok.map((r) => {
+    const [home, away] = r.event.name.split(' vs ');
+    const team = r.scope === 'match' ? undefined : r.scope;
+    const kind = r.req.kind === 'goals' ? (team ? 'team_total' : 'total') : team ? 'team_corners' : 'corners_total';
+    return { sport: 'soccer', event: { home, away }, market: { kind, period: PERIOD[r.req.period ?? 'full'], ...(team ? { team } : {}) }, selection: { side: r.req.side === 'O' ? 'over' : 'under', line: r.req.line, ...(team ? { team: team === 'home' ? home : away } : {}) } };
+  });
+}
+
