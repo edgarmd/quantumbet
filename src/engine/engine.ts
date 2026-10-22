@@ -37,7 +37,7 @@ export interface PayloadObserver {
 export interface EngineDeps {
   client?: AltenarClient;
   index?: EventIndex;
-  refresher?: Pick<IndexRefresher, 'warmUp' | 'start' | 'stop' | 'ingestChamp'>;
+  refresher?: Pick<IndexRefresher, 'warmUp' | 'start' | 'stop' | 'ingestChamp'> & Partial<Pick<IndexRefresher, 'hasMenu'>>;
   /** Inject a driver (tests). When absent, a real headed browser session is created on start(). */
   driver?: BetslipDriver;
   logger?: Logger;
@@ -119,7 +119,7 @@ export class PlaydoitEngine {
   readonly log: Logger;
   readonly client: AltenarClient;
   readonly index: EventIndex;
-  readonly refresher: Pick<IndexRefresher, 'warmUp' | 'start' | 'stop' | 'ingestChamp'>;
+  readonly refresher: Pick<IndexRefresher, 'warmUp' | 'start' | 'stop' | 'ingestChamp'> & Partial<Pick<IndexRefresher, 'hasMenu'>>;
   readonly eventResolver: EventResolver;
   readonly marketResolver: MarketResolver;
   readonly metrics: MetricsSink;
@@ -186,7 +186,8 @@ export class PlaydoitEngine {
     }
     await Promise.all(tasks);
     // el índice se calentó en paralelo, antes de que existiera la ventana: si Cloudflare lo dejó vacío, se repite ya por la página
-    if (this.session?.isOpen && this.index.size === 0 && opts.index !== false) await this.refresher.warmUp().catch((e) => this.log.warn('index re-warm failed', { error: String(e) }));
+    // …o si el menú de ligas dio 403 (solo quedaron las ligas configuradas: faltarían Europa League, Conference, etc.)
+    if (this.session?.isOpen && (this.index.size === 0 || this.refresher.hasMenu === false) && opts.index !== false) await this.refresher.warmUp().catch((e) => this.log.warn('index re-warm failed', { error: String(e) }));
     if (this.cfg.warmBetslip && this.driver && opts.browser !== false) await this.warmBetslip().catch((e) => this.log.warn('betslip warm-up skipped', { error: String(e) }));
     this.started = true;
     this.log.info('engine started', { events: this.index.size, browser: !!this.driver, blockPlacement: this.cfg.blockPlacement });

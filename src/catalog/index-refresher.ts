@@ -67,15 +67,28 @@ export class IndexRefresher {
     return [...ids];
   }
 
-  async warmUp(): Promise<void> {
-    const s = performance.now();
+  /** The sport menu (league names → ids). It can fail with Cloudflare's 403 before the browser window exists: then it is retried. */
+  private async loadMenu(quiet = false): Promise<boolean> {
     try {
       this.menu = await this.client.sportMenu();
-      this.champIds = this.resolveLeagues(this.menu, this.opts.leagues);
+      const ids = this.resolveLeagues(this.menu, this.opts.leagues);
+      this.champIds = [...new Set([...ids, ...this.champIds])];
+      return true;
     } catch (e) {
-      this.champIds = [...(this.opts.champIds ?? [])];
-      this.log.warn('sport menu unavailable; indexing configured champ ids only', { error: String(e) });
+      if (!this.champIds.length) this.champIds = [...(this.opts.champIds ?? [])];
+      if (!quiet) this.log.warn('sport menu unavailable; indexing configured champ ids only (se reintenta en cada actualización)', { error: String(e) });
+      return false;
     }
+  }
+
+  /** false while the league list is only the configured ids (sport menu still unread). */
+  get hasMenu(): boolean {
+    return !!this.menu;
+  }
+
+  async warmUp(): Promise<void> {
+    const s = performance.now();
+    await this.loadMenu();
     await Promise.all([this.refreshLeagues(), this.refreshLive(), this.refreshUpcoming()]);
     this.log.info(`index warm: ${this.index.size} events in ${Math.round(performance.now() - s)} ms`, { leagues: this.champIds.length });
   }
@@ -123,6 +136,7 @@ export class IndexRefresher {
 
   refreshLeagues(): Promise<void> {
     return this.guard('leagues', async () => {
+      if (!this.menu && (await this.loadMenu(true))) this.log.info(`sport menu recovered: ${this.champIds.length} leagues`);
       const res = await mapLimit(this.champIds, this.opts.concurrency ?? 6, (id) => this.client.eventsByChamp(id));
       for (const r of res) if (r.status === 'fulfilled') { this.index.ingest(r.value); this.emit(r.value, 'league'); }
       this.index.prune();
