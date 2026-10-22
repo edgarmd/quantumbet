@@ -31,7 +31,7 @@ import type { NovibetMarket, NovibetSelection } from './feed.js';
 
 export type NovibetSport = Extract<SportKey, 'soccer' | 'basketball'>;
 
-type Shape = 'win3' | 'win2' | 'hcp2' | 'dc' | 'overUnder' | 'overUnderAlt' | 'yesNo';
+type Shape = 'win3' | 'win2' | 'hcp2' | 'ehcp3' | 'dc' | 'overUnder' | 'overUnderAlt' | 'yesNo';
 
 /** Soccer market type ids by period (src/markets/catalog/soccer.ts). */
 const TABLE: Record<string, { shape: Shape; typeId: number }> = {
@@ -62,6 +62,11 @@ const TABLE: Record<string, { shape: Shape; typeId: number }> = {
   SOCCER_SHOTS_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15738 },
   SOCCER_SHOTS_HOME_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15728 },
   SOCCER_SHOTS_AWAY_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15729 },
+  // 3-way (European) handicap «Resultado con hándicap» (recon 2026-10-22): «1: Flamengo RJ +1 · X: Empate (Estudiantes -1) · 2:
+  // Estudiantes -1». The home line goes as UOF «goals given» («1:0» / «0:1»), like Betway's 3-way handicap
+  SOCCER_MATCH_RESULT_HANDICAP: { shape: 'ehcp3', typeId: 14 },
+  SOCCER_FIRST_HALF_RESULT_HANDICAP: { shape: 'ehcp3', typeId: 65 },
+  SOCCER_SECOND_HALF_RESULT_HANDICAP: { shape: 'ehcp3', typeId: 87 },
   // corners / cards of one team (recon 2026-10-22, Flamengo vs Estudiantes: CORNERS / CARDS tabs)
   SOCCER_CORNERS_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 167 },
   SOCCER_CORNERS_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 168 },
@@ -84,7 +89,7 @@ const TABLE: Record<string, { shape: Shape; typeId: number }> = {
   BASKETBALL_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 70 },
 };
 
-const OUT = { home: 1, draw: 2, away: 3, hOrD: 9, hOrA: 10, dOrA: 11, over: 12, under: 13, yes: 74, no: 76, hcpHome: 1714, hcpAway: 1715 };
+const OUT = { home: 1, draw: 2, away: 3, hOrD: 9, hOrA: 10, dOrA: 11, over: 12, under: 13, yes: 74, no: 76, hcpHome: 1714, hcpAway: 1715, euHome: 1711, euDraw: 1712, euAway: 1713 };
 
 /** Novibet appends `_PRELIVE` to some sysnames on pre-match markets (`SOCCER_MATCH_RESULT_PRELIVE`). */
 export const baseSysname = (sysname: string): string => sysname.replace(/_PRELIVE$/, '');
@@ -148,6 +153,14 @@ export function classify(market: Pick<NovibetMarket, 'sysname' | 'selections'>, 
       if (hl === undefined || al === undefined || hl !== -al || sels.length !== 2) return undefined;
       const spec = { hcp: String(hl) };
       return { typeId: entry.typeId, sv: String(hl), outcomes: [{ selection: h!, ...n(OUT.hcpHome, spec) }, { selection: a!, ...n(OUT.hcpAway, spec) }] };
+    }
+    case 'ehcp3': {
+      const h = sels.find((s) => s.code === '1');
+      const hl = h && handicapOf(h);
+      if (hl === undefined || !Number.isInteger(hl) || sels.length !== 3) return undefined;
+      const spec = { hcp: hl >= 0 ? `${hl}:0` : `0:${-hl}` };
+      const outcomes = all(sels, (s) => (s.code === '1' ? n(OUT.euHome, spec) : s.code === 'X' ? n(OUT.euDraw, spec) : s.code === '2' ? n(OUT.euAway, spec) : undefined));
+      return outcomes && outcomes.length === 3 ? { typeId: entry.typeId, sv: spec.hcp, outcomes } : undefined;
     }
     case 'dc': {
       const outcomes = all(sels, (s) => (s.code === '1X' ? n(OUT.hOrD) : s.code === '12' ? n(OUT.hOrA) : s.code === 'X2' ? n(OUT.dOrA) : undefined));

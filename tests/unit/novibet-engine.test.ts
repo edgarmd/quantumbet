@@ -193,3 +193,13 @@ describe('NovibetEngine · partido a punto de pasar a en vivo', () => {
     expect(r.legs[0]!.error?.message).toMatch(/en vivo/);
   });
 });
+
+describe('novibet/markets classify — 3-way handicap (2026-10-22)', () => {
+  const sel = (code: string, caption: string, price = 2): NovibetSelection => ({ code, caption, instanceCaption: null, price, oddsText: String(price), isAvailable: true });
+  it('«Resultado con hándicap» → European handicap 14 with the home line as goals given', () => {
+    const m = classify({ sysname: 'SOCCER_MATCH_RESULT_HANDICAP', selections: [sel('1', 'Flamengo RJ +1', 1.2), sel('X', 'Empate (Estudiantes de La Plata -1)', 6), sel('2', 'Estudiantes de La Plata -1', 9)] }, 'Flamengo RJ', 'Estudiantes de La Plata');
+    expect(m).toMatchObject({ typeId: 14, sv: '1:0', outcomes: [{ typeId: 1711, name: 'Flamengo RJ (1:0)' }, { typeId: 1712, name: 'Empate (1:0)' }, { typeId: 1713, name: 'Estudiantes de La Plata (1:0)' }] });
+    expect(classify({ sysname: 'SOCCER_FIRST_HALF_RESULT_HANDICAP', selections: [sel('1', 'A -1'), sel('X', 'Empate (B +1)'), sel('2', 'B +1')] }, 'A', 'B')).toMatchObject({ typeId: 65, sv: '0:1' });
+    expect(classify({ sysname: 'SOCCER_MATCH_RESULT_HANDICAP', selections: [sel('1', 'A +1.5'), sel('X', 'Empate'), sel('2', 'B -1.5')] }, 'A', 'B')).toBeUndefined();
+  });
+});
