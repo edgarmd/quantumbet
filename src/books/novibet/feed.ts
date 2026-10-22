@@ -134,6 +134,8 @@ export async function popularCompetitions(session: FeedSession): Promise<Popular
 }
 
 export interface NovibetSelection {
+  /** The betslip's `betInstanceId` (what `toggleitem` adds). */
+  id?: string;
   code: string;
   caption: string;
   instanceCaption: string | null;
@@ -144,6 +146,8 @@ export interface NovibetSelection {
 
 export interface NovibetMarket {
   marketId: number;
+  /** The betslip's `marketInstanceId` (equal to marketId in every payload seen; kept apart in case it differs). */
+  marketInstanceId?: number;
   sysname: string;
   caption: string;
   /** Título completo del mercado tal como llega (en los mercados de jugador lleva el nombre: «Frank Boya - Remates a puerta»). */
@@ -156,6 +160,7 @@ export interface NovibetMarket {
 }
 
 interface RawBetItem {
+  id?: string;
   code: string;
   caption: string;
   instanceCaption: string | null;
@@ -165,6 +170,7 @@ interface RawBetItem {
 }
 interface RawBetView {
   marketId: number;
+  marketInstanceId?: number;
   marketSysname: string;
   caption: string;
   displayCaption?: string;
@@ -194,13 +200,14 @@ export async function eventMarkets(session: FeedSession, eventId: number, filter
         const betItems = (bv.betItems ?? []).filter((b): b is RawBetItem => b != null);
         markets.push({
           marketId: bv.marketId,
+          ...(bv.marketInstanceId ? { marketInstanceId: bv.marketInstanceId } : {}),
           sysname: bv.marketSysname,
           caption: bv.displayCaption ?? bv.caption,
           rawCaption: bv.caption,
           statistic: Number.isFinite(Number(bv.marketStatistic?.value)) && bv.marketStatistic?.value !== undefined ? Number(bv.marketStatistic.value) : null,
           groupCaption: item.caption,
           filterAlias,
-          selections: betItems.map((b) => ({ code: b.code, caption: b.caption, instanceCaption: b.instanceCaption, price: b.price, oddsText: b.oddsText, isAvailable: b.isAvailable })),
+          selections: betItems.map((b) => ({ ...(b.id ? { id: String(b.id) } : {}), code: b.code, caption: b.caption, instanceCaption: b.instanceCaption, price: b.price, oddsText: b.oddsText, isAvailable: b.isAvailable })),
         });
       }
     }

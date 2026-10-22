@@ -19,6 +19,7 @@ import { BetwaySlip } from '../books/betway/slip.js';
 import { NovibetEngine } from '../books/novibet/engine.js';
 import { FeedbackStore } from './feedback.js';
 import { NovibetSlip } from '../books/novibet/slip.js';
+import { NovibetBuilderPricer } from '../books/novibet/pricer.js';
 import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
 import { loadAppConfig, type AppConfig } from '../config/app-config.js';
@@ -195,6 +196,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   let ivibetSlip: IvibetSlip | undefined;
   let betwaySlip: BetwaySlip | undefined;
   let novibetSlip: NovibetSlip | undefined;
+  let novibetPricer: NovibetBuilderPricer | undefined;
   if (engine) {
     const books = new Map<BookId, BookEngine>();
     const casas = planReader.current();
@@ -230,6 +232,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         // MISMA ventana (Cloudflare solo confía en un navegador real). Perezoso: nada se abre hasta el primer pick que pueda tener.
         novibetSlip = new NovibetSlip({ log });
         books.set('novibet', new NovibetEngine({ session: novibetSlip, warmSports: [] }, log));
+        // cuota real del Bet Builder (piernas del mismo partido) en un cupón aparte y oculto, nunca en tu ventana
+        novibetPricer = new NovibetBuilderPricer({ log });
         log.info('[novibet] activa en los avisos y el ticket: ventana propia, se abre con el primer pick que pueda tener');
       }
     }
@@ -241,7 +245,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, totpSecret, notifier, bets, log });
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined }));
     // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
@@ -399,6 +403,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       await betwaySlip?.close().catch(() => undefined);
       for (const b of otherBooks.values()) await b.stop().catch(() => undefined);
       await novibetSlip?.close().catch(() => undefined);
+      await novibetPricer?.close().catch(() => undefined);
       server?.close();
       await notifier.stop().catch(() => undefined);
       await pipeline?.drain().catch(() => undefined);

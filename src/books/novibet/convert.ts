@@ -23,6 +23,9 @@ export interface NovibetRef {
   sysname: string;
   /** Decimal price when read. */
   odds: number;
+  /** What the betslip's `toggleitem` needs (the Bet Builder pricer adds legs by these). */
+  betInstanceId?: string;
+  marketInstanceId?: number;
 }
 
 export type NovibetEventDetails = AEventDetails & { novibetRefs: Record<number, NovibetRef> };
@@ -79,7 +82,7 @@ export function toEventDetails(ev: IndexedEvent, markets: NovibetMarket[]): Novi
       if (!(x.selection.price > 1)) continue;
       const id = nextOdd++;
       odds.push({ id, typeId: x.typeId, name: x.name, price: x.selection.price, oddStatus: x.selection.isAvailable ? OddStatus.Open : OddStatus.Suspended });
-      refs[id] = { eventId: ev.id, marketId: m.marketId, code: x.selection.code, caption: x.selection.caption, alias: m.filterAlias, sysname: m.sysname, odds: x.selection.price };
+      refs[id] = { eventId: ev.id, marketId: m.marketId, code: x.selection.code, caption: x.selection.caption, alias: m.filterAlias, sysname: m.sysname, odds: x.selection.price, ...(x.selection.id ? { betInstanceId: x.selection.id, marketInstanceId: m.marketInstanceId ?? m.marketId } : {}) };
       ids.push(id);
     }
     if (ids.length) outMarkets.push({ id: nextMarket++, typeId: c.typeId, name: m.caption.replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim(), desktopOddIds: ids, ...(c.sv !== undefined ? { sv: c.sv } : {}) });

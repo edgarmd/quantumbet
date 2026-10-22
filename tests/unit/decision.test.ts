@@ -347,3 +347,30 @@ describe('PickDecision — equivalent line and «no está» (2026-10-22)', () =>
     expect(card.buttons!.flat().map((b) => b.text)).toEqual(['🔁 Reintentar', '❌ Descartar', '👍 Bien leído', '👎 Mal leído']);
   });
 });
+
+describe('PickDecision — Novibet Bet Builder at its real price (2026-10-22)', () => {
+  const ev = { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' };
+  const sgp = parseAnyBet({ version: 2, requestId: 'tg7-1', type: 'parlay', legs: [{ sport: 'soccer', event: ev, market: { kind: 'double_chance' }, selection: { side: 'home_or_draw' } }, { sport: 'soccer', event: ev, market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } }] });
+  const nvLeg = (i: number, price: number, bi: string, mi: number) => ({ index: i, status: 'RESOLVED', resolved: { event: { name: 'Flamengo RJ vs. Estudiantes' }, market: { name: 'm' }, selection: { name: 's', priceDecimal: price } }, novibet: { url: 'u', ref: { eventId: 48231724, marketId: mi, caption: 'c', alias: 'MAIN', code: 'x', sysname: 's', odds: price, betInstanceId: bi, marketInstanceId: mi } } });
+  const nvParlay = { requestId: 'tg7-1', type: 'parlay', status: 'READY', failedLegs: [], warnings: [], combined: { priceDecimal: 2.226, priceAmerican: 123 }, legs: [nvLeg(0, 1.06, '7314779966', 1754550120), nvLeg(1, 2.1, '7314780315', 1754550262)] } as unknown as BetResult;
+  const pdFail = { requestId: 'tg7-1', type: 'parlay', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'NOT_FOUND', error: { code: 'EVENT_NOT_FOUND', message: 'no event matches Flamengo RJ / Estudiantes (soccer)' } }] } as unknown as BetResult;
+  function mk(pricer?: (l: unknown[]) => Promise<number | undefined>) {
+    const asked: unknown[][] = [];
+    const engine = { prepareBet: async () => pdFail, releaseSlip: () => true, clearSlipFor: async () => true } as unknown as PickDecision['d']['engine'];
+    const notifier = new MemoryNotifier();
+    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, { prepareBet: async () => nvParlay } as unknown as BookEngine]]), ...(pricer ? { novibetPricer: { price: async (l: unknown[]) => { asked.push(l); return pricer(l); } } } : {}), notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    return { d, notifier, asked };
+  }
+  it('asks the pricer with the betslip ids and shows the house price, not the product', async () => {
+    const t = mk(async () => 2.2);
+    await t.d.propose(sgp, pdFail);
+    expect(t.asked[0]).toEqual([{ eventId: 48231724, betInstanceId: '7314779966', marketInstanceId: 1754550120, price: 1.06 }, { eventId: 48231724, betInstanceId: '7314780315', marketInstanceId: 1754550262, price: 2.1 }]);
+    expect(t.notifier.sent[0]!.text).toMatch(/Novibet 2\.20 · Bet Builder/);
+    expect(t.notifier.sent[0]!.buttons!.flat().map((b) => b.text)).toContain('Novibet 2.20');
+  });
+  it('without a price from the house it keeps the product, marked «aprox.»', async () => {
+    const t = mk(async () => undefined);
+    await t.d.propose(sgp, pdFail);
+    expect(t.notifier.sent[0]!.text).toMatch(/Novibet 2\.23 · Bet Builder, cuota aprox\./);
+  });
+});

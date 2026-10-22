@@ -22,6 +22,7 @@ import type { BetwaySlip } from '../books/betway/slip.js';
 import { ivibetRefsOf } from '../books/ivibet/engine.js';
 import { novibetInfoOf } from '../books/novibet/engine.js';
 import { buildSlip } from '../books/novibet/picks.js';
+import type { NovibetBuilderPricer } from '../books/novibet/pricer.js';
 import type { NovibetPick, NovibetSlip } from '../books/novibet/slip.js';
 import type { IvibetSlip } from '../books/ivibet/slip.js';
 import { onexInfoOf } from '../books/onexbet/engine.js';
@@ -63,6 +64,8 @@ export interface DecisionDeps {
   betwaySlip?: Pick<BetwaySlip, 'add' | 'remove'> & Partial<Pick<BetwaySlip, 'setStake'>>;
   /** Novibet's cupón in its own browser window (selections, Bet Builder and amount; never placed). Without it Novibet is quote-only. */
   novibetSlip?: Pick<NovibetSlip, 'clear' | 'add' | 'createBetBuilders' | 'setStake' | 'release' | 'panelText'>;
+  /** Novibet's real Bet Builder price for legs of the same match (own hidden betslip). Without it the card shows the product, «aprox.». */
+  novibetPricer?: Pick<NovibetBuilderPricer, 'price'>;
   notifier: Notifier;
   bets: Pick<BetStore, 'log' | 'setStatus'>;
   log: Logger;
@@ -131,8 +134,17 @@ export class PickDecision {
     }
     // piernas del mismo partido: Playdoit las junta en «Crear apuesta» (cuota de la casa); Novibet en su Bet Builder (la cuota final la fija al armar)
     const sameMatch = bet.legs.length > 1 && new Set(bet.legs.map((l) => `${l.event.home}|${l.event.away}`)).size < bet.legs.length;
-    const tagOf = (book: BookId, r: BetResult) => (r.warnings?.some((w) => w.code === 'BET_BUILDER') ? 'Crear apuesta' : book === 'novibet' && sameMatch ? 'Bet Builder, cuota aprox.' : undefined);
-    const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}), ...(tagOf(book, r) ? { tag: tagOf(book, r) } : {}) }));
+    // Novibet: la cuota real del Bet Builder la da su propio cupón (cotizador aparte, nunca tu ventana); sin él, el producto «aprox.»
+    let novibetReal: number | undefined;
+    const nvr = results.get('novibet');
+    if (sameMatch && nvr?.status === 'READY' && this.d.novibetPricer) {
+      const refs = novibetInfoOf(nvr).map((x) => x.ref);
+      if (refs.length === bet.legs.length && refs.every((x) => x?.betInstanceId && x.marketInstanceId)) {
+        novibetReal = await this.d.novibetPricer.price(refs.map((x) => ({ eventId: x!.eventId, betInstanceId: x!.betInstanceId!, marketInstanceId: x!.marketInstanceId!, price: x!.odds }))).catch(() => undefined);
+      }
+    }
+    const tagOf = (book: BookId, r: BetResult) => (r.warnings?.some((w) => w.code === 'BET_BUILDER') ? 'Crear apuesta' : book === 'novibet' && sameMatch ? (novibetReal ? 'Bet Builder' : 'Bet Builder, cuota aprox.') : undefined);
+    const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(book === 'novibet' && novibetReal ? { price: novibetReal } : {}), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}), ...(tagOf(book, r) ? { tag: tagOf(book, r) } : {}) }));
     this.d.bets.log(bet.requestId, 'books_compared', { prices });
     const card = proposalText(bet, playdoit, prices, ctx);
     const available = prices.filter((p) => p.price !== undefined).map((p) => p.book);

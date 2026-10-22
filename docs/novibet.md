@@ -450,3 +450,15 @@ Formas que entiende, una jugada por línea:
   opciones (tiempo regular) no tiene equivalente y no se ofrece.
 - Probado en vivo el 22/10 con PHI 76ers vs CLE Cavaliers: las 5 cotizaciones (ganador, hándicap +8.5, total 230.5,
   1ª mitad 116.5, total de CLE) y un Bet Builder de 2 piernas armado con $20 (cuota 2.00), después vaciado.
+
+## 8.9 Cuota real del Bet Builder antes de armar (2026-10-22)
+
+Novibet no tiene una llamada de solo lectura para cotizar un Bet Builder: el precio vive en el cupón del servidor después de
+`toggleitem` (cada pierna) y `mergeBetContextSelections` («Crear Bet Builder»). El cotizador (`src/books/novibet/pricer.ts`) usa
+**su propio cupón anónimo** en una ventana oculta con perfil aparte (`.profile-novibet-pricer`), nunca tu ventana de Novibet:
+`getorcreate` → `clear` → `toggleitem` × piernas → `mergeBetContextSelections` por partido → lee
+`state.combinations[0].prices.current.value` → `clear`. Guarda: solo GET y esas 4 llamadas POST; sin monto, no se puede colocar.
+Hacen falta las cabeceras `x-gw-*` de la app (sin ellas Novibet responde 400) y el `id` de cada selección (`betInstanceId`), que
+ya viene en el feed. Medido en vivo: «Flamengo o empate + Más de 2.5» = 2.20 (producto 2.23); con CLE Cavaliers (2.15) = 4.73.
+Si el perfil nuevo choca con Cloudflare, se abre una vez con ventana. En la tarjeta: «Novibet 2.20 · Bet Builder»; si no se pudo
+cotizar, el producto con «Bet Builder, cuota aprox.».
