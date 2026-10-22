@@ -186,6 +186,13 @@ function coverage(from: Tok, to: Tok): number {
   return got / total;
 }
 
+/** Every real word of `from` (not a city word, not a 2-letter tag like «RJ», «LP») is in `to`. */
+function coreCovered(from: NormName, to: NormName): boolean {
+  const cityWord = new Set([...from.tokens.filter((_, i) => from.city[i]), ...to.tokens.filter((_, i) => to.city[i])]);
+  const core = from.tokens.filter((t, i) => !from.city[i] && t.length > 2);
+  return core.length > 0 && core.every((f) => to.tokens.some((t) => tokenMatch(f, t, !cityWord.has(f) && !cityWord.has(t))));
+}
+
 function markSequence(tokens: string[], seq: string[], covered: boolean[]) {
   for (let i = 0; i + seq.length <= tokens.length; i++) {
     if (seq.every((w, j) => tokens[i + j] === w)) for (let j = 0; j < seq.length; j++) covered[i + j] = true;
@@ -209,7 +216,8 @@ export function teamSimilarity(query: string | NormName, candidate: string | Nor
     let s = 0.7 * qc + 0.3 * cq;
     // one name contains the other («Olympiacos Piraeus» ⊃ «Olympiacos», «Hoffenheim» ⊂ «TSG Hoffenheim»): enough when the shorter
     // one has a distinctive word, not just «Olympique» or «Sparta»
-    const [short, full] = qc === 1 ? [q, c] : cq === 1 ? [c, q] : [undefined, undefined];
+    // (2-letter tags and city words of the shorter one may be missing on the other side: «Estudiantes LP» ⊂ «Estudiantes de La Plata»)
+    const [short, full] = qc === 1 || coreCovered(q, c) ? [q, c] : cq === 1 || coreCovered(c, q) ? [c, q] : [undefined, undefined];
     if (short && full && short.tokens.some((t, i) => !short.city[i] && t.length >= 5 && !GENERIC_CLUB_WORDS.has(t))) s = Math.max(s, 0.86);
     if (s > best) best = s;
   }

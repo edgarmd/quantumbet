@@ -80,6 +80,13 @@ describe('name normalization', () => {
     // different clubs must not look alike
     expect(teamSimilarity('Manchester City', 'Manchester United')).toBeLessThan(0.62);
     expect(teamSimilarity('Atlas', 'Atlante FC')).toBeLessThan(0.62);
+    // 2026-10-22, alertas reales: prefijos, años, ciudades en otro idioma y etiquetas de 2 letras
+    expect(teamSimilarity('TSG 1899 Hoffenheim', 'Hoffenheim')).toBeGreaterThanOrEqual(0.85);
+    expect(teamSimilarity('Olympiacos Piraeus', 'Olympiacos')).toBeGreaterThanOrEqual(0.85);
+    expect(teamSimilarity('AC Sparta Praha', 'AC Sparta Prague')).toBe(1);
+    expect(teamSimilarity('Estudiantes de La Plata', 'Estudiantes LP')).toBeGreaterThanOrEqual(0.85);
+    expect(teamSimilarity('Sporting CP', 'Sporting Gijón')).toBeLessThan(0.62);
+    expect(teamSimilarity('Olympique Lyonnais', 'Olympique de Marsella')).toBeLessThan(0.62);
     expect(teamSimilarity('Monterrey', 'Atlante FC')).toBeLessThan(0.3);
   });
 });
