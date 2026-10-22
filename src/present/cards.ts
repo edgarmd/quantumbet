@@ -15,7 +15,7 @@
  */
 import { formatOdds } from '../altenar/odds.js';
 import { legEventText, type Bet, type Leg } from '../model/bet.js';
-import { KIND_LABEL, PERIOD_LABEL, selectionLabel } from '../model/market.js';
+import { KIND_LABEL, PERIOD_LABEL, selectionLabel, TEAM_SCOPED_KINDS } from '../model/market.js';
 import type { BetResult } from '../model/result.js';
 import { escapeHtml } from '../notify/notifier.js';
 
@@ -44,12 +44,21 @@ export const cleanReasons = (reasons: string[] = [], max = 3) =>
 /** Lo que quede en inglés de las etiquetas canónicas («Over 2.5», «Yes») → español. */
 const es = (t: string) => t.replace(/\bOver\b/g, 'Más de').replace(/\bUnder\b/g, 'Menos de').replace(/\bYes\b/g, 'Sí').replace(/\bDraw\b/g, 'Empate').replace(/\bHome\b/g, 'Local').replace(/\bAway\b/g, 'Visita');
 
-/** El pick de una pierna en dos partes: lo que se apuesta (negritas) y el mercado (cursiva). */
+/** De qué equipo es un mercado de equipo (total, remates, portería a cero…), con el nombre que dio el canal. */
+function teamOf(leg: Leg): string | undefined {
+  if (!TEAM_SCOPED_KINDS.has(leg.market.kind)) return undefined;
+  const t = leg.market.team ?? (leg.selection.side === 'home' || leg.selection.side === 'away' ? leg.selection.side : undefined);
+  return (t ? leg.event[t] : undefined) ?? leg.selection.team ?? undefined;
+}
+
+/** El pick de una pierna en dos partes: lo que se apuesta (negritas) y el mercado (cursiva). En los de un equipo, el equipo va en el pick. */
 export function legParts(leg: Leg, resolved?: BetResult['legs'][number]['resolved']): { pick: string; market: string } {
-  if (resolved) return { pick: es(resolved.selection.name), market: resolved.market.name.replace(/\s+/g, ' ') };
+  const team = teamOf(leg);
+  const withTeam = (sel: string) => (team && sel && !sel.toLowerCase().includes(team.toLowerCase()) ? `${team} ${/^(Más|Menos) /.test(sel) ? sel[0]!.toLowerCase() + sel.slice(1) : sel}` : sel);
+  if (resolved) return { pick: withTeam(es(resolved.selection.name)), market: resolved.market.name.replace(/\s+/g, ' ') };
   const p = PERIOD_LABEL[leg.market.period];
   const sel = es(selectionLabel(leg.market.kind, leg.selection) || leg.raw?.selection || '');
-  return { pick: sel, market: `${KIND_LABEL[leg.market.kind]}${p ? ` · ${p}` : ''}` };
+  return { pick: withTeam(sel), market: `${KIND_LABEL[leg.market.kind]}${p ? ` · ${p}` : ''}` };
 }
 
 const eventLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved']) => escapeHtml(resolved?.event.name ?? legEventText(leg));

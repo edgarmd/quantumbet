@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseAnyBet } from '../../src/model/bet.js';
-import { cleanReasons, reviewCard } from '../../src/present/cards.js';
+import { cleanReasons, legParts, reviewCard } from '../../src/present/cards.js';
 
 const bet = parseAnyBet({ version: 2, requestId: 'tg1-1', type: 'single', legs: [{ sport: 'basketball', league: 'EUROLIGA', event: { home: 'Bayern de Múnich', away: 'BC Dubai' }, market: { kind: 'moneyline' }, selection: { side: 'home', team: 'Bayern de Múnich' }, odds: { format: 'decimal', value: 2 } }] });
 
@@ -21,5 +21,16 @@ describe('cleanReasons', () => {
       'pierna 1: la IA lo leyó como total y el texto como total por equipo',
       'pierna 2: el total parece ser solo de Real Sociedad',
     ]);
+  });
+});
+
+describe('legParts — team markets name the team (2026-10-22)', () => {
+  it('«Estudiantes de La Plata más de 1.5 · Remates a puerta del equipo», also for goals of one team', () => {
+    const p = parseAnyBet({ version: 2, requestId: 'x', type: 'single', legs: [{ sport: 'soccer', event: { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' }, market: { kind: 'team_shots_on_target', team: 'away' }, selection: { side: 'over', line: 1.5 } }] });
+    expect(legParts(p.legs[0]!)).toEqual({ pick: 'Estudiantes de La Plata más de 1.5', market: 'Remates a puerta del equipo' });
+    const g = parseAnyBet({ version: 2, requestId: 'y', type: 'single', legs: [{ sport: 'soccer', event: { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' }, market: { kind: 'team_total', team: 'home' }, selection: { side: 'over', line: 1.5 } }] });
+    expect(legParts(g.legs[0]!).pick).toBe('Flamengo RJ más de 1.5');
+    // a match-wide market stays as it was
+    expect(legParts(bet.legs[0]!).pick).toBe('Bayern de Múnich');
   });
 });
