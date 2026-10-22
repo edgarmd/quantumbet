@@ -288,6 +288,9 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     const teamScoped = !!team && teams.length === 1 && !W.match.test(t);
     kind(teamScoped ? (onTarget ? 'team_shots_on_target' : 'team_shots') : onTarget ? 'shots_on_target_total' : 'shots_total', onTarget ? 'shots_on_target' : 'shots');
     Object.assign(r, { side: oux.side, line: oux.line });
+    // «Rennes 4+ tiros a puerta» = más de 3.5
+    const plus = !oux.side ? t.match(/\b(\d{1,2})\s*\+(?!\s*\d)/) : null;
+    if (plus) Object.assign(r, { side: 'over', line: Number(plus[1]) - 0.5 });
     if (teamScoped) { setTeam(team); r.marketTeam = team!.slot; }
     return r;
   }

@@ -38,6 +38,12 @@ export interface ToBetContext {
 }
 
 /** Deportes que el motor no apuesta: un pick de estos sin `sport` se descarta en silencio (los demás sin `sport` van a revisión). */
+/**
+ * Mercados que el sistema no arma (ni Playdoit ni Novibet en el catálogo): especiales por minuto, líder tras N juegos en tenis,
+ * clasificar/avanzar, estadísticas de jugador que no son goles/puntos/rebotes/asistencias/triples (robos, tapones, paradas, tiros
+ * a puerta de un jugador, puntos+asistencias), «ambos reciben tarjeta». También lo que el modelo marcó «mercado no soportado».
+ */
+const UNSUPPORTED_MARKET = /mercado no soportado|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|puntos? ?\+ ?asistencias|pts ?\+ ?ast|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta/;
 const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
 /** Digits of an odds token, format-insensitive ("+100" ~ "100", "1,85" ~ "1.85"). */
@@ -106,6 +112,10 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // sin deporte NI liga: casi siempre esports con nombres de equipo («Aurora vs 9z»); con liga (Liga MX) va a revisión como antes
   const unsupported = (l: ExtractedLeg) => !l.sport && (!l.league || sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
   if (x.legs.some(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
+  // mercados que no se pueden armar (auditoría 2026-10-22): nunca se convierten en otro parecido; el pick no se avisa
+  const marketOf = (l: ExtractedLeg) => fold([l.market_text, l.selection_text, ...l.ambiguity_reasons].filter(Boolean).join(' '));
+  const badLeg = x.legs.find((l) => UNSUPPORTED_MARKET.test(marketOf(l)));
+  if (badLeg) return ignored('unsupported', `mercado que no se puede armar: «${[badLeg.market_text, badLeg.selection_text].filter(Boolean).join(' ').slice(0, 80)}»`);
 
   const results: NormalizeResult[] = [];
   const legs: Leg[] = [];

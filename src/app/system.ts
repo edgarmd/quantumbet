@@ -290,6 +290,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       // mismo núcleo que `bet`/`qb apostar` (src/cli/ticket-resolve.ts), reusando el motor y los cupones ya
       // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
       prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
+      practice: orchestrator ? (ids) => orchestrator!.practice(ids, (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)) : undefined,
     });
     log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health · GET / · POST /v2/ticket/prepare)`);
   }

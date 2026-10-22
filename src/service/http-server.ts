@@ -15,6 +15,8 @@ export interface HttpServerOptions {
   status?: () => Promise<unknown>;
   /** POST /v2/ticket/prepare — free-text selections → resolved/armed ticket (src/service/ticket-route.ts). */
   prepareTicket?: (body: unknown) => Promise<{ httpStatus: number; body: unknown }>;
+  /** POST /v2/practice { ids } — repite esos picks como alertas de práctica en Telegram (como `/practicar <id>`). */
+  practice?: (ids: string[]) => Promise<void>;
 }
 
 const TICKET_UI_PATH = fileURLToPath(new URL('./ticket-ui.html', import.meta.url));
@@ -107,6 +109,14 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
           send(res, 500, { error: 'no se pudo leer la página', message: e instanceof Error ? e.message : String(e) });
         }
         return;
+      }
+      if (req.method === 'POST' && url.pathname === '/v2/practice' && opts.practice) {
+        let body: { ids?: unknown } = {};
+        try { body = JSON.parse(await readBody(req)) as { ids?: unknown }; } catch { /* cuerpo inválido */ }
+        const ids = Array.isArray(body.ids) ? body.ids.filter((x): x is string => typeof x === 'string' && /^tg\d+-\d+(-\d+)?$/.test(x)) : [];
+        if (!ids.length) return send(res, 400, { error: '"ids": al menos un id de pick (tg…-…)' });
+        void opts.practice(ids);
+        return send(res, 202, { ok: true, ids });
       }
       if (req.method === 'POST' && url.pathname === '/v2/betslip/release') return send(res, 200, { released: engine.releaseSlip('RELEASED') });
       if (req.method === 'GET' && url.pathname === '/v2/status' && opts.status) return send(res, 200, await opts.status());

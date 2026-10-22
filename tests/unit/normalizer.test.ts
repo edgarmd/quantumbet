@@ -236,6 +236,14 @@ describe('MarketNormalizer — review regressions (no false positives)', () => {
     expect(norm.normalize({ sport: 'soccer', event: OFI, selectionText: 'Más de 2.5', suggested: { kind: 'total', side: 'over', line: 2.5, team: 'OFI Crete' } }).leg?.market.kind).toBe('total');
   });
 
+  it('audit 2026-10-22: «Rennes 4+ tiros a puerta» = more than 3.5; «Hándicap 3 Formas: Estudiantes +2» is a 3-way handicap', () => {
+    const a = new AliasStore(Store.memory());
+    a.seed(marketSeed());
+    const n = new MarketNormalizer(a);
+    expect(n.normalize({ sport: 'soccer', event: { home: 'Juventus', away: 'Rennes' }, selectionText: 'Rennes 4+ tiros a puerta' }).leg).toMatchObject({ market: { kind: 'team_shots_on_target', team: 'away' }, selection: { side: 'over', line: 3.5 } });
+    expect(n.normalize({ sport: 'soccer', event: { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' }, marketText: 'Hándicap 3 Formas', selectionText: 'Estudiantes de La Plata +2' })).toMatchObject({ status: 'OK', leg: { market: { kind: 'euro_handicap' }, selection: { side: 'away', line: 2 } } });
+  });
+
   it('"Altas 2.5" is a total, not the team Atlas', () => {
     expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Altas 2.5' }).leg).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
   });

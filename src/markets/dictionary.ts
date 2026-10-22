@@ -26,7 +26,7 @@ const CURATED: Entry[] = [
   { phrases: ['handicap', 'handicap asiatico', 'asian handicap', 'ah', 'hcp', 'spread', 'linea', 'run line', 'linea de carreras', 'puck line'], target: { kind: 'handicap' } },
   { sport: 'tennis', phrases: ['handicap de juegos', 'games handicap', 'handicap juegos'], target: { kind: 'handicap' } },
   { sport: 'tennis', phrases: ['handicap de sets', 'set handicap', 'handicap sets'], target: { kind: 'set_handicap' } },
-  { phrases: ['handicap europeo', 'european handicap', 'handicap 1x2', '3-way handicap', 'resultado con handicap', 'handicap 3 opciones', 'handicap (3 opciones)', 'handicap de 3 opciones'], target: { kind: 'euro_handicap' } },
+  { phrases: ['handicap europeo', 'european handicap', 'handicap 1x2', '3-way handicap', 'resultado con handicap', 'handicap 3 opciones', 'handicap (3 opciones)', 'handicap de 3 opciones', 'handicap 3 formas', 'handicap 3 vias', 'handicap resultado del partido', 'handicap resultado'], target: { kind: 'euro_handicap' } },
   { phrases: ['ambos marcan', 'ambos anotan', 'ambos equipos marcan', 'ambos equipos anotan', 'btts', 'both teams to score'], target: { kind: 'btts' } },
   { phrases: ['corners', 'tiros de esquina', 'total corners', 'total de corners', 'total tiros de esquina', 'esquinas'], target: { kind: 'corners_total' } },
   { phrases: ['tarjetas', 'total de tarjetas', 'cards', 'total cards'], target: { kind: 'cards_total' } },

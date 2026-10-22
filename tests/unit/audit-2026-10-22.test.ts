@@ -1,0 +1,47 @@
+/**
+ * Regresiones de la auditoría doble del 2026-10-22 (dos revisores independientes contra 64 picks reales): cada caso es un patrón
+ * que ambos marcaron como error. Si una de estas falla, una alerta volvería a decir algo distinto de lo que publicó el canal.
+ */
+import { describe, expect, it } from 'vitest';
+import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
+import { extractionToBet } from '../../src/interpret/to-bet.js';
+import { marketSeed } from '../../src/markets/dictionary.js';
+import { MarketNormalizer } from '../../src/markets/normalizer.js';
+import { AliasStore } from '../../src/store/aliases.js';
+import { Store } from '../../src/store/db.js';
+
+const aliases = new AliasStore(Store.memory());
+aliases.seed(marketSeed());
+const norm = new MarketNormalizer(aliases);
+const leg = (l: Partial<ExtractedLeg>): ExtractedLeg => ({
+  sport: 'soccer', league: null, home: null, away: null, participants: [], event_text: null, event_time_raw: null, market_text: null, selection_text: null,
+  line: null, odds_raw: null, team: null, player: null, suggested_kind: null, suggested_period: null, suggested_side: null, suggested_value: null,
+  confidence: 0.95, ambiguity_reasons: [], ...l,
+});
+const ex = (legs: ExtractedLeg[]): Extraction => ({ is_bet: true, bet_type: legs.length > 1 ? 'parlay' : 'single', legs, combined_odds_raw: null, stake_raw: null, units: null, separate_singles: false, overall_confidence: 0.95, ambiguity_reasons: [], is_paid_teaser: false, is_trato: false, missing: [] } as unknown as Extraction);
+const read = (legs: ExtractedLeg[]) => extractionToBet(ex(legs), norm, { requestId: 'a', receivedAt: new Date().toISOString() });
+
+describe('auditoría 2026-10-22', () => {
+  it('«Club Brugge KV - Goles totales Más/Menos · Más de 0.5» es el total de goles de Brujas (aunque la IA no ponga el equipo)', () => {
+    const b = read([leg({ home: 'Club Brugge KV', away: 'RC Lens', market_text: 'Club Brugge KV - Goles totales Más/Menos', selection_text: 'Más de 0.5', line: 0.5, suggested_kind: 'team_total', suggested_side: 'over' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'team_total', team: 'home' }, selection: { side: 'over', line: 0.5 } });
+  });
+
+  it('el lado lo manda el equipo nombrado: «Estudiantes de La Plata +2» (hándicap 3 formas) es la visita aunque la IA diga home', () => {
+    const b = read([leg({ home: 'Flamengo RJ', away: 'Estudiantes de La Plata', market_text: 'Hándicap Resultado del Partido', selection_text: 'Estudiantes de La Plata +2', line: 2, team: 'Estudiantes de La Plata', suggested_kind: 'euro_handicap', suggested_side: 'home' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'euro_handicap' }, selection: { side: 'away', line: 2 } });
+  });
+
+  it('mercados que no se pueden armar no se avisan ni se convierten en otro: gol antes del minuto, líder tras N juegos, robos, paradas, tiros de jugador, clasifica', () => {
+    for (const [m, s] of [['Inter anota antes del minuto 30', 'Sí'], ['1º set - líder tras 4 juegos', 'Empate'], ['Lu Dort - Robos', 'Más de 1.5'], ['Courtois - Paradas', 'Más de 3.5'], ['Kylian Mbappé: Jugador realiza 2+ Tiros a Puerta', 'Sí'], ['Palmeiras Clasifica', 'Palmeiras'], ['Luka Dončić puntos + asistencias', 'Más de 40.5']] as const) {
+      const b = read([leg({ home: 'A', away: 'B', market_text: m, selection_text: s, suggested_kind: 'moneyline', suggested_side: 'home' })]);
+      expect(b.status, m).toBe('NOT_A_BET');
+      expect(b.ignore, m).toBe('unsupported');
+    }
+  });
+
+  it('«Menos de 12.0 córners» escrito con .0 es línea asiática: se queda en 12 aunque la IA diga 11.5', () => {
+    const b = read([leg({ home: 'A FC', away: 'B FC', market_text: 'Total de córners', selection_text: 'Menos de 12.0', line: 11.5, suggested_kind: 'corners_total', suggested_side: 'under' })]);
+    expect(b.bet?.legs[0]?.selection.line).toBe(12);
+  });
+});

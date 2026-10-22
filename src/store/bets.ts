@@ -302,6 +302,12 @@ export class BetStore {
     return this.store.all<BetRow>(`SELECT * FROM bets WHERE day = ? AND id NOT LIKE 'pr-%' AND status != 'RECEIVED' AND COALESCE(summary, '') != 'Mensaje sin apuesta' AND raw_text IS NOT NULL ORDER BY created_at DESC LIMIT ?`, day, limit).reverse();
   }
 
+  /** Picks puntuales para `/practicar <id>` (sin prácticas). */
+  practiceByIds(ids: string[]): BetRow[] {
+    this.store.flush();
+    return ids.flatMap((id) => this.store.all<BetRow>(`SELECT * FROM bets WHERE id = ? AND raw_text IS NOT NULL`, id));
+  }
+
   /** Últimos picks interpretados de un canal (sin los que siguen «Interpretando…»), para medir si el canal vale la pena. */
   channelRecent(channel: string, limit = 12): Array<Pick<BetRow, 'status' | 'summary' | 'error_code'>> {
     this.store.flush();

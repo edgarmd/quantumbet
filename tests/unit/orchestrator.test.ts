@@ -537,6 +537,17 @@ describe('Orchestrator — /practicar (2026-10-22)', () => {
     expect(t.bets.day().rows.map((r) => r.id)).toEqual(['tg1234-555']);
   });
 
+  it('a specific pick by id (of any day): /practicar tg…-…', async () => {
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]), {}, { practiceSource: { fetch: async () => ({ text: 'Monterrey ML', photos: [] }) } });
+    await t.o.handleUnit(t.unit('Monterrey ML ¿+100?', 777));
+    await t.o.handleUnit(t.unit('Otro pick', 778));
+    const before = t.notifier.sent.length;
+    await t.o.practice(['tg1234-777'], async (x) => { await t.notifier.send(x); });
+    expect(t.notifier.sent[before]!.text).toMatch(/repito 1 pick/);
+    expect(t.bets.get('pr-tg1234-777')).toBeTruthy();
+    expect(t.bets.get('pr-tg1234-778')).toBeUndefined();
+  });
+
   it('in practice, what would be silenced is shown too (🔕), so the filter can be rated', async () => {
     const t = setup(extraction([], { is_bet: false }), {}, { practiceSource: { fetch: async () => ({ text: 'Buenos días', photos: [] }) } });
     t.bets.upsertRaw('tg1234-9', { status: 'IGNORED', summary: 'Pick de pago (no se avisa)', rawText: 'STAKAZO en el VIP', channel: 'Tips VIP', receivedAt: new Date().toISOString() });

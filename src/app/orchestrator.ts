@@ -440,9 +440,9 @@ export class Orchestrator {
    * `/practicar [n]`: repite los últimos n picks de hoy como si llegaran ahora (original arriba, la alerta colgando de él, las
    * cotizaciones y los botones de siempre, más 👍/👎). Se guardan como `pr-…`: no cuentan en las estadísticas ni en el registro.
    */
-  async practice(n: number, reply: (t: string) => Promise<void>): Promise<void> {
-    const rows = this.d.bets.practiceCandidates(localDay(), n);
-    if (!rows.length) { await reply('No hay picks de hoy para practicar.'); return; }
+  async practice(n: number | string[], reply: (t: string) => Promise<void>): Promise<void> {
+    const rows = Array.isArray(n) ? this.d.bets.practiceByIds(n) : this.d.bets.practiceCandidates(localDay(), n);
+    if (!rows.length) { await reply(Array.isArray(n) ? `No encontré ${n.join(', ')}.` : 'No hay picks de hoy para practicar.'); return; }
     await reply(`🎯 <b>Práctica</b>: repito ${rows.length} pick(s) de hoy. Califica cada alerta con 👍 o 👎.`);
     for (const r of rows) {
       const m = r.id.match(/^tg(\d+)-(\d+)/);
@@ -541,7 +541,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n] — repite los últimos n picks de hoy para calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n | id] — repite los últimos n picks de hoy (o ese pick) para calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -571,7 +571,9 @@ export class Orchestrator {
         return;
       }
       case 'practicar': {
-        const n = Math.max(1, Math.min(Number(args[0]) || 5, 15));
+        // «/practicar 5» = los últimos 5 de hoy · «/practicar tg1750042218-16818» = ese pick (de cualquier día)
+        const ids = args.filter((a) => /^tg\d+-\d+(-\d+)?$/.test(a));
+        const n = ids.length ? ids : Math.max(1, Math.min(Number(args[0]) || 5, 15));
         void this.practice(n, reply).catch((e: unknown) => this.d.log.warn(`[practice] ${e instanceof Error ? e.stack : e}`));
         return;
       }

@@ -9,13 +9,15 @@
  *
  * Disagreement between the LLM and the deterministic reading always means human review.
  */
-import { jaroWinkler, teamSimilarity } from '../catalog/normalize.js';
+import { GENERIC_CLUB_WORDS, jaroWinkler, normalizeName, teamSimilarity } from '../catalog/normalize.js';
 import { legIssues, LegSchema, type Leg, type NormalizationSource } from '../model/bet.js';
 import { normalizePeriod, TEAM_SCOPED_KINDS, type MarketKind, type Period, type Side, type SportKey } from '../model/market.js';
 import type { AliasStore } from '../store/aliases.js';
 import { marketSeed, type MarketTarget } from './dictionary.js';
 import { parseMarketText, type RuleResult } from './rules.js';
 import { phraseKey } from './text.js';
+
+const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export interface Suggested {
   kind?: MarketKind;
@@ -126,7 +128,9 @@ export class MarketNormalizer {
     let confidence = alias ? 1 : r.confidence;
     let review = false;
     let lineOverride: number | undefined;
-    if (alias && r.kind && !sameMarket(alias.target.kind, r.kind, r.side)) {
+    // «Hándicap 3 Formas: Estudiantes +2»: the 3-way phrase decides; the grammar only sees a signed number (a plain handicap)
+    const euroByPhrase = alias?.target.kind === 'euro_handicap' && r.kind === 'handicap';
+    if (alias && r.kind && !euroByPhrase && !sameMarket(alias.target.kind, r.kind, r.side)) {
       // a validated alias says one market, the wording of the selection another: a human decides
       review = true;
       notes.push(`alias "${raw.marketText}" → ${alias.target.kind} but the selection reads as ${r.kind}`);
@@ -140,14 +144,19 @@ export class MarketNormalizer {
     const TEAM_VARIANT: Partial<Record<MarketKind, MarketKind>> = { total: 'team_total', shots_on_target_total: 'team_shots_on_target', shots_total: 'team_shots', corners_total: 'team_corners', cards_total: 'team_cards' };
     const variant = kind ? TEAM_VARIANT[kind] : undefined;
     let adoptedVariant = false;
-    if (kind && variant && sug.team && !alias?.target.team && (sug.kind === variant || (sug.kind === kind && kind !== 'total'))) {
-      const slot = [['home', event.home], ['away', event.away]].find(([, n]) => n && teamSimilarity(sug.team!, n) >= 0.8)?.[0] as 'home' | 'away' | undefined;
+    // el equipo: el que dio la IA, o el único de los dos que el mercado nombra («Club Brugge KV - Goles totales Más/Menos»)
+    const marketWords = fold(`${raw.marketText ?? ''} ${raw.selectionText ?? ''}`);
+    const keyWord = (n: string) => normalizeName(n).tokens.find((t) => t.length >= 4 && !GENERIC_CLUB_WORDS.has(t));
+    const namedInMarket = [event.home, event.away].filter((n): n is string => !!n && !!keyWord(n) && new RegExp(`\\b${keyWord(n)}\\b`).test(marketWords));
+    const owner = sug.team ?? (namedInMarket.length === 1 ? namedInMarket[0] : undefined);
+    if (kind && variant && owner && !alias?.target.team && (sug.kind === variant || (sug.kind === kind && kind !== 'total' && !!sug.team))) {
+      const slot = [['home', event.home], ['away', event.away]].find(([, n]) => n && teamSimilarity(owner, n) >= 0.8)?.[0] as 'home' | 'away' | undefined;
       if (slot) {
         kind = variant;
         adoptedVariant = true;
         r.marketTeam = slot;
-        r.team ??= sug.team;
-        notes.push(`market of team "${sug.team}" (from the AI)`);
+        r.team ??= owner;
+        notes.push(`market of team "${owner}" (from the AI)`);
       }
     }
 
@@ -165,7 +174,9 @@ export class MarketNormalizer {
         // «Más de 0 goles» / «Más de 8 córners» de un «Crear apuesta» de 3 opciones (más / exactamente / menos): más de N entero
         // gana desde N+1, igual que más de N.5. La IA lo da como N.5 y es lo que se busca en la casa (la línea entera asiática casi no existe).
         const side = r.side ?? sug.side;
-        if (sug.line !== undefined && line !== undefined && Number.isInteger(line) && ((side === 'over' && sug.line === line + 0.5) || (side === 'under' && sug.line === line - 0.5))) {
+        // «12.0» escrito con decimal es una línea asiática entera: se queda como está
+        const writtenDecimal = new RegExp(`\\b${line}[.,]0\\b`).test(`${raw.marketText ?? ''} ${raw.selectionText ?? ''}`);
+        if (!writtenDecimal && sug.line !== undefined && line !== undefined && Number.isInteger(line) && ((side === 'over' && sug.line === line + 0.5) || (side === 'under' && sug.line === line - 0.5))) {
           lineOverride = sug.line;
           notes.push(`línea entera ${line} de 3 opciones → ${sug.line}`);
         } else if (sug.line !== undefined && line !== undefined && Math.abs(sug.line - line) > 1e-9) { review = true; notes.push(`LLM line ${sug.line} ≠ ${line}`); }
@@ -216,6 +227,16 @@ export class MarketNormalizer {
         value: r.value ?? sug.value,
       },
     };
+    // el lado lo manda el equipo nombrado («Estudiantes de La Plata +2» es la visita aunque la IA haya puesto home)
+    const named = leg.selection.team;
+    const sd = leg.selection.side;
+    if (named && event.home && event.away && (sd === 'home' || sd === 'away' || sd === 'home_or_draw' || sd === 'draw_or_away')) {
+      const sh = teamSimilarity(named, event.home);
+      const sa = teamSimilarity(named, event.away);
+      const which = sh - sa > 0.15 ? 'home' : sa - sh > 0.15 ? 'away' : undefined;
+      const want = !which ? sd : sd === 'home' || sd === 'away' ? which : which === 'home' ? 'home_or_draw' : 'draw_or_away';
+      if (want !== sd) { leg.selection.side = want; notes.push(`side ${sd}→${want} from team "${named}"`); }
+    }
     if (r.player && sug.player && r.player.toLowerCase() !== sug.player.toLowerCase()) {
       // the LLM usually gets the full name right when the grammar leaves extra words
       leg.selection.player = sug.player;
