@@ -212,6 +212,7 @@ export class TelegramPipeline {
         transcript: text,
         images,
         imagePaths,
+        original: { text: ctx.messages.map((x) => x.message.text?.trim()).filter(Boolean).join('\n\n') || undefined, photos: images },
         receivedAt: primary.message.date,
         context: ctx,
         reason,

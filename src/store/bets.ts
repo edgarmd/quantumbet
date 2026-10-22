@@ -221,7 +221,7 @@ export class BetStore {
   /** Everything the day log needs in one indexed query. */
   day(day = localDay()): DaySummary {
     this.store.flush();
-    const rows = this.store.all<BetRow>('SELECT * FROM bets WHERE day = ? ORDER BY created_at', day);
+    const rows = this.store.all<BetRow>(`SELECT * FROM bets WHERE day = ? AND id NOT LIKE 'pr-%' ORDER BY created_at`, day);
     const bets = rows.filter((r) => r.status !== 'IGNORED');
     const s: DaySummary = { day, received: bets.length, prepared: 0, parlays: 0, singles: 0, unavailable: 0, errors: 0, review: 0, placed: 0, rows };
     for (const r of bets) {
@@ -238,7 +238,7 @@ export class BetStore {
 
   failed(day = localDay()): Array<{ bet: BetRow; legs: LegRow[] }> {
     this.store.flush();
-    const bets = this.store.all<BetRow>("SELECT * FROM bets WHERE day = ? AND status IN ('UNAVAILABLE','REJECTED','FAILED','UNRECOGNIZED','NEEDS_REVIEW','RISK_BLOCKED') ORDER BY created_at", day);
+    const bets = this.store.all<BetRow>("SELECT * FROM bets WHERE day = ? AND id NOT LIKE 'pr-%' AND status IN ('UNAVAILABLE','REJECTED','FAILED','UNRECOGNIZED','NEEDS_REVIEW','RISK_BLOCKED') ORDER BY created_at", day);
     return bets.map((bet) => ({ bet, legs: this.store.all<LegRow>('SELECT * FROM bet_legs WHERE bet_id = ? ORDER BY idx', bet.id) }));
   }
 
@@ -250,7 +250,7 @@ export class BetStore {
          FROM bets b
          LEFT JOIN bet_legs l ON l.bet_id = b.id AND l.idx = 0
          LEFT JOIN events e ON e.event_id = l.event_id
-        WHERE b.day >= ? AND b.day <= ? AND b.status != 'IGNORED'
+        WHERE b.day >= ? AND b.day <= ? AND b.status != 'IGNORED' AND b.id NOT LIKE 'pr-%'
         ORDER BY COALESCE(b.source_channel, ''), b.created_at`,
       fromDay, toDay,
     );
@@ -288,7 +288,7 @@ export class BetStore {
          FROM bets b
          LEFT JOIN bet_legs l ON l.bet_id = b.id AND l.idx = 0
          LEFT JOIN events e ON e.event_id = l.event_id
-        WHERE b.status != 'IGNORED' AND b.result IS NULL AND b.placed_book IS NULL
+        WHERE b.status != 'IGNORED' AND b.id NOT LIKE 'pr-%' AND b.result IS NULL AND b.placed_book IS NULL
           AND COALESCE(b.starts_at, e.start_time) IS NOT NULL AND COALESCE(b.starts_at, e.start_time) < ?
         ORDER BY COALESCE(b.starts_at, e.start_time) DESC LIMIT ?`,
       beforeIso, limit,
@@ -296,10 +296,16 @@ export class BetStore {
     return rows.map((r) => ({ id: r.id, channel: r.source_channel ?? 'sin canal', title: betTitle(r, r.leg_event), price: r.combined_odds ?? r.leg_price ?? null, startsAt: r.starts_at ?? r.leg_start ?? null, status: r.status, placedBook: null, result: null }));
   }
 
+  /** Los últimos picks de un día que vale la pena repasar en `/practicar` (sin los mensajes que no eran pick ni las prácticas). */
+  practiceCandidates(day: string, limit: number): BetRow[] {
+    this.store.flush();
+    return this.store.all<BetRow>(`SELECT * FROM bets WHERE day = ? AND id NOT LIKE 'pr-%' AND status != 'RECEIVED' AND COALESCE(summary, '') != 'Mensaje sin apuesta' AND raw_text IS NOT NULL ORDER BY created_at DESC LIMIT ?`, day, limit).reverse();
+  }
+
   /** Últimos picks interpretados de un canal (sin los que siguen «Interpretando…»), para medir si el canal vale la pena. */
   channelRecent(channel: string, limit = 12): Array<Pick<BetRow, 'status' | 'summary' | 'error_code'>> {
     this.store.flush();
-    return this.store.all(`SELECT status, summary, error_code FROM bets WHERE source_channel = ? AND status != 'RECEIVED' ORDER BY created_at DESC LIMIT ?`, channel, limit);
+    return this.store.all(`SELECT status, summary, error_code FROM bets WHERE source_channel = ? AND status != 'RECEIVED' AND id NOT LIKE 'pr-%' ORDER BY created_at DESC LIMIT ?`, channel, limit);
   }
 
   recent(limit = 20): BetRow[] {

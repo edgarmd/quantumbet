@@ -311,3 +311,39 @@ describe('PickDecision — Novibet (2026-10-22)', () => {
     expect(text).toContain('https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9');
   });
 });
+
+describe('PickDecision — equivalent line and «no está» (2026-10-22)', () => {
+  const hcp = parseAnyBet({ version: 2, requestId: 'tg9-1', type: 'single', legs: [{ sport: 'basketball', event: { home: 'MIL Bucks', away: 'WAS Wizards' }, market: { kind: 'handicap' }, selection: { side: 'home', team: 'MIL Bucks', line: 8.5 } }] });
+  const lineMissing = { requestId: 'tg9-1', type: 'single', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'UNAVAILABLE', error: { code: 'LINE_NOT_FOUND', message: 'line 8.5 not offered for handicap (home)' }, availability: { event: { id: 1, name: 'MIL Bucks vs. WAS Wizards' }, marketFound: { typeId: 223, name: 'Handicap' }, requested: { kind: 'handicap', period: 'full_game', side: 'home', line: 8.5, label: 'MIL Bucks +8.5' }, reason: 'LINE_NOT_OFFERED', available: [{ label: 'MIL Bucks +7.5', oddId: 1, side: 'home', line: 7.5, priceDecimal: 1.6, priceAmerican: -167, open: true }, { label: 'MIL Bucks +9.5', oddId: 2, side: 'home', line: 9.5, priceDecimal: 1.45, priceAmerican: -222, open: true }] } }] } as unknown as BetResult;
+  const nvAt = (price: number): BetResult => ({ requestId: 'tg9-1', type: 'single', status: 'READY', failedLegs: [], warnings: [], legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'MIL Bucks vs. WAS Wizards' }, market: { name: 'Handicap' }, selection: { name: 'MIL Bucks (+9.5)', priceDecimal: price } } }] } as unknown as BetResult);
+  const notFound = { requestId: 'tg9-1', type: 'single', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'NOT_FOUND', error: { code: 'EVENT_NOT_FOUND', message: 'no event matches MIL Bucks / WAS Wizards (basketball)' } }] } as unknown as BetResult;
+
+  function mk(novibet: (b: Bet) => BetResult) {
+    const asked: Bet[] = [];
+    const engine = { prepareBet: async () => notFound, releaseSlip: () => true, clearSlipFor: async () => true } as unknown as PickDecision['d']['engine'];
+    const nv = { prepareBet: async (b: Bet) => { asked.push(b); return novibet(b); } } as unknown as BookEngine;
+    const notifier = new MemoryNotifier();
+    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, nv]]), notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    return { d, notifier, asked };
+  }
+
+  it('the exact line is missing: offers the nearest SAFER one (+9.5, never +7.5), marked with ≈', async () => {
+    const t = mk((b) => (b.legs[0]!.selection.line === 9.5 ? nvAt(1.45) : lineMissing));
+    expect(await t.d.propose(hcp, notFound, { channel: 'OLIMPIA BASKET 🏀' })).toBe(true);
+    const card = t.notifier.sent[0]!;
+    expect(card.text).toMatch(/Novibet 1\.45 {2}≈ línea 8\.5 → 9\.5/);
+    expect(card.buttons!.flat().map((b) => b.text)).toContain('Novibet ≈ 1.45');
+    expect(t.asked.map((b) => b.legs[0]!.selection.line)).toEqual([8.5, 9.5]);
+  });
+
+  it('nobody has it: one short card with the reason per book, Reintentar/Descartar and the reply to the original', async () => {
+    const t = mk(() => notFound);
+    expect(await t.d.propose(hcp, notFound, { channel: 'OLIMPIA BASKET 🏀', replyTo: '77', feedback: true })).toBe(true);
+    const card = t.notifier.sent[0]!;
+    expect(card.text.split('\n')[0]).toBe('📢 OLIMPIA BASKET 🏀');
+    expect(card.text).toMatch(/• Playdoit: no encontré el partido\n• Novibet: no encontré el partido/);
+    expect(card.text).toMatch(/🚫 No está en Playdoit ni Novibet/);
+    expect(card.replyTo).toBe('77');
+    expect(card.buttons!.flat().map((b) => b.text)).toEqual(['🔁 Reintentar', '❌ Descartar', '👍 Bien leído', '👎 Mal leído']);
+  });
+});

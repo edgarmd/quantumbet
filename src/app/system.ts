@@ -17,6 +17,7 @@ import { IvibetEngine } from '../books/ivibet/engine.js';
 import { BetwayEngine } from '../books/betway/engine.js';
 import { BetwaySlip } from '../books/betway/slip.js';
 import { NovibetEngine } from '../books/novibet/engine.js';
+import { FeedbackStore } from './feedback.js';
 import { NovibetSlip } from '../books/novibet/slip.js';
 import { OneXBetEngine } from '../books/onexbet/engine.js';
 import { registerTeamAliases } from '../catalog/aliases.js';
@@ -55,6 +56,8 @@ import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
+import { photosOf } from '../telegram/model.js';
+import type { TipImage } from '../interpret/interpreter.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { Orchestrator } from './orchestrator.js';
 
@@ -93,6 +96,22 @@ export interface System extends Stores {
   server?: http.Server;
   statusLines(): Promise<string[]>;
   stop(): Promise<void>;
+}
+
+/** `/practicar`: el mensaje original (texto y fotos) vuelto a leer de Telegram, porque las fotos solo viven en memoria. */
+function practiceSourceFor(tg: GramjsSource) {
+  return {
+    async fetch(chatId: string, messageId: number) {
+      const [m] = await tg.messages(chatId, [messageId]);
+      if (!m) return undefined;
+      const photos: TipImage[] = [];
+      for (const p of photosOf(m)) {
+        const data = await tg.image(m, p.messageId).catch(() => undefined);
+        if (data) photos.push({ data, mediaType: 'image/jpeg' });
+      }
+      return { text: m.text || undefined, photos };
+    },
+  };
 }
 
 export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
@@ -224,7 +243,10 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const totpSecret = loadTotpSecret(app.dataDir);
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, totpSecret, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log) }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined }));
+    // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
+    const practiceN = Number(process.env.QB_PRACTICE_AT_START ?? 0);
+    if (practiceN > 0) setTimeout(() => void o.practice(Math.min(practiceN, 15), (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)), 20_000).unref();
     const p: TelegramPipeline = (pipeline = new TelegramPipeline(telegram, tgStore, ocr, async (u) => {
       // every revision of a context (new fragments) re-interprets the SAME bet
       const betId = Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] });

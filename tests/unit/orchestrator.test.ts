@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseOddsText } from '../../src/altenar/odds.js';
+import { FeedbackStore } from '../../src/app/feedback.js';
 import { Orchestrator } from '../../src/app/orchestrator.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { loadAppConfig } from '../../src/config/app-config.js';
 import { loadConfig } from '../../src/config/config.js';
 import { PlaydoitEngine } from '../../src/engine/engine.js';
@@ -43,12 +47,13 @@ const GB = leg({ sport: 'american_football', league: 'NFL', participants: ['Pack
 class FakeInterpreter implements Interpreter {
   verifyResult = { matches: true, confidence: 0.95, discrepancies: [] as string[] };
   calls: string[] = [];
+  inputs: TipInput[] = [];
   constructor(public next: Extraction) {}
-  async extract(_i: TipInput) { this.calls.push('extract'); return { extraction: this.next, ms: 900 }; }
+  async extract(i: TipInput) { this.calls.push('extract'); this.inputs.push(i); return { extraction: this.next, ms: 900 }; }
   async verify() { this.calls.push('verify'); return { verification: this.verifyResult, ms: 700 }; }
 }
 
-function setup(ex: Extraction, env: Record<string, string> = {}) {
+function setup(ex: Extraction, env: Record<string, string> = {}, extra: Partial<ConstructorParameters<typeof Orchestrator>[0]> = {}) {
   const store = Store.memory();
   const aliases = new AliasStore(store);
   aliases.seed(marketSeed());
@@ -67,7 +72,7 @@ function setup(ex: Extraction, env: Record<string, string> = {}) {
   engine.events.on('result', (r, bet) => bet && bets.recordResult(bet, r));
   const notifier = new MemoryNotifier();
   const interpreter = new FakeInterpreter(ex);
-  const o = new Orchestrator({ engine, bets, normalizer: new MarketNormalizer(aliases), staking, notifier, interpreter, cfg: app, log: silentLogger });
+  const o = new Orchestrator({ engine, bets, normalizer: new MarketNormalizer(aliases), staking, notifier, interpreter, cfg: app, log: silentLogger, ...extra });
   const unit = (text: string, id = 100): TipUnit => ({ channelId: '-1001234', channelName: 'Tips VIP', messageIds: [id], text, images: [], imagePaths: [], receivedAt: new Date().toISOString() });
   return { o, engine, driver, bets, notifier, interpreter, staking, aliases, unit, store };
 }
@@ -480,5 +485,62 @@ describe('stakazos gratis, tratos y links de pago (LADY DOBLE LL, S.P.R.T.S APST
   it('la tarjeta de revisión dice que es trato', () => {
     const r = extractionToBet({ ...extraction([MTY]), is_trato: true }, n, ctx);
     expect(reviewLines(r.bet, []).join('\n')).toMatch(/🤝 Trato: gratis; si gana, piden pagar la siguiente/);
+  });
+});
+
+describe('Orchestrator — the original pick above the alert, and the 👍/👎 training loop (2026-10-22)', () => {
+  it('re-sends the channel message first, hangs the alert from it, and offers 👍/👎', async () => {
+    const feedback = new FeedbackStore(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qb-fb-')), 'feedback.jsonl'));
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]), {}, { feedback });
+    await t.o.handleUnit({ ...t.unit('Monterrey ML ¿+100?'), original: { text: 'Monterrey ML ¿+100? 🔥', photos: [] } });
+    const [src, alert] = t.notifier.sent;
+    expect(src!.text).toMatch(/^📨 Tips VIP\nMonterrey ML ¿\+100\? 🔥/);
+    expect(alert!.replyTo).toBe(src!.id);
+    expect(alert!.buttons!.at(-1)!.map((b) => b.text)).toEqual(['👍 Bien leído', '👎 Mal leído']);
+    const id = alert!.buttons!.at(-1)![1]!.data.split(':')[2]!;
+
+    await t.notifier.press(`ev:bad:${id}`);
+    expect(t.notifier.last()).toMatch(/¿Qué estuvo mal\?/);
+    await t.notifier.text('era Monterrey hándicap +0.5, no ganador');
+    expect(t.notifier.last()).toMatch(/Corrección guardada/);
+    expect(feedback.stats()).toEqual({ ok: 0, bad: 1 });
+    expect(feedback.lessons()).toMatch(/Correcto \(según el usuario\): era Monterrey hándicap \+0\.5, no ganador/);
+
+    // the next pick is read with that correction in the prompt
+    await t.o.handleUnit({ ...t.unit('Otro pick', 101), original: { text: 'Otro pick', photos: [] } });
+    expect(t.interpreter.inputs.at(-1)?.lessons).toMatch(/hándicap \+0\.5/);
+  });
+
+  it('without the store nothing changes: no 👍/👎 row', async () => {
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]));
+    await t.o.handleUnit(t.unit('Monterrey ML ¿+100?'));
+    expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).not.toContain('👍 Bien leído');
+  });
+});
+
+describe('Orchestrator — /practicar (2026-10-22)', () => {
+  it('replays today’s picks with the original above, stores them as pr-… and keeps them out of the day log', async () => {
+    const feedback = new FeedbackStore(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qb-fb-')), 'feedback.jsonl'));
+    const fetched: Array<[string, number]> = [];
+    const practiceSource = { fetch: async (chatId: string, id: number) => { fetched.push([chatId, id]); return { text: 'Monterrey ML ¿+100? 🔥', photos: [] }; } };
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]), {}, { feedback, practiceSource });
+    await t.o.handleUnit(t.unit('Monterrey ML ¿+100?', 555));
+    const before = t.notifier.sent.length;
+    await t.o.practice(5, async (x) => { await t.notifier.send(x); });
+    expect(fetched).toEqual([['-1001234', 555]]);
+    const replay = t.notifier.sent.slice(before);
+    expect(replay[0]!.text).toMatch(/🎯 Práctica: repito 1 pick/);
+    expect(replay[1]!.text).toMatch(/^📨 Tips VIP/);
+    expect(replay[2]!.replyTo).toBe(replay[1]!.id);
+    expect(replay[2]!.buttons!.at(-1)!.map((b) => b.data)).toEqual(['ev:ok:pr-tg1234-555', 'ev:bad:pr-tg1234-555']);
+    expect(t.bets.get('pr-tg1234-555')).toBeTruthy();
+    expect(t.bets.day().rows.map((r) => r.id)).toEqual(['tg1234-555']);
+  });
+
+  it('in practice, what would be silenced is shown too (🔕), so the filter can be rated', async () => {
+    const t = setup(extraction([], { is_bet: false }), {}, { practiceSource: { fetch: async () => ({ text: 'Buenos días', photos: [] }) } });
+    t.bets.upsertRaw('tg1234-9', { status: 'IGNORED', summary: 'Pick de pago (no se avisa)', rawText: 'STAKAZO en el VIP', channel: 'Tips VIP', receivedAt: new Date().toISOString() });
+    await t.o.practice(3, async (x) => { await t.notifier.send(x); });
+    expect(t.notifier.sent.map((m) => m.text).join('\n')).toMatch(/🔕 No te avisaría/);
   });
 });

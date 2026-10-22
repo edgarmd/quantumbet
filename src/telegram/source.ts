@@ -194,6 +194,19 @@ export class GramjsSource implements MessageSource {
     this.client.addEventHandler(handle(true), new EditedMessage({}));
   }
 
+  /** Specific messages by id (practice replays: `/practicar`); they are remembered so `image()` can download their photos. */
+  async messages(chatId: string, ids: number[]): Promise<TgMessage[]> {
+    const peer = /^-?\d+$/.test(chatId) ? BigInt(chatId) : chatId;
+    const msgs = await this.client.getMessages(peer as never, { ids });
+    const out: TgMessage[] = [];
+    for (const msg of msgs) {
+      if (!(msg instanceof Api.Message)) continue;
+      this.remember(msg);
+      out.push(toTgMessage(msg, this.titles.get(chatId)));
+    }
+    return out;
+  }
+
   async image(m: TgMessage, messageId = m.messageId): Promise<Buffer | undefined> {
     const msg = this.raw.get(`${m.chatId}:${messageId}`);
     if (!msg) return undefined;

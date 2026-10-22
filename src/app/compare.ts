@@ -17,6 +17,8 @@ export interface BookPrice {
   reason?: string;
   /** What was matched in that book (single bets): "Dinamarca vs. Portugal · Más de 2.5". */
   label?: string;
+  /** Only a nearby line was there («línea 8.5 → 9.5»): the price is for that line, not the tipster's. */
+  note?: string;
 }
 
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', novibet: 'Novibet', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };

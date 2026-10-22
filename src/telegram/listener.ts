@@ -29,6 +29,10 @@ export interface TipUnit {
   betId?: string;
   /** Never prepare automatically (stale catch-up / historical dry-run). */
   stale?: boolean;
+  /** The messages as the channel sent them (text without OCR, the pick's photos): re-sent to the bot chat above the alert. */
+  original?: { text?: string; photos: TipImage[] };
+  /** Replay of an earlier pick (`/practicar`): same flow and cards, stored as `pr-…` (outside the statistics); ignored ones are shown too. */
+  practice?: boolean;
 }
 
 export function readSession(file: string): string {

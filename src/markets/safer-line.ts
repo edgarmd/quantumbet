@@ -11,7 +11,8 @@
  * number being bet past: `under` wants a higher threshold, `over` wants a lower one.
  */
 import { OU_KINDS, type MarketKind, type Side } from '../model/market.js';
-import type { AvailabilityReport, MarketOption } from '../model/result.js';
+import type { Bet } from '../model/bet.js';
+import type { AvailabilityReport, BetResult, MarketOption } from '../model/result.js';
 
 const EPS = 1e-6;
 
@@ -47,4 +48,25 @@ export function pickSaferLine(av: AvailabilityReport): SaferLineChoice | undefin
   safer.sort((a, b) => Math.abs(a.line! - line) - Math.abs(b.line! - line) || b.priceDecimal - a.priceDecimal);
   const best = safer[0]!;
   return { option: best, requestedLine: line, deltaLine: +(best.line! - line).toFixed(3) };
+}
+
+const fmtLine = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+
+/**
+ * The same bet with each leg whose LINE is missing in this book moved to its safer neighbour (pickSaferLine), or undefined
+ * when some failed leg cannot be fixed that way (other market, no safer line, event not found…). `note` says what changed.
+ */
+export function saferBet(bet: Bet, r: BetResult): { bet: Bet; note: string } | undefined {
+  const failed = r.legs.filter((l) => l.status !== 'RESOLVED');
+  if (r.status === 'READY' || !failed.length) return undefined;
+  const legs = [...bet.legs];
+  const notes: string[] = [];
+  for (const l of failed) {
+    const s = l.availability ? pickSaferLine(l.availability) : undefined;
+    const leg = legs[l.index];
+    if (!s || s.option.line === undefined || !leg) return undefined;
+    legs[l.index] = { ...leg, selection: { ...leg.selection, line: s.option.line } };
+    notes.push(`${fmtLine(s.requestedLine)} → ${fmtLine(s.option.line)}`);
+  }
+  return { bet: { ...bet, legs }, note: `línea ${notes.join(', ')}` };
 }

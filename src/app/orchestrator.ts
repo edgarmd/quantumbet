@@ -15,7 +15,7 @@ import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
 import type { PickDecision } from './decision.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
-import { InterpretationError, type Interpreter, type TipInput } from '../interpret/interpreter.js';
+import { InterpretationError, type Interpreter, type TipImage, type TipInput } from '../interpret/interpreter.js';
 import type { Extraction } from '../interpret/schema.js';
 import { extractionToBet, type InterpretedBet } from '../interpret/to-bet.js';
 import type { MarketNormalizer } from '../markets/normalizer.js';
@@ -26,6 +26,7 @@ import type { Logger } from '../observability/logger.js';
 import { dayLog } from '../present/day-log.js';
 import { dayListCard, menuCard, rangeListCard } from '../present/bet-list.js';
 import { reviewCard } from '../present/cards.js';
+import { feedbackRow, type FeedbackStore } from './feedback.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
@@ -61,6 +62,10 @@ export interface OrchestratorDeps {
   /** Trazabilidad: lista de picks con resultado y verificación con SofaScore (`/picks`, botón «🔎 Verificar resultados»). Optional. */
   picks?: { lines(limit: number): string[]; verify(): Promise<string>; mark(id: string, verdict: string): string };
   /** Monto por pick según el nivel del stake y el canal (src/risk/channel-stakes.ts); `/canales`. Optional. */
+  /** `/practicar`: vuelve a leer de Telegram un mensaje ya recibido (texto + fotos). Optional. */
+  practiceSource?: { fetch(chatId: string, messageId: number): Promise<{ text?: string; photos: TipImage[] } | undefined> };
+  /** Calificaciones 👍/👎 de las alertas y correcciones que entran al prompt (src/app/feedback.ts). Optional. */
+  feedback?: FeedbackStore;
   channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
 }
 
@@ -84,8 +89,9 @@ export class Orchestrator {
     d.notifier.onButton((b) => this.button(b.data, b.answer, b.reply));
     d.notifier.onText(async (t) => {
       try {
-        // a pending amount / 2FA code is consumed first; otherwise bare words open the menu
+        // a pending amount / 2FA code is consumed first; then a correction after 👎; otherwise bare words open the menu
         if (d.decision && (await d.decision.text(t.text, t.reply))) return;
+        if (await this.feedbackNote(t.text, t.reply)) return;
         const word = t.text.trim().toLowerCase();
         if (word === 'apuestas' || word === 'menu' || word === 'menú') { const m = menuCard(); await d.notifier.send(m.html, m.buttons); return; }
         await d.ticketFlow?.text(t.text, t.reply);
@@ -129,7 +135,6 @@ export class Orchestrator {
     await this.d.notifier.send(`🔇 <b>${escapeHtml(channel)}</b>: ${bad.length} de sus últimos ${last.length} picks no se podían apostar (${count}). ¿Lo silencio?`, [[{ text: '🔇 Silenciar', data: `mute:${u.channelId}` }, { text: 'Seguir oyéndolo', data: `keep:${u.channelId}` }]]).catch(() => undefined);
   }
 
-  /** Tarjeta ya armada en HTML (src/present/cards.ts). */
   /** «Preparar» busca en TODAS las casas del día (Playdoit + las demás): el botón lo dice para que no parezca solo Playdoit. */
   private prepButtons(id: string, anyway = false): Button[][] {
     const NAMES: Record<string, string> = { playdoit: 'Playdoit', novibet: 'Novibet', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
@@ -140,9 +145,14 @@ export class Orchestrator {
     return [[{ text: `${prep} · ${books}`, data: `prep:${id}` }], [drop]];
   }
 
-  private async card(html: string, buttons?: Button[][]): Promise<void> {
+  /**
+   * Tarjeta ya armada en HTML (src/present/cards.ts). Con `betId`: va como respuesta al pick original del canal y lleva los
+   * botones para calificar la lectura (👍/👎).
+   */
+  private async card(html: string, buttons?: Button[][], betId?: string): Promise<void> {
     try {
-      await this.d.notifier.send(html, buttons);
+      const rows = betId && this.d.feedback ? [...(buttons ?? []), feedbackRow(betId)] : buttons;
+      await this.d.notifier.send(html, rows, betId ? { replyTo: this.replyFor.get(betId) } : undefined);
     } catch (e) {
       this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
     }
@@ -196,7 +206,7 @@ export class Orchestrator {
       } else this.d.log.warn(`[orchestrator] ${id}: intérprete no configurado`);
       return 'FAILED';
     }
-    const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript };
+    const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript, lessons: this.d.feedback?.lessons() };
     let extraction: Extraction;
     try {
       const x = await this.d.interpreter.extract(input);
@@ -235,6 +245,30 @@ export class Orchestrator {
   }
 
   private lastStakeWhy = new Map<string, string>();
+  /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
+  private readonly replyFor = new Map<string, string>();
+  /** Un original por mensaje del canal (las revisiones y las sencillas separadas lo comparten). */
+  private readonly sourceSent = new Map<string, string>();
+  /** 👎 pulsado: la siguiente línea de texto libre es la corrección de esta alerta. */
+  private awaitingNote?: { betId: string; at: number };
+
+  /** Reenvía al chat del bot el pick tal como lo mandó el canal (foto(s) + texto), una sola vez, para comparar con la alerta. */
+  private async showSource(id: string, u: TipUnit): Promise<void> {
+    if (!this.d.notifier.sendSource || !u.original || process.env.QB_SHOW_SOURCE === '0') return;
+    const key = u.betId ?? `${u.channelId}:${u.messageIds[0]}`;
+    let msg = this.sourceSent.get(key);
+    if (!msg) {
+      msg = await this.d.notifier.sendSource({ channel: u.channelName ?? u.channelId, text: u.original.text, photos: u.original.photos }).catch((e: unknown) => {
+        this.d.log.warn(`[orchestrator] ${id}: no pude reenviar el original: ${e instanceof Error ? e.message : e}`);
+        return undefined;
+      });
+      if (!msg) return;
+      this.sourceSent.set(key, msg);
+      if (this.sourceSent.size > 300) this.sourceSent.delete(this.sourceSent.keys().next().value!);
+    }
+    this.replyFor.set(id, msg);
+    if (this.replyFor.size > 300) this.replyFor.delete(this.replyFor.keys().next().value!);
+  }
 
   private stakeFor(x: Extraction, channel?: string, text = ''): number | undefined {
     try {
@@ -258,6 +292,7 @@ export class Orchestrator {
       const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)' : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${ib.reasons[0]?.replace(/^pick incompleto: /, '') ?? ''}` : ib.ignore === 'unsupported' ? 'Deporte no soportado (no se avisa)' : 'Mensaje sin apuesta';
       this.d.bets.upsertRaw(id, { status: 'IGNORED', summary, rawText: u.text, channel, receivedAt: u.receivedAt, ...(ib.ignore ? { data: { extraction, ignore: ib.ignore } } : {}) });
       if (ib.ignore) { this.d.log.info(`[orchestrator] ${id}: ${summary}`); await this.suggestMute(u); }
+      if (u.practice) await this.practiceSilent(id, u, summary.replace(/ \(no se avisa\)/, ''));
       return;
     }
     if (ib.status === 'UNRECOGNIZED' || !ib.bet) {
@@ -265,16 +300,18 @@ export class Orchestrator {
       // no se puede apostar algo que no se reconoce: queda en `qb failed`, sin ruido en el chat (QB_NOTIFY_UNRECOGNIZED=1 lo devuelve)
       if (process.env.QB_NOTIFY_UNRECOGNIZED === '1') await this.notify(reviewLines(undefined, ib.reasons, '✗ No se reconoció la apuesta'), undefined, { channel });
       else { this.d.log.info(`[orchestrator] ${id}: no reconocida (no se avisa): ${ib.reasons.slice(0, 2).join('; ')}`); await this.suggestMute(u); }
+      if (u.practice) await this.practiceSilent(id, u, 'No reconocí la apuesta', ib.reasons);
       return;
     }
     const bet = ib.bet;
+    if (!u.stale || Date.now() - Date.parse(u.receivedAt) <= STALE_NOTIFY_MAX_MIN * 60_000) await this.showSource(id, u);
     if (u.stale) {
       // catch-up after downtime: too old to prepare automatically; kept for review and statistics, and
       // announced (with buttons) while it may still be actionable — the human decides, never automatic
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
       const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
       if (ageMin <= STALE_NOTIFY_MAX_MIN) {
-        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), this.prepButtons(id));
+        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), this.prepButtons(id), id);
       }
       return;
     }
@@ -293,22 +330,22 @@ export class Orchestrator {
     } catch (e) {
       if (!(e instanceof RiskBlocked)) throw e;
       this.d.bets.upsert(bet, 'RISK_BLOCKED', { error_code: 'RISK_BLOCKED', error_message: e.reason });
-      await this.card(reviewCard({ icon: '⛔', title: 'No se preparó', subtitle: `Gestión de riesgo: ${e.reason}`, bet, channel }));
+      await this.card(reviewCard({ icon: '⛔', title: 'No se preparó', subtitle: `Gestión de riesgo: ${e.reason}`, bet, channel }), undefined, id);
       return;
     }
     const auto = ib.status === 'OK' && this.d.cfg.risk.autoPrepare && ib.confidence >= this.d.cfg.risk.minConfidenceAuto;
     if (!auto) {
       const reasons = ib.status === 'OK' ? [`confianza ${(ib.confidence * 100).toFixed(0)}% < ${(this.d.cfg.risk.minConfidenceAuto * 100).toFixed(0)}% o preparación automática desactivada`] : ib.reasons;
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'NEEDS_REVIEW', error_message: reasons.join('; ').slice(0, 500) });
-      await this.card(reviewCard({ icon: '🟡', title: 'Revísala antes de prepararla', subtitle: 'La lectura tiene dudas', bet, reasons: [...reasons, ...ib.warnings], channel }), this.prepButtons(id));
+      await this.card(reviewCard({ icon: '🟡', title: 'Revísala antes de prepararla', subtitle: 'La lectura tiene dudas', bet, reasons: [...reasons, ...ib.warnings], channel }), this.prepButtons(id), id);
       this.compareLater(bet);
       return;
     }
-    await this.prepare(bet, { input, extraction, warnings: ib.warnings });
+    await this.prepare(bet, { input, extraction, warnings: ib.warnings, practice: u.practice });
   }
 
   /** Prepare a bet in Playdoit (optionally verifying the interpretation in parallel). */
-  async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[] }): Promise<BetResult> {
+  async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[]; practice?: boolean }): Promise<BetResult> {
     this.d.bets.upsert(bet, 'RECEIVED');
     const mode = v && this.d.interpreter ? this.d.cfg.llm.verifyMode : 'off';
     let verification: { ok: boolean; discrepancies: string[] } | undefined;
@@ -325,7 +362,8 @@ export class Orchestrator {
       verification = await verify();
       if (!verification.ok) return this.verificationFailed(bet, verification.discrepancies);
     }
-    const [result, ver] = await Promise.all([this.d.engine.prepareBet(bet, { hold: true }), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
+    // en práctica solo se cotiza: el cupón real se arma cuando eliges casa y monto (así una práctica no traba la cola)
+    const [result, ver] = await Promise.all([this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true }), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
     this.timing(bet.requestId, 'prepare', result.timings.totalMs);
     if (ver && !ver.ok) {
       if (result.status === 'READY') await this.d.engine.clearSlipFor(bet.requestId);
@@ -334,7 +372,7 @@ export class Orchestrator {
     }
     if (this.d.decision) {
       const channel = this.d.bets.get(bet.requestId)?.bet.source_channel ?? undefined;
-      if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings })) return result;
+      if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings, replyTo: this.replyFor.get(bet.requestId), feedback: !!this.d.feedback })) return result;
     }
     const warn = (v?.warnings ?? []).map((w) => `⚠ ${w}`);
     const lines = [...resultLines(bet, result), ...warn];
@@ -363,7 +401,7 @@ export class Orchestrator {
   private async verificationFailed(bet: Bet, discrepancies: string[], result?: BetResult): Promise<BetResult> {
     this.d.bets.setStatus(bet.requestId, 'NEEDS_REVIEW', 'verification failed');
     this.d.bets.log(bet.requestId, 'verification_failed', { discrepancies });
-    await this.card(reviewCard({ icon: '🟠', title: 'Revísala antes de apostar', subtitle: 'La segunda lectura no coincide en todo · cupón vaciado', bet, reasons: discrepancies, channel: this.d.bets.get(bet.requestId)?.bet.source_channel ?? bet.source?.channel ?? undefined }), this.prepButtons(bet.requestId, true));
+    await this.card(reviewCard({ icon: '🟠', title: 'Revísala antes de apostar', subtitle: 'La segunda lectura no coincide en todo · cupón vaciado', bet, reasons: discrepancies, channel: this.d.bets.get(bet.requestId)?.bet.source_channel ?? bet.source?.channel ?? undefined }), this.prepButtons(bet.requestId, true), bet.requestId);
     return result ?? { requestId: bet.requestId, type: bet.type, status: 'FAILED', legs: [], failedLegs: [], error: { code: 'NEEDS_REVIEW', message: discrepancies.join('; '), stage: 'verify', retryable: false }, warnings: [], timings: { totalMs: 0, stages: {}, breakdown: { networkMs: 0, waitMs: 0, interactionMs: 0, computeMs: 0 } }, attempts: { retries: 0, fallbacks: [] }, finishedAt: new Date().toISOString() };
   }
 
@@ -390,6 +428,58 @@ export class Orchestrator {
     if (which === 'all') { await reply(rangeListCard('Historial completo', this.d.bets.listView('0000-00-00', today))); return; }
   }
 
+  /** En práctica también se ve lo que NO se avisaría (de pago, incompleto, sin apuesta…), para calificar el filtro. */
+  private async practiceSilent(id: string, u: TipUnit, why: string, reasons: string[] = []): Promise<void> {
+    await this.showSource(id, u);
+    await this.card(reviewCard({ icon: '🔕', title: 'No te avisaría', subtitle: why, reasons, channel: u.channelName ?? u.channelId }), undefined, id);
+  }
+
+  /**
+   * `/practicar [n]`: repite los últimos n picks de hoy como si llegaran ahora (original arriba, la alerta colgando de él, las
+   * cotizaciones y los botones de siempre, más 👍/👎). Se guardan como `pr-…`: no cuentan en las estadísticas ni en el registro.
+   */
+  async practice(n: number, reply: (t: string) => Promise<void>): Promise<void> {
+    const rows = this.d.bets.practiceCandidates(localDay(), n);
+    if (!rows.length) { await reply('No hay picks de hoy para practicar.'); return; }
+    await reply(`🎯 <b>Práctica</b>: repito ${rows.length} pick(s) de hoy. Califica cada alerta con 👍 o 👎.`);
+    for (const r of rows) {
+      const m = r.id.match(/^tg(\d+)-(\d+)/);
+      if (!m) continue;
+      const msgId = Number(m[2]);
+      let chatId = `-100${m[1]}`;
+      let src = await this.d.practiceSource?.fetch(chatId, msgId).catch(() => undefined);
+      if (!src) { chatId = `-${m[1]}`; src = await this.d.practiceSource?.fetch(chatId, msgId).catch(() => undefined); }
+      const photos = src?.photos ?? [];
+      await this.handleUnit({ channelId: chatId, channelName: r.source_channel ?? undefined, messageIds: [msgId], text: r.raw_text ?? undefined, transcript: r.raw_text ?? undefined, images: photos, imagePaths: [], receivedAt: new Date().toISOString(), classified: true, betId: `pr-${m[0]}`, practice: true, original: { text: src?.text ?? undefined, photos } });
+    }
+    await reply(`✅ Práctica terminada. <i>Calificadas en total: ${this.d.feedback ? (({ ok, bad }) => `${ok} 👍 · ${bad} 👎`)(this.d.feedback.stats()) : '—'}</i>`);
+  }
+
+  /** 👍 / 👎 de una alerta: se guarda con el mensaje del canal y lo que se leyó; el 👎 pide qué estuvo mal. */
+  private async feedbackButton(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    const [, verdict, id] = data.split(':');
+    if (!this.d.feedback || !id || (verdict !== 'ok' && verdict !== 'bad')) return;
+    const row = this.d.bets.get(id)?.bet;
+    this.d.feedback.add({ betId: id, channel: row?.source_channel ?? undefined, verdict, source: row?.raw_text ?? undefined, read: row?.summary ?? undefined });
+    this.d.bets.log(id, 'feedback', { verdict });
+    if (verdict === 'ok') { await answer('👍 Guardado: bien leído'); return; }
+    this.awaitingNote = { betId: id, at: Date.now() };
+    await answer('👎 Anotado');
+    await reply('✍️ <b>¿Qué estuvo mal?</b>\nEscribe cómo era el pick, p. ej. «era Bucks +8.5, no ganador», «es otro partido», «no era pick», «la cuota era 1.85».');
+  }
+
+  /** La corrección escrita después de 👎 (10 min para escribirla). */
+  private async feedbackNote(text: string, reply: (t: string) => Promise<void>): Promise<boolean> {
+    const w = this.awaitingNote;
+    if (!w || !this.d.feedback || Date.now() - w.at > 10 * 60_000 || text.trim().startsWith('/')) return false;
+    this.awaitingNote = undefined;
+    this.d.feedback.add({ betId: w.betId, verdict: 'bad', note: text.trim().slice(0, 400) });
+    this.d.bets.log(w.betId, 'feedback_note', { note: text.trim().slice(0, 400) });
+    const st = this.d.feedback.stats();
+    await reply(`📝 Corrección guardada. La uso desde ya para leer picks parecidos.\n<i>Calificadas: ${st.ok} 👍 · ${st.bad} 👎</i>`);
+    return true;
+  }
+
   private loadBet(id: string): Bet | undefined {
     const g = this.d.bets.get(id);
     if (!g) return undefined;
@@ -404,6 +494,7 @@ export class Orchestrator {
 
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
     if (data.startsWith('ab:')) { await this.betsMenu(data.slice(3), answer, reply); return; }
+    if (data.startsWith('ev:')) { await this.feedbackButton(data, answer, reply); return; }
     if (this.d.decision && (await this.d.decision.button(data, answer, reply))) return;
     const [action, id] = data.split(':');
     if (action?.startsWith('tk')) {
@@ -448,7 +539,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado <id> ganada|perdida|nula', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n] — repite los últimos n picks de hoy para calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -475,6 +566,18 @@ export class Orchestrator {
       case 'resultado': {
         if (!this.d.picks) { await reply('No disponible en este proceso'); return; }
         await reply(escapeHtml(this.d.picks.mark(args[0] ?? '', args[1] ?? '')));
+        return;
+      }
+      case 'practicar': {
+        const n = Math.max(1, Math.min(Number(args[0]) || 5, 15));
+        void this.practice(n, reply).catch((e: unknown) => this.d.log.warn(`[practice] ${e instanceof Error ? e.stack : e}`));
+        return;
+      }
+      case 'aprendizaje': {
+        if (!this.d.feedback) { await reply('Las calificaciones no están activas.'); return; }
+        const st = this.d.feedback.stats();
+        const l = this.d.feedback.lessons(5);
+        await reply([`🧠 <b>Lectura de picks</b>`, `Calificadas: ${st.ok} 👍 · ${st.bad} 👎${st.ok + st.bad ? ` (${Math.round((st.ok / (st.ok + st.bad)) * 100)}% bien)` : ''}`, ...(l ? ['', '<b>Últimas correcciones que ya usa:</b>', escapeHtml(l)] : ['', 'Aún no hay correcciones: usa 👎 en una alerta mal leída y escribe cómo era.'])].join('\n'));
         return;
       }
       case 'canales': {

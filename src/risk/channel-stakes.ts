@@ -112,7 +112,7 @@ export function channelRecords(store: Store, opts: { since?: string; onlyEnabled
     }
   }
   const enabled = opts.onlyEnabled ? new Set(store.all<{ title: string }>('SELECT title FROM tg_chats WHERE enabled = 1').map((r) => r.title)) : undefined;
-  for (const v of store.all<{ ch: string | null; result: string }>(`SELECT source_channel AS ch, result FROM bets WHERE result IN ('won', 'lost') AND created_at >= ?`, since)) {
+  for (const v of store.all<{ ch: string | null; result: string }>(`SELECT source_channel AS ch, result FROM bets WHERE result IN ('won', 'lost') AND id NOT LIKE 'pr-%' AND created_at >= ?`, since)) {
     if (!v.ch || (enabled && !enabled.has(v.ch))) continue;
     const r = rec(v.ch);
     if (v.result === 'won') r.verified.wins++; else r.verified.losses++;

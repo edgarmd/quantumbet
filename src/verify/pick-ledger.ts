@@ -52,7 +52,7 @@ const fmtDate = (iso: string, tz = process.env.QB_TIMEZONE || 'America/Mexico_Ci
 export function listPicks(store: Store, opts: { since?: string; channel?: string; onlyEnabled?: boolean } = {}): PickRow[] {
   const rows = store.all<BetDbRow>(
     `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds FROM bets
-     WHERE status IN ${PICK_STATUSES} AND created_at >= ? ${opts.onlyEnabled ? 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)' : ''} ORDER BY created_at`, opts.since ?? '2000-01-01');
+     WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND created_at >= ? ${opts.onlyEnabled ? 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)' : ''} ORDER BY created_at`, opts.since ?? '2000-01-01');
   const ch = opts.channel?.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   return rows
     .filter((r) => !ch || (r.source_channel ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(ch))
@@ -193,7 +193,7 @@ export async function verifyPicks(get: WebGet, store: Store, bets: BetStore, opt
   const before = new Date((opts.now ?? Date.now()) - 3 * 3600_000).toISOString();
   const rows = store.all<BetDbRow>(
     `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds FROM bets
-     WHERE status IN ${PICK_STATUSES} AND result IS NULL AND created_at >= ? AND created_at <= ? ORDER BY created_at DESC LIMIT ?`,
+     WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND result IS NULL AND created_at >= ? AND created_at <= ? ORDER BY created_at DESC LIMIT ?`,
     opts.since ?? '2000-01-01', before, opts.limit ?? 60);
   let settled = 0;
   let unknown = 0;

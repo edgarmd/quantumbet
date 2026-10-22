@@ -28,13 +28,15 @@ import { onexInfoOf } from '../books/onexbet/engine.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import type { PlaydoitEngine } from '../engine/engine.js';
 import type { Bet } from '../model/bet.js';
-import { picksBlock, RULE } from '../present/cards.js';
+import { picksBlock, reviewCard, RULE, whyNot } from '../present/cards.js';
 import type { BetResult } from '../model/result.js';
 import { escapeHtml, type Button, type Notifier } from '../notify/notifier.js';
 import type { Logger } from '../observability/logger.js';
 import { legLabel } from '../present/describe.js';
 import { draftTicket } from '../present/draft-ticket.js';
 import type { BetStore } from '../store/bets.js';
+import { saferBet } from '../markets/safer-line.js';
+import { feedbackRow } from './feedback.js';
 import { verifyTotp } from './totp.js';
 import { priceOf, type BookPrice } from './compare.js';
 
@@ -85,6 +87,8 @@ interface Pending {
   awaiting2fa?: boolean;
   /** Houses that had the pick when the card was sent (what "Todas" means). */
   available: BookId[];
+  /** Houses that only had a nearby (safer) line: the bet to prepare there instead of the tipster's exact one. */
+  altBets?: Map<BookId, Bet>;
   /** Ivibet event ids this bot added to the cupón (removed if the choice changes / is skipped). */
   ivibetAdded?: number[];
   /** Betway selections this bot armed in the browser cupón (removed if the choice changes / is skipped). */
@@ -107,24 +111,45 @@ export class PickDecision {
   }
 
   /** Sends the comparison card with the choice buttons. `playdoit` is the real preparation already run. */
-  async propose(bet: Bet, playdoit: BetResult, ctx: { channel?: string; warnings?: string[] } = {}): Promise<boolean> {
+  async propose(bet: Bet, playdoit: BetResult, ctx: { channel?: string; warnings?: string[]; replyTo?: string; feedback?: boolean } = {}): Promise<boolean> {
     this.gc();
     const results = new Map<BookId, BetResult>([['playdoit', playdoit]]);
     await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
-    const prices = [...results.entries()].map(([book, r]) => priceOf(book, r));
+    // la línea exacta no está en una casa: la vecina que da IGUAL O MÁS margen (nunca menos), marcada con «≈»
+    const altBets = new Map<BookId, Bet>();
+    const altNotes = new Map<BookId, string>();
+    for (const [book, r] of results) {
+      if (priceOf(book, r).price !== undefined) continue;
+      const alt = saferBet(bet, r);
+      const eng = book === 'playdoit' ? this.d.engine : this.d.otherBooks?.get(book);
+      if (!alt || !eng) continue;
+      const r2 = await eng.prepareBet(alt.bet, { dryRun: true }).catch(failedResult);
+      if (priceOf(book, r2).price === undefined) continue;
+      results.set(book, r2);
+      altBets.set(book, alt.bet);
+      altNotes.set(book, alt.note);
+    }
+    const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}) }));
     this.d.bets.log(bet.requestId, 'books_compared', { prices });
     const card = proposalText(bet, playdoit, prices, ctx);
     const available = prices.filter((p) => p.price !== undefined).map((p) => p.book);
-    if (!available.length) return false; // no book has it: the caller sends the detailed "not available" report
-    const pick: Button[] = available.map((b) => ({ text: `${name(b)} ${prices.find((p) => p.book === b)!.price!.toFixed(2)}`, data: `dc:${b}:${bet.requestId}` }));
+    if (!available.length) {
+      // ninguna casa lo tiene (ni con una línea vecina): una tarjeta corta con el porqué de cada una
+      const notes = prices.map((p) => `• ${name(p.book)}: ${escapeHtml(whyNot(p.reason))}`);
+      const html = reviewCard({ icon: '🚫', title: `No está en ${prices.map((p) => name(p.book)).join(' ni ')}`, subtitle: 'Reintenta si crees que ya lo publicaron', bet, channel: ctx.channel, notes: [RULE, ...notes] });
+      const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
+      await this.d.notifier.send(html, rows, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => this.d.log.warn(`unavailable card failed: ${e instanceof Error ? e.message : e}`));
+      return true;
+    }
+    const pick: Button[] = available.map((b) => ({ text: `${name(b)}${altBets.has(b) ? ' ≈' : ''} ${prices.find((p) => p.book === b)!.price!.toFixed(2)}`, data: `dc:${b}:${bet.requestId}` }));
     const rows: Button[][] = [];
     for (let i = 0; i < pick.length; i += 2) rows.push(pick.slice(i, i + 2));
     const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }];
-    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2]).catch((e) => {
+    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;
     });
-    this.pending.set(bet.requestId, { bet, channel: ctx.channel, results, playdoitReady: playdoit.status === 'READY', available, messageId, card, at: this.now() });
+    this.pending.set(bet.requestId, { bet, channel: ctx.channel, results, playdoitReady: playdoit.status === 'READY', available, ...(altBets.size ? { altBets } : {}), messageId, card, at: this.now() });
     return true;
   }
 
@@ -221,12 +246,14 @@ export class PickDecision {
     await answer(`Preparando $${amount}…`);
     p.amount = amount;
     const bet: Bet = { ...p.bet, stake: { ...(p.bet.stake ?? {}), amount } };
+    // en una casa con solo la línea vecina se prepara esa (la tarjeta ya la mostró con «≈»)
+    const betFor = (b: BookId): Bet => { const alt = p.altBets?.get(b); return alt ? { ...alt, stake: bet.stake } : bet; };
     const lines = [`💵 <b>Monto $${amount}</b>`, ...(p.channel ? [`📢 ${escapeHtml(p.channel)}`] : [])];
     let anyReady = false;
     const books = this.chosen(p);
     if (books.includes('playdoit')) {
       this.d.engine.releaseSlip('RELEASED', { requestId: id }); // free the hold so the re-preparation doesn't wait
-      const r = await this.d.engine.prepareBet(bet, { hold: true }).catch(failedResult);
+      const r = await this.d.engine.prepareBet(betFor('playdoit'), { hold: true }).catch(failedResult);
       const pr = priceOf('playdoit', r);
       const notLogged = /sesión|session|inicia/i.test(pr.reason ?? '') || /NOT_LOGGED/i.test(r.error?.code ?? '');
       if (pr.price) { anyReady = true; lines.push(`🟢 Playdoit: cupón listo con $${amount} @ ${am(pr.price)} · pago $${(amount * pr.price).toFixed(2)}`); }
@@ -235,7 +262,7 @@ export class PickDecision {
     }
     if (books.includes('ivibet')) {
       const iv = this.d.otherBooks?.get('ivibet');
-      const r = iv ? await iv.prepareBet(bet, { dryRun: true }).catch(failedResult) : failedResult('ivibet no activo');
+      const r = iv ? await iv.prepareBet(betFor('ivibet'), { dryRun: true }).catch(failedResult) : failedResult('ivibet no activo');
       const pr = priceOf('ivibet', r);
       const refs = ivibetRefsOf(r);
       if (pr.price && this.d.ivibetSlip && refs.length) {
@@ -250,9 +277,9 @@ export class PickDecision {
       } else if (pr.price) lines.push(`📲 Ivibet: métela tú — ${escapeHtml(pr.label ?? legLabel(bet.legs[0]!))} @ ${am(pr.price)} · $${amount}`);
       else lines.push(`✗ Ivibet: ya no está disponible — ${escapeHtml(pr.reason ?? 'sin respuesta')}`);
     }
-    if (books.includes('novibet')) anyReady = (await this.prepareNovibet(p, bet, amount, lines)) || anyReady;
-    if (books.includes('betway')) anyReady = (await this.prepareBetway(id, p, bet, amount, lines)) || anyReady;
-    if (books.includes('onexbet')) await this.prepareDraft('onexbet', bet, amount, lines);
+    if (books.includes('novibet')) anyReady = (await this.prepareNovibet(p, betFor('novibet'), amount, lines)) || anyReady;
+    if (books.includes('betway')) anyReady = (await this.prepareBetway(id, p, betFor('betway'), amount, lines)) || anyReady;
+    if (books.includes('onexbet')) await this.prepareDraft('onexbet', betFor('onexbet'), amount, lines);
     this.d.bets.log(id, 'amount', { amount, choice: p.choice });
     const buttons: Button[][] = [[{ text: '✏️ Otro monto', data: `do:${id}` }, ...(anyReady ? [{ text: '✅ Apostar', data: `dp:${id}` }] : [])]];
     await (reply ? reply : (t: string) => this.d.notifier.send(t, buttons).then(() => undefined))(lines.join('\n'));
@@ -408,7 +435,8 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;
   const quote = (p: BookPrice & { price: number }) => {
     const ready = p.book === 'playdoit' && playdoit.status === 'READY' ? ' ✓' : '';
-    return p === best ? `★ ${name(p.book)} <b>${am(p.price)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}` : `${name(p.book)} ${am(p.price)}${ready}`;
+    const alt = p.note ? `  <i>≈ ${escapeHtml(p.note)}</i>` : '';
+    return p === best ? `★ ${name(p.book)} <b>${am(p.price)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}` : `${name(p.book)} ${am(p.price)}${ready}${alt}`;
   };
   const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} —`)];
   quotes.forEach((q, i) => lines.push(i === 0 ? `💰 ${q}` : `      ${q}`));

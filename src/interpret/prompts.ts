@@ -11,6 +11,7 @@ Reglas estrictas:
 - sport: soccer (fútbol), basketball, tennis, american_football, baseball, ice_hockey.
 - home/away solo si el orden local/visitante es claro ("A vs B" → home A, away B); si no, usa participants.
 - line: número con signo desde el punto de vista de la selección ("Atlas +0.5" → 0.5; "Más de 2.5" → 2.5).
+- Líneas enteras de un «Crear apuesta» / total «3 opciones» (bet365: «Más de 0 goles», «Más de 8 córners»): más de N gana desde N+1, así que line = N+0.5 (menos de N → N-0.5).
 - suggested_* es tu interpretación canónica: kinds ${MARKET_KINDS.join(', ')}; periods ${PERIODS.join(', ')}; sides ${SIDES.join(', ')}. Si no aplica, null.
 - confidence por selección y overall_confidence (0 a 1) deben reflejar honestamente tu certeza. Si dudas, baja el número.
 - ambiguity_reasons: en español, frases cortas (se muestran tal cual al usuario).
@@ -39,11 +40,14 @@ NO son discrepancias (no las reportes): el monto/stake/importe (no se usa para a
 
 Cada discrepancia: en ESPAÑOL, una sola frase corta (máx. 90 caracteres) para un apostador, sin mencionar «JSON» ni nombres de campos. Ej.: «La captura dice 20+ puntos y se leyó como 20», «La cuota del mensaje es 1.85, no 1.58».`;
 
-export const extractUser = (text: string | undefined) => `Texto del mensaje de Telegram (puede estar vacío):
+/** Correcciones del usuario (va al final del mensaje, no al system: el system se queda fijo y en caché). */
+const lessonsBlock = (lessons?: string) => (lessons ? `\n\nCorrecciones que el usuario hizo a lecturas anteriores. Si este mensaje se parece, aplica el mismo criterio:\n${lessons}` : '');
+
+export const extractUser = (text: string | undefined, lessons?: string) => `Texto del mensaje de Telegram (puede estar vacío):
 ---
 ${text?.trim() || '(sin texto)'}
 ---
-Reconstruye la apuesta.`;
+Reconstruye la apuesta.${lessonsBlock(lessons)}`;
 
 export const verifyUser = (text: string | undefined, json: string) => `Interpretación a auditar:
 ---
@@ -55,8 +59,8 @@ ${text?.trim() || '(sin texto)'}
 ---
 Audita la interpretación.`;
 
-export const extractConversation = (transcript: string) => `Conversación del canal de Telegram (en orden cronológico):
+export const extractConversation = (transcript: string, lessons?: string) => `Conversación del canal de Telegram (en orden cronológico):
 ---
 ${transcript}
 ---
-Reconstruye la apuesta del mensaje PRINCIPAL.`;
+Reconstruye la apuesta del mensaje PRINCIPAL.${lessonsBlock(lessons)}`;

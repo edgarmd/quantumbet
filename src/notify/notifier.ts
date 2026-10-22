@@ -21,13 +21,28 @@ export interface TextContext {
   reply(text: string): Promise<void>;
 }
 
+/** Options of a single message: `replyTo` = id of a message this notifier sent (the card hangs from the tipster's original). */
+export interface SendOptions {
+  replyTo?: string;
+}
+
+/** The tipster's original message, as it arrived (text without OCR, and the pick's photos). */
+export interface SourceMessage {
+  channel: string;
+  text?: string;
+  /** The pick's photos as the Telegram pipeline downloaded them (kept in memory, never written to disk). */
+  photos: Array<{ data: Buffer; mediaType: string }>;
+}
+
 export interface Notifier {
   readonly kind: string;
   start(): Promise<void>;
   stop(): Promise<void>;
   /** `html` = Telegram HTML subset (<b>, <i>, <code>, <pre>). Returns the sent message's id (for a
    * later `edit`), or undefined where that isn't available (e.g. no admin chat configured). */
-  send(html: string, buttons?: Button[][]): Promise<string | undefined>;
+  send(html: string, buttons?: Button[][], opts?: SendOptions): Promise<string | undefined>;
+  /** Re-sends the tipster's original (photo(s) + caption, or the text quoted). Optional: without it only the card is sent. */
+  sendSource?(src: SourceMessage): Promise<string | undefined>;
   /** Re-edits a message this notifier sent (its id came back from `send`). Used by the ticket flow to
    * turn an expired proposal into a "🔄 Regenerar" button in place, instead of sending a new message. */
   edit(messageId: string, html: string, buttons?: Button[][]): Promise<void>;
@@ -39,6 +54,16 @@ export interface Notifier {
 }
 
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Caption of the tipster's original: who sent it, and its text quoted (collapsed when long). Telegram caps captions at 1024. */
+export function sourceCaption(src: SourceMessage, max = 1000): string {
+  const head = `📨 <b>${escapeHtml(src.channel)}</b>`;
+  const body = (src.text ?? '').trim();
+  if (!body) return head;
+  const room = max - head.length - 60;
+  const t = body.length > room ? `${body.slice(0, room - 1)}…` : body;
+  return `${head}\n<blockquote${t.length > 300 ? ' expandable' : ''}>${escapeHtml(t)}</blockquote>`;
+}
+
 export const stripHtml = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 /** Logs only (qb serve / no Telegram configured). */
@@ -63,16 +88,21 @@ export class ConsoleNotifier implements Notifier {
 /** Records what would be sent (tests). */
 export class MemoryNotifier implements Notifier {
   readonly kind = 'memory';
-  sent: Array<{ id: string; text: string; buttons?: Button[][] }> = [];
+  sent: Array<{ id: string; text: string; buttons?: Button[][]; replyTo?: string; photos?: number }> = [];
   private seq = 0;
   private cmd?: (c: CommandContext) => Promise<void> | void;
   private btn?: (b: ButtonContext) => Promise<void> | void;
   private txt?: (t: TextContext) => Promise<void> | void;
   async start() {}
   async stop() {}
-  async send(html: string, buttons?: Button[][]) {
+  async send(html: string, buttons?: Button[][], opts?: SendOptions) {
     const id = String(++this.seq);
-    this.sent.push({ id, text: stripHtml(html), buttons });
+    this.sent.push({ id, text: stripHtml(html), buttons, ...(opts?.replyTo ? { replyTo: opts.replyTo } : {}) });
+    return id;
+  }
+  async sendSource(src: SourceMessage) {
+    const id = String(++this.seq);
+    this.sent.push({ id, text: stripHtml(sourceCaption(src)), photos: src.photos.length });
     return id;
   }
   async edit(messageId: string, html: string, buttons?: Button[][]) {

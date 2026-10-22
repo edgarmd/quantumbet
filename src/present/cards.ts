@@ -107,3 +107,20 @@ export function reviewCard(o: { icon: string; title: string; subtitle?: string; 
   if (o.subtitle) out.push(`<i>${escapeHtml(o.subtitle)}</i>`);
   return out.join('\n');
 }
+
+/** Por qué una casa no tiene el pick, en español y corto (los mensajes del motor vienen en inglés, para el registro). */
+export function whyNot(reason: string | undefined): string {
+  const r = reason ?? '';
+  if (/no event matches|EVENT_NOT_FOUND|not indexed|not available/i.test(r)) return 'no encontré el partido';
+  if (/^line .* not offered|LINE_NOT/i.test(r)) return 'no tiene esa línea';
+  if (/not offered for|MARKET_NOT_FOUND/i.test(r)) return 'no ofrece ese mercado';
+  if (/not in catalog|no soportado|MARKET_NOT_SUPPORTED/i.test(r)) return 'ese mercado/deporte no se lee ahí';
+  if (/player .* not found/i.test(r)) return 'no encontré al jugador';
+  if (/suspend/i.test(r)) return 'la selección está suspendida';
+  if (/not open|en vivo|arranca en menos/i.test(r)) return 'ya empezó o está por empezar';
+  if (/same event|repeats the selection|PARLAY_INCOMPATIBLE/i.test(r)) return 'no combina piernas del mismo partido';
+  if (/matches neither/i.test(r)) return 'el equipo no es de ese partido';
+  if (/ambiguous/i.test(r)) return 'hay dos partidos parecidos: no adivino';
+  if (/timeout|exceeded|NETWORK/i.test(r)) return 'no respondió a tiempo';
+  return r.length > 70 ? `${r.slice(0, 67)}…` : r || 'sin respuesta';
+}

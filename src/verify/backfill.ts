@@ -21,7 +21,7 @@ export interface BackfillDeps {
 export async function backfillPicks(d: BackfillDeps, opts: { since: string; onlyEnabled?: boolean; limit?: number; onProgress?: (line: string) => void }): Promise<{ read: number; picks: number; ignored: number; prefiltered: number; errors: number }> {
   const rows = d.store.all<{ id: string; created_at: string; source_channel: string | null; raw_text: string | null }>(
     `SELECT id, created_at, source_channel, raw_text FROM bets
-     WHERE status IN ('FAILED', 'RECEIVED') AND created_at >= ? AND raw_text IS NOT NULL
+     WHERE status IN ('FAILED', 'RECEIVED') AND id NOT LIKE 'pr-%' AND created_at >= ? AND raw_text IS NOT NULL
        ${opts.onlyEnabled === false ? '' : 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)'}
      ORDER BY created_at LIMIT ?`, opts.since, opts.limit ?? 1000);
   const out = { read: 0, picks: 0, ignored: 0, prefiltered: 0, errors: 0 };

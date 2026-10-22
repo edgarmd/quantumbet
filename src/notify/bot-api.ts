@@ -4,7 +4,7 @@
  * work. Only the configured admin chat is obeyed; other chats are told their id and ignored.
  */
 import type { Logger } from '../observability/logger.js';
-import type { Button, ButtonContext, CommandContext, Notifier, TextContext } from './notifier.js';
+import { sourceCaption, type Button, type ButtonContext, type CommandContext, type Notifier, type SendOptions, type SourceMessage, type TextContext } from './notifier.js';
 
 interface Update {
   update_id: number;
@@ -103,7 +103,42 @@ export class BotApiNotifier implements Notifier {
     return buttons?.length ? { reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data.slice(0, 64) }))) } } : {};
   }
 
-  async send(html: string, buttons?: Button[][]): Promise<string | undefined> {
+  /** Multipart call (photos). */
+  private async apiForm<T = unknown>(method: string, form: FormData, timeoutMs = 30_000): Promise<T> {
+    const res = await this.fetchImpl(`https://api.telegram.org/bot${this.token}/${method}`, { method: 'POST', body: form, signal: AbortSignal.timeout(timeoutMs) });
+    const j = (await res.json()) as { ok: boolean; result: T; description?: string };
+    if (!j.ok) throw new Error(`Bot API ${method}: ${j.description}`);
+    return j.result;
+  }
+
+  private static reply(opts?: SendOptions) {
+    return opts?.replyTo ? { reply_parameters: { message_id: Number(opts.replyTo), allow_sending_without_reply: true } } : {};
+  }
+
+  /** The tipster's original: one photo with the caption, an album (caption on the first), or the text quoted. */
+  async sendSource(src: SourceMessage): Promise<string | undefined> {
+    if (!this.adminChatId) return undefined;
+    const caption = sourceCaption(src);
+    const photos = src.photos.slice(0, 10);
+    if (!photos.length) return this.send(caption);
+    const blob = (p: SourceMessage['photos'][number]) => new Blob([new Uint8Array(p.data)], { type: p.mediaType });
+    const fileName = (p: SourceMessage['photos'][number], i: number) => `pick-${i + 1}.${p.mediaType === 'image/png' ? 'png' : 'jpg'}`;
+    const form = new FormData();
+    form.set('chat_id', this.adminChatId);
+    if (photos.length === 1) {
+      form.set('photo', blob(photos[0]!), fileName(photos[0]!, 0));
+      form.set('caption', caption);
+      form.set('parse_mode', 'HTML');
+      const r = await this.apiForm<{ message_id: number }>('sendPhoto', form);
+      return String(r.message_id);
+    }
+    form.set('media', JSON.stringify(photos.map((f, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}) }))));
+    photos.forEach((p, i) => form.set(`p${i}`, blob(p), fileName(p, i)));
+    const r = await this.apiForm<Array<{ message_id: number }>>('sendMediaGroup', form);
+    return r[0] ? String(r[0].message_id) : undefined;
+  }
+
+  async send(html: string, buttons?: Button[][], opts?: SendOptions): Promise<string | undefined> {
     if (!this.adminChatId) {
       this.log.warn('[bot] TG_ADMIN_CHAT_ID not set: notification not sent');
       return undefined;
@@ -114,6 +149,7 @@ export class BotApiNotifier implements Notifier {
       parse_mode: 'HTML',
       disable_web_page_preview: true,
       ...this.markup(buttons),
+      ...BotApiNotifier.reply(opts),
     });
     return String(result.message_id);
   }

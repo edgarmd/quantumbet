@@ -19,6 +19,8 @@ export interface TipInput {
   images: TipImage[];
   /** Conversation transcript (context window with roles + OCR text). Replaces `text` when present. */
   transcript?: string;
+  /** Correcciones del usuario a lecturas anteriores (src/app/feedback.ts): casos resueltos que el modelo debe imitar. */
+  lessons?: string;
 }
 
 /** The interpreter contract (tests inject a fake). */
@@ -71,7 +73,7 @@ export class ClaudeInterpreter implements Interpreter {
 
   async extract(input: TipInput) {
     const s = performance.now();
-    const extraction = await this.call(EXTRACT_SYSTEM, this.content(input, input.transcript ? extractConversation(input.transcript) : extractUser(input.text)), EXTRACTION_JSON_SCHEMA, (x) => ExtractionSchema.parse(x));
+    const extraction = await this.call(EXTRACT_SYSTEM, this.content(input, input.transcript ? extractConversation(input.transcript, input.lessons) : extractUser(input.text, input.lessons)), EXTRACTION_JSON_SCHEMA, (x) => ExtractionSchema.parse(x));
     return { extraction, ms: Math.round(performance.now() - s) };
   }
 

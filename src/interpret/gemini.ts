@@ -134,7 +134,7 @@ export class GeminiInterpreter implements Interpreter {
 
   async extract(input: TipInput) {
     const s = performance.now();
-    const text = input.transcript ? extractConversation(input.transcript) : extractUser(input.text);
+    const text = input.transcript ? extractConversation(input.transcript, input.lessons) : extractUser(input.text, input.lessons);
     const res = await this.generate('extract', EXTRACT_SYSTEM, input, text, this.extractSchema);
     const extraction = this.parse(res, (x) => ExtractionSchema.parse(x));
     return { extraction, ms: Math.round(performance.now() - s) };
