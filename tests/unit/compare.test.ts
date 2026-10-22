@@ -19,7 +19,7 @@ describe('odds comparison across books', () => {
     const lines = comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, { book: 'ivibet', price: 1.9 }]);
     expect(lines[1]).toMatch(/^✅ Ivibet/);
     expect(lines.join('\n')).toContain('Conviene Ivibet: +3.8% sobre Playdoit · con $100.00 pagaría $7.00 más');
-    expect(lines.join('\n')).toContain('en Ivibet se mete a mano');
+    expect(lines.join('\n')).not.toMatch(/tg\d|\(\w+-\d+\)/); // no request ids
   });
 
   it('shows what each book matched, so a wrong match is visible', () => {
@@ -30,9 +30,16 @@ describe('odds comparison across books', () => {
 
   it('says when a book does not have it, and never invents a price', () => {
     const lines = comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, { book: 'ivibet', reason: 'Brave está abierto' }]).join('\n');
-    expect(lines).toContain('✗ Ivibet: no disponible — Brave está abierto');
+    expect(lines).toContain('✗ Ivibet: Brave está abierto');
     expect(lines).toContain('Solo disponible en Playdoit.');
     expect(lines).not.toContain('Conviene');
+  });
+
+  it('explains a missing line in Spanish with the lines the book does have (2026-10-22)', () => {
+    const r = { requestId: 'x', type: 'parlay', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'UNAVAILABLE', error: { code: 'LINE_NOT_FOUND', message: 'line 2.5 not offered for team_shots_on_target (over)' }, availability: { event: { id: 1, name: 'x' }, marketFound: null, requested: { kind: 'team_shots_on_target', period: 'full_game', side: 'over', line: 2.5, label: '' }, reason: 'LINE_NOT_OFFERED', available: [{ label: 'Más de 4.5', oddId: 2, side: 'over', line: 4.5, priceDecimal: 1.4, priceAmerican: -250, open: true }, { label: 'Más de 3.5', oddId: 1, side: 'over', line: 3.5, priceDecimal: 1.2, priceAmerican: -500, open: true }, { label: 'Menos de 5.5', oddId: 3, side: 'under', line: 5.5, priceDecimal: 1.8, priceAmerican: -125, open: true }] } }, { index: 1, status: 'RESOLVED' }] } as unknown as BetResult;
+    const p = priceOf('novibet', r);
+    expect(p).toMatchObject({ reason: 'leg 1: line 2.5 not offered for team_shots_on_target (over)', alts: '3.5, 4.5' });
+    expect(comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, p]).join('\n')).toContain('✗ Novibet: pierna 1: no tiene la línea 2.5 en remates a puerta del equipo (sí tiene 3.5, 4.5)');
   });
 
   it('quotes other books in dryRun only and turns errors into reasons', async () => {

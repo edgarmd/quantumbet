@@ -129,13 +129,16 @@ export class PickDecision {
       altBets.set(book, alt.bet);
       altNotes.set(book, alt.note);
     }
-    const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}) }));
+    // piernas del mismo partido: Playdoit las junta en «Crear apuesta» (cuota de la casa); Novibet en su Bet Builder (la cuota final la fija al armar)
+    const sameMatch = bet.legs.length > 1 && new Set(bet.legs.map((l) => `${l.event.home}|${l.event.away}`)).size < bet.legs.length;
+    const tagOf = (book: BookId, r: BetResult) => (r.warnings?.some((w) => w.code === 'BET_BUILDER') ? 'Crear apuesta' : book === 'novibet' && sameMatch ? 'Bet Builder, cuota aprox.' : undefined);
+    const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}), ...(tagOf(book, r) ? { tag: tagOf(book, r) } : {}) }));
     this.d.bets.log(bet.requestId, 'books_compared', { prices });
     const card = proposalText(bet, playdoit, prices, ctx);
     const available = prices.filter((p) => p.price !== undefined).map((p) => p.book);
     if (!available.length) {
       // ninguna casa lo tiene (ni con una línea vecina): una tarjeta corta con el porqué de cada una
-      const notes = prices.map((p) => `• ${name(p.book)}: ${escapeHtml(whyNot(p.reason))}`);
+      const notes = prices.map((p) => `• ${name(p.book)}: ${escapeHtml(whyNot(p.reason, p.alts))}`);
       const html = reviewCard({ icon: '🚫', title: `No está en ${prices.map((p) => name(p.book)).join(' ni ')}`, subtitle: 'Reintenta si crees que ya lo publicaron', bet, channel: ctx.channel, notes: [RULE, ...notes] });
       const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
       await this.d.notifier.send(html, rows, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => this.d.log.warn(`unavailable card failed: ${e instanceof Error ? e.message : e}`));
@@ -435,7 +438,7 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;
   const quote = (p: BookPrice & { price: number }) => {
     const ready = p.book === 'playdoit' && playdoit.status === 'READY' ? ' ✓' : '';
-    const alt = p.note ? `  <i>≈ ${escapeHtml(p.note)}</i>` : '';
+    const alt = `${p.tag ? ` · <i>${escapeHtml(p.tag)}</i>` : ''}${p.note ? `  <i>≈ ${escapeHtml(p.note)}</i>` : ''}`;
     return p === best ? `★ ${name(p.book)} <b>${am(p.price)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}` : `${name(p.book)} ${am(p.price)}${ready}${alt}`;
   };
   const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} —`)];

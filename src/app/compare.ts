@@ -8,6 +8,7 @@ import { formatOdds } from '../altenar/odds.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
+import { whyNot } from '../present/cards.js';
 
 export interface BookPrice {
   book: BookId;
@@ -17,6 +18,10 @@ export interface BookPrice {
   reason?: string;
   /** What was matched in that book (single bets): "Dinamarca vs. Portugal · Más de 2.5". */
   label?: string;
+  /** How the house combines it: «Crear apuesta» (Playdoit) / «Bet Builder» (Novibet) for legs of the same match. */
+  tag?: string;
+  /** When the line is missing: the lines of that side the book does offer («3.5, 4.5, 5.5»). */
+  alts?: string;
   /** Only a nearby line was there («línea 8.5 → 9.5»): the price is for that line, not the tipster's. */
   note?: string;
 }
@@ -32,16 +37,19 @@ export function priceOf(book: BookId, r: BetResult): BookPrice {
     const label = one?.event?.name ? `${one.event.name} · ${one.selection.name || one.market?.name || ''}`.replace(/\s+/g, ' ').replace(/ · $/, '').trim() : undefined;
     if (price && price > 1) return { book, price, ...(label ? { label } : {}) };
   }
-  const why = r.error?.message ?? r.legs.find((l) => l.status !== 'RESOLVED')?.error?.message ?? r.status;
-  return { book, reason: why };
+  const bad = r.legs.find((l) => l.status !== 'RESOLVED');
+  const why = bad?.error?.message ?? r.error?.message ?? r.status;
+  const av = bad?.availability;
+  const lines = av?.reason === 'LINE_NOT_OFFERED' ? [...new Set(av.available.filter((o) => o.open && o.side === av.requested.side && o.line !== undefined).map((o) => o.line!))].sort((a, b) => a - b) : [];
+  return { book, reason: r.legs.length > 1 && bad && why && !/^leg \d/.test(why) ? `leg ${bad.index + 1}: ${why}` : why, ...(lines.length ? { alts: lines.slice(0, 6).join(', ') } : {}) };
 }
 
 /** Telegram lines: one per book, best first, and the recommendation with the extra payout for the stake. */
 export function comparisonLines(bet: Bet, prices: BookPrice[]): string[] {
   const ok = prices.filter((p): p is BookPrice & { price: number } => !!p.price).sort((a, b) => b.price - a.price);
-  const out = [`⚖️ Comparación de cuotas (${bet.requestId})`];
+  const out = ['⚖️ Cuotas en las casas'];
   for (const p of ok) out.push(`${p === ok[0] && ok.length > 1 ? '✅' : '•'} ${bookName(p.book)}: ${am(p.price)}${p.label ? ` — ${p.label}` : ''}`);
-  for (const p of prices.filter((x) => !x.price)) out.push(`✗ ${bookName(p.book)}: no disponible — ${(p.reason ?? '').slice(0, 120)}`);
+  for (const p of prices.filter((x) => !x.price)) out.push(`✗ ${bookName(p.book)}: ${whyNot(p.reason, p.alts)}`);
   if (ok.length >= 2) {
     const [best, second] = ok as [BookPrice & { price: number }, BookPrice & { price: number }];
     if (best.price === second.price) out.push('Misma cuota en ambas casas.');
@@ -52,7 +60,7 @@ export function comparisonLines(bet: Bet, prices: BookPrice[]): string[] {
       out.push(`Conviene ${bookName(best.book)}: +${pct}% sobre ${bookName(second.book)}${extra}`);
     }
   } else if (ok.length === 1 && prices.length > 1) out.push(`Solo disponible en ${bookName(ok[0]!.book)}.`);
-  if (ok[0] && ok[0].book !== 'playdoit' && ok.length >= 2) out.push(`El cupón preparado es el de Playdoit; en ${bookName(ok[0].book)} se mete a mano (su cupón automático aún no está activado).`);
+  if (ok[0] && !['playdoit', 'novibet', 'ivibet', 'betway'].includes(ok[0].book) && ok.length >= 2) out.push(`En ${bookName(ok[0].book)} se mete a mano (no hay cupón automático).`);
   return out;
 }
 

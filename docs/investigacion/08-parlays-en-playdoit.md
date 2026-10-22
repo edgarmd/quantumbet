@@ -55,3 +55,24 @@ Confirma el enum del SDK: `Single 0 · Multiple 1 · System 2 · Teaser 3`.
 - Reglas de combinabilidad del operador más allá de mismo-evento (p. ej. eventos marcados `isParlay`,
   mercados de jugador, en vivo + prematch). El motor valida el estado real del cupón, así que una
   restricción nueva aparece como fallo tipado, no como apuesta incorrecta.
+
+## «Crear Apuesta» (SGP / Bet Builder) — sí se pueden combinar piernas del mismo partido (2026-10-22)
+
+Recon en vivo (Flamengo vs Estudiantes LP, Libertadores), sin sesión y sin pulsar Apostar:
+
+- El partido tiene la pestaña **Crear Apuesta** y la etiqueta **SGP** en los mercados que entran (máximo 10 piernas: «SGP 3/10»).
+  En `GetEventDetails` esos mercados vienen con **`isBB: true`** (635 de 2389 en ese partido: 1X2, doble oportunidad,
+  hándicap asiático de medias líneas, totales, ambos marcan, córners, tarjetas, goleador, remates de jugador…). Los remates a
+  puerta **por equipo** (15726/15727) y el hándicap asiático de línea entera (+2) **no** entran.
+- **Precio**: `POST https://sb2betbuilder-altenar2.biahosted.com/api/widget/BetBuilderWidget/CalculateBetbuilder` con
+  `{ champId, eventId, sportTypeId, calculateOdds: true, useItalianMode: false, odds: [{ id, marketTypeId, typeId, price }] }`
+  → `{ price, isVoidBetBuilder, incompatibleOddIds }`. Es solo un cálculo (el widget lo llama en cada clic). No es el producto
+  de las cuotas: «Flamengo o empate + Estudiantes +1.5 + Más de 2.5» = 6.67 (producto 3.93).
+- **Cupón**: `altenarWSDK.toggleSelections({ selections, options: { isBB: true } })` con los objetos de selección marcados
+  (`isBBMarketGroup: true`, `odd.isBB`, `market.isBB`, `widgetInfo { widget: 12, page: 3, tabIndex: 5 }`). Sin `isBB` en las
+  opciones el SDK las deja como «Sistema». El cupón guarda **una** selección (odd.id = id del partido, precio = el del creador)
+  con las piernas en `bbSelections`; queda en `betType 0` y el monto en `betStakes.single.stakes[0]`
+  («BOLETO 1 · SGP 3/10 · +566 · Apuesta total 20.00 · Ganancia total 133.33»).
+- En el motor: si todas las piernas de una combinada son del mismo partido, ya no se rechaza; se cotiza con `CalculateBetbuilder`
+  (aviso `BET_BUILDER`), se arma con `isBB` y el validador exige el boleto agrupado (`SlipState.betBuilder`). Mezclar un creador
+  con piernas de otros partidos aún no se intenta. Se apaga con `QB_BET_BUILDER=0`.

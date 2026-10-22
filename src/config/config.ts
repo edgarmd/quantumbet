@@ -18,6 +18,8 @@ export interface EngineConfig {
   warmBetslip: boolean;
   /** Add from index data in parallel with the fresh price snapshot (READY only after verification). */
   optimisticAdd: boolean;
+  /** Same-event parlays as one «Crear apuesta» (Bet Builder) ticket in Playdoit. */
+  betBuilder: boolean;
   /** Clear the betslip when a preparation fails after touching it. */
   clearOnFailure: boolean;
   api: { baseUrl: string; integration: string; culture: string; timezoneOffset: number; countryCode: string; timeoutMs: number };
@@ -83,6 +85,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     expandBetslip: bool(env.QB_EXPAND_BETSLIP, true),
     warmBetslip: bool(env.QB_WARM_BETSLIP, true),
     optimisticAdd: bool(env.QB_OPTIMISTIC_ADD, true),
+    betBuilder: bool(env.QB_BET_BUILDER, true),
     clearOnFailure: bool(env.QB_CLEAR_ON_FAILURE, true),
     api: {
       baseUrl: env.QB_API_BASE || 'https://sb2frontend-altenar2.biahosted.com/api/',

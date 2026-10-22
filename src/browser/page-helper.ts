@@ -48,7 +48,9 @@ export const PAGE_HELPER = String.raw`
   };
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const selectionsRaw = () => { const j = readJSON(storageKey('betSelections')); return (j && j.state && j.state.selections) || []; };
-  const ids = () => selectionsRaw().map((s) => s && s.odd && s.odd.id);
+  // a «Crear apuesta» ticket is ONE stored selection (odd.id = event id, price = the combo) with its legs in bbSelections
+  const legsRaw = () => selectionsRaw().flatMap((s) => (s && Array.isArray(s.bbSelections) && s.bbSelections.length ? s.bbSelections.map((b) => Object.assign({}, b, { status: s.status, isEnabled: s.isEnabled, event: b.event || s.event })) : [s]));
+  const ids = () => legsRaw().map((s) => s && s.odd && s.odd.id);
   const stakeValue = (bt) => {
     if (bt === 1) { const m = readJSON(storageKey('betStakes.multiple')); const st = m && m.state && m.state.stake; return st ? st.value : null; }
     const j = readJSON(storageKey('betStakes.single')); const s = j && j.state && j.state.stakes && j.state.stakes[0]; return s ? s.value : null;
@@ -100,7 +102,8 @@ export const PAGE_HELPER = String.raw`
     const place = sr ? sr.querySelector('[class*="PlaceBetButton"]') : null;
     const totals = {};
     // the totals block may render next to (not inside) BetSlipContainer: widen to the overlay, never to other widgets
-    const scopes = sr ? [sr, sr.closest('[class*="OverlayWidgetContainer"]'), sr.parentElement].filter(Boolean) : [];
+    // the slip panel first: the shadow root also holds featured bet cards with their own totals («Apuesta total 10.00»)
+    const scopes = sr ? [slip(), sr, sr.closest('[class*="OverlayWidgetContainer"]'), sr.parentElement].filter(Boolean) : [];
     const tscope = scopes.find((x) => x.querySelector('[class*="TotalsLabel"]'));
     if (tscope) {
       const labels = [...tscope.querySelectorAll('[class*="TotalsLabel"]')];
@@ -114,7 +117,8 @@ export const PAGE_HELPER = String.raw`
       multipleStake: typeof mult === 'number' ? mult : null,
       totals,
       placed: qb.counters.placed,
-      selections: selectionsRaw().map((s) => ({
+      betBuilder: (() => { const g = selectionsRaw().find((s) => s && Array.isArray(s.bbSelections) && s.bbSelections.length); return g ? { price: g.odd && g.odd.price, eventId: g.event && g.event.id, legs: g.bbSelections.length, isVoid: !!g.isVoidBetBuilder } : null; })(),
+      selections: legsRaw().map((s) => ({
         oddId: s.odd && s.odd.id, name: s.odd && s.odd.name, price: s.odd && s.odd.price, oddStatus: s.odd && s.odd.oddStatus,
         status: s.status, isEnabled: s.isEnabled !== false,
         marketId: s.market && s.market.id, marketTypeId: s.market && s.market.typeId, market: s.market && s.market.name,
@@ -168,7 +172,8 @@ export const PAGE_HELPER = String.raw`
     } else try {
       if (o.selections) {
         if (typeof W.toggleSelections !== 'function') return fail('TOGGLE_MISSING');
-        W.toggleSelections({ selections: o.selections.length === 1 ? o.selections[0] : o.selections, options: {} });
+        // «Crear apuesta»: the SDK groups same-event selections into one Bet Builder ticket only with options.isBB
+        W.toggleSelections({ selections: o.selections.length === 1 ? o.selections[0] : o.selections, options: o.betBuilder ? { isBB: true } : {} });
       } else {
         W.set({ oddIds: want, clearBetSlip: false });
       }

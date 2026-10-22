@@ -117,9 +117,16 @@ export function reviewCard(o: { icon: string; title: string; subtitle?: string; 
   return out.join('\n');
 }
 
-/** Por qué una casa no tiene el pick, en español y corto (los mensajes del motor vienen en inglés, para el registro). */
-export function whyNot(reason: string | undefined): string {
-  const r = reason ?? '';
+/** Por qué una casa no tiene el pick, en español y corto (los mensajes del motor vienen en inglés, para el registro). `alts` = las líneas que sí ofrece. */
+export function whyNot(reason: string | undefined, alts?: string): string {
+  const leg = (reason ?? '').match(/^leg (\d+): /)?.[1];
+  const r = (reason ?? '').replace(/^leg \d+: /, '');
+  const pre = leg ? `pierna ${leg}: ` : '';
+  const line = r.match(/^line (\S+) not offered for (\w+)/);
+  if (line) return `${pre}no tiene la línea ${line[1]} en ${KIND_ES(line[2]!)}${alts ? ` (sí tiene ${alts})` : ''}`;
+  const mk = r.match(/^(\w+)\/\w+ not offered for/);
+  if (mk) return `${pre}no ofrece ${KIND_ES(mk[1]!)} en ese partido`;
+  if (/no está en «Crear apuesta»|no deja juntar/.test(r)) return `${pre}${r.replace(/ de Playdoit/, '')}`;
   if (/no event matches|EVENT_NOT_FOUND|not indexed|not available/i.test(r)) return 'no encontré el partido';
   if (/^line .* not offered|LINE_NOT/i.test(r)) return 'no tiene esa línea';
   if (/not offered for|MARKET_NOT_FOUND/i.test(r)) return 'no ofrece ese mercado';
@@ -127,7 +134,7 @@ export function whyNot(reason: string | undefined): string {
   if (/player .* not found/i.test(r)) return 'no encontré al jugador';
   if (/suspend/i.test(r)) return 'la selección está suspendida';
   if (/not open|en vivo|arranca en menos/i.test(r)) return 'ya empezó o está por empezar';
-  if (/same event|repeats the selection|PARLAY_INCOMPATIBLE/i.test(r)) return 'no combina piernas del mismo partido';
+  if (/same event|repeats the selection|PARLAY_INCOMPATIBLE/i.test(r)) return `${pre}no combina piernas del mismo partido`;
   if (/matches neither/i.test(r)) return 'el equipo no es de ese partido';
   if (/ambiguous/i.test(r)) return 'hay dos partidos parecidos: no adivino';
   if (/timeout|exceeded|NETWORK/i.test(r)) return 'no respondió a tiempo';

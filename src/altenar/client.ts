@@ -107,13 +107,22 @@ export class AltenarClient {
     return r.oddStates ?? [];
   }
 
+  /**
+   * Price of a same-event combo in Playdoit's «Crear apuesta» (Altenar Bet Builder): a read-only calculation, the same call the
+   * widget makes on every click in that tab (recon 2026-10-22). `incompatibleOddIds` = what can no longer be added.
+   */
+  betBuilderPrice(q: { champId: number; eventId: number; sportTypeId: number; odds: Array<{ id: number; marketTypeId: number; typeId: number; price: number }> }): Promise<{ price?: number; isVoidBetBuilder?: boolean; incompatibleOddIds?: number[] }> {
+    const body = { culture: this.common.culture, timezoneOffset: Number(this.common.timezoneOffset), integration: this.common.integration, deviceType: 1, numFormat: 'en-GB', countryCode: this.common.countryCode, calculateOdds: true, useItalianMode: false, ...q };
+    return this.request(`${this.baseUrl.replace('sb2frontend', 'sb2betbuilder')}widget/BetBuilderWidget/CalculateBetbuilder`, undefined, body);
+  }
+
   get<T>(endpoint: string, params: Record<string, string>): Promise<T> {
     return this.request<T>(endpoint, params);
   }
 
   private async request<T>(endpoint: string, params?: Record<string, string>, body?: unknown): Promise<T> {
     const qs = new URLSearchParams(body ? {} : { ...this.common, ...params }).toString();
-    const url = `${this.baseUrl}${endpoint}${qs ? `?${qs}` : ''}`;
+    const url = `${/^https?:/.test(endpoint) ? endpoint : `${this.baseUrl}${endpoint}`}${qs ? `?${qs}` : ''}`;
     const attempts = body ? 1 + Math.min(this.retries, 1) : 1 + this.retries;
     let lastErr: unknown;
     for (let i = 0; i < attempts; i++) {

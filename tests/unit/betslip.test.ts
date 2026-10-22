@@ -129,3 +129,22 @@ describe('betslip validator', () => {
     expect(required.errors[0]!.code).toBe('NOT_LOGGED_IN');
   });
 });
+
+describe('betslip validator — Playdoit «Crear apuesta» (2026-10-22)', () => {
+  const leg = (oddId: number, marketTypeId: number, price: number) => ({ oddId, name: `o${oddId}`, price, oddStatus: 0, status: 0, isEnabled: true, marketId: oddId * 10, marketTypeId, market: 'm', sv: null, eventId: 17829690, event: 'Flamengo vs. Estudiantes LP' });
+  const legs = [leg(1, 10, 1.05), leg(2, 16, 1.87), leg(3, 18, 2)];
+  const expected = (over: Partial<ExpectedSlip> = {}): ExpectedSlip => ({ legs: legs.map((l, i) => ({ oddId: l.oddId, marketTypeId: l.marketTypeId, index: i, eventId: 17829690 })), betType: 0, stake: 20, pricePolicy: { mode: 'any' }, betBuilder: { price: 6.6667 }, ...over });
+  it('three legs of one match in ONE ticket at the quoted price are fine', () => {
+    const v = validateSlip(baseState({ selections: legs, stakes: [20], betType: 0, betBuilder: { price: 6.6667, eventId: 17829690, legs: 3, isVoid: false } }), expected());
+    expect(v.errors).toEqual([]);
+  });
+  it('loose selections (no ticket) or a void ticket are not a bet builder', () => {
+    expect(validateSlip(baseState({ selections: legs, stakes: [20], betType: 2, betBuilder: null }), expected()).errors.map((e) => e.code)).toContain('PARLAY_INCOMPATIBLE');
+    expect(validateSlip(baseState({ selections: legs, stakes: [20], betType: 0, betBuilder: { price: 6.6, eventId: 1, legs: 3, isVoid: true } }), expected()).errors[0]!.message).toMatch(/no válido/);
+  });
+  it('a moved combo price is only a warning', () => {
+    const v = validateSlip(baseState({ selections: legs, stakes: [20], betType: 0, betBuilder: { price: 6.1, eventId: 17829690, legs: 3, isVoid: false } }), expected());
+    expect(v.ok).toBe(true);
+    expect(v.warnings.map((w) => w.code)).toContain('ODDS_CHANGED');
+  });
+});

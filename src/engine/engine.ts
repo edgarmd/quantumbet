@@ -394,6 +394,8 @@ export class PlaydoitEngine {
     let touchedSlip = false;
     let optimisticAdded: { state: SlipState; method: BetslipMethod } | undefined;
     let combined: BetResult['combined'];
+    /** Same-event legs prepared as one «Crear apuesta» (Bet Builder) ticket. */
+    let bb = false;
     try {
       for (const w of works) warnings.push(...w.warnings);
       this.failIfLegErrors(works);
@@ -404,7 +406,10 @@ export class PlaydoitEngine {
       if (parlay) {
         const known = works.filter((w) => w.match && w.ev).map((w) => ({ index: w.index, eventId: w.ev!.id, eventName: w.ev!.name, oddId: w.match!.oddId }));
         const conflicts = await trace.stage('parlay.check', 'compute', () => parlayConflicts(known), (r) => (r.length ? `${r.length} incompatible legs` : 'OK'));
-        for (const c of conflicts) this.legError(works[c.leg!]!, c, true);
+        // every leg on ONE match (and no selection repeated): Playdoit's «Crear apuesta» can take them as one ticket
+        const oneEvent = known.length === works.length && new Set(known.map((k) => k.eventId)).size === 1 && new Set(known.map((k) => k.oddId)).size === known.length;
+        if (conflicts.length && oneEvent && this.cfg.betBuilder) bb = true;
+        else for (const c of conflicts) this.legError(works[c.leg!]!, c, true);
         this.failIfLegErrors(works);
       }
 
@@ -414,7 +419,7 @@ export class PlaydoitEngine {
         trace.stage('snapshot', 'network', () => this.client.eventsByOdds(oddIds), (p) =>
           oddIds.map((id) => { const o = p.odds?.find((x) => x.id === id); return o ? `${o.price} (${decimalToAmericanDisplay(o.price)}) st${o.oddStatus}` : `${id} missing`; }).join(' · '));
       // optimistic only when every odd is still in the CURRENT index (it may have refreshed while the bet waited)
-      const optimistic = !dryRun && this.cfg.optimisticAdd && works.every((w) => {
+      const optimistic = !dryRun && !bb && this.cfg.optimisticAdd && works.every((w) => {
         const cur = w.indexed && this.index.get(w.indexed.id);
         return w.match?.source === 'index' && !!cur && !cur.partial && cur.odds.has(w.match.oddId);
       });
@@ -455,7 +460,7 @@ export class PlaydoitEngine {
           if (!d.accept) this.legError(w, new EngineError('ODDS_CHANGED', `${parlay ? `leg ${w.index + 1}: ` : ''}${d.reason}`, { stage: 'priceCheck', retryable: true, details: { current: w.snap!.odd.price, tip: w.tipPrice, policy } }), parlay);
           else if (d.changed) warnings.push(legWarning('ODDS_CHANGED', d.reason, w.index, parlay));
         }
-        if (parlay) {
+        if (parlay && !bb) {
           const tip = bet.odds ? toDecimal(bet.odds) : undefined;
           combined = combinedView(works.map((w) => w.snap!.odd.price), tip);
           if (tip !== undefined) {
@@ -467,6 +472,10 @@ export class PlaydoitEngine {
         return works;
       }, () => (works.some((w) => w.error) ? 'REJECTED' : 'OK'));
       this.failIfLegErrors(works);
+      if (bb) {
+        combined = await trace.stage('betbuilder.price', 'network', () => this.betBuilderPrice(bet, works, policy, warnings), (c) => `${c.priceDecimal}`);
+        this.failIfLegErrors(works);
+      }
       if (dryRun) {
         warnings.push({ code: 'DRY_RUN', message: 'dry-run: resolved and priced, betslip not touched' });
         return this.finish(trace, bet, works, undefined, warnings, undefined, combined);
@@ -474,8 +483,9 @@ export class PlaydoitEngine {
 
       // ── betslip ─────────────────────────────────────────────────────────────
       touchedSlip = true;
-      const selections = works.map((w) => w.snap!.selection);
-      const added = optimisticAdded ?? (await this.addToBetslip(trace, selections, oddIds, works, bet.stake?.amount, parlay));
+      // «Crear apuesta»: each selection carries the Bet Builder marks the widget itself sets when you click in that tab
+      const selections = works.map((w) => (bb ? { ...w.snap!.selection, odd: { ...w.snap!.selection.odd, isBB: true }, market: { ...w.snap!.selection.market, isBB: true }, isBBMarketGroup: true, widgetInfo: { widget: 12, page: 3, tabIndex: 5, tipsterId: null, suggestionType: null } } : w.snap!.selection));
+      const added = optimisticAdded ?? (await this.addToBetslip(trace, selections as WsdkSelection[], oddIds, works, bet.stake?.amount, parlay, bb));
       this.checkpoint(trace);
       if (this.cfg.expandBetslip && !added.state.expanded) {
         // messages (min stake, balance, unavailable…) and the final button only render in the open panel
@@ -498,7 +508,9 @@ export class PlaydoitEngine {
       const v = await trace.stage('betslip.validate', 'compute', () =>
         validateSlip(added.state, {
           legs: expected,
-          betType: parlay ? 1 : 0,
+          // one «Crear apuesta» ticket sits in the singles tab (betType 0) with every leg inside
+          betType: parlay && !bb ? 1 : 0,
+          ...(bb && combined ? { betBuilder: { price: combined.priceDecimal } } : {}),
           stake: bet.stake?.amount,
           // in optimistic mode the price decision was already taken on the fresh snapshot
           pricePolicy: optimisticAdded ? { mode: 'any' } : policy,
@@ -690,14 +702,45 @@ export class PlaydoitEngine {
     }
   }
 
+  /**
+   * «Crear apuesta» (Bet Builder) price of same-event legs: every market must be offered in that tab (isBB in the event
+   * details) and the calculation must accept them together. Throws per leg / for the bet otherwise.
+   */
+  private async betBuilderPrice(bet: Bet, works: LegWork[], policy: PricePolicy, warnings: Warning[]): Promise<NonNullable<BetResult['combined']>> {
+    const ev = works[0]!.snap!.event;
+    const details = await this.client.eventDetails(ev.id);
+    const bbOdds = new Set([...details.markets, ...(details.childMarkets ?? [])].filter((m) => m.isBB).flatMap((m) => m.desktopOddIds.flat()));
+    for (const w of works) {
+      if (!bbOdds.has(w.snap!.odd.id)) this.legError(w, new EngineError('PARLAY_INCOMPATIBLE', `leg ${w.index + 1}: «${w.snap!.market.name.trim()}» no está en «Crear apuesta» de Playdoit: no se combina con piernas del mismo partido`, { stage: 'betbuilder.price', retryable: false, details: { betBuilder: true } }), true);
+    }
+    this.failIfLegErrors(works);
+    const sportTypeId = (works[0]!.snap!.selection.sport as { typeId?: number } | undefined)?.typeId ?? 1;
+    const r = await this.client.betBuilderPrice({ champId: ev.champId, eventId: ev.id, sportTypeId, odds: works.map((w) => ({ id: w.snap!.odd.id, marketTypeId: w.snap!.market.typeId, typeId: w.snap!.odd.typeId, price: w.snap!.odd.price })) });
+    const ids = works.map((w) => w.snap!.odd.id);
+    const clash = (r.incompatibleOddIds ?? []).filter((id) => ids.includes(id));
+    if (!r.price || r.price <= 1 || r.isVoidBetBuilder || clash.length) {
+      throw new EngineError('PARLAY_INCOMPATIBLE', `Playdoit no deja juntar estas piernas en «Crear apuesta»${clash.length ? ` (se excluyen entre sí)` : ''}`, { stage: 'betbuilder.price', retryable: false, details: { betBuilder: true, response: r } });
+    }
+    const tip = bet.odds ? toDecimal(bet.odds) : undefined;
+    const c = combinedView([r.price], tip);
+    if (tip !== undefined) {
+      const d = evaluatePrice(c.priceDecimal, tip, policy);
+      if (!d.accept) throw new EngineError('ODDS_CHANGED', `«Crear apuesta»: ${d.reason}`, { stage: 'betbuilder.price', retryable: true, details: { combined: c, policy } });
+      if (d.changed) warnings.push({ code: 'ODDS_CHANGED', message: `«Crear apuesta»: ${d.reason}` });
+    }
+    warnings.push({ code: 'BET_BUILDER', message: `Playdoit «Crear apuesta»: ${works.length} piernas del mismo partido en un boleto @ ${c.priceDecimal}` });
+    return c;
+  }
+
   /** Fallback ladder: toggleSelections (0 network) → set({oddIds}) → UI click (singles only). Each rung validated. */
-  private async addToBetslip(trace: Trace, selections: WsdkSelection[], oddIds: number[], works: LegWork[], stake: number | undefined, parlay: boolean): Promise<{ state: SlipState; method: BetslipMethod }> {
+  private async addToBetslip(trace: Trace, selections: WsdkSelection[], oddIds: number[], works: LegWork[], stake: number | undefined, parlay: boolean, betBuilder = false): Promise<{ state: SlipState; method: BetslipMethod }> {
     const d = this.requireDriver();
-    const betType = parlay ? 1 : 0;
+    const betType = parlay && !betBuilder ? 1 : 0;
     const base = { stake, betType: betType as 0 | 1, expand: this.cfg.expandBetslip, clear: true, timeoutMs: this.cfg.betslipStepTimeoutMs };
     const rungs: Array<{ method: BetslipMethod; run: () => Promise<InPagePrepareResult> }> = [];
-    if (this.cfg.useToggle) rungs.push({ method: 'toggle', run: () => d.prepare({ ...base, selections }) });
-    rungs.push({ method: 'set_odd_ids', run: () => d.prepare({ ...base, oddIds }) });
+    // «Crear apuesta» only exists through toggleSelections + isBB: set({oddIds}) would leave the legs as a «Sistema»
+    if (this.cfg.useToggle || betBuilder) rungs.push({ method: 'toggle', run: () => d.prepare({ ...base, selections, betBuilder }) });
+    if (!betBuilder) rungs.push({ method: 'set_odd_ids', run: () => d.prepare({ ...base, oddIds }) });
     const w0 = works[0]!;
     const lineMarket = !!(w0.match?.spec.line || w0.match?.spec.player || w0.match?.spec.value);
     if (this.cfg.uiFallback && !parlay && !lineMarket && w0.ev && selections[0]) {
