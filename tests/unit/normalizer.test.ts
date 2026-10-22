@@ -223,6 +223,8 @@ describe('MarketNormalizer — review regressions (no false positives)', () => {
     expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Más de 8.5 remates a puerta' }).leg).toMatchObject({ market: { kind: 'shots_on_target_total' }, selection: { side: 'over', line: 8.5 } });
     expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Over 23.5 remates' }).leg).toMatchObject({ market: { kind: 'shots_total' }, selection: { side: 'over', line: 23.5 } });
     expect(norm.normalize({ sport: 'soccer', event: FLA, selectionText: 'Pedro más de 1.5 tiros a puerta' }).status).not.toBe('OK');
+    // «Tiros al Arco» sin el equipo en el texto, pero la IA dice de quién es → del equipo
+    expect(norm.normalize({ sport: 'soccer', event: FLA, marketText: 'Tiros al Arco', selectionText: 'Más de 1.5', suggested: { kind: 'team_shots_on_target', side: 'over', line: 1.5, team: 'Estudiantes de La Plata' } })).toMatchObject({ status: 'OK', leg: { market: { kind: 'team_shots_on_target', team: 'away' } } });
   });
 
   it('"Altas 2.5" is a total, not the team Atlas', () => {

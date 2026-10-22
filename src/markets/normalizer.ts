@@ -9,7 +9,7 @@
  *
  * Disagreement between the LLM and the deterministic reading always means human review.
  */
-import { jaroWinkler } from '../catalog/normalize.js';
+import { jaroWinkler, teamSimilarity } from '../catalog/normalize.js';
 import { legIssues, LegSchema, type Leg, type NormalizationSource } from '../model/bet.js';
 import { normalizePeriod, TEAM_SCOPED_KINDS, type MarketKind, type Period, type Side, type SportKey } from '../model/market.js';
 import type { AliasStore } from '../store/aliases.js';
@@ -133,6 +133,18 @@ export class MarketNormalizer {
     }
     if (r.unsupportedPeriod) review = true;
     if (r.notes.some((n) => n.startsWith('several player stats'))) review = true;
+
+    // the text only said «Tiros al Arco» but the AI put the team on it: the team version of the market, for that team
+    const TEAM_VARIANT: Partial<Record<MarketKind, MarketKind>> = { shots_on_target_total: 'team_shots_on_target', shots_total: 'team_shots' };
+    if (kind && sug.kind && TEAM_VARIANT[kind] === sug.kind && sug.team && !alias?.target.team) {
+      const slot = [['home', event.home], ['away', event.away]].find(([, n]) => n && teamSimilarity(sug.team!, n) >= 0.8)?.[0] as 'home' | 'away' | undefined;
+      if (slot) {
+        kind = sug.kind;
+        r.marketTeam = slot;
+        r.team ??= sug.team;
+        notes.push(`market of team "${sug.team}" (from the AI)`);
+      }
+    }
 
     // 2) structured suggestion (LLM): must agree with the deterministic reading
     if (sug.kind) {
