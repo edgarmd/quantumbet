@@ -117,7 +117,7 @@ export const PAGE_HELPER = String.raw`
       multipleStake: typeof mult === 'number' ? mult : null,
       totals,
       placed: qb.counters.placed,
-      betBuilder: (() => { const g = selectionsRaw().find((s) => s && Array.isArray(s.bbSelections) && s.bbSelections.length); return g ? { price: g.odd && g.odd.price, eventId: g.event && g.event.id, legs: g.bbSelections.length, isVoid: !!g.isVoidBetBuilder } : null; })(),
+      betBuilders: selectionsRaw().filter((s) => s && Array.isArray(s.bbSelections) && s.bbSelections.length).map((g) => ({ price: g.odd && g.odd.price, eventId: g.event && g.event.id, legs: g.bbSelections.length, isVoid: !!g.isVoidBetBuilder })),
       selections: legsRaw().map((s) => ({
         oddId: s.odd && s.odd.id, name: s.odd && s.odd.name, price: s.odd && s.odd.price, oddStatus: s.odd && s.odd.oddStatus,
         status: s.status, isEnabled: s.isEnabled !== false,
@@ -165,15 +165,22 @@ export const PAGE_HELPER = String.raw`
       t('clear', s);
       if (!ok) return fail('CLEAR_TIMEOUT');
     }
-    const want = o.selections ? o.selections.map((x) => x.odd.id) : (o.oddIds || []);
+    const want = o.groups ? o.groups.flatMap((g) => g.selections.map((x) => x.odd.id)) : o.selections ? o.selections.map((x) => x.odd.id) : (o.oddIds || []);
     s = performance.now();
     if (o.skipAdd) {
       // selection already added by other means (UI click); only stake/expand/read
     } else try {
-      if (o.selections) {
+      if (o.groups) {
         if (typeof W.toggleSelections !== 'function') return fail('TOGGLE_MISSING');
-        // «Crear apuesta»: the SDK groups same-event selections into one Bet Builder ticket only with options.isBB
-        W.toggleSelections({ selections: o.selections.length === 1 ? o.selections[0] : o.selections, options: o.betBuilder ? { isBB: true } : {} });
+        // «Crear apuesta»: the SDK joins same-event selections into one block only with options.isBB; one call per block / leg
+        for (const g of o.groups) {
+          const gids = g.selections.map((x) => x.odd.id);
+          W.toggleSelections({ selections: g.selections.length === 1 ? g.selections[0] : g.selections, options: g.betBuilder ? { isBB: true } : {} });
+          if (!(await waitUntil(() => { const cur = ids(); return gids.every((id) => cur.includes(id)); }, timeout))) return fail('ADD_TIMEOUT');
+        }
+      } else if (o.selections) {
+        if (typeof W.toggleSelections !== 'function') return fail('TOGGLE_MISSING');
+        W.toggleSelections({ selections: o.selections.length === 1 ? o.selections[0] : o.selections, options: {} });
       } else {
         W.set({ oddIds: want, clearBetSlip: false });
       }

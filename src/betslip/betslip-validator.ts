@@ -29,8 +29,10 @@ export interface ExpectedSlip {
   pricePolicy: PricePolicy;
   requireLogin?: boolean;
   requireExpanded?: boolean;
-  /** Same-event legs prepared as ONE «Crear apuesta» ticket, at this price. */
-  betBuilder?: { price: number };
+  /** «Crear apuesta» blocks the slip must hold (legs of one match each, at the quoted price). */
+  betBuilders?: Array<{ eventId: number; legs: number; price: number }>;
+  /** The whole ticket's price when it has «Crear apuesta» blocks (block prices × other legs). */
+  combinedPrice?: number;
 }
 
 export interface SlipValidation {
@@ -117,18 +119,19 @@ export function validateSlip(state: SlipState, exp: ExpectedSlip): SlipValidatio
     }
     if (state.betType === 1 && state.totals?.odds) {
       const shown = americanTextToDecimal(state.totals.odds);
-      const expected = combinedPrice(state.selections.map((s) => s.price));
+      // with «Crear apuesta» blocks the ticket price is block prices × other legs, not the product of every leg
+      const expected = exp.combinedPrice ?? combinedPrice(state.selections.map((s) => s.price));
       if (shown !== undefined && Math.abs(shown - expected) / expected > 0.01) {
         warnings.push({ code: 'COMBINED_ODDS_MISMATCH', message: `betslip shows ${state.totals.odds}, product of prices is ${expected.toFixed(3)}` });
       }
     }
   }
 
-  if (exp.betBuilder) {
-    const g = state.betBuilder;
-    if (!g || g.legs !== legs.length) errors.push(new EngineError('PARLAY_INCOMPATIBLE', `Playdoit no armó el «Crear apuesta» (${g ? `${g.legs} de ${legs.length} piernas` : 'quedaron como selecciones sueltas'})`, { stage, retryable: false, details: { betType: state.betType, betBuilder: g } }));
+  for (const want of exp.betBuilders ?? []) {
+    const g = (state.betBuilders ?? []).find((x) => x.eventId === want.eventId);
+    if (!g || g.legs !== want.legs) errors.push(new EngineError('PARLAY_INCOMPATIBLE', `Playdoit no armó el «Crear apuesta» (${g ? `${g.legs} de ${want.legs} piernas` : 'quedaron como selecciones sueltas'})`, { stage, retryable: false, details: { betType: state.betType, betBuilders: state.betBuilders } }));
     else if (g.isVoid) errors.push(new EngineError('PARLAY_INCOMPATIBLE', 'Playdoit marcó el «Crear apuesta» como no válido', { stage, retryable: false }));
-    else if (Math.abs(g.price - exp.betBuilder.price) / exp.betBuilder.price > 0.03) warnings.push({ code: 'ODDS_CHANGED', message: `«Crear apuesta»: el cupón muestra ${g.price}, se cotizó ${exp.betBuilder.price}` });
+    else if (Math.abs(g.price - want.price) / want.price > 0.03) warnings.push({ code: 'ODDS_CHANGED', message: `«Crear apuesta»: el cupón muestra ${g.price}, se cotizó ${want.price}` });
   }
 
   if (exp.stake !== undefined) {

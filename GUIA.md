@@ -84,7 +84,8 @@ pones en el plan.
 
 | Quieres… | Comando |
 |---|---|
-| Armar una sencilla o parlay escribiendo el pick | `bet` (menú) o `qb apostar parlay "Atlas +0.5" "América gana" --monto 50 --casa playdoit` |
+| Armar una sencilla o parlay escribiendo el pick 
+| `bet` (menú) o `qb apostar parlay "Atlas +0.5" "América gana" --monto 50 --casa playdoit` |
 | Página web para armar tickets (Playdoit, Novibet…) | con el servicio encendido: http://127.0.0.1:8787 |
 | Página para meter jugadas en Novibet (pegas tu lista) | `npm run novibet:ui` → http://127.0.0.1:8790 |
 | Que la IA lea un texto de tipster y lo prepare | `qb prepare --text "Monterrey ML +100"` (`--dry` = solo leer) |

@@ -23,8 +23,8 @@ export interface SlipState {
   multipleStake?: number | null;
   /** 0 singles · 1 parlay · 2 system (WSDK betSlip.betType). */
   betType: number | null;
-  /** A «Crear apuesta» (Bet Builder) ticket: its price and how many legs it holds (its legs are listed in `selections`). */
-  betBuilder?: { price: number; eventId: number; legs: number; isVoid: boolean } | null;
+  /** «Crear apuesta» (Bet Builder) blocks in the slip: price and how many legs each holds (their legs are listed in `selections`). */
+  betBuilders?: Array<{ price: number; eventId: number; legs: number; isVoid: boolean }>;
   /** Totals of the open panel: combined odds (American text), total stake, potential win. */
   totals?: { odds?: string; stake?: string; win?: string };
   /** Placement events observed from the SDK (the human placed a bet in this window). */
@@ -56,8 +56,11 @@ export interface InPagePrepareOptions {
   timeoutMs: number;
   /** Skip the add step (selection added by UI click); only stake/expand/read. */
   skipAdd?: boolean;
-  /** Same-event legs as ONE «Crear apuesta» ticket (toggleSelections with the SDK's `isBB` option; recon 2026-10-22). */
-  betBuilder?: boolean;
+  /**
+   * Added in order, one toggleSelections per group: a «Crear apuesta» block (legs of one match, with the SDK's `isBB` option;
+   * recon 2026-10-22) or a normal leg. Replaces `selections` when present.
+   */
+  groups?: Array<{ selections: unknown[]; betBuilder: boolean }>;
 }
 
 export interface InPagePrepareResult {

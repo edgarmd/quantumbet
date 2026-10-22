@@ -74,5 +74,9 @@ Recon en vivo (Flamengo vs Estudiantes LP, Libertadores), sin sesión y sin puls
   con las piernas en `bbSelections`; queda en `betType 0` y el monto en `betStakes.single.stakes[0]`
   («BOLETO 1 · SGP 3/10 · +566 · Apuesta total 20.00 · Ganancia total 133.33»).
 - En el motor: si todas las piernas de una combinada son del mismo partido, ya no se rechaza; se cotiza con `CalculateBetbuilder`
-  (aviso `BET_BUILDER`), se arma con `isBB` y el validador exige el boleto agrupado (`SlipState.betBuilder`). Mezclar un creador
-  con piernas de otros partidos aún no se intenta. Se apaga con `QB_BET_BUILDER=0`.
+  (aviso `BET_BUILDER`), se arma con `isBB` y el validador exige el boleto agrupado (`SlipState.betBuilders`). Se apaga con
+  `QB_BET_BUILDER=0`.
+- **Creador + otros partidos en el mismo boleto (verificado en vivo):** cada grupo de piernas de un mismo partido se agrega como
+  bloque (`toggleSelections` con `isBB`) y las demás piernas como selecciones normales; el SDK pasa solo a **Parlay** (`betType 1`)
+  y la cuota es *precio del bloque × las demás* («SGP 2/10 Flamengo @ 2.25 × Fort Lauderdale 9.0 → Parlay +1925 = 20.25»; el monto
+  va en `betStakes.multiple`). El orden de agregado no importa.
