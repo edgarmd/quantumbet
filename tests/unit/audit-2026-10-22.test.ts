@@ -44,4 +44,22 @@ describe('auditoría 2026-10-22', () => {
     const b = read([leg({ home: 'A FC', away: 'B FC', market_text: 'Total de córners', selection_text: 'Menos de 12.0', line: 11.5, suggested_kind: 'corners_total', suggested_side: 'under' })]);
     expect(b.bet?.legs[0]?.selection.line).toBe(12);
   });
+
+  it('3ª pasada: hándicap europeo sin «team» del modelo → el lado sale del equipo escrito (nunca Flamengo +2 por «home»)', () => {
+    const b = read([leg({ home: 'Flamengo RJ', away: 'Estudiantes de La Plata', market_text: 'Hándicap Resultado del Partido', selection_text: 'Estudiantes de La Plata +2', line: 2, suggested_kind: 'euro_handicap', suggested_side: 'home' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'euro_handicap' }, selection: { side: 'away', team: 'Estudiantes de La Plata', line: 2 } });
+  });
+
+  it('3ª pasada: banner de una casa y prop combinado de jugador no se avisan', () => {
+    const banner = extractionToBet(ex([leg({ participants: ['Real Madrid'], market_text: 'Real Madrid gana y ambos equipos anotan', selection_text: 'Sí', suggested_kind: 'result_btts' })]), norm, { requestId: 'b', receivedAt: new Date().toISOString(), sourceText: '*betfair APUESTA 10€ GANA30€ ESPECIAL LA LIGA … JUEGA CON RESPONSABILIDAD +18 AutoProhibición' });
+    expect(banner).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
+    const combo = read([leg({ sport: 'basketball', home: 'Dallas Mavericks', away: 'Phoenix Suns', market_text: 'Luka Dončić puntos y asistencias', selection_text: 'Más de 40.5', line: 40.5, player: 'Luka Dončić', suggested_kind: 'player_points', suggested_side: 'over' })]);
+    expect(combo).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
+  });
+
+  it('3ª pasada: líneas enteras de «Crear apuesta» / 3 opciones = N±0.5 aunque el modelo deje N', () => {
+    const src = '3.000,00€ Crear apuesta … Menos de 6 goles · Total de goles';
+    const b = extractionToBet(ex([leg({ home: 'Real Madrid', away: 'RB Leipzig', market_text: 'Total de goles', selection_text: 'Menos de 6 goles', line: 6, suggested_kind: 'total', suggested_side: 'under' })]), norm, { requestId: 'c', receivedAt: new Date().toISOString(), sourceText: src });
+    expect(b.bet?.legs[0]?.selection.line).toBe(5.5);
+  });
 });

@@ -5,6 +5,7 @@
 import { parseOddsText } from '../altenar/odds.js';
 import { MarketNormalizer, type NormalizeResult } from '../markets/normalizer.js';
 import { BetSchema, type Bet, type Leg } from '../model/bet.js';
+import { OU_KINDS } from '../model/market.js';
 import type { Extraction, ExtractedLeg } from './schema.js';
 
 export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
@@ -43,7 +44,10 @@ export interface ToBetContext {
  * clasificar/avanzar, estadísticas de jugador que no son goles/puntos/rebotes/asistencias/triples (robos, tapones, paradas, tiros
  * a puerta de un jugador, puntos+asistencias), «ambos reciben tarjeta». También lo que el modelo marcó «mercado no soportado».
  */
-const UNSUPPORTED_MARKET = /mercado no soportado|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|puntos? ?\+ ?asistencias|pts ?\+ ?ast|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta/;
+/** «Crear apuesta» / totales de 3 opciones: sus líneas enteras son N.5 (más de 0 = más de 0.5). */
+const THREE_WAY = /crear apuesta|3 opciones|tres opciones/;
+const PROMO_BANNER = /juega con responsabilidad|autoprohibicion|sin diversion no hay juego|apuesta \d+ ?€? ?gana \d+|bono de bienvenida|cuota mejorada|supercuota/;
+const UNSUPPORTED_MARKET = /mercado no soportado|puntos y asistencias|puntos y rebotes|rebotes y asistencias|pts ?y ?ast|pts ?\+ ?reb(?! ?\+)|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|puntos? ?\+ ?asistencias|pts ?\+ ?ast|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta/;
 const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
 /** Digits of an odds token, format-insensitive ("+100" ~ "100", "1,85" ~ "1.85"). */
@@ -116,6 +120,8 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const marketOf = (l: ExtractedLeg) => fold([l.market_text, l.selection_text, ...l.ambiguity_reasons].filter(Boolean).join(' '));
   const badLeg = x.legs.find((l) => UNSUPPORTED_MARKET.test(marketOf(l)));
   if (badLeg) return ignored('unsupported', `mercado que no se puede armar: «${[badLeg.market_text, badLeg.selection_text].filter(Boolean).join(' ').slice(0, 80)}»`);
+  // publicidad de una casa (banner con su leyenda legal), no un pick del canal
+  if (ctx.sourceText && PROMO_BANNER.test(fold(ctx.sourceText))) return ignored('unsupported', 'publicidad de una casa, no un pick del canal');
 
   const results: NormalizeResult[] = [];
   const legs: Leg[] = [];
@@ -136,6 +142,11 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
       return;
     }
     const r = normalizer.normalize(rawLeg(l), { betId: ctx.requestId });
+    // «Más de 0.0 · 3 opciones», «Menos de 6 goles» de un «Crear apuesta»: más de N (o menos de N) de 3 vías = N±0.5
+    if (r.leg && THREE_WAY.test(fold(`${ctx.sourceText ?? ''} ${l.market_text ?? ''}`)) && r.leg.selection.line !== undefined && Number.isInteger(r.leg.selection.line) && OU_KINDS.has(r.leg.market.kind)) {
+      const side = r.leg.selection.side;
+      if (side === 'over' || side === 'under') r.leg.selection.line += side === 'over' ? 0.5 : -0.5;
+    }
     results.push(r);
     reasons.push(...l.ambiguity_reasons.map((a) => `${tag}${a}`));
     if (l.ambiguity_reasons.length) review = true;
@@ -151,6 +162,8 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
     if (r.leg) legs.push(r.leg);
   });
 
+  // dos estadísticas de jugador en una selección («Dončić puntos y asistencias»): no existe ese mercado; nunca se arma solo una parte
+  if (results.some((r) => r.notes.some((n) => /several player stats/.test(n)))) return ignored('unsupported', 'prop combinado de jugador (dos estadísticas): no se puede armar');
   if (results.some((r) => r.status === 'UNRECOGNIZED')) {
     return { status: 'UNRECOGNIZED', legs: results, reasons, warnings, confidence: x.overall_confidence };
   }

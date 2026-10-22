@@ -73,6 +73,12 @@ const REMOTE_FLAG = 'remote_mode';
 /** Picks recovered after downtime are announced (not prepared) while younger than this. */
 const STALE_NOTIFY_MAX_MIN = 90;
 
+/** Huella de una apuesta: partidos (sin acentos, en cualquier orden), mercado, lado y línea de cada pierna. */
+export function betSignature(bet: Bet): string {
+  const f = (t?: string) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 8);
+  return bet.legs.map((l) => [[f(l.event.home), f(l.event.away), ...(l.event.participants ?? []).map(f)].filter(Boolean).sort().join('/'), l.market.kind, l.market.period, l.selection.side ?? '', l.selection.line ?? '', l.selection.value ?? ''].join('|')).sort().join(' + ');
+}
+
 const card = (lines: string[]) => {
   const [head, ...rest] = lines;
   return [`<b>${escapeHtml(head ?? '')}</b>`, ...rest.map(escapeHtml)].join('\n');
@@ -245,6 +251,8 @@ export class Orchestrator {
   }
 
   private lastStakeWhy = new Map<string, string>();
+  /** Último pick de cada canal (para no avisar dos veces el mismo pick mandado como captura y como texto). */
+  private readonly lastPick = new Map<string, { sig: string; id: string; at: number }>();
   /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
   private readonly replyFor = new Map<string, string>();
   /** Un original por mensaje del canal (las revisiones y las sencillas separadas lo comparten). */
@@ -304,6 +312,17 @@ export class Orchestrator {
       return;
     }
     const bet = ib.bet;
+    // el mismo pick dos veces (la captura y luego el texto, minutos después): una sola alerta
+    if (!u.practice) {
+      const sig = betSignature(bet);
+      const prev = this.lastPick.get(u.channelId);
+      if (prev && prev.sig === sig && prev.id !== id && Date.now() - prev.at < 20 * 60_000) {
+        this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Repetido de ${prev.id} (no se avisa)`, rawText: u.text, channel, receivedAt: u.receivedAt });
+        this.d.log.info(`[orchestrator] ${id}: mismo pick que ${prev.id}, no se avisa otra vez`);
+        return;
+      }
+      this.lastPick.set(u.channelId, { sig, id, at: Date.now() });
+    }
     if (!u.stale || Date.now() - Date.parse(u.receivedAt) <= STALE_NOTIFY_MAX_MIN * 60_000) await this.showSource(id, u);
     if (u.stale) {
       // catch-up after downtime: too old to prepare automatically; kept for review and statistics, and

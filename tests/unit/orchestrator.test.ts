@@ -566,3 +566,14 @@ describe('Orchestrator — bets armed from the page / API (2026-10-22)', () => {
     expect(t.bets.get('ui-1')).toBeTruthy();
   });
 });
+
+describe('Orchestrator — the same pick twice (capture + text) is alerted once (audit 2026-10-22)', () => {
+  it('second message with the same legs from the same channel within minutes: stored as repeated, no alert', async () => {
+    const t = setup(extraction([{ ...MTY, ambiguity_reasons: ['momio ilegible'] }]));
+    await t.o.handleUnit({ ...t.unit('Monterrey ML ¿+100?', 900), classified: true });
+    const after1 = t.notifier.sent.length;
+    await t.o.handleUnit({ ...t.unit('Monterrey ML ¿+100? (texto)', 901), classified: true });
+    expect(t.notifier.sent.length).toBe(after1);
+    expect(t.bets.get('tg1234-901')?.bet.summary).toMatch(/Repetido de tg1234-900/);
+  });
+});

@@ -17,6 +17,8 @@ import { marketSeed, type MarketTarget } from './dictionary.js';
 import { parseMarketText, type RuleResult } from './rules.js';
 import { phraseKey } from './text.js';
 
+/** Mercados que nunca llevan línea (ganador, 1X2, doble oportunidad…). */
+const NO_LINE = new Set<MarketKind>(['moneyline', 'match_result', 'double_chance', 'draw_no_bet', 'btts', 'odd_even', 'clean_sheet', 'win_to_nil', 'wins_a_set', 'correct_score', 'ht_ft', 'goalscorer']);
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export interface Suggested {
@@ -175,7 +177,8 @@ export class MarketNormalizer {
         // gana desde N+1, igual que más de N.5. La IA lo da como N.5 y es lo que se busca en la casa (la línea entera asiática casi no existe).
         const side = r.side ?? sug.side;
         // «12.0» escrito con decimal es una línea asiática entera: se queda como está
-        const writtenDecimal = new RegExp(`\\b${line}[.,]0\\b`).test(`${raw.marketText ?? ''} ${raw.selectionText ?? ''}`);
+        const written = `${raw.marketText ?? ''} ${raw.selectionText ?? ''}`;
+        const writtenDecimal = new RegExp(`\\b${line}[.,]0\\b`).test(written) && !/3 opciones|crear apuesta/i.test(written);
         if (!writtenDecimal && sug.line !== undefined && line !== undefined && Number.isInteger(line) && ((side === 'over' && sug.line === line + 0.5) || (side === 'under' && sug.line === line - 0.5))) {
           lineOverride = sug.line;
           notes.push(`línea entera ${line} de 3 opciones → ${sug.line}`);
@@ -228,7 +231,9 @@ export class MarketNormalizer {
       },
     };
     // el lado lo manda el equipo nombrado («Estudiantes de La Plata +2» es la visita aunque la IA haya puesto home)
-    const named = leg.selection.team;
+    // sin equipo en la selección, el único de los dos que nombra el texto («Estudiantes de La Plata +2»)
+    const named = leg.selection.team ?? (namedInMarket.length === 1 ? namedInMarket[0] : undefined);
+    if (named && !leg.selection.team && ['handicap', 'euro_handicap', 'moneyline', 'match_result', 'draw_no_bet', 'double_chance'].includes(kind)) leg.selection.team = named;
     const sd = leg.selection.side;
     if (named && event.home && event.away && (sd === 'home' || sd === 'away' || sd === 'home_or_draw' || sd === 'draw_or_away')) {
       const sh = teamSimilarity(named, event.home);
@@ -237,6 +242,8 @@ export class MarketNormalizer {
       const want = !which ? sd : sd === 'home' || sd === 'away' ? which : which === 'home' ? 'home_or_draw' : 'draw_or_away';
       if (want !== sd) { leg.selection.side = want; notes.push(`side ${sd}→${want} from team "${named}"`); }
     }
+    // una línea en un mercado sin línea («1X 0.5») sobra
+    if (NO_LINE.has(kind)) leg.selection.line = undefined;
     if (r.player && sug.player && r.player.toLowerCase() !== sug.player.toLowerCase()) {
       // the LLM usually gets the full name right when the grammar leaves extra words
       leg.selection.player = sug.player;
