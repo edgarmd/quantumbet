@@ -51,6 +51,14 @@ export function pickSaferLine(av: AvailabilityReport): SaferLineChoice | undefin
 }
 
 const fmtLine = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const signed = (n: number) => `${n > 0 ? '+' : ''}${fmtLine(n)}`;
+
+/** In words: «más de 2.5 en vez de 3.5: no tiene 3.5 y esta es más fácil de ganar». */
+function explain(side: string | undefined, kind: string, from: number, to: number): string {
+  if (side === 'over' || side === 'under') return `${side === 'over' ? 'más' : 'menos'} de ${fmtLine(to)} en vez de ${fmtLine(from)}: no tiene ${fmtLine(from)} y esta es más fácil de ganar`;
+  void kind;
+  return `${signed(to)} en vez de ${signed(from)}: no tiene ${signed(from)} y esta da más ventaja`;
+}
 
 /**
  * The same bet with each leg whose LINE is missing in this book moved to its safer neighbour (pickSaferLine), or undefined
@@ -66,7 +74,7 @@ export function saferBet(bet: Bet, r: BetResult): { bet: Bet; note: string } | u
     const leg = legs[l.index];
     if (!s || s.option.line === undefined || !leg) return undefined;
     legs[l.index] = { ...leg, selection: { ...leg.selection, line: s.option.line } };
-    notes.push(`${fmtLine(s.requestedLine)} → ${fmtLine(s.option.line)}`);
+    notes.push(`${bet.legs.length > 1 ? `pierna ${l.index + 1}: ` : ''}${explain(l.availability!.requested.side, l.availability!.requested.kind, s.requestedLine, s.option.line)}`);
   }
-  return { bet: { ...bet, legs }, note: `línea ${notes.join(', ')}` };
+  return { bet: { ...bet, legs }, note: notes.join(' · ') };
 }

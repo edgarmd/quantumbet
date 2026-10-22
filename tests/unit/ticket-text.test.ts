@@ -49,10 +49,10 @@ describe('qb apostar · apuesta', () => {
     expect(leg.event).toMatchObject({ home: 'Palmeiras', away: 'Flamengo' });
   });
 
-  it('córners por equipo se rechazan (el catálogo solo tiene los del partido): no se sustituyen en silencio', () => {
+  it('córners de un equipo: «Palmeiras más de 4.5 córners» son los córners de Palmeiras (team_corners, 2026-10-22)', () => {
     const r = buildTicket('single', ['Palmeiras más de 4.5 córners'], 'soccer', norm);
-    expect(r.bet).toBeUndefined();
-    expect(r.errors[0]).toMatch(/no hay córners por equipo/);
+    expect(r.errors).toEqual([]);
+    expect(r.bet!.legs[0]).toMatchObject({ market: { kind: 'team_corners' }, selection: { side: 'over', line: 4.5, team: 'Palmeiras' } });
   });
 
   it('córners del partido sí: con rival, o con la palabra "partido"', () => {
@@ -83,7 +83,7 @@ describe('qb apostar · parlay', () => {
   });
 
   it('reúne los errores de todas las selecciones, indicando cuál', () => {
-    const r = buildTicket('parlay', ['más de 2.5', 'Palmeiras más de 4.5 córners'], 'soccer', norm);
+    const r = buildTicket('parlay', ['más de 2.5', 'Palmeiras', 'Atlas +0.5'], 'soccer', norm);
     expect(r.bet).toBeUndefined();
     expect(r.errors).toHaveLength(2);
     expect(r.errors[0]).toMatch(/selección 1/);

@@ -135,11 +135,16 @@ export class MarketNormalizer {
     if (r.notes.some((n) => n.startsWith('several player stats'))) review = true;
 
     // the text only said «Tiros al Arco» but the AI put the team on it: the team version of the market, for that team
-    const TEAM_VARIANT: Partial<Record<MarketKind, MarketKind>> = { shots_on_target_total: 'team_shots_on_target', shots_total: 'team_shots' };
-    if (kind && sug.kind && TEAM_VARIANT[kind] === sug.kind && sug.team && !alias?.target.team) {
+    // (goles: solo si la IA dice team_total; córners/tarjetas/remates: también si la IA nombra al equipo, como en
+    // «Más de +1.5: OFI Crete Total de Tarjetas» partido en market_text «Total de Tarjetas» + team «OFI Crete»)
+    const TEAM_VARIANT: Partial<Record<MarketKind, MarketKind>> = { total: 'team_total', shots_on_target_total: 'team_shots_on_target', shots_total: 'team_shots', corners_total: 'team_corners', cards_total: 'team_cards' };
+    const variant = kind ? TEAM_VARIANT[kind] : undefined;
+    let adoptedVariant = false;
+    if (kind && variant && sug.team && !alias?.target.team && (sug.kind === variant || (sug.kind === kind && kind !== 'total'))) {
       const slot = [['home', event.home], ['away', event.away]].find(([, n]) => n && teamSimilarity(sug.team!, n) >= 0.8)?.[0] as 'home' | 'away' | undefined;
       if (slot) {
-        kind = sug.kind;
+        kind = variant;
+        adoptedVariant = true;
         r.marketTeam = slot;
         r.team ??= sug.team;
         notes.push(`market of team "${sug.team}" (from the AI)`);
@@ -149,7 +154,7 @@ export class MarketNormalizer {
     // 2) structured suggestion (LLM): must agree with the deterministic reading
     if (sug.kind) {
       if (kind) {
-        if (!sameMarket(kind, sug.kind, r.side ?? sug.side)) {
+        if (!adoptedVariant && !sameMarket(kind, sug.kind, r.side ?? sug.side)) {
           review = true;
           notes.push(`LLM read ${sug.kind}, rules read ${kind}`);
         } else confidence = Math.max(confidence, 0.95);

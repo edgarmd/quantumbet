@@ -24,6 +24,8 @@ export const MARKET_KINDS = [
   'clean_sheet', 'win_to_nil', 'corners_total', 'cards_total', 'wins_a_set',
   // shots (soccer): «remates a puerta» = «tiros a puerta» = «tiros al arco» (shots on target); «remates» = all shots
   'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots',
+  // corners / cards of ONE team («Más de +1.5: OFI Crete Total de Tarjetas»)
+  'team_corners', 'team_cards',
   // players
   'goalscorer', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra',
 ] as const;
@@ -40,7 +42,7 @@ export type MarketKind = (typeof MARKET_KINDS)[number];
 export type Side = (typeof SIDES)[number];
 
 /** Markets whose selection carries a numeric line. */
-export const LINE_KINDS = new Set<MarketKind>(['total', 'handicap', 'euro_handicap', 'team_total', 'set_handicap', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots']);
+export const LINE_KINDS = new Set<MarketKind>(['total', 'handicap', 'euro_handicap', 'team_total', 'set_handicap', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots', 'team_corners', 'team_cards', 'team_corners', 'team_cards']);
 /** Over/under markets. */
 export const OU_KINDS = new Set<MarketKind>(['total', 'team_total', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra']);
 /** Markets about one player (name in the odd/market name). */
@@ -48,7 +50,7 @@ export const PLAYER_KINDS = new Set<MarketKind>(['goalscorer', 'player_points', 
 /** Markets selected by value ("2:1", "home/draw", "home&yes"). */
 export const VALUE_KINDS = new Set<MarketKind>(['correct_score', 'ht_ft', 'result_btts', 'result_total', 'total_btts']);
 /** Markets scoped to one team (market.team or selection.team decides which). */
-export const TEAM_SCOPED_KINDS = new Set<MarketKind>(['team_total', 'clean_sheet', 'win_to_nil', 'wins_a_set', 'team_shots_on_target', 'team_shots']);
+export const TEAM_SCOPED_KINDS = new Set<MarketKind>(['team_total', 'clean_sheet', 'win_to_nil', 'wins_a_set', 'team_shots_on_target', 'team_shots', 'team_corners', 'team_cards']);
 
 export const normalizePeriod = (p: Period): Period => (p === 'first_set' ? 'set_1' : p);
 
@@ -69,6 +71,7 @@ export const KIND_LABEL: Record<MarketKind, string> = {
   result_btts: '1X2 y ambos marcan', result_total: '1X2 y total', total_btts: 'Total y ambos marcan',
   clean_sheet: 'Portería a cero', win_to_nil: 'Gana a cero', corners_total: 'Total córners', cards_total: 'Total tarjetas', wins_a_set: 'Gana un set',
   shots_on_target_total: 'Remates a puerta', team_shots_on_target: 'Remates a puerta del equipo', shots_total: 'Remates totales', team_shots: 'Remates del equipo',
+  team_corners: 'Córners del equipo', team_cards: 'Tarjetas del equipo',
   goalscorer: 'Goleador', player_points: 'Puntos jugador', player_rebounds: 'Rebotes jugador', player_assists: 'Asistencias jugador',
   player_threes: 'Triples jugador', player_pra: 'Pts+Reb+Ast jugador',
 };

@@ -11,12 +11,11 @@
  * Novibet itself names it «Total de tarjetas» (the red cards are a separate market, «Total de tarjetas rojas») and shows
  * a match average of 3.6 next to it. Caveat: the sysname says POINT, and Novibet does not publish its scoring rule, so
  * a red card may weigh differently than in Playdoit's «Total de tarjetas». The cupón shows the house's own name for the
- * market, which is what the user confirms. Per-team (_HOME/_AWAY_), result and handicap card markets are not mapped.
+ * market, which is what the user confirms. Per-team totals (_HOME/_AWAY_) are mapped since 2026-10-22; result and handicap
+ * card markets are not.
  *
  * Deliberately left out:
  *   SOCCER_CORNERS_MATCH_RESULT / _HANDICAP, SOCCER_TEAM_TO_SCORE_GOAL_N, player props — no catalog equivalent.
- *   SOCCER_CORNERS_{HOME,AWAY}_UNDER_OVER (corners per team, per half too) — real markets, but the catalog has no
- *   team-corners kind to express them in.
  *   SOCCER_*_UNDER_OVER_3_WAY ("Más de 7 / Exacta 7 / Menos de 7") — NOT a normal over/under (it has a middle outcome).
  * The same sysname appears in MAIN (the main line) and in GOALS/CORNERS (the other lines) with different marketIds:
  * each line is its own marketId.
@@ -63,6 +62,13 @@ const TABLE: Record<string, { shape: Shape; typeId: number }> = {
   SOCCER_SHOTS_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15738 },
   SOCCER_SHOTS_HOME_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15728 },
   SOCCER_SHOTS_AWAY_UNDER_OVER: { shape: 'overUnderAlt', typeId: 15729 },
+  // corners / cards of one team (recon 2026-10-22, Flamengo vs Estudiantes: CORNERS / CARDS tabs)
+  SOCCER_CORNERS_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 167 },
+  SOCCER_CORNERS_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 168 },
+  SOCCER_CORNERS_FIRST_HALF_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 178 },
+  SOCCER_CORNERS_FIRST_HALF_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 179 },
+  SOCCER_POINT_CARDS_HOME_UNDER_OVER: { shape: 'overUnder', typeId: 140 },
+  SOCCER_POINT_CARDS_AWAY_UNDER_OVER: { shape: 'overUnder', typeId: 141 },
   // basketball (US template: src/markets/catalog/us-sports.ts)
   BASKETBALL_MATCH_RESULT_NODRAW: { shape: 'win2', typeId: 219 },
   BASKETBALL_MATCH_RESULT_HANDICAP: { shape: 'hcp2', typeId: 223 },

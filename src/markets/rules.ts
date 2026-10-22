@@ -58,8 +58,8 @@ const PERIOD_RULES: Array<[RegExp, Period]> = [
   [/\b(tiempo regular|tiempo reglamentario|90 minutos|90 min|regulation|reg time|60 min)\b/, 'regulation'],
 ];
 
-const OVER_RE = new RegExp(`\\b(?:over|mas de|mas|altas?|alta|o|arriba de|arriba|encima de)\\s*${N}`);
-const UNDER_RE = new RegExp(`\\b(?:under|menos de|menos|bajas?|baja|u|abajo de|abajo|debajo de)\\s*${N}`);
+const OVER_RE = new RegExp(`\\b(?:over|mas de|mas|altas?|alta|o|arriba de|arriba|encima de)\\s*\\+?\\s*${N}`);
+const UNDER_RE = new RegExp(`\\b(?:under|menos de|menos|bajas?|baja|u|abajo de|abajo|debajo de)\\s*\\+?\\s*${N}`);
 /** "+2.5 goles" / "-3.5 goles" (Latin-American slang for totals): sign + number + unit. */
 const SIGNED_TOTAL_RE = new RegExp(`(?:^|\\s)([+-])\\s*${N}\\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards|remates|tiros|disparos)\\b`);
 const SIGNED_RE = /(?:^|[\s(])([+-]\s?\d+(?:\.\d+)?)(?=$|[\s)]|,)/;
@@ -262,14 +262,18 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     setTeam(team);
     return r;
   }
+  // córners / tarjetas: de un equipo si nombra a uno solo y no dice «del partido»
+  const oneTeam = !!team && teams.length === 1 && !W.match.test(t);
   if (W.corners.test(t)) {
-    kind('corners_total', 'corners');
+    kind(oneTeam ? 'team_corners' : 'corners_total', 'corners');
     Object.assign(r, { side: oux.side, line: oux.line });
+    if (oneTeam) { setTeam(team); r.marketTeam = team!.slot; }
     return r;
   }
   if (W.cards.test(t)) {
-    kind('cards_total', 'cards');
+    kind(oneTeam ? 'team_cards' : 'cards_total', 'cards');
     Object.assign(r, { side: oux.side, line: oux.line });
+    if (oneTeam) { setTeam(team); r.marketTeam = team!.slot; }
     return r;
   }
   if (ctx.sport === 'soccer' && (W.shotsOnTarget.test(t) || W.shots.test(t))) {

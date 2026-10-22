@@ -227,6 +227,15 @@ describe('MarketNormalizer — review regressions (no false positives)', () => {
     expect(norm.normalize({ sport: 'soccer', event: FLA, marketText: 'Tiros al Arco', selectionText: 'Más de 1.5', suggested: { kind: 'team_shots_on_target', side: 'over', line: 1.5, team: 'Estudiantes de La Plata' } })).toMatchObject({ status: 'OK', leg: { market: { kind: 'team_shots_on_target', team: 'away' } } });
   });
 
+  it('bet365 «Más de +1.5: Equipo Mercado» of ONE team: goals, cards, corners (user correction 2026-10-22)', () => {
+    const OFI = { home: 'OFI Crete', away: 'Bayer Leverkusen' };
+    expect(norm.normalize({ sport: 'soccer', event: OFI, marketText: 'Goles en total', selectionText: 'Más de +1.5', suggested: { kind: 'team_total', side: 'over', line: 1.5, team: 'Bayer Leverkusen' } })).toMatchObject({ status: 'OK', leg: { market: { kind: 'team_total', team: 'away' }, selection: { side: 'over', line: 1.5 } } });
+    expect(norm.normalize({ sport: 'soccer', event: OFI, marketText: 'Total de Tarjetas', selectionText: 'Más de +1.5', suggested: { kind: 'cards_total', side: 'over', line: 1.5, team: 'OFI Crete' } })).toMatchObject({ status: 'OK', leg: { market: { kind: 'team_cards', team: 'home' } } });
+    expect(norm.normalize({ sport: 'soccer', event: OFI, selectionText: 'Bayer Leverkusen más de 4.5 córners' }).leg).toMatchObject({ market: { kind: 'team_corners', team: 'away' } });
+    // a goals total stays a match total unless the AI says team_total
+    expect(norm.normalize({ sport: 'soccer', event: OFI, selectionText: 'Más de 2.5', suggested: { kind: 'total', side: 'over', line: 2.5, team: 'OFI Crete' } }).leg?.market.kind).toBe('total');
+  });
+
   it('"Altas 2.5" is a total, not the team Atlas', () => {
     expect(norm.normalize({ sport: 'soccer', event: XOL, selectionText: 'Altas 2.5' }).leg).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } });
   });

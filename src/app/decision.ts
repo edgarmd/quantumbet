@@ -438,10 +438,11 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;
   const quote = (p: BookPrice & { price: number }) => {
     const ready = p.book === 'playdoit' && playdoit.status === 'READY' ? ' ✓' : '';
-    const alt = `${p.tag ? ` · <i>${escapeHtml(p.tag)}</i>` : ''}${p.note ? `  <i>≈ ${escapeHtml(p.note)}</i>` : ''}`;
-    return p === best ? `★ ${name(p.book)} <b>${am(p.price)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}` : `${name(p.book)} ${am(p.price)}${ready}${alt}`;
+    // la línea vecina va en su propio renglón, en palabras: qué se apuesta en esa casa y por qué
+    const alt = `${p.tag ? ` · <i>${escapeHtml(p.tag)}</i>` : ''}${p.note ? `\n         <i>≈ ${escapeHtml(p.note)}</i>` : ''}`;
+    return p === best ? `★ ${name(p.book)} <b>${p.price.toFixed(2)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}` : `${name(p.book)} ${p.price.toFixed(2)}${ready}${alt}`;
   };
-  const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} —`)];
+  const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} ✗ <i>${escapeHtml(whyNot(x.reason, x.alts))}</i>`)];
   quotes.forEach((q, i) => lines.push(i === 0 ? `💰 ${q}` : `      ${q}`));
   if (ok.length >= 2 && !best) lines.push('      <i>misma cuota en todas</i>');
   const [tier, ...why] = (bet.meta?.stakeWhy ?? '').split(' · ').filter(Boolean);

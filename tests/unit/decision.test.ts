@@ -181,7 +181,7 @@ describe('PickDecision — the four houses', () => {
     const t = four({ betway: notFound });
     await t.d.propose(bet, ready(2.05));
     const card = t.notifier.sent[0]!;
-    expect(card.text).toMatch(/Betway —/);
+    expect(card.text).toMatch(/Betway ✗ \S/);
     expect(card.buttons!.flat().map((b) => b.data)).not.toContain('dc:betway:tg44-52');
   });
 
@@ -331,7 +331,7 @@ describe('PickDecision — equivalent line and «no está» (2026-10-22)', () =>
     const t = mk((b) => (b.legs[0]!.selection.line === 9.5 ? nvAt(1.45) : lineMissing));
     expect(await t.d.propose(hcp, notFound, { channel: 'OLIMPIA BASKET 🏀' })).toBe(true);
     const card = t.notifier.sent[0]!;
-    expect(card.text).toMatch(/Novibet 1\.45 {2}≈ línea 8\.5 → 9\.5/);
+    expect(card.text).toMatch(/Novibet 1\.45\n\s+≈ \+9\.5 en vez de \+8\.5: no tiene \+8\.5 y esta da más ventaja/);
     expect(card.buttons!.flat().map((b) => b.text)).toContain('Novibet ≈ 1.45');
     expect(t.asked.map((b) => b.legs[0]!.selection.line)).toEqual([8.5, 9.5]);
   });

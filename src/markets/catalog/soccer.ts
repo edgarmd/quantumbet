@@ -21,7 +21,10 @@ function period(p: 'full_game' | 'regulation' | 'first_half' | 'second_half'): M
   if (p !== 'second_half') {
     out.push(total('corners_total', [t(166, 177, 0)], { labels: ['Total Tiros De Esquina', 'Total Corners'] }));
     out.push(total('cards_total', [t(139, 152, 0)], { labels: ['Total de tarjetas', 'Total Cards'] }));
+    // de un equipo (vistos en vivo 2026-10-22: «Flamengo - Total Tiros De Esquina» 167/168, 1ª mitad 178/179)
+    out.push(...pair('team_corners', [t(167, 178, 0)], [t(168, 179, 0)], { over: [12], under: [13] }, { line: 'total', priority: 'P1', labels: ['Total Tiros De Esquina', 'Team Corners'] }));
   }
+  if (full) out.push(...pair('team_cards', [140], [141], { over: [12], under: [13] }, { line: 'total', priority: 'P1', labels: ['Total de tarjetas', 'Team Cards'] }));
   if (full) {
     // remates (live Playdoit 2026-10-22, Flamengo vs Estudiantes): «X Remates a Puerta totales» 15726/15727, del partido 15737;
     // «Remates Totales» 15738 y por equipo 15728/15729. Varias líneas por mercado, como los córners (la línea va en el nombre).

@@ -66,7 +66,7 @@ describe('novibet/markets classify', () => {
     expect(classify({ sysname: 'SOCCER_UNDER_OVER', selections: [sel('O', 'Más de 2.5'), sel('U', 'Menos de 2.5')] }, 'A', 'B')).toMatchObject({ typeId: 18, sv: '2.5' });
   });
 
-  it('traduce los totales de goles por equipo (local/visitante, por mitad) y no mapea el 3 vías ni los córners por equipo', () => {
+  it('traduce los totales de goles por equipo (local/visitante, por mitad) y no mapea el 3 vías; córners/tarjetas por equipo sí (2026-10-22)', () => {
     const ou = (sysname: string) => classify({ sysname, selections: [sel('O', 'Más de 0.5', 1.4), sel('U', 'Menos de 0.5', 2.9)] }, 'Hertha', 'Rival');
     expect(ou('SOCCER_HOME_UNDER_OVER')).toMatchObject({ typeId: 19, sv: '0.5' });
     expect(ou('SOCCER_AWAY_UNDER_OVER')).toMatchObject({ typeId: 20 });
@@ -76,7 +76,9 @@ describe('novibet/markets classify', () => {
     expect(ou('SOCCER_SECOND_HALF_AWAY_UNDER_OVER')?.typeId).toBe(92);
     expect(ou('SOCCER_HOME_UNDER_OVER')?.outcomes.map((o) => o.name)).toEqual(['Más de 0.5', 'Menos de 0.5']);
     expect(ou('SOCCER_UNDER_OVER_3_WAY')).toBeUndefined();
-    expect(ou('SOCCER_CORNERS_HOME_UNDER_OVER')).toBeUndefined();
+    expect(ou('SOCCER_CORNERS_HOME_UNDER_OVER')?.typeId).toBe(167);
+    expect(ou('SOCCER_CORNERS_FIRST_HALF_AWAY_UNDER_OVER')?.typeId).toBe(179);
+    expect(ou('SOCCER_POINT_CARDS_AWAY_UNDER_OVER')?.typeId).toBe(141);
   });
 
   it('mapea «Total de tarjetas» (SOCCER_POINT_CARDS_UNDER_OVER) a cards_total, total y 1ª mitad (mejor esfuerzo)', () => {
@@ -86,7 +88,6 @@ describe('novibet/markets classify', () => {
   });
 
   it('no ofrece lo que no está en la tabla ni familias incompletas o con líneas mezcladas', () => {
-    expect(classify({ sysname: 'SOCCER_POINT_CARDS_HOME_UNDER_OVER', selections: [sel('O', 'Más de 2.5'), sel('U', 'Menos de 2.5')] }, 'A', 'B')).toBeUndefined();
     expect(classify({ sysname: 'SOCCER_RED_CARDS_UNDER_OVER', selections: [sel('O', 'Más de 0.5'), sel('U', 'Menos de 0.5')] }, 'A', 'B')).toBeUndefined();
     expect(classify({ sysname: 'SOCCER_MATCH_RESULT', selections: [sel('1', 'A'), sel('X', 'X')] }, 'A', 'B')).toBeUndefined();
     expect(classify({ sysname: 'SOCCER_UNDER_OVER', selections: [sel('O', 'Más de 2.5'), sel('U', 'Menos de 3.5')] }, 'A', 'B')).toBeUndefined();
