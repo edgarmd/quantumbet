@@ -51,10 +51,23 @@ function teamOf(leg: Leg): string | undefined {
   return (t ? leg.event[t] : undefined) ?? leg.selection.team ?? undefined;
 }
 
+/** Qué se cuenta en un más/menos, para que el pick diga «Más de 2.5 goles» y no solo «Más de 2.5». */
+const UNIT: Partial<Record<string, string>> = {
+  corners_total: 'córners', team_corners: 'córners', cards_total: 'tarjetas', team_cards: 'tarjetas',
+  shots_on_target_total: 'remates a puerta', team_shots_on_target: 'remates a puerta', shots_total: 'remates', team_shots: 'remates',
+};
+const SPORT_UNIT: Partial<Record<string, string>> = { soccer: 'goles', ice_hockey: 'goles', basketball: 'puntos', american_football: 'puntos', tennis: 'juegos', baseball: 'carreras' };
+const unitOf = (leg: Leg) => UNIT[leg.market.kind] ?? (leg.market.kind === 'total' || leg.market.kind === 'team_total' ? SPORT_UNIT[leg.sport] : undefined);
+
 /** El pick de una pierna en dos partes: lo que se apuesta (negritas) y el mercado (cursiva). En los de un equipo, el equipo va en el pick. */
 export function legParts(leg: Leg, resolved?: BetResult['legs'][number]['resolved']): { pick: string; market: string } {
   const team = teamOf(leg);
-  const withTeam = (sel: string) => (team && sel && !sel.toLowerCase().includes(team.toLowerCase()) ? `${team} ${/^(Más|Menos) /.test(sel) ? sel[0]!.toLowerCase() + sel.slice(1) : sel}` : sel);
+  const unit = unitOf(leg);
+  const withUnit = (sel: string) => (unit && /(más|menos) de [\d.,]+$/i.test(sel) ? `${sel} ${unit}` : sel);
+  const withTeam = (raw: string) => {
+    const sel = withUnit(raw);
+    return team && sel && !sel.toLowerCase().includes(team.toLowerCase()) ? `${team} ${/^(Más|Menos) /.test(sel) ? sel[0]!.toLowerCase() + sel.slice(1) : sel}` : sel;
+  };
   if (resolved) return { pick: withTeam(es(resolved.selection.name)), market: resolved.market.name.replace(/\s+/g, ' ') };
   const p = PERIOD_LABEL[leg.market.period];
   const sel = es(selectionLabel(leg.market.kind, leg.selection) || leg.raw?.selection || '');

@@ -371,6 +371,9 @@ describe('PickDecision — Novibet Bet Builder at its real price (2026-10-22)', 
   it('without a price from the house it keeps the product, marked «aprox.»', async () => {
     const t = mk(async () => undefined);
     await t.d.propose(sgp, pdFail);
-    expect(t.notifier.sent[0]!.text).toMatch(/Novibet 2\.23 · Bet Builder, cuota aprox\./);
+    const text = t.notifier.sent[0]!.text;
+    expect(text).toMatch(/Novibet ≈2\.23 · Bet Builder, cuota aprox\./);
+    // an approximate price never takes the ★ nor a «+%» against a firm one
+    expect(text).not.toMatch(/★ Novibet/);
   });
 });

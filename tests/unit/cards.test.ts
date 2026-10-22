@@ -27,9 +27,12 @@ describe('cleanReasons', () => {
 describe('legParts — team markets name the team (2026-10-22)', () => {
   it('«Estudiantes de La Plata más de 1.5 · Remates a puerta del equipo», also for goals of one team', () => {
     const p = parseAnyBet({ version: 2, requestId: 'x', type: 'single', legs: [{ sport: 'soccer', event: { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' }, market: { kind: 'team_shots_on_target', team: 'away' }, selection: { side: 'over', line: 1.5 } }] });
-    expect(legParts(p.legs[0]!)).toEqual({ pick: 'Estudiantes de La Plata más de 1.5', market: 'Remates a puerta del equipo' });
+    expect(legParts(p.legs[0]!)).toEqual({ pick: 'Estudiantes de La Plata más de 1.5 remates a puerta', market: 'Remates a puerta del equipo' });
     const g = parseAnyBet({ version: 2, requestId: 'y', type: 'single', legs: [{ sport: 'soccer', event: { home: 'Flamengo RJ', away: 'Estudiantes de La Plata' }, market: { kind: 'team_total', team: 'home' }, selection: { side: 'over', line: 1.5 } }] });
-    expect(legParts(g.legs[0]!).pick).toBe('Flamengo RJ más de 1.5');
+    expect(legParts(g.legs[0]!).pick).toBe('Flamengo RJ más de 1.5 goles');
+    // the match total says goals too, even with the book's generic «Total» market name
+    const t = parseAnyBet({ version: 2, requestId: 'z', type: 'single', legs: [{ sport: 'soccer', event: { home: 'A', away: 'B' }, market: { kind: 'total' }, selection: { side: 'over', line: 2.5 } }] });
+    expect(legParts(t.legs[0]!, { selection: { name: 'Más de 2.5' }, market: { name: 'Total' } } as never)).toEqual({ pick: 'Más de 2.5 goles', market: 'Total' });
     // a match-wide market stays as it was
     expect(legParts(bet.legs[0]!).pick).toBe('Bayern de Múnich');
   });

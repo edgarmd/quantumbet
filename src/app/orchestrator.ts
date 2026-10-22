@@ -345,7 +345,7 @@ export class Orchestrator {
   }
 
   /** Prepare a bet in Playdoit (optionally verifying the interpretation in parallel). */
-  async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[]; practice?: boolean }): Promise<BetResult> {
+  async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[]; practice?: boolean }, opts: { quiet?: boolean } = {}): Promise<BetResult> {
     this.d.bets.upsert(bet, 'RECEIVED');
     const mode = v && this.d.interpreter ? this.d.cfg.llm.verifyMode : 'off';
     let verification: { ok: boolean; discrepancies: string[] } | undefined;
@@ -370,6 +370,8 @@ export class Orchestrator {
       await this.verificationFailed(bet, ver.discrepancies, result);
       return result;
     }
+    // armada desde la página «Meter apuestas» / la API: el resultado ya se ve ahí; sin tarjeta en Telegram (no viene de un canal)
+    if (opts.quiet) return result;
     if (this.d.decision) {
       const channel = this.d.bets.get(bet.requestId)?.bet.source_channel ?? undefined;
       if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings, replyTo: this.replyFor.get(bet.requestId), feedback: !!this.d.feedback })) return result;

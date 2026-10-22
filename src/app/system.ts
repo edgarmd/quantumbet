@@ -421,7 +421,8 @@ async function prepareViaOrchestrator(o: Orchestrator, engine: PlaydoitEngine, b
   const { parseAnyBet } = await import('../model/bet.js');
   try {
     const bet = parseAnyBet(body);
-    return hold ? await o.prepare(bet) : await engine.prepareBet(bet);
+    // por HTTP (página «Meter apuestas», CLI): se arma y se registra, sin tarjeta de Telegram — no viene de un canal
+    return hold ? await o.prepare(bet, undefined, { quiet: true }) : await engine.prepareBet(bet);
   } catch {
     return engine.prepareBet(body, { hold });
   }

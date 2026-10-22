@@ -447,14 +447,19 @@ export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[],
   if (bet.meta?.deal === 'trato') lines.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)</i>');
   lines.push(RULE);
   const ok = prices.filter((p): p is BookPrice & { price: number } => p.price !== undefined).sort((a, b) => b.price - a.price);
-  const best = ok.length >= 2 && ok[0]!.price > ok[1]!.price ? ok[0] : undefined;
+  // una cuota aproximada (Bet Builder sin cotizar) no compite por la ★: con piernas ligadas el producto puede inflarse mucho
+  const firm = ok.filter((p) => !/aprox/.test(p.tag ?? ''));
+  const best = firm.length >= 2 && firm[0]!.price > firm[1]!.price ? firm[0] : undefined;
   const quote = (p: BookPrice & { price: number }) => {
     const ready = p.book === 'playdoit' && playdoit.status === 'READY' ? ' ✓' : '';
     // la línea vecina va en su propio renglón, en palabras: qué se apuesta en esa casa y por qué
     const alt = `${p.tag ? ` · <i>${escapeHtml(p.tag)}</i>` : ''}${p.note ? `\n         <i>≈ ${escapeHtml(p.note)}</i>` : ''}`;
-    return p === best ? `★ ${name(p.book)} <b>${p.price.toFixed(2)}</b>  +${((p.price / ok[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}` : `${name(p.book)} ${p.price.toFixed(2)}${ready}${alt}`;
+    if (p === best) return `★ ${name(p.book)} <b>${p.price.toFixed(2)}</b>  +${((p.price / firm[1]!.price - 1) * 100).toFixed(1)}%${ready}${alt}`;
+    return `${name(p.book)} ${/aprox/.test(p.tag ?? '') ? '≈' : ''}${p.price.toFixed(2)}${ready}${alt}`;
   };
   const quotes = [...ok.map(quote), ...prices.filter((x) => x.price === undefined).map((x) => `${name(x.book)} ✗ <i>${escapeHtml(whyNot(x.reason, x.alts))}</i>`)];
+  // la ★ primero; las aproximadas al final
+  quotes.sort((a, b) => Number(b.startsWith('★')) - Number(a.startsWith('★')) || Number(a.includes('aprox')) - Number(b.includes('aprox')));
   quotes.forEach((q, i) => lines.push(i === 0 ? `💰 ${q}` : `      ${q}`));
   if (ok.length >= 2 && !best) lines.push('      <i>misma cuota en todas</i>');
   const [tier, ...why] = (bet.meta?.stakeWhy ?? '').split(' · ').filter(Boolean);

@@ -544,3 +544,14 @@ describe('Orchestrator — /practicar (2026-10-22)', () => {
     expect(t.notifier.sent.map((m) => m.text).join('\n')).toMatch(/🔕 No te avisaría/);
   });
 });
+
+describe('Orchestrator — bets armed from the page / API (2026-10-22)', () => {
+  it('quiet: prepares and records, but sends no Telegram card (they do not come from a channel)', async () => {
+    const t = setup(extraction([MTY]));
+    const bet = extractionToBet(extraction([MTY]), new MarketNormalizer(t.aliases), { requestId: 'ui-1', receivedAt: new Date().toISOString() }).bet!;
+    const before = t.notifier.sent.length;
+    await t.o.prepare(bet, undefined, { quiet: true });
+    expect(t.notifier.sent.length).toBe(before);
+    expect(t.bets.get('ui-1')).toBeTruthy();
+  });
+});
