@@ -11,7 +11,7 @@
 ## Casas
 
 - [Novibet: feed, cupón, Bet Builder, básquetbol y avisos](novibet.md) · [Varias casas: Playdoit, Ivibet, Betway](casas-de-apuestas.md)
-- [1xBet (borrador)](onexbet.md) · [Betway (borrador)](betway.md) · [Colocación real: especificación](colocacion-real-spec.md)
+- [1xBet (borrador)](onexbet.md) · [Betway (borrador)](betway.md) · **[Que el bot pulse «Apostar»: guía corta](apostar-con-el-bot.md)** · [Colocación real: especificación](colocacion-real-spec.md)
 
 ## Cómo funciona por dentro
 

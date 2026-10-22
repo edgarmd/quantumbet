@@ -1,5 +1,9 @@
 # Colocación real — checklist de implementación (para que TÚ lo hagas y audites)
 
+> **Versión corta y al día (2026-10-22): [apostar-con-el-bot.md](apostar-con-el-bot.md).** Este documento queda como referencia de
+> auditoría; sus números de línea son del commit `681f0f7` (el tipo `QbWindow` hoy vive en `src/browser/playwright-driver.ts` y
+> `PickDecision` recibe más dependencias, ver la guía corta).
+
 Lista exacta, archivo por archivo, de qué agregar o cambiar para que "Apostar" coloque de verdad en
 Playdoit. **No incluyo las dos líneas que ejecutan el gasto** (el `route.continue()` que deja salir la
 petición de colocar, y el `btn.click()` que la dispara): van marcadas como `TODO TÚ` dentro del esqueleto,
