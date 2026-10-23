@@ -60,6 +60,8 @@ export interface PickContext {
   startMs?: number;
   /** The tip carries orientation (home/away given): prefer fixtures in the same orientation. */
   oriented: boolean;
+  /** Only ONE team was named («Philadelphia handicap +8.5»): its fixtures are its schedule, not an ambiguity. */
+  single?: boolean;
 }
 
 function buildQuery(bet: BetRequest): Query {
@@ -176,7 +178,7 @@ export class EventResolver {
 
   pickContext(bet: BetRequest): PickContext {
     const q = buildQuery(bet);
-    return { startMs: bet.event.startTime ? Date.parse(bet.event.startTime) : undefined, oriented: q.mode === 'pair' || !!q.singleSlot };
+    return { startMs: bet.event.startTime ? Date.parse(bet.event.startTime) : undefined, oriented: q.mode === 'pair' || !!q.singleSlot, single: q.mode === 'single' };
   }
 
   /**
@@ -195,6 +197,20 @@ export class EventResolver {
     const teams = new Set([best.event.home.id, best.event.away.id]);
     const sameTeams = (c: EventCandidate) => teams.has(c.event.home.id) && teams.has(c.event.away.id);
     const other = close.find((c) => !sameTeams(c));
+    // un solo equipo nombrado y todos los candidatos lo tienen: es su calendario → el que se juega ahora, o el próximo
+    if (other && ctx.single) {
+      const shared = [best.event.home.id, best.event.away.id].filter((id) => close.every((c) => c.event.home.id === id || c.event.away.id === id));
+      const all = [best, ...close].sort((a, b) => a.event.startMs - b.event.startMs);
+      const live = all.filter((c) => c.event.isLive);
+      const now = this.opts.now?.() ?? Date.now();
+      // sin adivinar: solo el partido que se juega AHORA, o el de las próximas 12 h cuando el siguiente es ≥2 días después
+      const soon = all[0]!.event.startMs - now < 12 * 3600_000 && all[0]!.event.startMs > now - 3 * 3600_000 && (all[1]?.event.startMs ?? Infinity) - all[0]!.event.startMs >= 48 * 3600_000;
+      const chosen = live.length === 1 ? live[0] : soon ? all[0] : undefined;
+      if (shared.length === 1 && chosen) {
+        warnings.push(`un solo equipo nombrado: tomé su partido ${chosen.event.isLive ? 'en vivo' : 'de hoy'} (${chosen.event.name})`);
+        return { best: chosen, runnerUp: all.find((c) => c !== chosen), warnings };
+      }
+    }
     if (other) {
       throw new EngineError('EVENT_AMBIGUOUS', `ambiguous event: "${best.event.name}" vs "${other.event.name}"`, {
         details: [best, other].map((c) => ({ id: c.event.id, name: c.event.name, league: c.event.champName, start: new Date(c.event.startMs).toISOString(), score: +c.score.toFixed(3), reasons: c.reasons })),

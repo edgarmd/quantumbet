@@ -183,3 +183,17 @@ describe('regression: a short prefix is not a team (found by the Telegram dry-ru
     expect(teamSimilarity('Atleti', 'Atletico de Madrid')).toBeGreaterThan(0.8);
   });
 });
+
+describe('EventResolver — one team named: its live game is not an ambiguity (2026-10-22, «Philadelphia handicap +8.5» en vivo)', () => {
+  const ev = (id: number, home: number, away: number, name: string, startMs: number, isLive: boolean) => ({ event: { id, name, startMs, isLive, home: { id: home }, away: { id: away } }, score: 0.9, teamScore: 0.9, orientation: 'direct', reasons: [] }) as never;
+  it('takes the live CLE @ PHI over the future MIA @ PHI; two future games of the team stay ambiguous', () => {
+    const { resolver } = setup(['champ-premier']);
+    const t = Date.now();
+    const live = ev(1, 10, 20, 'CLE Cavaliers @ PHI 76ers', t - 3600_000, true);
+    const later = ev(2, 30, 20, 'MIA Heat @ PHI 76ers', t + 3 * 86400_000, false);
+    expect(resolver.pick([live, later], { oriented: false, single: true })!.best).toBe(live);
+    const a = ev(3, 10, 20, 'A @ PHI', t + 2 * 86400_000, false);
+    const b = ev(4, 30, 20, 'B @ PHI', t + 3 * 86400_000, false);
+    expect(() => resolver.pick([a, b], { oriented: false, single: true })).toThrow(/ambiguous/);
+  });
+});
