@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseOddsText } from '../../src/altenar/odds.js';
 import { FeedbackStore } from '../../src/app/feedback.js';
-import { Orchestrator } from '../../src/app/orchestrator.js';
+import { betSignature, Orchestrator } from '../../src/app/orchestrator.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -575,5 +575,13 @@ describe('Orchestrator — the same pick twice (capture + text) is alerted once 
     await t.o.handleUnit({ ...t.unit('Monterrey ML ¿+100? (texto)', 901), classified: true });
     expect(t.notifier.sent.length).toBe(after1);
     expect(t.bets.get('tg1234-901')?.bet.summary).toMatch(/Repetido de tg1234-900/);
+  });
+});
+
+describe('betSignature (repeated picks)', () => {
+  it('«1X2 Real Madrid» in «Real Madrid vs RB Leipzig» = «Ganador Real Madrid» in «Real Madrid vs Leipzig»', () => {
+    const mk = (away: string, kind: string) => ({ legs: [{ sport: 'soccer', event: { home: 'Real Madrid', away }, market: { kind, period: 'full_game' }, selection: { side: 'home' } }] }) as never;
+    expect(betSignature(mk('RB Leipzig', 'match_result'))).toBe(betSignature(mk('Leipzig', 'moneyline')));
+    expect(betSignature(mk('Leipzig', 'moneyline'))).not.toBe(betSignature({ legs: [{ sport: 'soccer', event: { home: 'Real Madrid', away: 'Leipzig' }, market: { kind: 'moneyline', period: 'full_game' }, selection: { side: 'away' } }] } as never));
   });
 });

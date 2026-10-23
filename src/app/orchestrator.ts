@@ -26,6 +26,7 @@ import type { Logger } from '../observability/logger.js';
 import { dayLog } from '../present/day-log.js';
 import { dayListCard, menuCard, rangeListCard } from '../present/bet-list.js';
 import { reviewCard } from '../present/cards.js';
+import { normalizeName } from '../catalog/normalize.js';
 import { feedbackRow, type FeedbackStore } from './feedback.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
@@ -75,8 +76,10 @@ const STALE_NOTIFY_MAX_MIN = 90;
 
 /** Huella de una apuesta: partidos (sin acentos, en cualquier orden), mercado, lado y línea de cada pierna. */
 export function betSignature(bet: Bet): string {
-  const f = (t?: string) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 8);
-  return bet.legs.map((l) => [[f(l.event.home), f(l.event.away), ...(l.event.participants ?? []).map(f)].filter(Boolean).sort().join('/'), l.market.kind, l.market.period, l.selection.side ?? '', l.selection.line ?? '', l.selection.value ?? ''].join('|')).sort().join(' + ');
+  // cada equipo por su palabra más distintiva («RB Leipzig» = «Leipzig»); ganador y 1X2 al mismo equipo son la misma apuesta
+  const f = (t?: string) => (t ? normalizeName(t).tokens.reduce((a, b) => (b.length > a.length ? b : a), '') : '');
+  const kind = (l: Bet['legs'][number]) => (l.market.kind === 'match_result' && l.selection.side !== 'draw' ? 'moneyline' : l.market.kind);
+  return bet.legs.map((l) => [[f(l.event.home), f(l.event.away), ...(l.event.participants ?? []).map(f)].filter(Boolean).sort().join('/'), kind(l), l.market.period, l.selection.side ?? '', l.selection.line ?? '', l.selection.value ?? ''].join('|')).sort().join(' + ');
 }
 
 const card = (lines: string[]) => {

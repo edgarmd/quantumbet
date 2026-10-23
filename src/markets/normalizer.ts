@@ -17,6 +17,8 @@ import { marketSeed, type MarketTarget } from './dictionary.js';
 import { parseMarketText, type RuleResult } from './rules.js';
 import { phraseKey } from './text.js';
 
+/** Totales de una estadística concreta (no goles): el texto manda sobre un alias genérico «total». */
+const STAT_TOTALS = new Set<MarketKind>(['corners_total', 'cards_total', 'team_corners', 'team_cards', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots']);
 /** Mercados que nunca llevan línea (ganador, 1X2, doble oportunidad…). */
 const NO_LINE = new Set<MarketKind>(['moneyline', 'match_result', 'double_chance', 'draw_no_bet', 'btts', 'odd_even', 'clean_sheet', 'win_to_nil', 'wins_a_set', 'correct_score', 'ht_ft', 'goalscorer']);
 const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -132,7 +134,9 @@ export class MarketNormalizer {
     let lineOverride: number | undefined;
     // «Hándicap 3 Formas: Estudiantes +2»: the 3-way phrase decides; the grammar only sees a signed number (a plain handicap)
     const euroByPhrase = alias?.target.kind === 'euro_handicap' && r.kind === 'handicap';
-    if (alias && r.kind && !euroByPhrase && !sameMarket(alias.target.kind, r.kind, r.side)) {
+    // «TOTAL - MÁS DE 4.5 (TARJETAS AMARILLAS)»: el alias genérico «total» no le gana a la estadística que dice el texto
+    if (alias?.target.kind === 'total' && r.kind && STAT_TOTALS.has(r.kind)) { kind = r.kind; period = r.period ?? period; source = 'rule'; }
+    if (alias && r.kind && !euroByPhrase && kind !== r.kind && !sameMarket(alias.target.kind, r.kind, r.side)) {
       // a validated alias says one market, the wording of the selection another: a human decides
       review = true;
       notes.push(`alias "${raw.marketText}" → ${alias.target.kind} but the selection reads as ${r.kind}`);

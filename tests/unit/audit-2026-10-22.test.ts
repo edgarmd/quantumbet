@@ -62,4 +62,15 @@ describe('auditoría 2026-10-22', () => {
     const b = extractionToBet(ex([leg({ home: 'Real Madrid', away: 'RB Leipzig', market_text: 'Total de goles', selection_text: 'Menos de 6 goles', line: 6, suggested_kind: 'total', suggested_side: 'under' })]), norm, { requestId: 'c', receivedAt: new Date().toISOString(), sourceText: src });
     expect(b.bet?.legs[0]?.selection.line).toBe(5.5);
   });
+
+  it('4ª pasada: «TOTAL - MÁS DE 4.5 (TARJETAS AMARILLAS)» son tarjetas aunque el alias «TOTAL» diga total', () => {
+    const b = read([leg({ home: 'Getafe', away: 'Lugano', market_text: 'TOTAL', selection_text: 'MÁS DE 4.5 (TARJETAS AMARILLAS)', line: 4.5, suggested_kind: 'cards_total', suggested_side: 'over' })]);
+    expect(b).toMatchObject({ status: 'OK', bet: { legs: [{ market: { kind: 'cards_total' }, selection: { side: 'over', line: 4.5 } }] } });
+  });
+
+  it('4ª pasada: el mensaje dice «GANA WASHINGTON WIZARDS» y la pierna va a Bucks → a revisión, nunca directo', () => {
+    const b = extractionToBet(ex([leg({ sport: 'basketball', home: 'Washington Wizards', away: 'Milwaukee Bucks', market_text: 'Ganador', selection_text: 'Milwaukee Bucks', team: 'Milwaukee Bucks', suggested_kind: 'moneyline', suggested_side: 'away' })]), norm, { requestId: 'd', receivedAt: new Date().toISOString(), sourceText: 'WAS Wizards 2.00 Ganador · MIL Bucks · GANA WASHINGTON WIZARDS (NBA)' });
+    expect(b.status).toBe('REVIEW');
+    expect(b.reasons.join(' ')).toMatch(/gana el otro equipo/);
+  });
 });

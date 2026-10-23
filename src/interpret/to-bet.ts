@@ -6,6 +6,7 @@ import { parseOddsText } from '../altenar/odds.js';
 import { MarketNormalizer, type NormalizeResult } from '../markets/normalizer.js';
 import { BetSchema, type Bet, type Leg } from '../model/bet.js';
 import { OU_KINDS } from '../model/market.js';
+import { normalizeName } from '../catalog/normalize.js';
 import type { Extraction, ExtractedLeg } from './schema.js';
 
 export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
@@ -160,6 +161,18 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
       reasons.push(`${tag}cuota «${l.odds_raw}» ilegible`);
     }
     if (r.leg) legs.push(r.leg);
+    // revisión cruzada: el mensaje dice «GANA <el otro equipo>» y la pierna va al equipo contrario (auditoría, NBA 14293)
+    const leg0 = r.leg;
+    if (leg0 && ctx.sourceText && leg0.selection.team && leg0.event.home && leg0.event.away && ['moneyline', 'match_result', 'draw_no_bet'].includes(leg0.market.kind)) {
+      const key = (n: string) => normalizeName(n).tokens.reduce((a, b) => (b.length > a.length ? b : a), '');
+      const mine = key(leg0.selection.team);
+      const other = [leg0.event.home, leg0.event.away].map(key).find((k) => k && k !== mine);
+      const src = fold(ctx.sourceText);
+      if (other && new RegExp(`\\bgana(?:r|ra)?\\s+(?:el |la |los )?(?:\\w+\\s+)?${other}\\b`).test(src) && !new RegExp(`\\bgana(?:r|ra)?\\s+(?:el |la |los )?(?:\\w+\\s+)?${mine}\\b`).test(src)) {
+        review = true;
+        reasons.push(`${tag}el mensaje dice que gana el otro equipo: revisa a quién va la apuesta`);
+      }
+    }
   });
 
   // dos estadísticas de jugador en una selección («Dončić puntos y asistencias»): no existe ese mercado; nunca se arma solo una parte
