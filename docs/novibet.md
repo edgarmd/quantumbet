@@ -379,6 +379,9 @@ npx tsx tools/novibet_cotizar.mts parlay "…" "…"     # solo cotiza (no toca 
   pulsa «Crear Bet Builder» una vez por partido (la cuota combinada la fija la casa; no es el producto) → escribe el monto
   (en la caja «Parley» si hay Parley; en la única si todo quedó en un Bet Builder o es sencilla) → `release()` → avisa.
   Avisa si la casa movió la cuota (>4 %), si no vio todos los «Creador de apuestas» y si hay que iniciar sesión.
+  Pruebas con motores falsos (nunca navegador real): el núcleo genérico (Playdoit servicio/motor, Ivibet sin sesión, Betway,
+  los aborts de equipo no reconocido / sin motor disponible) en `tests/unit/ticket-resolve.test.ts`; lo específico de Novibet
+  (Bet Builder, piernas que se pisan, `sameEventGroups`) en `tests/unit/ticket-novibet.test.ts`.
 - **Novibet sí combina piernas del mismo partido** (Bet Builder, 2–12 por partido); las demás casas no. Más de 12 en un
   partido se rechaza al cotizar.
 - **Partido a punto de empezar**: Novibet lo pasa a «en vivo» ~2 min antes del saque y quita el mercado pre-partido aunque
@@ -472,3 +475,15 @@ córners del partido o de un equipo, por mitad) y van a `POST /v2/bets/prepare?h
 arma su cupón (con «Crear apuesta» si hay piernas del mismo partido). Probado en vivo: «Flamengo vs Estudiantes más de 2.5 goles»
 + «… - Flamengo más de 1.5 goles», $20, Las dos → Playdoit «Crear apuesta» 2.30 · Novibet Bet Builder 2.22 (sin apostar).
 Sin el servicio encendido, Playdoit lo dice y Novibet funciona igual.
+
+## 9. Más sondas genéricas (`tools/research/`)
+
+Mismo perfil real de Brave y mismo deny-by-default que `novibet_recon.mjs` (§2), pero para investigar sin repetir todo el
+guion de ese script:
+
+- `novibet_probe.mjs` — pide URLs concretas por `fetch` desde la misma pestaña ya cargada (`page.evaluate`, cookies
+  reales incluidas) en vez de solo grabar lo que la página carga sola; sirve para probar un endpoint puntual
+  (`node tools/research/novibet_probe.mjs <outdir> <url1> [url2…]`).
+- `novibet_deep_recon.mjs` — como `novibet_recon.mjs` pero en varios pasos dentro de la misma sesión (lista de rutas),
+  grabando red + screenshot + HTML por paso; útil para mapear un flujo completo (p. ej. menú → liga → partido) en una
+  sola corrida en vez de repetir el recon página por página.
