@@ -1,10 +1,10 @@
 # Documentación · QuantumBet
 
-**Empieza por la [guía rápida](../GUIA.md)** (qué hace y con qué comando).
+**Empieza por la [guía rápida](GUIA.md)** (qué hace y con qué comando) · **[Todos los comandos](COMANDOS.md)** (CLI, bot de Telegram, servidor, 2FA, apuestas manuales).
 
 ## Uso diario
 
-- [Plan del día: casas, carpeta, canales silenciados y montos](plan-del-dia.md) · [Operación 24/7](operacion-24-7.md) · [CLI completa](cli.md)
+- [Plan del día: casas, carpeta, canales silenciados y montos](plan-del-dia.md) · [Operación 24/7](operacion-24-7.md) · [Comandos](COMANDOS.md)
 - **[Funcionamiento: consideraciones para operarlo](FUNCIONAMIENTO.md)** (una compu, 2FA, costos, 24/7)
 - **[Pendiente](pendiente.md)** (lista viva de lo que falta; la usa `/continua`)
 - [Telegram (solo lectura)](telegram.md) · [IA gratis (Gemini / NVIDIA) y cómo medirla](ia-gratis.md) · [NVIDIA Build](nvidia-llm-gratis.md)
@@ -35,7 +35,7 @@
 ## Archivo (histórico, ya no vigente)
 
 - [`archivo/`](archivo/): el registro de avances hasta el 2026-10-02, el plan de integración betbot + QuantumBet, la migración y el
-  pago de Gemini (hoy se usa la capa gratis), el plan de 1xBet/Betway/Draftea y los documentos de diseño del motor v1.
+  pago de Gemini (hoy se usa la capa gratis), el plan de 1xBet/Betway/Draftea y los documentos de diseño del motor v1; [`betbot-orchestrator.md`](archivo/betbot-orchestrator.md), el README del betbot en Python (`orchestrator/`).
 
 ## Evidencia reproducible
 

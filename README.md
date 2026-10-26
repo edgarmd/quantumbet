@@ -13,7 +13,7 @@ Telegram (solo lectura) → filtro (gratis / de pago / ruido) → IA lee el pick
    → aviso en el bot (pick original + tarjeta + 👍/👎) → tú eliges casa y monto → cupón armado → tú apuestas
 ```
 
-**➡️ Cómo usarlo: [GUIA.md](GUIA.md)** (todo con su comando, breve). Detalle técnico: [`docs/00-indice.md`](docs/00-indice.md).
+**➡️ Cómo usarlo: [docs/GUIA.md](docs/GUIA.md)** (breve) · **todos los comandos: [docs/COMANDOS.md](docs/COMANDOS.md)** · detalle técnico: [`docs/00-indice.md`](docs/00-indice.md).
 
 ## Instalar (una vez)
 

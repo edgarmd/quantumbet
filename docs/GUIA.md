@@ -133,8 +133,8 @@ Explorador de fútbol de Playdoit: `qb football events --date 2026-10-23 --top 4
 - **Por defecto, nunca coloca apuestas.** Arma el cupón; el clic final es tuyo. Playdoit tiene además el bloqueo
   `QB_BLOCK_PLACEMENT=1`. Con `QB_ALLOW_PLACEMENT=1` (apagado salvo que lo prendas tú) Playdoit es la única excepción: tú sigues
   eligiendo casa, monto y tocando **✅ Apostar** + tu código 2FA en Telegram — el bot da ese clic por ti, validando que el
-  cupón sea exactamente el que aprobaste. Detalle: [apostar-con-el-bot.md](docs/apostar-con-el-bot.md).
+  cupón sea exactamente el que aprobaste. Detalle: [apostar-con-el-bot.md](apostar-con-el-bot.md).
 - **Telegram es solo lectura:** no envía, no borra, no sale de canales; solo el bot te escribe a ti.
 - **Cuotas siempre en decimal.**
 
-Más detalle técnico: [`docs/00-indice.md`](docs/00-indice.md).
+**Todos los comandos:** [COMANDOS.md](COMANDOS.md) · Más detalle técnico: [00-indice.md](00-indice.md).

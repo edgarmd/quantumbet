@@ -62,7 +62,7 @@ function readBody(req: http.IncomingMessage): Promise<string> {
  *   POST /v2/betslip/release  release the betslip held by a READY bet
  *   POST /v2/bets/prepare?dryRun=1  resolve and price only (the betslip is never touched)
  *   GET  /v2/events?sport=soccer    upcoming events of the warm index (teams, start, league) — lets `bet` run next to the service
- *   POST /v2/ticket/prepare  { type, lines, stake?, casa? }  free-text selections → resolved/armed ticket (see docs/cli.md "bet")
+ *   POST /v2/ticket/prepare  { type, lines, stake?, casa? }  free-text selections → resolved/armed ticket (see docs/COMANDOS.md §5)
  *   GET  /                          minimalist local web UI for POST /v2/ticket/prepare (same origin, no build step)
  *   POST /v2/telegram/simulate { text, channel? }  feeds text through the real channel-pick pipeline (`qb telegram simulate`)
  */

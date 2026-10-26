@@ -2,7 +2,7 @@
 /**
  * qb — QuantumBet command line. Queries read the SQLite database directly (no running process
  * needed); actions talk to the running `qb run` / `qb serve` over the local HTTP service, or start
- * the engine in-process when nothing is running. See docs/cli.md.
+ * the engine in-process when nothing is running. See docs/COMANDOS.md.
  */
 import { parseCliArgs } from './args.js';
 import { commands } from './commands.js';

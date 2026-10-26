@@ -12,7 +12,7 @@ Vas a retomar el trabajo en QuantumBet. Esto no es un proyecto nuevo: ya hay muc
   archivo fechado — puede estar desactualizado si alguien resolvió algo sin anotarlo, así que si algo de la sección
   "Abierto" ya parece resuelto en el código, confírmalo (grep/Read) antes de darlo por hecho.
 - Si acabas de arrancar la sesión y no tienes ya el contexto del repo en la conversación, dale una leída rápida a
-  `GUIA.md` para refrescar qué hace el proyecto en general.
+  `docs/GUIA.md` para refrescar qué hace el proyecto en general.
 
 ## 2. Contar en un mensaje corto
 

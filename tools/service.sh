@@ -68,6 +68,16 @@ EOF
 
 loaded() { launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; }
 
+# the plist stores absolute paths: if the repo was moved since `install`, rewrite it and reload so launchd does not
+# keep relaunching a path that no longer exists
+fix_moved() {
+  [[ -f "$PLIST" ]] || return 0
+  grep -qF "<string>$REPO/bin/qb.mjs</string>" "$PLIST" && return 0
+  print "↻ El proyecto cambió de carpeta: actualizo el servicio a $REPO"
+  loaded && launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+  write_plist
+}
+
 case "${1:-status}" in
   install)
     [[ -z "$(others_running)" ]] || die "hay un 'npm start' / 'qb run' corriendo a mano: deténlo (Ctrl+C) antes de instalar el servicio"
@@ -80,6 +90,7 @@ case "${1:-status}" in
     ;;
   start)
     [[ -f "$PLIST" ]] || die "no está instalado: tools/service.sh install"
+    fix_moved
     loaded || launchctl bootstrap "$DOMAIN" "$PLIST"
     launchctl kickstart "$DOMAIN/$LABEL"
     print "✓ Arrancado"
@@ -88,7 +99,8 @@ case "${1:-status}" in
     loaded && launchctl bootout "$DOMAIN/$LABEL" && print "✓ Detenido (no se reinicia hasta 'tools/service.sh start')" || print "No estaba corriendo"
     ;;
   restart)
-    loaded || die "no está cargado: tools/service.sh start"
+    fix_moved
+    loaded || launchctl bootstrap "$DOMAIN" "$PLIST" 2>/dev/null || die "no está cargado: tools/service.sh start"
     launchctl kickstart -k "$DOMAIN/$LABEL"
     print "✓ Reiniciado"
     ;;
