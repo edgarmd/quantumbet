@@ -37,7 +37,9 @@ Detalle línea por línea (ya aplicado): [colocacion-real-spec.md](colocacion-re
 ## Paso 1 · Lo que ya tienes (revisa, no hagas nada)
 
 - Sesión iniciada en Playdoit en la ventana del bot ✔ (si se cierra: `qb login`).
-- 2FA configurado ✔ (`data/2fa.secret`, desde el 1/oct). ¿Perdiste el código en el celular? `qb 2fa setup --force` y escanea de nuevo.
+- 2FA configurado ✔ (`data/2fa.secret`, **por máquina**: cada equipo tiene su clave). ¿El bot rechaza tu código? Compara con
+  `qb 2fa code`; si no coincide, tu app tiene otra clave: `qb 2fa qr` muestra el QR de la clave actual (no cambia nada) y
+  `qb 2fa setup --force` crea una nueva con su QR (invalida la anterior). Reinicia el servicio tras `--force`.
 - Saldo en Playdoit.
 - `npm run typecheck && npm test` en verde (ya corrido al implementar esto).
 

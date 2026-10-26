@@ -5,27 +5,42 @@ resuelto, confirma contra `git log` y el código). La usa `/continua` para saber
 
 ## Abierto
 
-- **Probar la colocación real en vivo (hazlo en el equipo que ya tiene `TG_BOT_TOKEN`/`TG_ADMIN_CHAT_ID`/Telegram
-  configurados — en esta máquina faltaban, ver abajo):**
-  1. `git pull` para traer el código de "Colocación real en Playdoit" (abajo).
-  2. **`QB_ALLOW_PLACEMENT=1` no viaja con git** (`.env` está en `.gitignore` — es por máquina). Agrégala a mano en el
-     `.env` de ese equipo si no está ya.
-  3. Si el servicio ya corría ahí, reinícialo para que tome el código nuevo: `tools/service.sh restart` (o para si lo
-     corres a mano: `Ctrl+C` y `npm start` otra vez).
-  4. Sin esperar un mensaje real de canal, prueba con el pick que ya tenías estudiado:
-     `qb telegram simulate --text "Santos Laguna vs Xolos Tijuana - Más de 8.5 córners"` — mete ese texto por el flujo
-     real (clasifica, interpreta, decide, arma) como si lo hubiera mandado un canal; te llega la tarjeta normal a
-     Telegram con botones. Pide `qb run` corriendo (no sirve con `qb serve`). Comando nuevo de hoy, ver abajo.
-  5. En Telegram: elige **Playdoit** → monto **mínimo** → **✅ Apostar** → tu código 2FA. Revisa en Playdoit → *Mis
-     apuestas* que haya quedado **una sola** apuesta, por ese monto.
-  6. Si algo no cuadra, quita `QB_ALLOW_PLACEMENT` (o pon `0`) y reinicia: vuelve a como estaba, sin tocar código.
+- **Picks procesados justo al arrancar el servicio, antes de que cargue el índice de Novibet** (2026-10-26): el pick
+  de Pro Analyst (Sepsi vs U Craiova, más de 7.0 córners) se evaluó a las 12:26:29 y el índice de Novibet terminó a las
+  12:26:38 — Novibet ni se consultó de verdad. Idea: que la decisión espere (con tope) a que los índices de las otras
+  casas estén listos, o re-cotice esa casa cuando termine de cargar.
+
+- **Decisión del usuario pendiente — línea entera que falta (7.0) → ¿ofrecer la .5 de arriba (7.5) marcada «más
+  arriesgada»?** Hoy `saferBet` (`src/app/decision.ts`) solo acepta vecinas con igual o más margen (6.5), nunca menos.
+  Novibet también tiene «+7» en 3 opciones (`SOCCER_*_UNDER_OVER_3_WAY`, excluido a propósito en
+  `src/books/novibet/markets.ts`): «Más de 7» de 3 vías ≡ más de 7.5 (pierde con exactamente 7). No tocar sin respuesta.
 
 - **Auditoría doble de lectura de picks (64 picks reales):** tras la 4ª vuelta (commit `a9669f9`, 2026-10-22) van **60 de
   64** bien. Los 4 casos que faltan no quedaron documentados en el repo (el proceso son dos revisores leyendo picks reales
   a mano, no una lista en un archivo) — para seguir, se necesita que el usuario (o los revisores) diga cuáles de los 64
   siguen mal, o levantar una 5ª ronda con mensajes nuevos si esos 4 ya no se pueden recuperar.
 
+## Siguiente (lo atiende el usuario después — no empezar sin que lo pida)
+
+- **Gestión de banca:** reglas de monto por día/semana y por canal, topes de pérdida, y que la banca real de cada casa
+  cuadre con lo registrado. Ya existe: `Banca playdoit` en `qb status` (día/semana %), tabla `bankroll_ledger`, montos
+  del plan del día ([plan-del-dia.md](plan-del-dia.md)) y `stakeWhy` por pick. Falta definir con el usuario las reglas.
+- **Análisis de canales:** qué canales convienen (récord real verificado vs. lo que reportan, ROI, rachas) para decidir
+  a cuáles seguir/silenciar. Ya existe `qb canales [--csv]` (récord reportado, racha, verificado, stake típico).
+- **Conteo por canal:** cuántos picks manda cada canal, cuántos llegan a tarjeta, cuántos se apuestan y cómo quedan
+  (por día/semana/mes). Base: tablas `bets` (`source_channel`, `status`, `result`) y `tg_messages` (`classification`).
+
 ## Hecho recientemente (dejar aquí hasta la próxima limpieza, por si hace falta repasar)
+
+- **Colocación real en Playdoit probada en vivo** (2026-10-26, Mac de casa/trabajo con el bot): `qb telegram simulate`
+  con «Sevilla vs Osasuna — Osasuna más de 0.5 goles @1.66» → Playdoit → ✅ Apostar → 2FA → apuesta colocada bien.
+  Por el camino: el 2FA fallaba porque la clave de la app no era la de `data/2fa.secret` (respaldo de la vieja en
+  `data/2fa.secret.bak-2026-10-26`); `qb 2fa setup --force` no leía `--force` (se parseaba como opción y nunca llegaba)
+  — arreglado en `src/cli/commands.ts` + `src/cli/args.ts`; ahora `setup` imprime el QR en la terminal y hay
+  `qb 2fa qr` (QR de la clave actual sin cambiarla). Dependencia nueva: `qrcode-terminal`.
+  `data/2fa.secret` salió de git (`.gitignore`): al hacer pull en la otra compu se le borra — ver
+  [FUNCIONAMIENTO.md §3](FUNCIONAMIENTO.md) para conservarlo. Consideraciones de operación en [FUNCIONAMIENTO.md](FUNCIONAMIENTO.md).
+  Ojo: en `.env` de esa máquina `QB_BLOCK_PLACEMENT` aparece dos veces (`=0 ` y `=1`; gana `=1`) — limpiar a mano.
 
 - **Colocación real en Playdoit** (2026-10-25): el bot ya puede dar el clic de «Apostar» en Playdoit cuando el usuario
   toca «✅ Apostar» en Telegram y escribe su código 2FA — un solo clic, con el cupón revalidado contra lo aprobado antes de

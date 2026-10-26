@@ -300,16 +300,30 @@ export const commands: Record<string, Cmd> = {
     await apostarCommand(a, o);
   },
 
-  async ['2fa'](a: string[]) {
+  async ['2fa'](a: string[], o) {
     const { generateSecret, otpauthUri, totp } = await import('../app/totp.js');
     const { loadTotpSecret, saveTotpSecret } = await import('../app/totp-store.js');
     const app = loadAppConfig();
     if (a[0] === 'setup') {
       const existing = loadTotpSecret(app.dataDir);
-      if (existing && a[1] !== '--force') { print(c.yellow('Ya hay un 2FA configurado. Repite con `qb 2fa setup --force` para reemplazarlo (invalidará el anterior).')); return; }
+      if (existing && !o.force) { print(c.yellow('Ya hay un 2FA configurado. Repite con `qb 2fa setup --force` para reemplazarlo (invalidará el anterior).')); return; }
       const secret = generateSecret();
       const file = saveTotpSecret(app.dataDir, secret);
-      print([c.bold('2FA configurado para "Apostar".'), '', 'En Google Authenticator → + → "Introducir clave de configuración":', `  Cuenta: QuantumBet`, `  Clave:  ${secret}`, '  Tipo:   Basado en tiempo', '', 'O escanea este otpauth:// (pégalo en un generador de QR):', `  ${otpauthUri(secret)}`, '', `Código ahora mismo (para probar): ${totp(secret)}`, c.dim(`Guardado en ${file} (0600). Reinicia el servicio para que tome efecto.`)]);
+      // el QR va en la misma salida: se escanea con el autenticador sin copiar la clave
+      const { default: qrcode } = await import('qrcode-terminal');
+      let qr = '';
+      qrcode.generate(otpauthUri(secret), { small: true }, (s: string) => (qr = s));
+      print([c.bold('2FA configurado para "Apostar".'), '', 'En Google Authenticator → + → "Introducir clave de configuración":', `  Cuenta: QuantumBet`, `  Clave:  ${secret}`, '  Tipo:   Basado en tiempo', '', 'O escanea este QR con el autenticador (+ → "Escanear un código QR"):', '', qr, 'Mismo QR como otpauth://:', `  ${otpauthUri(secret)}`, '', `Código ahora mismo (para probar): ${totp(secret)}`, c.dim(`Guardado en ${file} (0600). Reinicia el servicio para que tome efecto.`)]);
+      return;
+    }
+    if (a[0] === 'qr') {
+      // la MISMA clave de nuevo (otro teléfono / reinstalar el autenticador), sin invalidar la anterior
+      const secret = loadTotpSecret(app.dataDir);
+      if (!secret) { print('No hay 2FA configurado: `qb 2fa setup`.'); return; }
+      const { default: qrcode } = await import('qrcode-terminal');
+      let qr = '';
+      qrcode.generate(otpauthUri(secret), { small: true }, (s: string) => (qr = s));
+      print(['QR de la clave actual (no cambia nada):', '', qr, `Código ahora mismo (para comparar con tu app): ${totp(secret)}`]);
       return;
     }
     if (a[0] === 'code') {
