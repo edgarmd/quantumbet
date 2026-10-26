@@ -1,7 +1,9 @@
-import type { BetslipDriver, InPagePrepareOptions, InPagePrepareResult, PageHealth, SlipSelection, SlipState, UiAddTarget } from '../../src/betslip/driver.js';
+import type { BetslipDriver, InPagePrepareOptions, InPagePrepareResult, PageHealth, PlaceOutcome, SlipSelection, SlipState, UiAddTarget } from '../../src/betslip/driver.js';
 import type { WsdkSelection } from '../../src/betslip/selection-builder.js';
 
 export interface FakeBehavior {
+  /** Skip the usual mismatch/suspended/login validation and return this verdict straight from `place`. */
+  placeOutcome?: PlaceOutcome;
   toggleFails?: boolean;
   setOddIdsFails?: boolean;
   uiFails?: boolean;
@@ -172,5 +174,20 @@ export class FakeDriver implements BetslipDriver {
 
   async resume(): Promise<void> {
     this.resumed++;
+  }
+
+  /** Mirrors the real validation in page-helper's `qb.place`: checks before the (simulated) click, never after. */
+  async place(o: { oddIds: number[]; stake: number; parlay: boolean }): Promise<PlaceOutcome> {
+    this.calls.push('place');
+    if (this.behavior.placeOutcome) return this.behavior.placeOutcome;
+    const have = this.state.selections.map((s) => s.oddId).slice().sort().join(',');
+    const want = [...o.oddIds].sort().join(',');
+    if (have !== want) return { outcome: 'mismatch', detail: 'cupón no coincide' };
+    const stake = o.parlay ? this.state.multipleStake : this.state.stakes[0];
+    if (typeof stake !== 'number' || Math.abs(stake - o.stake) > 0.001) return { outcome: 'mismatch', detail: 'monto distinto' };
+    if (this.state.selections.some((x) => x.oddStatus !== 0 || x.isEnabled === false)) return { outcome: 'suspended' };
+    if (!this.behavior.loggedIn) return { outcome: 'not_logged_in' };
+    this.state = { ...emptyState(), placed: (this.state.placed ?? 0) + 1 };
+    return { outcome: 'accepted' };
   }
 }

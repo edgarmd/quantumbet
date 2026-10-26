@@ -7,6 +7,7 @@
  *   enable <id|@user>… / disable <id|@user>…    choose monitored chats (LOCAL flag only; several at once)
  *   enable --carpeta NOMBRE    every channel/group of a folder (LOCAL flag only)
  *   test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--no-llm] [--no-resolve] [--slip] [--save-fixtures DIR]
+ *   simulate --text "…" [--channel NOMBRE]    feeds text through the REAL pipeline on `qb run` (real card/buttons/2FA/click)
  *   patterns [approve <id> | reject <id>]      tipster formats (detected → validated)
  *   safety                     print the allow-list
  */
@@ -155,7 +156,29 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
   }
 
   if (sub === 'test') return testCommand(o, tg);
-  throw new Error('uso: qb telegram login | chats | folders | enable | disable | test | patterns | safety');
+  if (sub === 'simulate') return simulateCommand(o);
+  throw new Error('uso: qb telegram login | chats | folders | enable | disable | test | simulate | patterns | safety');
+}
+
+/**
+ * Prueba de punta a punta con el proceso real (`qb run`): mete `--text` por el mismo camino que un mensaje de
+ * canal (clasifica, interpreta, decide, arma) — tarjeta y botones reales en Telegram, 2FA real, clic real si
+ * `QB_ALLOW_PLACEMENT=1`. El canal queda fijo en "Prueba manual (CLI)" (o `--channel`) para no mezclarse con
+ * las estadísticas de canales reales. No hace nada por sí sola si `qb run` no está corriendo.
+ */
+async function simulateCommand(o: Opts): Promise<void> {
+  const text = str(o.text);
+  if (!text) throw new Error('uso: qb telegram simulate --text "…" [--channel "Nombre"]');
+  const cfg = loadConfig();
+  const res = await fetch(`http://${cfg.http.host}:${cfg.http.port}/v2/telegram/simulate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(cfg.http.token ? { authorization: `Bearer ${cfg.http.token}` } : {}) },
+    body: JSON.stringify({ text, channel: str(o.channel) }),
+    signal: AbortSignal.timeout(60_000),
+  }).catch((e: unknown) => { throw new Error(`no respondió el servicio en ${cfg.http.host}:${cfg.http.port} (¿está \`qb run\` corriendo? ¿no es \`qb serve\`?) — ${e instanceof Error ? e.message : e}`); });
+  const body = await res.json() as { status?: string; error?: string };
+  if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+  print(`✓ metido en el flujo real: ${body.status}. Revisa Telegram — ahí sale la tarjeta de verdad.`);
 }
 
 async function folderChatIds(src: GramjsSource, name: string): Promise<Set<string>> {

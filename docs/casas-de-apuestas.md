@@ -244,7 +244,12 @@ y su `slip` no se activa hasta que:
 1. se identifica el endpoint de colocación real (con sesión, sin colocar nunca) y se bloquea en la red;
 2. un test e2e prueba que el cupón queda READY con **0** peticiones de colocación, como con Playdoit.
 
-El principio no cambia: el sistema prepara el cupón y el clic final siempre es humano.
+El principio por defecto no cambia: el sistema prepara el cupón y el clic final es humano. **Única excepción (2026-10-25,
+Playdoit):** con `QB_ALLOW_PLACEMENT=1` (apagado salvo que el usuario lo prenda), el clic lo da el bot — pero solo disparado
+por el botón **✅ Apostar** del usuario en Telegram + su código 2FA, con un permiso de red de un solo uso que se consume en esa
+única petición, y solo si el cupón coincide exactamente con lo aprobado (si no, aborta antes de clickear). Ver
+[apostar-con-el-bot.md](apostar-con-el-bot.md) y [colocacion-real-spec.md](colocacion-real-spec.md). Las demás casas
+(Novibet, Betway, 1xBet, Ivibet) siguen bajo el principio original: el clic final es siempre humano.
 
 ### 5.1 Nunca bonos, siempre saldo en efectivo (no negociable)
 

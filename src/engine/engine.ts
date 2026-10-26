@@ -4,7 +4,7 @@ import { OddStatus, SPORT_IDS } from '../altenar/enums.js';
 import { decimalToAmericanDisplay, toDecimal } from '../altenar/odds.js';
 import type { AEventDetails, AListResponse } from '../altenar/types.js';
 import { validateSlip, type ExpectedLeg } from '../betslip/betslip-validator.js';
-import type { BetslipDriver, InPagePrepareResult, SlipState } from '../betslip/driver.js';
+import type { BetslipDriver, InPagePrepareResult, PlaceOutcome, SlipState } from '../betslip/driver.js';
 import { buildSnapshot, type Snapshot, type WsdkSelection } from '../betslip/selection-builder.js';
 import { BrowserSession } from '../browser/session.js';
 import { PlaywrightBetslipDriver } from '../browser/playwright-driver.js';
@@ -249,6 +249,23 @@ export class PlaydoitEngine {
     });
     this.queue = job.catch(() => {});
     return job.catch(() => false);
+  }
+
+  /**
+   * Places the held cupón of `requestId` with ONE click (in `driver.place`). Requires
+   * `QB_ALLOW_PLACEMENT=1` for the network permission to arm; without it `SafetyGuard` keeps blocking
+   * `placeWidget` and this always returns `not_ready`.
+   */
+  async placeHeld(requestId: string): Promise<PlaceOutcome> {
+    if (this.held?.requestId !== requestId) return { outcome: 'not_held', detail: 'el cupón ya no es el de esta apuesta: vuelve a elegir monto' };
+    if (!this.driver?.place) return { outcome: 'not_ready', detail: 'sin navegador' };
+    const slip = await this.driver.read();
+    const oddIds = slip.selections.map((s) => s.oddId);
+    if (!oddIds.length) return { outcome: 'mismatch', detail: 'cupón vacío' };
+    const parlay = (slip.betType ?? 0) === 1;
+    const stake = (parlay ? slip.multipleStake : slip.stakes[0]) ?? 0;
+    this.session?.safety.armOnePlacement();
+    return this.driver.place({ oddIds, stake, parlay, timeoutMs: 30_000 });
   }
 
   /** v1-compatible entry point: returns the single-selection PrepareResult shape. */

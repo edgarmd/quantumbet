@@ -137,9 +137,30 @@ describe('in-page helper (window.__qb)', () => {
     expect(qb.probe().challenge).toBe(true);
   });
 
-  it('never exposes a placement API', async () => {
-    const qb = await boot();
-    expect(Object.keys(qb).some((k) => /place|confirm|submit/i.test(k))).toBe(false);
-    expect(PAGE_HELPER).not.toMatch(/PlaceBetButton[^"]*"\)\.click|placeWidget/);
+  it('qb.place aborts BEFORE clicking when the cupón does not match what was approved', async () => {
+    const qb = await boot({ addDelayMs: 60, catalog: { 20: sel(20) } });
+    await qb.prepare({ oddIds: [20], stake: 10, expand: true, clear: true, timeoutMs: 1000 });
+    expect(await qb.place({ oddIds: [999], stake: 10, parlay: false, timeoutMs: 100 })).toMatchObject({ outcome: 'mismatch' });
+    expect(await qb.place({ oddIds: [20], stake: 999, parlay: false, timeoutMs: 100 })).toMatchObject({ outcome: 'mismatch' });
+    expect(qb.readSlip().placed).toBe(0); // never clicked: counters.placed only moves from a real onBetPlacement
+  });
+
+  it('qb.place aborts BEFORE clicking when a selection is suspended or disabled', async () => {
+    const qb = await boot({ addDelayMs: 60, catalog: { 20: sel(20) } });
+    await qb.prepare({ oddIds: [20], stake: 10, expand: true, clear: true, timeoutMs: 1000 });
+    const key = Object.keys(localStorage).find((k) => k.endsWith('_betSelections'))!;
+    const j = JSON.parse(localStorage.getItem(key)!);
+    j.state.selections[0].odd.oddStatus = 3; // suspended
+    localStorage.setItem(key, JSON.stringify(j));
+    expect(await qb.place({ oddIds: [20], stake: 10, parlay: false, timeoutMs: 100 })).toMatchObject({ outcome: 'suspended' });
+    expect(qb.readSlip().placed).toBe(0);
+  });
+
+  it('qb.place reports not_logged_in from the real button text and never clicks it', async () => {
+    const qb = await boot({ addDelayMs: 60, catalog: { 20: sel(20) } });
+    await qb.prepare({ oddIds: [20], stake: 10, expand: true, clear: true, timeoutMs: 1000 });
+    // the fake slip's button reads "Inicia sesión para realizar apuestas" until logged in (see installFakeWsdk)
+    expect(await qb.place({ oddIds: [20], stake: 10, parlay: false, timeoutMs: 100 })).toMatchObject({ outcome: 'not_logged_in' });
+    expect(qb.readSlip().placed).toBe(0);
   });
 });

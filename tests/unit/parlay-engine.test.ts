@@ -247,6 +247,39 @@ describe('PlaydoitEngine — slip hold (human confirmation)', () => {
   });
 });
 
+describe('PlaydoitEngine — real placement (placeHeld)', () => {
+  it('places the held bet with its exact oddIds/stake; the slip-hold poll then sees it as PLACED', async () => {
+    const { engine, driver } = makeEngine({ loggedIn: true }, { slipHoldMs: 5000 });
+    const events: SlipEvent[] = [];
+    engine.events.on('slip', (e: SlipEvent) => events.push(e));
+    const a = await engine.prepareBet(parlay([monterrey, xolosOver]), { hold: true });
+    const out = await engine.placeHeld(a.requestId);
+    expect(out).toMatchObject({ outcome: 'accepted' });
+    expect(driver.calls).toContain('place');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(events.find((e) => e.type === 'released')).toMatchObject({ requestId: a.requestId, reason: 'PLACED' });
+  });
+
+  it("not_held when the requestId isn't the slip's current held bet (never clicks)", async () => {
+    const { engine, driver } = makeEngine({}, { slipHoldMs: 5000 });
+    await engine.prepareBet(parlay([monterrey, xolosOver]), { hold: true });
+    const out = await engine.placeHeld('otro-id');
+    expect(out).toMatchObject({ outcome: 'not_held' });
+    expect(driver.calls).not.toContain('place');
+    engine.releaseSlip();
+  });
+
+  it('a mismatched/suspended cupón never clicks and the slip stays held for another try', async () => {
+    const { engine, driver } = makeEngine({}, { slipHoldMs: 5000 });
+    const a = await engine.prepareBet(parlay([monterrey, xolosOver]), { hold: true });
+    driver.behavior.placeOutcome = { outcome: 'mismatch', detail: 'cupón no coincide' };
+    const out = await engine.placeHeld(a.requestId);
+    expect(out.outcome).toBe('mismatch');
+    expect(engine.heldBet?.requestId).toBe(a.requestId);
+    engine.releaseSlip();
+  });
+});
+
 describe('PlaydoitEngine — review regressions', () => {
   it('a named team that is neither side is an error, never the default side', async () => {
     const { engine } = makeEngine();

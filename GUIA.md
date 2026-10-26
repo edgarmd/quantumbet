@@ -44,7 +44,8 @@ Se cambia desde la terminal o desde el bot; no hace falta tocar `.env`.
    - **≈** = esa casa no tiene la línea exacta; te ofrece la más cercana que es **más fácil de ganar** (y lo dice en palabras).
    - **«Crear apuesta»** (Playdoit) / **«Bet Builder»** (Novibet) = piernas del mismo partido juntas en un solo boleto.
    - **✗ motivo** = esa casa no lo tiene (no encontró el partido, no tiene la línea, ya empezó…).
-3. Botones: **casa** donde meterla → **monto** → el bot **arma el cupón** en esa casa → tú das «Apostar».
+3. Botones: **casa** donde meterla → **monto** → el bot **arma el cupón** en esa casa → tú das «Apostar» (con `QB_ALLOW_PLACEMENT=1`,
+   en Playdoit además escribes tu código 2FA y ese toque dispara el clic real; las demás casas siguen siendo manuales).
 4. **Lo que no te avisa:** picks de pago o «VIP», mensajes sin partido, deportes no soportados, resúmenes de resultados.
 5. Si la lectura tiene dudas: «🟡 Revísala» con **Preparar · Playdoit + Novibet** o **Descartar**.
 
@@ -129,7 +130,10 @@ Explorador de fútbol de Playdoit: `qb football events --date 2026-10-23 --top 4
 
 ## Reglas que nunca cambian
 
-- **Nunca coloca apuestas.** Arma el cupón; el clic final es tuyo. Playdoit tiene además el bloqueo `QB_BLOCK_PLACEMENT=1`.
+- **Por defecto, nunca coloca apuestas.** Arma el cupón; el clic final es tuyo. Playdoit tiene además el bloqueo
+  `QB_BLOCK_PLACEMENT=1`. Con `QB_ALLOW_PLACEMENT=1` (apagado salvo que lo prendas tú) Playdoit es la única excepción: tú sigues
+  eligiendo casa, monto y tocando **✅ Apostar** + tu código 2FA en Telegram — el bot da ese clic por ti, validando que el
+  cupón sea exactamente el que aprobaste. Detalle: [apostar-con-el-bot.md](docs/apostar-con-el-bot.md).
 - **Telegram es solo lectura:** no envía, no borra, no sale de canales; solo el bot te escribe a ti.
 - **Cuotas siempre en decimal.**
 

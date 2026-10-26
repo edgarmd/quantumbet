@@ -245,7 +245,16 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, notifier, bets, log });
+    const placeBet = process.env.QB_ALLOW_PLACEMENT === '1'
+      ? async ({ book, bet }: { book: BookId; bet: Bet; amount: number }): Promise<{ placed: boolean; detail?: string }> => {
+          if (book !== 'playdoit') return { placed: false, detail: 'solo Playdoit por ahora' };
+          const out = await engine.placeHeld(bet.requestId);
+          const placed = out.outcome === 'accepted';
+          if (placed) bets.setPlaced(bet.requestId, 'playdoit');
+          return { placed, detail: out.detail ?? out.outcome };
+        }
+      : undefined;
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, placeBet, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined }));
     // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
@@ -291,6 +300,21 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
       prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
       practice: orchestrator ? (ids) => orchestrator!.practice(ids, (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)) : undefined,
+      simulateTip: orchestrator
+        ? async (text, channel) => ({
+            status: await orchestrator!.handleUnit({
+              channelId: 'cli-manual',
+              channelName: channel ?? 'Prueba manual (CLI)',
+              messageIds: [Date.now()],
+              text,
+              transcript: text,
+              images: [],
+              imagePaths: [],
+              receivedAt: new Date().toISOString(),
+              classified: true,
+            }),
+          })
+        : undefined,
     });
     log.info(`HTTP on http://${cfg.http.host}:${cfg.http.port}  (POST /v2/bets/prepare · /v1/bets/prepare · GET /v1/health · GET / · POST /v2/ticket/prepare)`);
   }

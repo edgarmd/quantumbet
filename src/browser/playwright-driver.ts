@@ -1,4 +1,4 @@
-import type { BetslipDriver, InPagePrepareOptions, InPagePrepareResult, PageHealth, SlipState, UiAddTarget } from '../betslip/driver.js';
+import type { BetslipDriver, InPagePrepareOptions, InPagePrepareResult, PageHealth, PlaceOutcome, SlipState, UiAddTarget } from '../betslip/driver.js';
 import { EngineError } from '../engine/errors.js';
 import type { BrowserSession } from './session.js';
 
@@ -8,6 +8,7 @@ type QbWindow = Window & {
     readSlip(): SlipState;
     clear(timeoutMs?: number): Promise<SlipState>;
     expand(timeoutMs?: number): Promise<boolean>;
+    place?(o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }): Promise<PlaceOutcome>;
   };
   altenarWSDK?: { set(p: unknown): void };
 };
@@ -35,6 +36,10 @@ export class PlaywrightBetslipDriver implements BetslipDriver {
 
   clear(): Promise<SlipState> {
     return this.helper(() => (window as QbWindow).__qb!.clear(2000));
+  }
+
+  place(o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }): Promise<PlaceOutcome> {
+    return this.helper((arg: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }) => (window as QbWindow).__qb!.place!(arg), o);
   }
 
   /** Last-resort path: navigate by hash to the event and click the odd button by its ARIA name. */

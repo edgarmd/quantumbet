@@ -13,8 +13,18 @@ const PLACE_TEXT = /realizar apuesta|apostar ahora|^apostar$|place bet|aceptar\s
 export class SafetyGuard {
   blocked = 0;
   readonly blockedUrls: string[] = [];
+  private allowOnePlacement = false;
 
   constructor(private readonly blockPlacement: boolean, private readonly log: Logger) {}
+
+  /**
+   * Lets exactly ONE `placeWidget` request through the network block below. Only takes effect with
+   * `QB_ALLOW_PLACEMENT=1`; called once per approved click by `engine.placeHeld`, right before the
+   * single `place()` call, and consumed on the first matching request (see `install`).
+   */
+  armOnePlacement(): void {
+    if (process.env.QB_ALLOW_PLACEMENT === '1') this.allowOnePlacement = true;
+  }
 
   async install(context: BrowserContext): Promise<void> {
     if (!this.blockPlacement) {
@@ -32,6 +42,11 @@ export class SafetyGuard {
         const u = new URL(req.url());
         const forbidden = FORBIDDEN_ENDPOINT_PATTERNS.some((p) => p.test(u.pathname)) || (isGateway(u.hostname) && req.method() !== 'GET');
         if (!forbidden) return route.continue();
+        if (forbidden && /placeWidget/i.test(u.pathname) && this.allowOnePlacement) {
+          this.allowOnePlacement = false; // consumed: the next placeWidget is blocked again
+          this.log.warn('ALLOWED one placeWidget (colocación aprobada)', { url: `${u.origin}${u.pathname}` });
+          return route.continue();
+        }
         this.blocked++;
         this.blockedUrls.push(`${req.method()} ${u.origin}${u.pathname}`);
         this.log.warn('BLOCKED placement/account request', { url: `${u.origin}${u.pathname}`, method: req.method() });

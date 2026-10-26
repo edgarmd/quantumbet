@@ -38,6 +38,7 @@ export const PAGE_HELPER = String.raw`
     on('onBetPlacement', () => { qb.counters.placed++; });
     on('onBetAccepted', () => { qb.counters.placed++; });
     on('onBetPlacementError', () => {});
+    on('onInsufficientBalance', () => {});
     return true;
   };
   const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 10);
@@ -141,6 +142,34 @@ export const PAGE_HELPER = String.raw`
     const W = window.altenarWSDK;
     if (W && ids().length) { W.set({ clearBetSlip: true }); await waitUntil(() => ids().length === 0, timeoutMs || 2000); }
     return qb.readSlip();
+  };
+
+  qb.place = async (o) => {
+    const s0 = qb.readSlip();
+    const have = s0.selections.map((x) => x.oddId).sort().join(',');
+    if (have !== [...o.oddIds].sort().join(',')) return { outcome: 'mismatch', detail: 'el cupón no es lo que aprobaste' };
+    const stake = o.parlay ? s0.multipleStake : s0.stakes[0];
+    if (typeof stake !== 'number' || Math.abs(stake - o.stake) > 0.001) return { outcome: 'mismatch', detail: 'monto distinto: ' + stake };
+    if (s0.selections.some((x) => x.oddStatus !== 0 || x.isEnabled === false)) return { outcome: 'suspended' };
+    if (!isExpanded()) await qb.expand(2500);
+    const box = slip();
+    const btn = box ? box.querySelector('[class*="PlaceBetButton"]') : null;
+    if (!btn) return { outcome: 'not_ready', detail: 'no veo el botón de apostar' };
+    const text = (btn.textContent || '').trim();
+    if (/inicia sesi|log ?in|sign ?in/i.test(text)) return { outcome: 'not_logged_in', detail: text };
+    if (/aceptar|accept|cambi/i.test(text)) return { outcome: 'odds_changed', detail: text };
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return { outcome: 'not_ready', detail: 'botón deshabilitado' };
+    const before = qb.counters.placed;
+    const seen = qb.events.length;
+    btn.click(); // ← EL clic. Uno solo, sin reintentos.
+    const until = Date.now() + (o.timeoutMs || 30000);
+    while (Date.now() < until) {
+      if (qb.counters.placed > before) return { outcome: 'accepted' };
+      const bad = qb.events.slice(seen).find((e) => e.ev === 'onBetPlacementError' || e.ev === 'onInsufficientBalance');
+      if (bad) return { outcome: bad.ev === 'onInsufficientBalance' ? 'insufficient' : 'rejected', detail: bad.d || '' };
+      await sleep(200);
+    }
+    return { outcome: 'timeout', detail: 'Playdoit no respondió: revisa en «Mis apuestas» antes de reintentar' };
   };
 
   qb.expand = async (timeoutMs) => {

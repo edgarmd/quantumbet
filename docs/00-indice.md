@@ -5,6 +5,7 @@
 ## Uso diario
 
 - [Plan del día: casas, carpeta, canales silenciados y montos](plan-del-dia.md) · [Operación 24/7](operacion-24-7.md) · [CLI completa](cli.md)
+- **[Pendiente](pendiente.md)** (lista viva de lo que falta; la usa `/continua`)
 - [Telegram (solo lectura)](telegram.md) · [IA gratis (Gemini / NVIDIA) y cómo medirla](ia-gratis.md) · [NVIDIA Build](nvidia-llm-gratis.md)
 - [Jornada: análisis de partidos de Novibet (FKG Scout)](jornada.md)
 

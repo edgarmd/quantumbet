@@ -17,6 +17,14 @@ export interface HttpServerOptions {
   prepareTicket?: (body: unknown) => Promise<{ httpStatus: number; body: unknown }>;
   /** POST /v2/practice { ids } — repite esos picks como alertas de práctica en Telegram (como `/practicar <id>`). */
   practice?: (ids: string[]) => Promise<void>;
+  /**
+   * POST /v2/telegram/simulate { text, channel? } — mete ese texto por el flujo REAL (clasifica, interpreta,
+   * decide, arma el cupón) como si lo hubiera mandado un canal: tarjeta y botones reales en Telegram, 2FA real,
+   * clic real si QB_ALLOW_PLACEMENT=1. Solo para pruebas — el canal queda fijo en "Prueba manual (CLI)" (o el
+   * que se pase) para no mezclarse con las estadísticas de canales reales. Necesita `qb run` (Telegram + decisión
+   * wired); ausente bajo `qb serve`.
+   */
+  simulateTip?: (text: string, channel?: string) => Promise<{ status: string }>;
 }
 
 const TICKET_UI_PATH = fileURLToPath(new URL('./ticket-ui.html', import.meta.url));
@@ -56,6 +64,7 @@ function readBody(req: http.IncomingMessage): Promise<string> {
  *   GET  /v2/events?sport=soccer    upcoming events of the warm index (teams, start, league) — lets `bet` run next to the service
  *   POST /v2/ticket/prepare  { type, lines, stake?, casa? }  free-text selections → resolved/armed ticket (see docs/cli.md "bet")
  *   GET  /                          minimalist local web UI for POST /v2/ticket/prepare (same origin, no build step)
+ *   POST /v2/telegram/simulate { text, channel? }  feeds text through the real channel-pick pipeline (`qb telegram simulate`)
  */
 export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions): Promise<http.Server> {
   const server = http.createServer(async (req, res) => {
@@ -117,6 +126,15 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         if (!ids.length) return send(res, 400, { error: '"ids": al menos un id de pick (tg…-…)' });
         void opts.practice(ids);
         return send(res, 202, { ok: true, ids });
+      }
+      if (req.method === 'POST' && url.pathname === '/v2/telegram/simulate') {
+        if (!opts.simulateTip) return send(res, 501, { error: 'necesita `qb run` (Telegram + decisión), no `qb serve`' });
+        let body: { text?: unknown; channel?: unknown } = {};
+        try { body = JSON.parse(await readBody(req)) as typeof body; } catch { /* cuerpo inválido */ }
+        const text = typeof body.text === 'string' ? body.text.trim() : '';
+        if (!text) return send(res, 400, { error: '"text": el pick a interpretar, como lo escribiría un canal' });
+        const channel = typeof body.channel === 'string' && body.channel.trim() ? body.channel.trim() : undefined;
+        return send(res, 200, await opts.simulateTip(text, channel));
       }
       if (req.method === 'POST' && url.pathname === '/v2/betslip/release') return send(res, 200, { released: engine.releaseSlip('RELEASED') });
       if (req.method === 'GET' && url.pathname === '/v2/status' && opts.status) return send(res, 200, await opts.status());

@@ -1,8 +1,9 @@
-# Colocación real — checklist de implementación (para que TÚ lo hagas y audites)
+# Colocación real — checklist de implementación (ya aplicado, para auditar)
 
-> **Versión corta y al día (2026-10-22): [apostar-con-el-bot.md](apostar-con-el-bot.md).** Este documento queda como referencia de
-> auditoría; sus números de línea son del commit `681f0f7` (el tipo `QbWindow` hoy vive en `src/browser/playwright-driver.ts` y
-> `PickDecision` recibe más dependencias, ver la guía corta).
+> **Implementado el 2026-10-25** siguiendo este checklist al pie de la letra (incluidas las 2 líneas marcadas `TODO TÚ`, paso 3.2
+> y 5.1 del detalle que sigue). **Versión corta y al día: [apostar-con-el-bot.md](apostar-con-el-bot.md)** (qué cambió, cómo
+> encenderlo). Este documento queda como referencia de auditoría; sus números de línea son del commit `681f0f7` original (el tipo
+> `QbWindow` hoy vive en `src/browser/playwright-driver.ts` y `PickDecision` recibe más dependencias, ver la guía corta).
 
 Lista exacta, archivo por archivo, de qué agregar o cambiar para que "Apostar" coloque de verdad en
 Playdoit. **No incluyo las dos líneas que ejecutan el gasto** (el `route.continue()` que deja salir la
@@ -229,11 +230,20 @@ Con `QB_ALLOW_PLACEMENT` sin poner, escribe en `tests/unit/`:
 
 ## Checklist de auditoría
 
-- [ ] `placeBet` es `undefined` salvo `QB_ALLOW_PLACEMENT=1` (Paso 7).
-- [ ] `armOnePlacement` no arma sin esa variable, y el permiso se consume en una petición (Paso 3).
-- [ ] Solo `placeWidget` puede pasar; cashout/cancel/placeToto/WidgetBetOperations siguen bloqueados.
-- [ ] `qb.place` aborta por `mismatch`/`suspended`/`odds_changed`/`not_logged_in` **antes** del clic (Paso 5).
-- [ ] Un solo clic, sin reintentos dentro de `qb.place`.
-- [ ] 2FA válido obligatorio e idempotencia `p.placing` (ya en `decision.place`, Paso 6).
-- [ ] `bets.setPlaced` solo con `outcome==='accepted'` (Paso 7).
-- [ ] Ivibet: colocación final sigue manual (confirmas en la app).
+- [x] `placeBet` es `undefined` salvo `QB_ALLOW_PLACEMENT=1` (Paso 7) — `src/app/system.ts`.
+- [x] `armOnePlacement` no arma sin esa variable, y el permiso se consume en una petición (Paso 3) — `src/browser/safety.ts`,
+      probado en `tests/unit/safety.test.ts`.
+- [x] Solo `placeWidget` puede pasar; cashout/cancel/placeToto/WidgetBetOperations siguen bloqueados — mismo test, caso
+      "stay blocked even while armed".
+- [x] `qb.place` aborta por `mismatch`/`suspended`/`odds_changed`/`not_logged_in` **antes** del clic (Paso 5) —
+      `src/browser/page-helper.ts`, probado en `tests/unit/page-helper.test.ts`.
+- [x] Un solo clic, sin reintentos dentro de `qb.place`.
+- [x] 2FA válido obligatorio e idempotencia `p.placing` (ya estaba en `decision.place`, Paso 6 — no se tocó).
+- [x] `bets.setPlaced` solo con `outcome==='accepted'` (Paso 7) — `src/app/system.ts`.
+- [x] Ivibet: colocación final sigue manual (confirmas en la app) — `placeBet` devuelve `'solo Playdoit por ahora'` para
+      cualquier libro que no sea `playdoit`.
+- [x] `engine.placeHeld`: `not_held` si el `requestId` no es el cupón retenido actual; nunca clickea en ese caso —
+      `tests/unit/parlay-engine.test.ts` ("PlaydoitEngine — real placement").
+
+Pendiente real (no de código): Paso 9, la primera apuesta en vivo con monto mínimo — la haces tú, presente, siguiendo
+[apostar-con-el-bot.md](apostar-con-el-bot.md).

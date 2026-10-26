@@ -94,6 +94,12 @@ export interface PageHealth {
   checkedAt: number;
 }
 
+/** Verdict of the single real placement click (see `place`). */
+export interface PlaceOutcome {
+  outcome: 'accepted' | 'rejected' | 'insufficient' | 'odds_changed' | 'not_logged_in' | 'mismatch' | 'suspended' | 'not_ready' | 'not_held' | 'timeout';
+  detail?: string;
+}
+
 export interface BetslipDriver {
   prepare(opts: InPagePrepareOptions): Promise<InPagePrepareResult>;
   read(): Promise<SlipState>;
@@ -106,4 +112,10 @@ export interface BetslipDriver {
   /** Resume the SDK after its inactivity timer paused polling. */
   resume?(): Promise<void>;
   screenshot?(name: string): Promise<string | undefined>;
+  /**
+   * The ONE click that places the held cupón for exactly these `oddIds`/`stake`. Validates the slip
+   * against what was approved before clicking (see page-helper `qb.place`); only `engine.placeHeld`
+   * calls this, and only after `SafetyGuard.armOnePlacement()` has let the network through.
+   */
+  place?(o: { oddIds: number[]; stake: number; parlay: boolean; timeoutMs?: number }): Promise<PlaceOutcome>;
 }

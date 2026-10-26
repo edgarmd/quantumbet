@@ -26,6 +26,9 @@ Sistema
   qb telegram chats [--buscar X] [--carpeta X] | folders | enable <id>… | enable --carpeta X   Canales a monitorear (marca local, por id)
   qb telegram test [--chat X] [--limit 50] [--since 24h] [--fixtures DIR] [--slip] [--no-llm]
                                  Práctica con historial: clasificación → contexto → OCR → apuesta → Playdoit (nunca coloca)
+  qb telegram simulate --text "…" [--channel "Nombre"]
+                                 Mete ese texto en el flujo REAL de qb run (tarjeta, botones, 2FA y clic reales si
+                                 QB_ALLOW_PLACEMENT=1) — canal "Prueba manual (CLI)", no mezcla estadísticas. Necesita qb run.
   qb telegram patterns [approve|reject <id>] · qb telegram safety
 
 Apuestas
