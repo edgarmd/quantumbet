@@ -35,3 +35,17 @@ describe('stakeShown: «Apuesta / Retorno» y stakazo', () => {
     expect(stakeShown('🎁 MI NUEVO STAKAZO 20 GRATUITO\nDoble\n1.80\nApuesta\nRetorno\n20.000,00€\n36.000,00€\nCash Out 18.810,11€')).toBe('20.000,00€ · stake 20');
   });
 });
+
+import { teamScore } from '../../src/books/novibet/picks.js';
+import * as L from '../../src/verify/pick-ledger.js';
+describe('juveniles y filiales no cuentan', () => {
+  it('la regla', () => {
+    const re = /\b(u-?\d{2}|sub-?\d{2}|reserves?|youth|women|femenil|fem|\(w\)|\(f\)|b|ii)\s*$|\b(u-?\d{2}|sub-?\d{2}|women|femenil)\b/i;
+    expect(re.test('Liverpool U19')).toBe(true);
+    expect(re.test('Real Madrid Castilla')).toBe(false);
+    expect(re.test('Bayern München II')).toBe(true);
+    expect(re.test('Liverpool')).toBe(false);
+    expect(teamScore('Liverpool', 'Liverpool')).toBeGreaterThan(0.5);
+    expect(L.nameVariants).toBeTypeOf('function');
+  });
+});

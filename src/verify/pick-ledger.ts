@@ -208,7 +208,9 @@ export function nameVariants(team: string): string[] {
   if (words.some((w) => WORD_EN[w])) out.push(words.filter((w) => w !== 'de').map((w) => WORD_EN[w] ?? w).join(' '));
   return [...new Set(out)];
 }
-const nameScore = (q: string, name: string) => Math.max(...nameVariants(q).map((v) => teamScore(v, name)));
+/** Juveniles, filiales y femeniles: «Liverpool» no es «Liverpool U19» (el pick se calificaba con el partido de la Sub-19). */
+const SIDE_TEAM = /\b(u-?\d{2}|sub-?\d{2}|reserves?|youth|women|femenil|fem|\(w\)|\(f\)|b|ii)\s*$|\b(u-?\d{2}|sub-?\d{2}|women|femenil)\b/i;
+const nameScore = (q: string, name: string) => (SIDE_TEAM.test(name) && !SIDE_TEAM.test(q) && !/\bii\b/i.test(q) ? 0 : Math.max(...nameVariants(q).map((v) => teamScore(v, name))));
 
 /** El partido terminado de `leg` en SofaScore, buscado por un equipo (local y si no, visitante) y confirmado con el rival y la fecha. */
 export async function findFinished(get: WebGet, leg: Leg, refMs: number): Promise<{ ev: SsEvent; swapped: boolean } | undefined> {
