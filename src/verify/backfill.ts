@@ -43,7 +43,7 @@ export async function backfillPicks(d: BackfillDeps, opts: { since: string; only
         out.picks++;
         opts.onProgress?.(`✓ ${r.created_at.slice(0, 10)} · ${r.source_channel} · ${ib.bet.legs.map((l) => `${l.event.home ?? l.event.participants?.[0] ?? '?'}${l.event.away ? ` vs ${l.event.away}` : ''}`).join(' + ')}`);
       } else {
-        const why = ib.ignore === 'paid' ? 'pick de pago' : ib.ignore === 'incomplete' ? 'pick incompleto' : ib.ignore === 'unsupported' ? 'deporte no soportado' : ib.status === 'NOT_A_BET' ? 'sin apuesta' : 'no reconocida';
+        const why = ib.ignore === 'paid' ? 'pick de pago' : ib.ignore === 'incomplete' ? 'pick incompleto' : ib.ignore === 'unsupported' ? 'no soportado' : ib.ignore === 'postponed' ? 'partido aplazado' : ib.status === 'NOT_A_BET' ? 'sin apuesta' : 'no reconocida';
         d.bets.upsertRaw(r.id, { status: 'IGNORED', summary: `Releído: ${why}`, rawText: text, channel: r.source_channel ?? undefined, receivedAt: r.created_at, data: { extraction } });
         out.ignored++;
       }

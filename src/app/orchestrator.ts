@@ -319,7 +319,13 @@ export class Orchestrator {
     const channel = u.channelName ?? u.channelId;
     if (ib.status === 'NOT_A_BET') {
       // de pago, incompleto o deporte no soportado: queda en el registro (qb bets) pero NO se avisa por Telegram
-      const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)' : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${ib.reasons[0]?.replace(/^pick incompleto: /, '') ?? ''}` : ib.ignore === 'unsupported' ? 'Deporte no soportado (no se avisa)' : 'Mensaje sin apuesta';
+      const why0 = ib.reasons[0] ?? '';
+      const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)'
+        : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${why0.replace(/^pick incompleto: /, '')}`
+        : ib.ignore === 'postponed' ? 'Partido aplazado (no se avisa)'
+        // «mercado que no se puede armar: «Jugador - Ace - Logros…»» no es un deporte: que la etiqueta diga cuál es
+        : ib.ignore === 'unsupported' ? (/^mercado/.test(why0) ? `Mercado no soportado (no se avisa): ${why0.replace(/^mercado que no se puede armar: /, '')}` : /^publicidad/.test(why0) ? 'Publicidad de una casa (no se avisa)' : 'Deporte no soportado (no se avisa)')
+        : 'Mensaje sin apuesta';
       this.d.bets.upsertRaw(id, { status: 'IGNORED', summary, rawText: u.text, channel, receivedAt: u.receivedAt, ...(ib.ignore ? { data: { extraction, ignore: ib.ignore } } : {}) });
       if (ib.ignore) { this.d.log.info(`[orchestrator] ${id}: ${summary}`); await this.suggestMute(u); }
       if (u.practice) await this.practiceSilent(id, u, summary.replace(/ \(no se avisa\)/, ''));

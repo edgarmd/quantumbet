@@ -34,6 +34,7 @@ Cuando recibas una conversación (varios mensajes con su rol):
 - Stake: "Stake 3/10", "2u", "3 unidades" → stake_raw tal cual.
 - Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.
 - Una captura de «Crear apuesta» / «Bet Builder» con UNA cuota para el bloque es UNA combinada del mismo partido (bet_type parlay, separate_singles=false), nunca sencillas. Solo un bloque «Sencillas» son simples.
+- Si el renglón del equipo trae una bandera (🇦🇹 SK Rapid, 🇵🇱 Wisła), pon ese país en league («Austria», «Polonia»): distingue clubes de nombre parecido en distintos países.
 - «Equipo — Gana/Emp» = doble oportunidad (ese equipo o empate). Bajo un encabezado «PRONÓSTICOS +1.5 GOLES», «Equipo — +1.5» = MÁS DE 1.5 GOLES DEL PARTIDO de ese equipo (suggested_kind total, nunca hándicap ni goles del equipo).
 - Aces, dobles faltas y estadísticas de un tenista («Ben Shelton hará 15 o más aces», «Jugador - Ace - Logros») NO son «ganador»: market_text con la estadística tal cual (se descarta como mercado no soportado). Un periodo escrito («1° set - Más de 8.5 juegos») va en suggested_period.
 - Una quiniela de MARCADOR EXACTO (tabla de partidos con casillas de resultado) es una apuesta SENCILLA a marcador exacto por cada fila con marcador; si las casillas están vacías, no es apuesta (is_bet=false).

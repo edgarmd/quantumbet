@@ -67,7 +67,53 @@ const ALIASES: Record<string, string[]> = {
   'paises bajos': ['holanda'],
   inglaterra: ['england'],
   alemania: ['germany'],
+  // auditoría 2026-11-06 (Las Benditas): nombres que el canal escribe distinto del feed
+  'sk rapid': ['rapid wien', 'rapid vienna', 'sk rapid wien'],
+  'rapid viena': ['rapid wien', 'rapid vienna'],
+  'estrella roja': ['crvena zvezda', 'red star belgrade', 'fk crvena zvezda'],
+  tns: ['the new saints'],
+  'top oss': ['oss'],
 };
+
+/**
+ * Ciudades en español dentro del nombre («Wisła Cracovia», «Sparta Praga», «Estrella Roja de Belgrado»): la palabra se cambia por
+ * la del feed y se prueba esa variante. Por palabra, para que sirva con cualquier club de esa ciudad.
+ */
+const EXONYMS: Record<string, string[]> = {
+  cracovia: ['krakow'],
+  praga: ['praha', 'prague'],
+  varsovia: ['warszawa', 'warsaw'],
+  belgrado: ['beograd', 'belgrade'],
+  colonia: ['koln', 'cologne'],
+  viena: ['wien', 'vienna'],
+  moscu: ['moscow'],
+  kiev: ['kyiv'],
+  lisboa: ['lisbon'],
+  atenas: ['athens'],
+  estambul: ['istanbul'],
+  bucarest: ['bucuresti', 'bucharest'],
+  copenhague: ['kobenhavn', 'copenhagen'],
+  gotemburgo: ['goteborg'],
+  estocolmo: ['stockholm'],
+  basilea: ['basel'],
+  ginebra: ['geneve', 'geneva'],
+  amberes: ['antwerp'],
+  brujas: ['brugge'],
+  lieja: ['liege'],
+  oporto: ['porto'],
+  munich: ['munchen'],
+};
+
+function exonymVariants(text: string): string[] {
+  const words = text.split(' ');
+  if (!words.some((w) => EXONYMS[w])) return [];
+  let out = [words];
+  for (let i = 0; i < words.length; i++) {
+    const alts = EXONYMS[words[i]!];
+    if (alts) out = out.flatMap((ws) => [ws, ...alts.map((a) => ws.map((w, j) => (j === i ? a : w)))]);
+  }
+  return out.slice(1).map((ws) => ws.join(' '));
+}
 
 /** Validated team aliases loaded from the database (qb aliases approve). Normalized keys/values. */
 const runtime = new Map<string, string[]>();
@@ -80,7 +126,8 @@ export function registerTeamAliases(entries: Array<{ phrase: string; target: str
 export function expandAlias(normalizedText: string): string[] {
   const r = runtime.get(normalizedText);
   const s = ALIASES[normalizedText];
-  return r ? [...(s ?? []), ...r] : s ?? [];
+  const ex = exonymVariants(normalizedText);
+  return [...(s ?? []), ...(r ?? []), ...ex];
 }
 
 /** Static nickname dictionary (seed shown by `qb aliases list`). */

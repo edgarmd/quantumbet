@@ -77,8 +77,11 @@ const WOMEN_RE = /\((f|w|fem)\)|\bfemenil\b|\bfemenino\b|\bwomen\b|\bmujeres\b|\
 const YOUTH_RE = /\bsub[\s-]?\d{2}\b|\bu[\s-]?\d{2}\b|\bjuvenil\b|\byouth\b|\bsub\d{2}\b/;
 const RESERVE_RE = /\breserves?\b|\breserva\b|\bii\b|\sb$/;
 
+/** Letters NFD does not decompose (Polish ł, Nordic ø/æ, Balkan đ, German ß, Turkish ı): «Wisła» was «wis a», «Bodø» «bod». */
+const PLAIN: Record<string, string> = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', đ: 'd', Đ: 'D', ß: 'ss', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ı: 'i', ð: 'd', þ: 'th' };
+
 export function stripAccents(s: string): string {
-  return s.normalize('NFD').replace(/\p{M}+/gu, '');
+  return s.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[łŁøØđĐßæÆœŒıðþ]/g, (c) => PLAIN[c] ?? c);
 }
 
 export function normalizeName(raw: string): NormName {

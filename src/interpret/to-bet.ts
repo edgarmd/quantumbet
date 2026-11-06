@@ -12,7 +12,7 @@ import type { Extraction, ExtractedLeg } from './schema.js';
 export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
 
 /** Por qué un mensaje que parecía pick NO se avisa: de pago, incompleto (sin partido o sin selección) o de un deporte que no se apuesta. */
-export type IgnoreReason = 'paid' | 'incomplete' | 'unsupported';
+export type IgnoreReason = 'paid' | 'incomplete' | 'unsupported' | 'postponed';
 
 export interface InterpretedBet {
   status: InterpretedStatus;
@@ -139,6 +139,10 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const marketOf = (l: ExtractedLeg) => fold([l.market_text, l.selection_text, ...l.ambiguity_reasons].filter(Boolean).join(' '));
   const badLeg = x.legs.find((l) => UNSUPPORTED_MARKET.test(marketOf(l)));
   if (badLeg) return ignored('unsupported', `mercado que no se puede armar: «${[badLeg.market_text, badLeg.selection_text].filter(Boolean).join(' ').slice(0, 80)}»`);
+  // la propia captura dice que el partido se aplazó (Pro Analyst Castellón–Eibar, 2026-11-06): lectura correcta, pero no se apuesta
+  // solo lo que dice la CAPTURA (el cupón de la casa marca «APLAZADO»), no el texto del tipster («el de ayer se aplazó, hoy…»)
+  const ocrPart = ctx.sourceText?.split(/texto le[ií]do por ocr/i).slice(1).join(' ');
+  if (ocrPart && /\b(aplazad[oa]|pospuest[oa]|postponed)\b/.test(fold(ocrPart))) return ignored('postponed', 'partido aplazado (lo dice la captura): no se apuesta');
   // publicidad de una casa (banner con su leyenda legal), no un pick del canal
   if (ctx.sourceText && PROMO_BANNER.test(fold(ctx.sourceText))) return ignored('unsupported', 'publicidad de una casa, no un pick del canal');
 

@@ -6,7 +6,7 @@ import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
 import { extractionToBet } from '../../src/interpret/to-bet.js';
 import { marketSeed } from '../../src/markets/dictionary.js';
 import { MarketNormalizer } from '../../src/markets/normalizer.js';
-import { teamSimilarity } from '../../src/catalog/normalize.js';
+import { normalizeName, teamSimilarity } from '../../src/catalog/normalize.js';
 import { listIsParlay } from '../../src/app/orchestrator.js';
 import { AliasStore } from '../../src/store/aliases.js';
 import { Store } from '../../src/store/db.js';
@@ -60,5 +60,22 @@ describe('auditoría 2026-11-06', () => {
     expect(listIsParlay('LAS BENDITAS FIJAS FREE ⚽🍀', 'Hoy van como SENCILLAS')).toBe(false);
     expect(listIsParlay('Rey Analista', 'lista')).toBe(false);
     expect(listIsParlay('Mi Canal', 'lista', 'mi canal, otro')).toBe(true);
+  });
+
+  it('la captura dice «APLAZADO»: no se apuesta; el tipster diciendo que otro se aplazó no tumba el pick', () => {
+    const l = leg({ home: 'CD Castellón', away: 'Eibar', market_text: '1ª mitad - Goles', selection_text: 'Más de 0 goles en la 1ª mitad', line: 0.5, suggested_kind: 'total', suggested_period: 'first_half', suggested_side: 'over' });
+    const at = (sourceText: string) => extractionToBet(ex([l]), norm, { requestId: 'a', receivedAt: new Date().toISOString(), sourceText });
+    expect(at('APUESTA GRATUITA\nTexto leído por OCR en las imágenes: CD Castellón Vie 6 nov Eibar 20:30 APLAZADO')).toMatchObject({ status: 'NOT_A_BET', ignore: 'postponed' });
+    expect(at('El de ayer fue aplazado, hoy vamos con este\nTexto leído por OCR en las imágenes: CD Castellón Eibar 20:30').ignore).toBeUndefined();
+  });
+
+  it('nombres: ł/ø/đ ya no se pierden; ciudades en español (Cracovia, Praga) y alias del canal', () => {
+    expect(normalizeName('Wisła Kraków').text).toBe('wisla krakow');
+    expect(normalizeName('Bodø/Glimt').tokens).toContain('bodo');
+    // «Wisła Cracovia» es Wisła Kraków, no KS Cracovia (antes el lado salía volteado)
+    expect(teamSimilarity('Wisła Cracovia', 'Wisla Krakow')).toBeGreaterThan(teamSimilarity('Wisła Cracovia', 'KS Cracovia'));
+    expect(teamSimilarity('Sparta Praga', 'Sparta Praha')).toBe(1);
+    expect(teamSimilarity('Estrella Roja', 'FK Crvena Zvezda')).toBe(1);
+    expect(teamSimilarity('TNS', 'The New Saints')).toBe(1);
   });
 });
