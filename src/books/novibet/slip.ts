@@ -37,6 +37,7 @@ import type { FeedSession, MarketFilterAlias } from './feed.js';
 import { americanToDecimal } from '../../altenar/odds.js';
 import { NOVIBET_PLACE_TEXT, novibetPlacementCandidate, novibetRequestBlocked } from './guard.js';
 import { profileHolderPid } from './profile.js';
+import { KEEP_LOGIN_EVERY_MS, sessionCookiesToKeep } from '../../browser/keep-login.js';
 
 /** Tab label(s) of the match page per feed category (soccer confirmed 2026-10-16 on a Liga MX match; basketball 2026-10-22 on NBA). */
 export const TAB_BY_ALIAS: Record<MarketFilterAlias, string[]> = {
@@ -159,10 +160,8 @@ export { profileHolderPid };
  * (`--restore-last-session` does not keep it either). Given a date it stays in the profile; the password is never stored, the
  * house still decides how long a login lasts, and logging out deletes the cookie as usual.
  */
-const KEEP_LOGIN_EVERY_MS = 10_000;
-const KEEP_LOGIN_DAYS = 30;
 export function loginCookiesToKeep(cookies: Cookie[], nowSec: number): Cookie[] {
-  return cookies.filter((c) => c.expires === -1 && /(?:^|\.)novibet\.mx$/i.test(c.domain)).map((c) => ({ ...c, expires: nowSec + KEEP_LOGIN_DAYS * 86_400 }));
+  return sessionCookiesToKeep(cookies, /(?:^|\.)novibet\.mx$/i, nowSec);
 }
 
 const pickKey = (p: NovibetPick) => `${p.eventId}:${p.marketId}:${p.caption}`;
@@ -498,6 +497,16 @@ export class NovibetSlip {
       const page = await this.open();
       return page.evaluate(() => document.body.innerText).catch(() => '');
     });
+  }
+
+  /**
+   * Is the user logged in? By the login cookie (`.AspNet.SharedAuth`), without touching the page: undefined while the window
+   * is not open (it opens with the first pick).
+   */
+  async loggedIn(): Promise<boolean | undefined> {
+    if (!this.ctx) return undefined;
+    const cookies = await this.ctx.cookies('https://www.novibet.mx').catch(() => undefined);
+    return cookies ? cookies.some((c) => c.name === '.AspNet.SharedAuth' && !!c.value) : undefined;
   }
 
   /** The cupón now armed belongs to this pick (bet requestId): only `place(id)` with that id may press «Apostar». */

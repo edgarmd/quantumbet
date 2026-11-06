@@ -99,6 +99,31 @@ export interface System extends Stores {
   stop(): Promise<void>;
 }
 
+/**
+ * Vigila la sesión de cada casa: al pasar de iniciada (o desconocida al arrancar) a NO iniciada avisa una vez; al volver,
+ * avisa que ya quedó. `undefined` = no se sabe (ventana cerrada): no cambia nada. Pure-ish (tests/unit/keep-login.test.ts).
+ */
+export function watchLogins(checks: Partial<Record<'playdoit' | 'novibet', () => Promise<boolean | undefined>>>, say: (t: string) => Promise<void>, log: Logger) {
+  const last = new Map<string, boolean>();
+  const name = { playdoit: 'Playdoit', novibet: 'Novibet' } as const;
+  return async (): Promise<void> => {
+    for (const [book, check] of Object.entries(checks) as Array<['playdoit' | 'novibet', () => Promise<boolean | undefined>]>) {
+      const now = await check().catch(() => undefined);
+      if (now === undefined) continue;
+      const before = last.get(book);
+      last.set(book, now);
+      if (now === before) continue;
+      if (!now) {
+        log.warn(`[login] ${name[book]}: sesión NO iniciada`);
+        await say(`⚠️ <b>${name[book]}: no hay sesión iniciada</b> en su ventana de la Mac. Inicia sesión ahí (una vez; ya se guarda aunque se reinicie) para que el bot pueda apostar cuando no estés.`).catch(() => undefined);
+      } else if (before === false) {
+        log.info(`[login] ${name[book]}: sesión iniciada`);
+        await say(`✅ ${name[book]}: sesión iniciada otra vez.`).catch(() => undefined);
+      }
+    }
+  };
+}
+
 /** Lo que se le dice al usuario por cada resultado del clic en Novibet. */
 const NOVIBET_OUTCOME: Record<import('../books/novibet/slip.js').NovibetPlaceOutcome['outcome'], string> = {
   accepted: 'apuesta aceptada',
@@ -334,6 +359,16 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (telegram && pipeline) tasks.push(startTelegram(telegram, pipeline, tgStore, app, log, planReader).then((p) => (poller = p)));
   await Promise.all(tasks);
   await notifier.start().catch((e) => log.warn(`notifier not started: ${e instanceof Error ? e.message : e}`));
+  // se cerró la sesión de una casa: avisar YA por el bot (para loguearse antes de alejarse de la Mac), y otra vez cuando vuelve
+  if (telegram) {
+    const loginWatch = watchLogins({
+      playdoit: async () => (engine ? ((await engine.health().catch(() => undefined))?.page as { loggedIn?: boolean } | null | undefined)?.loggedIn : undefined),
+      ...(novibetSlip ? { novibet: () => novibetSlip!.loggedIn() } : {}),
+    }, (t) => notifier.send(t).then(() => undefined), log);
+    const t = setInterval(() => void loginWatch(), 120_000);
+    t.unref();
+    setTimeout(() => void loginWatch(), 60_000).unref();
+  }
 
   let ticketSweep: ReturnType<typeof setInterval> | undefined;
   if (ticketFlow) {

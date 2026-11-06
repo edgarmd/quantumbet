@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { KEEP_LOGIN_EVERY_MS, sessionCookiesToKeep } from './keep-login.js';
 import path from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
 import type { EngineConfig } from '../config/config.js';
@@ -78,6 +79,8 @@ export class BrowserSession {
     }
     this.timers.push(setInterval(() => void this.health({ force: true }).catch(() => {}), this.cfg.healthIntervalMs));
     this.timers.push(setInterval(() => void this.keepAlive().catch(() => {}), this.cfg.keepAliveMs));
+    // the login is a session cookie (JSESSIONID) the browser drops on its next start: keep it in the profile (src/browser/keep-login.ts)
+    this.timers.push(setInterval(() => void this.keepLogin(), KEEP_LOGIN_EVERY_MS));
     for (const t of this.timers) t.unref();
   }
 
@@ -212,7 +215,15 @@ export class BrowserSession {
     return file;
   }
 
+  private async keepLogin(): Promise<void> {
+    const ctx = this.context;
+    if (!ctx) return;
+    const keep = sessionCookiesToKeep(await ctx.cookies().catch(() => []), /(?:^|\.)playdoit\.mx$/i, Math.floor(Date.now() / 1000));
+    if (keep.length) await ctx.addCookies(keep).catch(() => undefined);
+  }
+
   async close(): Promise<void> {
+    await this.keepLogin(); // a login from the last few seconds
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
     await this.context?.close().catch(() => {});
