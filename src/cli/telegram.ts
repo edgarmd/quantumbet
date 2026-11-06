@@ -157,7 +157,7 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
 
   if (sub === 'test') return testCommand(o, tg);
   if (sub === 'simulate') return simulateCommand(o);
-  if (sub === 'reenviar' || sub === 'replay') return replayCommand(o);
+  if (sub === 'reenviar' || sub === 'replay') return replayCommand(o, args.slice(1));
   throw new Error('uso: qb telegram login | chats | folders | enable | disable | test | simulate | patterns | safety');
 }
 
@@ -183,13 +183,13 @@ async function simulateCommand(o: Opts): Promise<void> {
 }
 
 /** `qb telegram reenviar [--horas N]`: el servicio relee de Telegram los mensajes de hoy y los manda al bot como práctica. */
-async function replayCommand(o: Opts): Promise<void> {
+async function replayCommand(o: Opts, ids: string[] = []): Promise<void> {
   const cfg = loadConfig();
   const hours = Number(str(o.horas) ?? str(o.hours) ?? 0) || undefined;
   const res = await fetch(`http://${cfg.http.host}:${cfg.http.port}/v2/telegram/replay`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(cfg.http.token ? { authorization: `Bearer ${cfg.http.token}` } : {}) },
-    body: JSON.stringify(hours ? { hours } : {}),
+    body: JSON.stringify({ ...(hours ? { hours } : {}), ...(ids.length ? { ids } : {}) }),
     signal: AbortSignal.timeout(30_000),
   }).catch((e: unknown) => { throw new Error(`no respondió el servicio en ${cfg.http.host}:${cfg.http.port} (¿está \`qb run\` corriendo?) — ${e instanceof Error ? e.message : e}`); });
   const body = await res.json() as { since?: string; error?: string };

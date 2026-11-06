@@ -404,3 +404,52 @@ describe('PickDecision — Novibet Bet Builder at its real price (2026-10-22)', 
     expect(text).not.toMatch(/★ Novibet/);
   });
 });
+
+describe('PickDecision — «✂️ Elegir patas» de un parlay (2026-11-06)', () => {
+  const parlay = parseAnyBet({ version: 2, requestId: 'pr-tg39-35', type: 'parlay', odds: { format: 'decimal', value: 9.5 }, legs: [
+    { sport: 'soccer', event: { home: 'SK Rapid' }, market: { kind: 'double_chance' }, selection: { side: 'home_or_draw', team: 'SK Rapid' } },
+    { sport: 'soccer', event: { home: 'VVV-Venlo' }, market: { kind: 'total' }, selection: { side: 'over', line: 1.5 } },
+    { sport: 'soccer', event: { home: 'Hammarby' }, market: { kind: 'double_chance' }, selection: { side: 'home_or_draw', team: 'Hammarby' } },
+  ] });
+  const unavailable = { requestId: 'pr-tg39-35', type: 'parlay', status: 'UNAVAILABLE', failedLegs: [0], warnings: [], legs: [{ index: 0, status: 'NOT_FOUND', error: { code: 'EVENT_AMBIGUOUS', message: 'hay dos partidos parecidos' } }] } as unknown as BetResult;
+
+  it('la tarjeta ofrece elegir patas; se quita una y se cotizan solo las demás, sin la cuota combinada del tipster', async () => {
+    const asked: Bet[] = [];
+    const engine = { prepareBet: async (b: Bet) => { asked.push(b); return !b.requestId.endsWith("-s6") ? unavailable : ({ ...ready(2.4), requestId: b.requestId, combined: { priceDecimal: 2.4 } } as unknown as BetResult); }, releaseSlip: () => true, clearSlipFor: async () => true } as unknown as PickDecision['d']['engine'];
+    const notifier = new MemoryNotifier();
+    const upserts: string[] = [];
+    const d = new PickDecision({ engine, notifier, bets: { log: () => {}, setStatus: () => {}, upsert: (b: Bet) => { upserts.push(b.requestId); } } as never, log: silentLogger });
+    const press = (data: string) => d.button(data, async () => {}, async (t) => { await notifier.send(t); });
+    await d.propose(parlay, unavailable, { channel: 'LAS BENDITAS FIJAS FREE' });
+    // aunque no esté completa en ninguna casa, se puede recortar
+    expect(notifier.sent[0]!.buttons!.flat().map((b) => b.data)).toContain('dl:pr-tg39-35');
+    await press('dl:pr-tg39-35');
+    const list = notifier.sent.at(-1)!;
+    expect(list.text).toMatch(/Elige las patas · 3 de 3/);
+    expect(list.text).toMatch(/1\. SK Rapid — Doble oportunidad/);
+    await press('dlt:0:pr-tg39-35');
+    expect(notifier.sent.find((m) => m.id === list.id)!.text).toMatch(/2 de 3/);
+    await press('dlok:pr-tg39-35');
+    const quoted = asked.at(-1)!;
+    expect(quoted.legs.map((l) => l.event.home)).toEqual(['VVV-Venlo', 'Hammarby']);
+    expect(quoted.type).toBe('parlay');
+    expect(quoted.odds).toBeUndefined();
+    expect(quoted.requestId).toBe('pr-tg39-35-s6');
+    expect(upserts).toEqual(['pr-tg39-35-s6']);
+    // y llega su tarjeta normal (casa → monto → Apostar)
+    expect(notifier.sent.at(-1)!.buttons!.flat().map((b) => b.data)).toContain('dc:playdoit:pr-tg39-35-s6');
+  });
+
+  it('no deja cotizar sin patas, y una sencilla no ofrece elegir patas', async () => {
+    const engine = { prepareBet: async () => ready(2), releaseSlip: () => true, clearSlipFor: async () => true } as unknown as PickDecision['d']['engine'];
+    const notifier = new MemoryNotifier();
+    const d = new PickDecision({ engine, notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    let said = '';
+    await d.propose(parlay, ready(2));
+    await d.button('dlall:pr-tg39-35', async () => {}, async () => {});
+    await d.button('dlok:pr-tg39-35', async (t) => { said = t; }, async () => {});
+    expect(said).toBe('Marca al menos una pata');
+    await d.propose(bet, ready(2));
+    expect(notifier.sent.at(-1)!.buttons!.flat().some((b) => b.data.startsWith('dl:'))).toBe(false);
+  });
+});

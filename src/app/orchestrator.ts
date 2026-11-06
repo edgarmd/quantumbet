@@ -66,7 +66,7 @@ export interface OrchestratorDeps {
   /** `/practicar`: vuelve a leer de Telegram un mensaje ya recibido (texto + fotos). Optional. */
   practiceSource?: { fetch(chatId: string, messageId: number): Promise<{ text?: string; photos: TipImage[] } | undefined> };
   /** `/reenviar`: relee de Telegram todos los mensajes desde `sinceIso` y los repite como práctica (src/app/system.ts). Optional. */
-  replay?: (sinceIso: string, say: (t: string) => Promise<void>) => Promise<{ messages: number; picks: number }>;
+  replay?: (sinceIso: string, say: (t: string) => Promise<void>, only?: string[]) => Promise<{ messages: number; picks: number }>;
   /** Calificaciones 👍/👎 de las alertas y correcciones que entran al prompt (src/app/feedback.ts). Optional. */
   feedback?: FeedbackStore;
   channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
@@ -621,10 +621,12 @@ export class Orchestrator {
       case 'reenviar': {
         // «/reenviar» = todo lo de hoy · «/reenviar 3h» = lo de las últimas 3 horas
         if (!this.d.replay) { await reply('El reenvío necesita Telegram en este proceso (`qb run`).'); return; }
-        const h = args[0]?.match(/^(\d+)h$/i);
+        // «/reenviar tg3966105834-35 tg1446070417-51592» = solo esos mensajes (de hoy)
+        const ids = args.filter((a) => /^(pr-)?tg\d+-\d+/.test(a));
+        const h = args.find((a) => /^\d+h$/i.test(a))?.match(/^(\d+)h$/i);
         const since = h ? new Date(Date.now() - Number(h[1]) * 3_600_000) : new Date(`${localDay()}T00:00:00`);
         await reply(`🔁 Releo de Telegram los mensajes desde ${since.toLocaleString('es-MX', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}…`);
-        void this.d.replay(since.toISOString(), reply).catch((e: unknown) => this.d.log.warn(`[replay] ${e instanceof Error ? e.stack : e}`));
+        void this.d.replay(since.toISOString(), reply, ids.length ? ids : undefined).catch((e: unknown) => this.d.log.warn(`[replay] ${e instanceof Error ? e.stack : e}`));
         return;
       }
       case 'aprendizaje': {

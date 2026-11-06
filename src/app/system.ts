@@ -161,7 +161,9 @@ function practiceSourceFor(tg: GramjsSource) {
  */
 function replayFor(tg: GramjsSource, tgStore: TelegramStore, ocr: OcrEngine, orchestrator: () => Orchestrator, isMuted: (chatId: string) => boolean, log: Logger) {
   let running = false;
-  return async (sinceIso: string, say: (t: string) => Promise<void>): Promise<{ messages: number; picks: number }> => {
+  /** `only`: ids «tg<chat>-<msg>» (o «pr-…»): se lee el día completo (contexto y álbumes bien armados) pero solo se mandan los picks que tocan esos mensajes. */
+  return async (sinceIso: string, say: (t: string) => Promise<void>, only?: string[]): Promise<{ messages: number; picks: number }> => {
+    const wanted = only?.length ? new Set(only.map((x) => x.replace(/^pr-/, '').match(/^tg(\d+)-(\d+)/)).filter((m): m is RegExpMatchArray => !!m).flatMap((m) => [`-100${m[1]}:${m[2]}`, `-${m[1]}:${m[2]}`])) : undefined;
     if (running) { await say('Ya estoy reenviando; espera a que termine.'); return { messages: 0, picks: 0 }; }
     running = true;
     try {
@@ -180,7 +182,9 @@ function replayFor(tg: GramjsSource, tgStore: TelegramStore, ocr: OcrEngine, orc
       // un contexto que recibe fragmentos se emite varias veces: solo cuenta su última versión
       const latest = new Map<string, PipelineUnit>();
       for (const u of units) { latest.delete(u.context.id); latest.set(u.context.id, u); }
-      const list = [...latest.values()].sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt));
+      const list = [...latest.values()]
+        .filter((u) => !wanted || u.context.messages.some((m) => wanted.has(`${m.message.chatId}:${m.message.messageId}`) || (m.message.parts ?? []).some((id) => wanted.has(`${m.message.chatId}:${id}`))))
+        .sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt));
       await say(`🔁 <b>Reenvío</b>: ${msgs.length} mensajes leídos otra vez → ${list.length} posibles picks. Te los mando en orden; califica cada uno con 👍 o 👎.`);
       for (const u of list) {
         const betId = `pr-${Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] })}`;
@@ -396,7 +400,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
       prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
       practice: orchestrator ? (ids) => orchestrator!.practice(ids, (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)) : undefined,
-      replay: replayDay ? (since) => replayDay!(since, (t) => notifier.send(t).then(() => undefined)).then(() => undefined).catch((e: unknown) => log.warn(`[replay] ${e instanceof Error ? e.message : e}`)) : undefined,
+      replay: replayDay ? (since, ids) => replayDay!(since, (t) => notifier.send(t).then(() => undefined), ids).then(() => undefined).catch((e: unknown) => log.warn(`[replay] ${e instanceof Error ? e.message : e}`)) : undefined,
       simulateTip: orchestrator
         ? async (text, channel) => ({
             status: await orchestrator!.handleUnit({

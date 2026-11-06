@@ -67,7 +67,7 @@ export interface DecisionDeps {
   /** Novibet's real Bet Builder price for legs of the same match (own hidden betslip). Without it the card shows the product, «aprox.». */
   novibetPricer?: Pick<NovibetBuilderPricer, 'price'>;
   notifier: Notifier;
-  bets: Pick<BetStore, 'log' | 'setStatus'>;
+  bets: Pick<BetStore, 'log' | 'setStatus'> & Partial<Pick<BetStore, 'upsert'>>;
   log: Logger;
   /** Base32 TOTP secret; when set, "Apostar" requires the current 6-digit code. */
   totpSecret?: string;
@@ -106,6 +106,8 @@ interface Pending {
 
 export class PickDecision {
   private readonly pending = new Map<string, Pending>();
+  /** «✂️ Elegir patas» de un parlay: qué patas siguen marcadas (todas al principio) y el mensaje de la lista. */
+  private readonly legPick = new Map<string, { bet: Bet; ctx: ProposeCtx; on: boolean[]; messageId?: string; at: number }>();
   private lastAsked?: string;
   private readonly now: () => number;
 
@@ -114,8 +116,12 @@ export class PickDecision {
   }
 
   /** Sends the comparison card with the choice buttons. `playdoit` is the real preparation already run. */
-  async propose(bet: Bet, playdoit: BetResult, ctx: { channel?: string; warnings?: string[]; replyTo?: string; feedback?: boolean } = {}): Promise<boolean> {
+  async propose(bet: Bet, playdoit: BetResult, ctx: ProposeCtx = {}): Promise<boolean> {
     this.gc();
+    // un parlay se puede recortar: «✂️ Elegir patas» (las que no están o no te gustan se quitan y se cotiza el resto)
+    const canPick = bet.legs.length >= 2;
+    if (canPick) this.legPick.set(bet.requestId, { bet, ctx: { channel: ctx.channel, feedback: ctx.feedback }, on: bet.legs.map(() => true), at: this.now() });
+    const pickBtn: Button[] = canPick ? [{ text: '✂️ Elegir patas', data: `dl:${bet.requestId}` }] : [];
     const results = new Map<BookId, BetResult>([['playdoit', playdoit]]);
     await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
     // la línea exacta no está en una casa: la vecina que da IGUAL O MÁS margen (nunca menos), marcada con «≈» —
@@ -155,7 +161,7 @@ export class PickDecision {
       // ninguna casa lo tiene (ni con una línea vecina): una tarjeta corta con el porqué de cada una
       const notes = prices.map((p) => `• ${name(p.book)}: ${escapeHtml(whyNot(p.reason, p.alts))}`);
       const html = reviewCard({ icon: '🚫', title: `No está en ${prices.map((p) => name(p.book)).join(' ni ')}`, subtitle: 'Reintenta si crees que ya lo publicaron', bet, channel: ctx.channel, notes: [RULE, ...notes] });
-      const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
+      const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
       await this.d.notifier.send(html, rows, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => this.d.log.warn(`unavailable card failed: ${e instanceof Error ? e.message : e}`));
       return true;
     }
@@ -165,7 +171,7 @@ export class PickDecision {
     // alguna casa falló con algo que pinta pasajero (red/403/408/429), no un "no existe" real: ofrece volver a buscar
     const hasRetryable = prices.some((p) => p.price === undefined && p.retryable);
     const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }, ...(hasRetryable ? [{ text: '🔄 Regenerar', data: `dreg:${bet.requestId}` }] : [])];
-    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
+    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;
     });
@@ -177,6 +183,7 @@ export class PickDecision {
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<boolean> {
     const parts = data.split(':');
     const action = parts[0];
+    if (action === 'dl' || action === 'dlt' || action === 'dlok' || action === 'dlall') { await this.legButton(action, parts, answer); return true; }
     if (!['dc', 'da', 'do', 'dp', 'dreg'].includes(action ?? '')) return false;
     const id = action === 'dc' || action === 'da' ? parts[2]! : parts[1]!;
     const p = this.pending.get(id);
@@ -431,6 +438,40 @@ export class PickDecision {
     if (p.messageId) await this.d.notifier.edit(p.messageId, `${p.card}\n\n⏱ Expiró (las cuotas pueden haber cambiado).`, [[{ text: '🔄 Regenerar', data: `dreg:${id}` }]]).catch(() => undefined);
   }
 
+  /**
+   * «✂️ Elegir patas»: una lista con una casilla por pata (✅/⬜, se tocan para quitar o poner) y «Cotizar N patas», que
+   * vuelve a cotizar SOLO esas en las casas y manda su tarjeta normal (casa → monto → Apostar). Pensado para las combinadas
+   * largas (Las Benditas, 10–15 patas): quedarte con 6, o quitar la que no está en la casa.
+   */
+  private async legButton(action: string, parts: string[], answer: (t: string) => Promise<void>): Promise<void> {
+    const id = action === 'dlt' ? parts[2]! : parts[1]!;
+    const lp = this.legPick.get(id);
+    if (!lp || this.now() - lp.at > 6 * 3600_000) { await answer('Esa combinada ya no está disponible: usa /reenviar'); return; }
+    if (action === 'dl') {
+      await answer('Elige las patas');
+      lp.messageId = await this.d.notifier.send(legPickText(lp.bet, lp.on, lp.ctx.channel), legPickButtons(id, lp.on)).catch(() => undefined);
+      return;
+    }
+    if (action === 'dlt' || action === 'dlall') {
+      if (action === 'dlt') { const i = Number(parts[1]); if (i >= 0 && i < lp.on.length) lp.on[i] = !lp.on[i]; }
+      else { const all = lp.on.every(Boolean); lp.on = lp.on.map(() => !all); }
+      await answer(`${lp.on.filter(Boolean).length} de ${lp.on.length}`);
+      if (lp.messageId) await this.d.notifier.edit(lp.messageId, legPickText(lp.bet, lp.on, lp.ctx.channel), legPickButtons(id, lp.on)).catch(() => undefined);
+      return;
+    }
+    // dlok: cotizar solo las marcadas
+    const legs = lp.bet.legs.filter((_, i) => lp.on[i]);
+    if (!legs.length) { await answer('Marca al menos una pata'); return; }
+    await answer(`Cotizando ${legs.length} pata(s)…`);
+    const mask = lp.on.reduce((m, on, i) => (on ? m + 2 ** i : m), 0).toString(36);
+    const bet = subsetBet(lp.bet, lp.on, `${id}-s${mask}`);
+    if (lp.messageId) await this.d.notifier.edit(lp.messageId, `${legPickText(lp.bet, lp.on, lp.ctx.channel)}\n\n➡️ <b>Cotizando ${legs.length} de ${lp.on.length}</b>`).catch(() => undefined);
+    this.d.bets.upsert?.(bet, 'NEEDS_REVIEW', { source_channel: lp.ctx.channel });
+    this.d.bets.log(bet.requestId, 'legs_picked', { from: id, legs: lp.on.map((on, i) => (on ? i + 1 : 0)).filter(Boolean) });
+    const r = await this.d.engine.prepareBet(bet, { dryRun: true }).catch(failedResult);
+    await this.propose(bet, r, lp.ctx);
+  }
+
   private async regenerate(id: string, p: Pending, answer: (t: string) => Promise<void>): Promise<void> {
     await answer('Actualizando…');
     const r = await this.d.engine.prepareBet(p.bet, { hold: true }).catch(failedResult);
@@ -440,6 +481,41 @@ export class PickDecision {
     await this.propose(p.bet, r, { channel: p.channel });
     this.pending.delete(id); // propose created a fresh pending under the same requestId
   }
+}
+
+type ProposeCtx = { channel?: string; warnings?: string[]; replyTo?: string; feedback?: boolean };
+
+/** The same pick with only the chosen legs (the tipster's combined odds no longer apply). Exported for tests. */
+export function subsetBet(bet: Bet, on: boolean[], requestId: string): Bet {
+  const legs = bet.legs.filter((_, i) => on[i]);
+  const { odds: _combined, ...rest } = bet;
+  void _combined;
+  return { ...rest, requestId, type: legs.length > 1 ? 'parlay' : 'single', legs } as Bet;
+}
+
+/** The checklist message of «✂️ Elegir patas». Exported for tests. */
+export function legPickText(bet: Bet, on: boolean[], channel?: string): string {
+  const n = on.filter(Boolean).length;
+  return [
+    `✂️ <b>Elige las patas</b> · ${n} de ${on.length}`,
+    ...(channel ? [`📢 ${escapeHtml(channel)}`] : []),
+    '',
+    ...bet.legs.map((l, i) => {
+      const match = [l.event.home, l.event.away].filter(Boolean).join(' vs ') || (l.event.participants ?? []).join(' vs ');
+      return `${on[i] ? '✅' : '⬜'} ${i + 1}. <b>${escapeHtml(match || '?')}</b> — ${escapeHtml(legLabel(l))}`;
+    }),
+    '',
+    '<i>Toca una pata para quitarla o ponerla; luego «Cotizar».</i>',
+  ].join('\n');
+}
+
+export function legPickButtons(id: string, on: boolean[]): Button[][] {
+  const rows: Button[][] = [];
+  const btn = (i: number): Button => ({ text: `${on[i] ? '✅' : '⬜'} ${i + 1}`, data: `dlt:${i}:${id}` });
+  for (let i = 0; i < on.length; i += 5) rows.push(on.slice(i, i + 5).map((_, j) => btn(i + j)));
+  const n = on.filter(Boolean).length;
+  rows.push([{ text: on.every(Boolean) ? '⬜ Ninguna' : '✅ Todas', data: `dlall:${id}` }, { text: `💰 Cotizar ${n} pata${n === 1 ? '' : 's'}`, data: `dlok:${id}` }]);
+  return rows;
 }
 
 function label(c: Choice, available: BookId[] = []): string {
