@@ -21,11 +21,28 @@ export interface SaferLineChoice {
   requestedLine: number;
   /** option.line - requestedLine, signed so its meaning depends on the market (not a plain "better/worse" magnitude). */
   deltaLine: number;
+  /** True = la misma apuesta exacta (no una vecina más fácil): ver `integerEquivalent`. No se marca «≈» ni lleva nota. */
+  exact?: boolean;
 }
 
 function saferIsHigher(kind: MarketKind, side: Side | undefined): boolean {
   if (OU_KINDS.has(kind)) return side === 'under';
   return true; // handicap-family kinds: the resolver already oriented the sign to the backed side
+}
+
+/**
+ * Total de conteo entero (córners, tarjetas, goles…) donde la tipster dio la línea entera (p.ej. «más de 7»)
+ * pero esta casa SOLO maneja medias líneas para ese mercado (7.5, 8.5, 9.5…, nunca 7.0): ahí no hay una
+ * versión 7.0-con-empate que se esté sacrificando — esa casa nunca la ofrece — así que «más de 7.5» es
+ * exactamente la misma apuesta, no una vecina más arriesgada. Decisión del usuario (2026-11-06).
+ */
+function integerEquivalent(av: AvailabilityReport): MarketOption | undefined {
+  const { side, line, kind } = av.requested;
+  if (!OU_KINDS.has(kind) || line === undefined || !Number.isInteger(line) || (side !== 'over' && side !== 'under')) return undefined;
+  const sameSide = av.available.filter((o) => o.open && o.side === side && o.line !== undefined);
+  if (!sameSide.length || sameSide.some((o) => Number.isInteger(o.line))) return undefined; // esta casa sí tiene (o podría tener) la entera: no son lo mismo
+  const want = side === 'over' ? line + 0.5 : line - 0.5;
+  return sameSide.find((o) => Math.abs(o.line! - want) < EPS);
 }
 
 /**
@@ -37,6 +54,9 @@ export function pickSaferLine(av: AvailabilityReport): SaferLineChoice | undefin
   if (av.reason !== 'LINE_NOT_OFFERED') return undefined;
   const { side, line, kind } = av.requested;
   if (line === undefined) return undefined;
+
+  const equiv = integerEquivalent(av);
+  if (equiv) return { option: equiv, requestedLine: line, deltaLine: +(equiv.line! - line).toFixed(3), exact: true };
 
   const sameSide = av.available.filter((o) => o.open && o.side === side && o.line !== undefined);
   if (!sameSide.length) return undefined;
@@ -62,19 +82,24 @@ function explain(side: string | undefined, kind: string, from: number, to: numbe
 
 /**
  * The same bet with each leg whose LINE is missing in this book moved to its safer neighbour (pickSaferLine), or undefined
- * when some failed leg cannot be fixed that way (other market, no safer line, event not found…). `note` says what changed.
+ * when some failed leg cannot be fixed that way (other market, no safer line, event not found…). `note` says what changed
+ * (empty when every substituted leg was an exact integer-equivalent — nothing to explain, it IS the tipster's bet).
  */
-export function saferBet(bet: Bet, r: BetResult): { bet: Bet; note: string } | undefined {
+export function saferBet(bet: Bet, r: BetResult): { bet: Bet; note: string; exact: boolean } | undefined {
   const failed = r.legs.filter((l) => l.status !== 'RESOLVED');
   if (r.status === 'READY' || !failed.length) return undefined;
   const legs = [...bet.legs];
   const notes: string[] = [];
+  let exact = true;
   for (const l of failed) {
     const s = l.availability ? pickSaferLine(l.availability) : undefined;
     const leg = legs[l.index];
     if (!s || s.option.line === undefined || !leg) return undefined;
     legs[l.index] = { ...leg, selection: { ...leg.selection, line: s.option.line } };
-    notes.push(`${bet.legs.length > 1 ? `pierna ${l.index + 1}: ` : ''}${explain(l.availability!.requested.side, l.availability!.requested.kind, s.requestedLine, s.option.line)}`);
+    if (!s.exact) {
+      exact = false;
+      notes.push(`${bet.legs.length > 1 ? `pierna ${l.index + 1}: ` : ''}${explain(l.availability!.requested.side, l.availability!.requested.kind, s.requestedLine, s.option.line)}`);
+    }
   }
-  return { bet: { ...bet, legs }, note: notes.join(' · ') };
+  return { bet: { ...bet, legs }, note: notes.join(' · '), exact };
 }

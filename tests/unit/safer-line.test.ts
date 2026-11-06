@@ -82,4 +82,42 @@ describe('pickSaferLine', () => {
     });
     expect(pickSaferLine(av)).toBeUndefined();
   });
+
+  it('integer total, over: a book with ONLY half lines (no 7.0 anywhere) → 7.5 is the exact same bet', () => {
+    const av = report({
+      requested: { kind: 'total', period: 'full_game', side: 'over', line: 7, label: '' },
+      available: [opt(7.5, 1.26, 'over'), opt(8.5, 1.6, 'over'), opt(9.5, 2.1, 'over')],
+    });
+    const r = pickSaferLine(av);
+    expect(r?.option.line).toBe(7.5);
+    expect(r?.exact).toBe(true);
+  });
+
+  it('integer total, under: a book with ONLY half lines → the half BELOW is the exact same bet', () => {
+    const av = report({
+      requested: { kind: 'total', period: 'full_game', side: 'under', line: 7, label: '' },
+      available: [opt(6.5, 1.3, 'under'), opt(7.5, 1.1, 'under')],
+    });
+    const r = pickSaferLine(av);
+    expect(r?.option.line).toBe(6.5);
+    expect(r?.exact).toBe(true);
+  });
+
+  it('integer total: if the book DOES list a whole line too, 0.5 up is back to being a riskier neighbour (not exact)', () => {
+    const av = report({
+      requested: { kind: 'total', period: 'full_game', side: 'over', line: 7, label: '' },
+      available: [opt(7.5, 1.26, 'over'), opt(8, 1.5, 'over')],
+    });
+    // 8.0 existing means this book CAN push on whole numbers: 7.5 is no longer provably the same bet,
+    // and it's higher (riskier) for "over" — never substituted.
+    expect(pickSaferLine(av)).toBeUndefined();
+  });
+
+  it('already a half line requested: no integer-equivalence special case applies', () => {
+    const av = report({
+      requested: { kind: 'total', period: 'full_game', side: 'over', line: 7.5, label: '' },
+      available: [opt(8.5, 1.6, 'over')],
+    });
+    expect(pickSaferLine(av)).toBeUndefined(); // 8.5 is higher than 7.5 → riskier for "over", not a safer neighbour
+  });
 });

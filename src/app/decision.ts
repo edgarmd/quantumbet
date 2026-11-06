@@ -118,9 +118,11 @@ export class PickDecision {
     this.gc();
     const results = new Map<BookId, BetResult>([['playdoit', playdoit]]);
     await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
-    // la línea exacta no está en una casa: la vecina que da IGUAL O MÁS margen (nunca menos), marcada con «≈»
+    // la línea exacta no está en una casa: la vecina que da IGUAL O MÁS margen (nunca menos), marcada con «≈» —
+    // salvo que sea un total entero donde esa casa solo maneja medias líneas: ahí es la MISMA apuesta (exact=true, sin «≈»)
     const altBets = new Map<BookId, Bet>();
     const altNotes = new Map<BookId, string>();
+    const altExact = new Set<BookId>();
     for (const [book, r] of results) {
       if (priceOf(book, r).price !== undefined) continue;
       const alt = saferBet(bet, r);
@@ -130,7 +132,8 @@ export class PickDecision {
       if (priceOf(book, r2).price === undefined) continue;
       results.set(book, r2);
       altBets.set(book, alt.bet);
-      altNotes.set(book, alt.note);
+      if (alt.exact) altExact.add(book);
+      else altNotes.set(book, alt.note);
     }
     // piernas del mismo partido: Playdoit las junta en «Crear apuesta» (cuota de la casa); Novibet en su Bet Builder (la cuota final la fija al armar)
     const sameMatch = bet.legs.length > 1 && new Set(bet.legs.map((l) => `${l.event.home}|${l.event.away}`)).size < bet.legs.length;
@@ -156,10 +159,12 @@ export class PickDecision {
       await this.d.notifier.send(html, rows, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => this.d.log.warn(`unavailable card failed: ${e instanceof Error ? e.message : e}`));
       return true;
     }
-    const pick: Button[] = available.map((b) => ({ text: `${name(b)}${altBets.has(b) ? ' ≈' : ''} ${prices.find((p) => p.book === b)!.price!.toFixed(2)}`, data: `dc:${b}:${bet.requestId}` }));
+    const pick: Button[] = available.map((b) => ({ text: `${name(b)}${altBets.has(b) && !altExact.has(b) ? ' ≈' : ''} ${prices.find((p) => p.book === b)!.price!.toFixed(2)}`, data: `dc:${b}:${bet.requestId}` }));
     const rows: Button[][] = [];
     for (let i = 0; i < pick.length; i += 2) rows.push(pick.slice(i, i + 2));
-    const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }];
+    // alguna casa falló con algo que pinta pasajero (red/403/408/429), no un "no existe" real: ofrece volver a buscar
+    const hasRetryable = prices.some((p) => p.price === undefined && p.retryable);
+    const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }, ...(hasRetryable ? [{ text: '🔄 Regenerar', data: `dreg:${bet.requestId}` }] : [])];
     const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;

@@ -138,7 +138,9 @@ export class AltenarClient {
         this.onRequest?.({ endpoint, ms: performance.now() - s, ok: res.ok, status: res.status, bytes: text.length });
         if (!res.ok) {
           lastErr = new EngineError('NETWORK_ERROR', `${endpoint} → HTTP ${res.status}`, { details: { status: res.status, body: text.slice(0, 300) } });
-          if (res.status >= 400 && res.status < 500) break;
+          // 403/408/429 son casi siempre un bloqueo o límite pasajero del feed (visto en widget/GetEventDetails
+          // con mercados que sí existen) — se reintentan como un 5xx; solo 400/404/etc. se dan por perdidos de una vez.
+          if (res.status >= 400 && res.status < 500 && ![403, 408, 429].includes(res.status)) break;
         } else {
           return JSON.parse(text) as T;
         }

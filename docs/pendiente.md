@@ -10,11 +10,6 @@ resuelto, confirma contra `git log` y el código). La usa `/continua` para saber
   12:26:38 — Novibet ni se consultó de verdad. Idea: que la decisión espere (con tope) a que los índices de las otras
   casas estén listos, o re-cotice esa casa cuando termine de cargar.
 
-- **Decisión del usuario pendiente — línea entera que falta (7.0) → ¿ofrecer la .5 de arriba (7.5) marcada «más
-  arriesgada»?** Hoy `saferBet` (`src/app/decision.ts`) solo acepta vecinas con igual o más margen (6.5), nunca menos.
-  Novibet también tiene «+7» en 3 opciones (`SOCCER_*_UNDER_OVER_3_WAY`, excluido a propósito en
-  `src/books/novibet/markets.ts`): «Más de 7» de 3 vías ≡ más de 7.5 (pierde con exactamente 7). No tocar sin respuesta.
-
 - **Auditoría doble de lectura de picks (64 picks reales):** tras la 4ª vuelta (commit `a9669f9`, 2026-10-22) van **60 de
   64** bien. Los 4 casos que faltan no quedaron documentados en el repo (el proceso son dos revisores leyendo picks reales
   a mano, no una lista en un archivo) — para seguir, se necesita que el usuario (o los revisores) diga cuáles de los 64
@@ -29,6 +24,35 @@ resuelto, confirma contra `git log` y el código). La usa `/continua` para saber
   a cuáles seguir/silenciar. Ya existe `qb canales [--csv]` (récord reportado, racha, verificado, stake típico).
 - **Conteo por canal:** cuántos picks manda cada canal, cuántos llegan a tarjeta, cuántos se apuestan y cómo quedan
   (por día/semana/mes). Base: tablas `bets` (`source_channel`, `status`, `result`) y `tg_messages` (`classification`).
+
+## Resuelto
+
+- **Playdoit se perdía picks que sí existían (HTTP 403 de `widget/GetEventDetails`) y la tarjeta no ofrecía
+  volver a buscar** (2026-11-06): `AltenarClient.request()` (`src/altenar/client.ts`) daba por perdido
+  cualquier HTTP 4xx sin reintentar — pero un 403 de ese endpoint es casi siempre un bloqueo/límite pasajero
+  del feed, no un "no existe" real (6 de 10 picks fallidos de hoy fueron exactamente este error, en mercados
+  que sí estaban). Arreglado: ahora reintenta 403/408/429 igual que un 5xx; solo 400/404/etc. se dan por
+  perdidos de una. Prueba: `tests/unit/altenar-client.test.ts`. Además, la tarjeta de comparación
+  (`src/app/decision.ts` `propose()`) ahora muestra «🔄 Regenerar» cuando alguna casa falló con algo que pinta
+  pasajero (`BookPrice.retryable`, `src/app/compare.ts`), sin esperar a que expire la tarjeta.
+  Por separado (no tocado hoy): el navegador de Playdoit se puso "no listo" varias veces seguidas por un fallo
+  de montaje del sportsbook (también con 403, pero del lado de la página, no del feed) — el único reintento
+  automático (`sportsbook did not mount; reloading once`, `src/browser/session.ts`) a veces no basta y toca
+  reiniciar el servicio a mano; si vuelve a pasar seguido, revisar un reintento con más intentos ahí.
+
+- **Línea entera que falta (7.0) → ¿ofrecer también la vecina de arriba (7.5) marcada «más arriesgada»?**
+  (2026-11-05) Respuesta del usuario: no, se queda como está — `saferBet` (`src/app/decision.ts`,
+  `src/markets/safer-line.ts`) solo ofrece vecinas con igual o más margen (nunca menos), y no se agrega la
+  opción arriesgada. Sin cambio de código (ya era el comportamiento). Sigue sin tocarse el «+7» de 3 vías de
+  Novibet (`SOCCER_*_UNDER_OVER_3_WAY`, excluido a propósito en `src/books/novibet/markets.ts`).
+  **Matiz añadido (2026-11-06):** eso es para cuando la casa SÍ podría tener la entera (con empate). Cuando
+  una casa para un total de conteo entero (córners, tarjetas…) solo maneja medias líneas y jamás ofrece la
+  entera (p. ej. Betway con 7.5/8.5/9.5, nunca 7.0), «más de 7» y «más de 7.5» de esa casa son la MISMA
+  apuesta — no hay empate en 7 que se esté sacrificando. Decisión del usuario: tratarlas igual, sin «≈» ni
+  confirmación. Código: `integerEquivalent()` en `src/markets/safer-line.ts`, usado por `pickSaferLine`/`saferBet`
+  antes de la lógica de vecina-más-segura; `SaferLineChoice.exact`/`saferBet().exact` hacen que
+  `src/app/decision.ts` no marque el botón con «≈» ni muestre nota cuando aplica. Pruebas en
+  `tests/unit/safer-line.test.ts`.
 
 ## Hecho recientemente (dejar aquí hasta la próxima limpieza, por si hace falta repasar)
 

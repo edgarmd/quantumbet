@@ -24,6 +24,8 @@ export interface BookPrice {
   alts?: string;
   /** Only a nearby line was there («línea 8.5 → 9.5»): the price is for that line, not the tipster's. */
   note?: string;
+  /** The failure looks transient (red de la casa, HTTP 403/408/429…), no un "no existe" real: vale la pena ofrecer regenerar. */
+  retryable?: boolean;
 }
 
 const NAMES: Record<string, string> = { playdoit: 'Playdoit', novibet: 'Novibet', ivibet: 'Ivibet', onexbet: '1xBet', betway: 'Betway' };
@@ -41,7 +43,8 @@ export function priceOf(book: BookId, r: BetResult): BookPrice {
   const why = bad?.error?.message ?? r.error?.message ?? r.status;
   const av = bad?.availability;
   const lines = av?.reason === 'LINE_NOT_OFFERED' ? [...new Set(av.available.filter((o) => o.open && o.side === av.requested.side && o.line !== undefined).map((o) => o.line!))].sort((a, b) => a - b) : [];
-  return { book, reason: r.legs.length > 1 && bad && why && !/^leg \d/.test(why) ? `leg ${bad.index + 1}: ${why}` : why, ...(lines.length ? { alts: lines.slice(0, 6).join(', ') } : {}) };
+  const retryable = (bad?.error?.code === 'NETWORK_ERROR' && bad.error.retryable) || (r.error?.code === 'NETWORK_ERROR' && r.error.retryable) || undefined;
+  return { book, reason: r.legs.length > 1 && bad && why && !/^leg \d/.test(why) ? `leg ${bad.index + 1}: ${why}` : why, ...(lines.length ? { alts: lines.slice(0, 6).join(', ') } : {}), ...(retryable ? { retryable } : {}) };
 }
 
 /** Telegram lines: one per book, best first, and the recommendation with the extra payout for the stake. */
