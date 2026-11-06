@@ -31,6 +31,7 @@ import { feedbackRow, type FeedbackStore } from './feedback.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
+import { splitExtraction } from '../interpret/split.js';
 import type { BetStore } from '../store/bets.js';
 import type { TicketStore } from '../store/tickets.js';
 import { looksLikeBetText } from '../telegram/bet-text.js';
@@ -268,14 +269,14 @@ export class Orchestrator {
       extraction = { ...extraction, separate_singles: false, bet_type: 'parlay' };
       this.d.log.info(`[orchestrator] ${id}: lista de ${extraction.legs.length} en «${channel}» = una combinada (QB_PARLAY_LIST_CHANNELS)`);
     }
-    if (extraction.separate_singles && extraction.legs.length > 1) {
-      // several independent singles in one message: one bet per selection
-      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Varias sencillas: ${extraction.legs.length} alertas (${id}-1…-${extraction.legs.length})`, rawText: u.text, channel, receivedAt: u.receivedAt });
+    const pieces = splitExtraction(extraction);
+    if (pieces.length > 1) {
+      // several bets in one message (independent singles, or different slips posted together): one alert per bet
+      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Varias apuestas: ${pieces.length} alertas (${id}-1…-${pieces.length})`, rawText: u.text, channel, receivedAt: u.receivedAt });
       const statuses: string[] = [];
-      for (const [i, leg] of extraction.legs.entries()) {
-        const single: Extraction = { ...extraction, bet_type: 'single', separate_singles: false, legs: [leg], combined_odds_raw: null };
-        const ib = extractionToBet(single, this.d.normalizer, { ...base, requestId: `${id}-${i + 1}` });
-        await this.route(`${id}-${i + 1}`, u, ib, input, single);
+      for (const [i, piece] of pieces.entries()) {
+        const ib = extractionToBet(piece, this.d.normalizer, { ...base, requestId: `${id}-${i + 1}` });
+        await this.route(`${id}-${i + 1}`, u, ib, input, piece);
         statuses.push(ib.status);
       }
       this.recent.set(u.channelId, { betId: `${id}-1`, at: Date.now(), unit: u });

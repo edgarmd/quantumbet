@@ -168,13 +168,14 @@ combinada (`QB_PARLAY_LIST_CHANNELS`), registro «madre» colgado en «Interpret
    captura real CON marcadores (para no adivinar el formato).
 3. ✅ ł/ø/đ en nombres, ciudades en español (Cracovia, Praga, Belgrado…), alias SK Rapid / Estrella Roja / TNS / TOP Oss,
    bandera del renglón como país (prompt).
-4. ⏳ **Dos capturas distintas en un álbum** (Rey Analista 51592: una X2 simple @1.50 + un «Crear apuesta» de 3 patas
-   @1.50) siguen saliendo como UNA combinada de 4. El esquema de la IA solo admite «una apuesta» o «varias sencillas»;
-   hace falta que admita varias apuestas (sencillas y combinadas) en un mismo mensaje. Mientras: ✂️ para quedarse con las 3.
+4. ✅ **Dos cupones en una publicación** (Rey Analista 51592: X2 sencilla + «Crear apuesta» de 3): `bet_group` por pata en el
+   esquema de la IA + `splitExtraction` → una alerta por cupón. Pendiente de ver con la próxima publicación real.
 5. ✅ Duplicados también en `/reenviar` y `/practicar` (por la hora original del mensaje).
 6. ✅ «Mercado no soportado: …» en vez de «Deporte no soportado»; «Partido aplazado» si la captura dice APLAZADO.
 7. ✅ Novibet cerraba la sesión por inactividad (login 10:24, apuesta 10:48, fuera a las 11:29): recarga cada 8 min mientras
    haya sesión y no se esté usando el cupón. Vigilar en el log `[login] Novibet` si aún se cae.
+8. ⏳ llm:eval: «2 o más remates a puerta de Ferran Torres» (pick válido) lo descarta el MODELO como mercado no soportado
+   (ya fallaba antes de estos cambios). 🎮/🏓 en el mensaje ya descartan siempre.
 
 ## 8. Prompt para retomar desde otro equipo
 

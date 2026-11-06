@@ -134,6 +134,8 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const sourceUnsupported = !!ctx.sourceText && (UNSUPPORTED.test(fold(ctx.sourceText)) || /🎮|🏓|🏎/u.test(ctx.sourceText));
   // sin deporte NI liga: casi siempre esports con nombres de equipo («Aurora vs 9z»); con liga (Liga MX) va a revisión como antes
   const unsupported = (l: ExtractedLeg) => !l.sport && (!l.league || sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
+  // 🎮 / 🏓 en el mensaje del canal son esports / ping pong aunque la IA le ponga fútbol al «Lyon» (llm:eval 2026-11-06: «GANA LYON STAKE 100. 🎮»)
+  if (ctx.sourceText && /🎮|🏓/u.test(ctx.sourceText.split(/texto le[ií]do por ocr/i)[0] ?? '')) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
   if (x.legs.some(unsupported)) return ignored('unsupported', 'deporte que no se apuesta (esports, pádel, F1, ping pong…)');
   // mercados que no se pueden armar (auditoría 2026-10-22): nunca se convierten en otro parecido; el pick no se avisa
   const marketOf = (l: ExtractedLeg) => fold([l.market_text, l.selection_text, ...l.ambiguity_reasons].filter(Boolean).join(' '));

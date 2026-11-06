@@ -32,6 +32,9 @@ export const ExtractedLegSchema = z.object({
   suggested_value: n(z.string()),
   confidence: z.number(),
   ambiguity_reasons: z.array(z.string()),
+  /** Which bet of the message this leg belongs to when ONE message carries several different bets (a single + a «Crear
+   *  apuesta», two separate slips): legs of the same slip share the number. 0 = the message is one bet (the usual). */
+  bet_group: z.number().int().optional(),
 });
 
 export const ExtractionSchema = z.object({
@@ -83,7 +86,7 @@ export const EXTRACTION_JSON_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['sport', 'league', 'home', 'away', 'participants', 'event_text', 'event_time_raw', 'market_text', 'selection_text', 'line', 'odds_raw', 'team', 'player', 'suggested_kind', 'suggested_period', 'suggested_side', 'suggested_value', 'confidence', 'ambiguity_reasons'],
+        required: ['sport', 'league', 'home', 'away', 'participants', 'event_text', 'event_time_raw', 'market_text', 'selection_text', 'line', 'odds_raw', 'team', 'player', 'suggested_kind', 'suggested_period', 'suggested_side', 'suggested_value', 'confidence', 'ambiguity_reasons', 'bet_group'],
         properties: {
           sport: nenum(SPORTS),
           league: ostr(),
@@ -104,6 +107,7 @@ export const EXTRACTION_JSON_SCHEMA = {
           suggested_value: { ...nstr, description: 'for value markets: "2:1", "home/draw", "home&yes", "over&yes", "20+"' },
           confidence: { type: 'number' },
           ambiguity_reasons: { type: 'array', items: str },
+          bet_group: { type: 'integer', description: '0 when the message is ONE bet. When it carries several DIFFERENT bets (e.g. a single and a separate «Crear apuesta», each with its own odds), 1, 2, … — legs of the same slip share the number' },
         },
       },
     },

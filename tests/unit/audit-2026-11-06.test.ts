@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
 import { extractionToBet } from '../../src/interpret/to-bet.js';
+import { splitExtraction } from '../../src/interpret/split.js';
 import { marketSeed } from '../../src/markets/dictionary.js';
 import { MarketNormalizer } from '../../src/markets/normalizer.js';
 import { normalizeName, teamSimilarity } from '../../src/catalog/normalize.js';
@@ -84,5 +85,24 @@ describe('auditoría 2026-11-06', () => {
     expect(emptyQuiniela(vacia)).toBe(true);
     expect(emptyQuiniela(vacia.replace('SEVILLA VS ALAVÉS', 'SEVILLA VS ALAVÉS 2 - 1'))).toBe(false);
     expect(emptyQuiniela('Sevilla vs Alavés más de 1.5 goles @1.50')).toBe(false);
+  });
+
+  it('dos cupones en una publicación (X2 sencilla + «Crear apuesta» de 3) son DOS apuestas, no una combinada de 4', () => {
+    const x2 = leg({ home: 'Derby County', away: 'Bolton', market_text: 'Doble oportunidad', selection_text: 'X2', odds_raw: '1.50', suggested_kind: 'double_chance', suggested_side: 'draw_or_away', bet_group: 1 });
+    const bb = [
+      leg({ home: 'Everton', away: 'Coventry', market_text: 'Doble oportunidad', selection_text: 'Everton o empate', bet_group: 2 }),
+      leg({ home: 'Everton', away: 'Coventry', market_text: 'Coventry - Goles', selection_text: 'Menos de 1.5', bet_group: 2 }),
+      leg({ home: 'Everton', away: 'Coventry', market_text: 'Everton - Córners', selection_text: 'Más de 1', bet_group: 2 }),
+    ];
+    const parts = splitExtraction({ ...ex([x2, ...bb]), combined_odds_raw: '1.50' });
+    expect(parts.map((p) => [p.bet_type, p.legs.length, p.combined_odds_raw])).toEqual([['single', 1, null], ['parlay', 3, null]]);
+    // sin grupos: igual que siempre
+    expect(splitExtraction(ex(bb.map((l) => ({ ...l, bet_group: 0 }))))).toHaveLength(1);
+    expect(splitExtraction({ ...ex([x2, bb[0]!].map((l) => ({ ...l, bet_group: 0 }))), separate_singles: true })).toHaveLength(2);
+  });
+
+  it('🎮 en el mensaje = esports aunque la IA diga fútbol', () => {
+    const l = leg({ sport: 'soccer', participants: ['Lyon'], team: 'Lyon', market_text: 'GANA', selection_text: 'Lyon', suggested_kind: 'moneyline', suggested_side: 'home' });
+    expect(extractionToBet(ex([l]), norm, { requestId: 'a', receivedAt: new Date().toISOString(), sourceText: 'GANA LYON STAKE 100. 🎮' })).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
   });
 });

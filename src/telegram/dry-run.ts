@@ -12,6 +12,7 @@ import type { MarketNormalizer } from '../markets/normalizer.js';
 import type { BetResult } from '../model/result.js';
 import type { OcrEngine } from '../ocr/vision.js';
 import { Store } from '../store/db.js';
+import { splitExtraction } from '../interpret/split.js';
 import { TelegramStore } from '../store/telegram.js';
 import type { MessageTrace, PipelineUnit } from './pipeline.js';
 import { DEFAULT_PIPELINE, TelegramPipeline } from './pipeline.js';
@@ -84,9 +85,7 @@ export async function runDryRun(o: DryRunOptions): Promise<DryRunReport> {
         row.extraction = x.extraction;
         row.timings.extract = x.ms;
         const s = performance.now();
-        const parts: Extraction[] = x.extraction.separate_singles && x.extraction.legs.length > 1
-          ? x.extraction.legs.map((l) => ({ ...x.extraction, bet_type: 'single' as const, separate_singles: false, legs: [l], combined_odds_raw: null }))
-          : [x.extraction];
+        const parts: Extraction[] = splitExtraction(x.extraction);
         for (const [i, part] of parts.entries()) {
           const interpreted = extractionToBet(part, o.normalizer, { requestId: `dry-${u.context.id}${parts.length > 1 ? `-${i + 1}` : ''}`, receivedAt: u.receivedAt, sourceText: u.transcript });
           row.bets.push({ interpreted });
