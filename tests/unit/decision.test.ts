@@ -258,7 +258,7 @@ describe('PickDecision — the four houses', () => {
 
 describe('PickDecision — Novibet (2026-10-22)', () => {
   const nvReady = (price: number): BetResult => ({ requestId: 'tg44-52', type: 'single', status: 'READY', failedLegs: [], warnings: [], legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'Grecia - Países Bajos' }, market: { name: 'Resultado' }, selection: { name: 'Países Bajos', priceDecimal: price } }, novibet: { url: 'https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9', ref: { eventId: 9, marketId: 90, caption: 'Países Bajos', alias: 'MAIN' } } }] } as unknown as BetResult);
-  function nv(opts: { slipFails?: boolean } = {}) {
+  function nv(opts: { slipFails?: boolean; placeBet?: (o: { book: BookId; bet: Bet; amount: number }) => Promise<{ placed: boolean; detail?: string }> } = {}) {
     const calls: Array<[string, unknown]> = [];
     const engine = {
       prepareBet: async () => ready(2.05),
@@ -274,9 +274,10 @@ describe('PickDecision — Novibet (2026-10-22)', () => {
       setStake: async (amount: number, mode: string) => { calls.push(['nv.stake', { amount, mode }]); return true; },
       release: () => calls.push(['nv.release', null]),
       panelText: async () => 'Cupón',
+      claim: (id: string) => { calls.push(['nv.claim', id]); },
     };
     const notifier = new MemoryNotifier();
-    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, novibet]]), novibetSlip, notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, novibet]]), novibetSlip, placeBet: opts.placeBet, notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
     const press = (data: string) => d.button(data, async () => {}, async (t) => { await notifier.send(t); });
     return { d, notifier, calls, press };
   }
@@ -299,6 +300,32 @@ describe('PickDecision — Novibet (2026-10-22)', () => {
     expect(t.calls).toContainEqual(['nv.add', [{ eventId: 9, url: 'https://www.novibet.mx/apuestas-deportivas/matches/grecia-paises-bajos/e9', marketId: 90, caption: 'Países Bajos', alias: 'MAIN' }]]);
     expect(t.calls).toContainEqual(['nv.stake', { amount: 40, mode: 'single' }]);
     expect(t.notifier.sent.map((m) => m.text).join('\n')).toMatch(/🟢 Novibet: cupón armado en la ventana de tu Mac con \$40 @ 2\.12 · pago \$84\.80/);
+  });
+
+  it('Apostar coloca también en Novibet: el cupón armado queda a nombre de la apuesta y el bot da el clic', async () => {
+    const placed: Array<{ book: BookId; amount: number; id: string }> = [];
+    const t = nv({ placeBet: async (o) => { placed.push({ book: o.book, amount: o.amount, id: o.bet.requestId }); return { placed: true, detail: 'apuesta aceptada' }; } });
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:novibet:tg44-52');
+    await t.press('da:20:tg44-52');
+    expect(t.calls).toContainEqual(['nv.claim', 'tg44-52']);
+    await t.press('dp:tg44-52');
+    expect(placed).toEqual([{ book: 'novibet', amount: 20, id: 'tg44-52' }]);
+    const text = t.notifier.sent.map((m) => m.text).join('\n');
+    expect(text).toMatch(/✅ Novibet: apostado \$20/);
+    expect(text).not.toMatch(/colocación automática aún no está habilitada/);
+  });
+
+  it('si el monto no quedó tecleado, el cupón no se reclama (y el clic no se da)', async () => {
+    const t = nv();
+    (t as unknown as { calls: unknown[] }).calls.length = 0;
+    await t.d.propose(bet, ready(2.05));
+    await t.press('dc:novibet:tg44-52');
+    // setStake del doble devuelve true; aquí se fuerza false
+    const d = t.d as unknown as { d: { novibetSlip: { setStake: () => Promise<boolean> } } };
+    d.d.novibetSlip.setStake = async () => false;
+    await t.press('da:20:tg44-52');
+    expect(t.calls.some((c) => c[0] === 'nv.claim')).toBe(false);
   });
 
   it('if the window fails, Novibet says so and gives the match link', async () => {

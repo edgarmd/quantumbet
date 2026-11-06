@@ -63,7 +63,7 @@ export interface DecisionDeps {
   /** Betway's cupón in a visible browser (selections only, never placed). Without it Betway gets a draft ticket + link. */
   betwaySlip?: Pick<BetwaySlip, 'add' | 'remove'> & Partial<Pick<BetwaySlip, 'setStake'>>;
   /** Novibet's cupón in its own browser window (selections, Bet Builder and amount; never placed). Without it Novibet is quote-only. */
-  novibetSlip?: Pick<NovibetSlip, 'clear' | 'add' | 'createBetBuilders' | 'setStake' | 'release' | 'panelText'>;
+  novibetSlip?: Pick<NovibetSlip, 'clear' | 'add' | 'createBetBuilders' | 'setStake' | 'release' | 'panelText' | 'claim'>;
   /** Novibet's real Bet Builder price for legs of the same match (own hidden betslip). Without it the card shows the product, «aprox.». */
   novibetPricer?: Pick<NovibetBuilderPricer, 'price'>;
   notifier: Notifier;
@@ -332,9 +332,10 @@ export class PickDecision {
     p.placing = true; // set before any await: a second tap now hits the guard above
     try {
       const books = this.chosen(p);
-      // only Playdoit and Ivibet can be placed from the bot; Novibet's and Betway's browser cupones and 1xBet's ticket are placed by hand
-      const auto = books.filter((b) => b === 'playdoit' || b === 'ivibet');
-      const manual = books.filter((b) => b !== 'playdoit' && b !== 'ivibet');
+      // Playdoit, Ivibet and Novibet (its cupón armed by the bot in its window) are placed from the bot; Betway's browser cupón and 1xBet's ticket by hand
+      const botBooks: BookId[] = ['playdoit', 'ivibet', ...(p.novibetAdded?.length ? ['novibet' as BookId] : [])];
+      const auto = books.filter((b) => botBooks.includes(b));
+      const manual = books.filter((b) => !botBooks.includes(b));
       if (!this.d.placeBet || !auto.length) {
         await reply(`🔒 Confirmación verificada. La colocación automática aún no está habilitada: da el clic final de “Apostar” en ${books.map(name).join(', ')} (monto $${p.amount}).`);
         return;
@@ -347,7 +348,8 @@ export class PickDecision {
         out.push(r.placed ? `✅ ${name(book)}: apostado $${p.amount}` : `❌ ${name(book)}: ${r.detail ?? 'no se colocó'}`);
       }
       for (const book of manual) out.push(`✋ ${name(book)}: colócala tú (monto $${p.amount})`);
-      p.placed = out.some((l) => l.startsWith('✅'));
+      // «no pude confirmar» (la apuesta salió pero no se vio el resultado): se trata como colocada para que otro toque no la duplique
+      p.placed = out.some((l) => l.startsWith('✅') || l.includes('no pude confirmar'));
       await reply(out.join('\n'));
     } catch (e) {
       await reply(`❌ No se pudo colocar: ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
@@ -373,6 +375,8 @@ export class PickDecision {
     try {
       const b = await buildSlip(this.d.novibetSlip, picks, { stake: amount });
       p.novibetAdded = picks;
+      // el cupón es de ESTA apuesta: «Apostar» solo lo coloca si nadie armó otro después (y si el monto tecleado quedó)
+      if (b.stakeOk) this.d.novibetSlip.claim(p.bet.requestId);
       const v = b.view;
       const house = v.parleyDecimal ?? (v.betBuilders.length === 1 ? v.betBuilders[0]!.decimal : undefined) ?? pr.price;
       lines.push(`🟢 Novibet: cupón armado en la ventana de tu Mac${b.stakeOk ? ` con $${amount}` : ` (escribe tú $${amount})`} @ ${am(house)} · pago $${(amount * house).toFixed(2)}`);

@@ -99,6 +99,18 @@ export interface System extends Stores {
   stop(): Promise<void>;
 }
 
+/** Lo que se le dice al usuario por cada resultado del clic en Novibet. */
+const NOVIBET_OUTCOME: Record<import('../books/novibet/slip.js').NovibetPlaceOutcome['outcome'], string> = {
+  accepted: 'apuesta aceptada',
+  rejected: 'Novibet la rechazó',
+  odds_changed: 'cambió la cuota (no se aceptan cambios solos): vuelve a armarla',
+  insufficient: 'saldo insuficiente',
+  not_logged_in: 'no hay sesión iniciada en la ventana de Novibet',
+  mismatch: 'el cupón no coincide con lo aprobado; no se dio el clic',
+  not_held: 'no se dio el clic',
+  unknown: '⚠ no pude confirmar si quedó: revisa «Mis apuestas» en Novibet ANTES de reintentar',
+};
+
 /** `/practicar`: el mensaje original (texto y fotos) vuelto a leer de Telegram, porque las fotos solo viven en memoria. */
 function practiceSourceFor(tg: GramjsSource) {
   return {
@@ -289,8 +301,14 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   if (engine && telegram && ocr) {
     const totpSecret = loadTotpSecret(app.dataDir);
     const placeBet = process.env.QB_ALLOW_PLACEMENT === '1'
-      ? async ({ book, bet }: { book: BookId; bet: Bet; amount: number }): Promise<{ placed: boolean; detail?: string }> => {
-          if (book !== 'playdoit') return { placed: false, detail: 'solo Playdoit por ahora' };
+      ? async ({ book, bet, amount }: { book: BookId; bet: Bet; amount: number }): Promise<{ placed: boolean; detail?: string }> => {
+          if (book === 'novibet') {
+            if (!novibetSlip) return { placed: false, detail: 'Novibet no está activo' };
+            const nv = await novibetSlip.place(bet.requestId, { amount, legs: bet.legs.length });
+            if (nv.outcome === 'accepted') bets.setPlaced(bet.requestId, 'novibet');
+            return { placed: nv.outcome === 'accepted', detail: NOVIBET_OUTCOME[nv.outcome] + (nv.detail ? ` — ${nv.detail}` : '') };
+          }
+          if (book !== 'playdoit') return { placed: false, detail: 'solo Playdoit y Novibet por ahora' };
           const out = await engine.placeHeld(bet.requestId);
           const placed = out.outcome === 'accepted';
           if (placed) bets.setPlaced(bet.requestId, 'playdoit');

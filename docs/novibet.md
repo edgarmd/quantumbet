@@ -510,6 +510,22 @@ Sin el servicio encendido, Playdoit lo dice y Novibet funciona igual.
   Sin ese modo (bot, `qb apostar`), un login de los últimos ~30 s puede perderse con Ctrl+C. Mecánica probada con perfiles desechables;
   con una cuenta real la prueba es entrar, reiniciar y mirar el estado de la página.
 
+## 8.12 El bot da el clic de «Apostar» en Novibet (2026-11-06)
+
+Igual que en Playdoit: en Telegram eliges casa → monto → ✅ Apostar → tu código 2FA → el bot da **un** clic en «Apostar» del
+cupón de la ventana de Novibet. Solo con `QB_ALLOW_PLACEMENT=1`.
+
+- **Antes del clic** (`slip.ts` `place`): el cupón debe ser el que se armó para ESA apuesta (`claim(requestId)` al armar; cualquier
+  `clear`/`add`/`remove` posterior lo suelta), con el mismo número de selecciones, el monto aprobado visible en las cajas, sesión
+  iniciada y el botón «Apostar» visible y activo. Si algo no cuadra, no hay clic y se dice por qué.
+- **Red**: el guardia vuelve a encenderse y arma un permiso de **un solo uso** (`novibetPlacementCandidate`, guard.ts): la primera
+  escritura a Novibet que el guardia bloquearía y que no sea cuenta/pagos/retiros/cash-out/cerrar sesión sale una vez y queda en el
+  log (`[novibet] ALLOWED one placement request …`). La llamada de colocar nunca se había capturado: con la primera apuesta real
+  queda su ruta exacta en el log, y conviene nombrarla en `guard.ts`.
+- **Después**: veredicto por la respuesta y el texto del cupón (`placeVerdict`): aceptada, rechazada, cambió la cuota (el cupón es
+  `oddsChangeStrategy: Reject`, nunca se aceptan cambios), saldo insuficiente o **no confirmada** — en ese caso no se deja volver a
+  tocar «Apostar» (se revisa «Mis apuestas» a mano). Capturas antes/después en `logs/screens/`.
+
 ## 9. Más sondas genéricas (`tools/research/`)
 
 Mismo perfil real de Brave y mismo deny-by-default que `novibet_recon.mjs` (§2), pero para investigar sin repetir todo el

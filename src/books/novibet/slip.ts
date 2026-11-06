@@ -20,6 +20,12 @@
  *
  * Network guard while automating: `novibetRequestBlocked` (guard.ts) — deny by default, only open/toggle/saveamounts
  * may leave under /spt/betslips/. `release()` lifts it so the user's own final click works.
+ *
+ * Placement by the bot (`place`, 2026-11-06): only after the user's «Apostar» + 2FA in Telegram, only with
+ * QB_ALLOW_PLACEMENT=1, only for the cupón this bot armed for THAT pick (`claim`), and only if the cupón still shows the
+ * approved amount. The guard goes back ON and arms a ONE-SHOT permission: the first request it would block (a Novibet
+ * write that is not account/payments/cash-out) leaves once and is logged — the placing call has never been captured, so
+ * its exact path is learned here and should then be named in guard.ts. The cupón is `oddsChangeStrategy: Reject`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +35,7 @@ import type { Logger } from '../../observability/logger.js';
 import { silentLogger } from '../../observability/logger.js';
 import type { FeedSession, MarketFilterAlias } from './feed.js';
 import { americanToDecimal } from '../../altenar/odds.js';
-import { NOVIBET_PLACE_TEXT, novibetRequestBlocked } from './guard.js';
+import { NOVIBET_PLACE_TEXT, novibetPlacementCandidate, novibetRequestBlocked } from './guard.js';
 import { profileHolderPid } from './profile.js';
 
 /** Tab label(s) of the match page per feed category (soccer confirmed 2026-10-16 on a Liga MX match; basketball 2026-10-22 on NBA). */
@@ -76,6 +82,25 @@ export interface NovibetPick {
   alias?: MarketFilterAlias;
   /** Title of the market. Only for a match being played: its page has no marketId in the DOM (see `buttonFor`). */
   market?: string;
+}
+
+/** Verdict of the bot's single «Apostar» click in Novibet (same words as Playdoit's PlaceOutcome). */
+export interface NovibetPlaceOutcome {
+  outcome: 'accepted' | 'rejected' | 'odds_changed' | 'insufficient' | 'not_logged_in' | 'mismatch' | 'not_held' | 'unknown';
+  detail?: string;
+  /** The request the one-shot permission let out (method + path), to document the placing call. */
+  call?: string;
+}
+
+/** What the cupón says after the click. Pure (tests/unit/novibet-place.test.ts). */
+export function placeVerdict(status: number | undefined, text: string): NovibetPlaceOutcome['outcome'] {
+  const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/saldo insuficiente|fondos insuficientes|insufficient/.test(t)) return 'insufficient';
+  if (/cambi(o|aron) (la cuota|las cuotas|el momio|los momios)|aceptar cambios|cuotas? (ha|han) cambiado|odds? (have )?changed/.test(t)) return 'odds_changed';
+  if (status !== undefined && status >= 400) return 'rejected';
+  if (/rechazad|no se pudo (realizar|colocar)|suspendid|no esta disponible|error al/.test(t)) return 'rejected';
+  if (/(apuesta|boleto|jugada)s? (realizad|aceptad|colocad|confirmad)|(realizad|aceptad|colocad|confirmad)[ao]s? (con exito|correctamente)|exito|ticket|recibo|codigo de (la )?apuesta|id de (la )?apuesta/.test(t)) return 'accepted';
+  return status !== undefined && status < 300 ? 'accepted' : 'unknown';
 }
 
 export interface NovibetSlipView {
@@ -152,6 +177,11 @@ export class NovibetSlip {
   private readonly log: Logger;
   private queue: Promise<unknown> = Promise.resolve();
   private lastFeedAt = 0;
+  /** Pick (bet requestId) the cupón was armed for; any other change to the cupón drops it, so a click never places someone else's cupón. */
+  private owner?: string;
+  /** One-shot permission for the placing request (see `place`). */
+  private allowOne = false;
+  private onAllowed?: (call: { url: string; method: string }) => void;
   /** pid of the Brave this instance launched (it can outlive its last window on macOS). */
   private launchedPid?: number;
   readonly blocked: string[] = [];
@@ -196,6 +226,12 @@ export class NovibetSlip {
         const req = route.request();
         const u = new URL(req.url());
         if (this.guard && novibetRequestBlocked(req.method(), u.hostname, u.pathname)) {
+          if (this.allowOne && novibetPlacementCandidate(req.method(), u.hostname, u.pathname)) {
+            this.allowOne = false; // consumed: the next one is blocked again
+            this.log.warn(`[novibet] ALLOWED one placement request (colocación aprobada): ${req.method()} ${u.pathname}`);
+            this.onAllowed?.({ url: req.url(), method: req.method() });
+            return route.continue();
+          }
           this.blocked.push(`${req.method()} ${u.hostname}${u.pathname}`);
           if (this.blocked.length > 50) this.blocked.shift();
           return route.abort('blockedbyclient');
@@ -287,6 +323,7 @@ export class NovibetSlip {
   private async addNow(picks: NovibetPick[]): Promise<NovibetSlipView> {
     const page = await this.open();
     this.guard = true;
+    this.owner = undefined;
     for (const p of picks) {
       await this.goToEvent(page, p);
       const btn = await this.locate(page, p);
@@ -463,6 +500,74 @@ export class NovibetSlip {
     });
   }
 
+  /** The cupón now armed belongs to this pick (bet requestId): only `place(id)` with that id may press «Apostar». */
+  claim(requestId: string): void {
+    this.owner = requestId;
+  }
+
+  /**
+   * The ONE real click on «Apostar» for the cupón armed for `requestId` (see the header). Checks first, clicks once, never
+   * retries, never accepts odds changes: login, owner, number of selections, the stake shown, and a visible enabled button.
+   */
+  place(requestId: string, expect: { amount: number; legs: number }): Promise<NovibetPlaceOutcome> {
+    return this.serial(() => this.placeNow(requestId, expect));
+  }
+
+  private async placeNow(requestId: string, expect: { amount: number; legs: number }): Promise<NovibetPlaceOutcome> {
+    if (process.env.QB_ALLOW_PLACEMENT !== '1') return { outcome: 'not_held', detail: 'colocación desactivada (QB_ALLOW_PLACEMENT≠1)' };
+    if (this.owner !== requestId) return { outcome: 'not_held', detail: 'el cupón de Novibet ya no es el de esta apuesta (se armó otra después): vuelve a elegir casa y monto' };
+    if (this.added.size !== expect.legs) return { outcome: 'mismatch', detail: `el cupón tiene ${this.added.size} selecciones y la apuesta ${expect.legs}` };
+    const page = await this.open();
+    await this.clearOverlays(page);
+    await this.expand(page);
+    const body = await page.evaluate(() => document.body.innerText).catch(() => '');
+    const slip = page.locator('app-betslip').first();
+    const slipText = (await slip.innerText().catch(() => '')).replace(/\s+/g, ' ');
+    if (/Iniciar sesi[oó]n|Reg[ií]strate/i.test(slipText) || (/Iniciar sesi[oó]n/i.test(body) && !/Mi cuenta|Saldo|Depositar/i.test(body))) return { outcome: 'not_logged_in', detail: 'inicia sesión en la ventana de Novibet' };
+    const amounts = await slip.locator('input.betslipInput_display').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value)).catch(() => [] as string[]);
+    const nums = amounts.map((v) => Number(v.replace(/[^\d.]/g, ''))).filter((n) => n > 0);
+    if (!nums.length || nums.some((n) => n !== expect.amount)) return { outcome: 'mismatch', detail: `el cupón muestra ${nums.length ? nums.map((n) => `$${n}`).join(' + ') : 'sin monto'}, lo aprobado es $${expect.amount}` };
+    const btn = slip.locator('button, [role="button"], .betslipFooter_button, [class*="placeBet"], [class*="submit"]').filter({ hasText: /^\s*Apostar\b/i }).filter({ visible: true }).last();
+    if (!(await btn.count().catch(() => 0))) return { outcome: 'mismatch', detail: 'no encontré el botón «Apostar» del cupón' };
+    const label = (await btn.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+    if (await btn.isDisabled().catch(() => false)) return { outcome: 'mismatch', detail: `el botón «${label}» está desactivado` };
+    if (!NOVIBET_PLACE_TEXT.test(label.split(/\s+\$|\s+\d/)[0] ?? label)) return { outcome: 'mismatch', detail: `el botón dice «${label}», no «Apostar»` };
+
+    const shots = path.resolve('logs/screens');
+    fs.mkdirSync(shots, { recursive: true });
+    const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}-novibet-${requestId}`;
+    await page.screenshot({ path: path.join(shots, `${stamp}-antes.png`), timeout: 10_000 }).catch(() => undefined);
+
+    const responses = new Map<string, number>();
+    const onResponse = (res: import('playwright').Response) => { responses.set(res.url(), res.status()); };
+    page.on('response', onResponse);
+    let call: { url: string; method: string } | undefined;
+    const allowed = new Promise<{ url: string; method: string }>((resolve) => { this.onAllowed = resolve; });
+    this.guard = true;
+    this.allowOne = true;
+    try {
+      this.log.warn(`[novibet] clic en «${label}» para ${requestId} ($${expect.amount}, ${expect.legs} selección(es))`);
+      await btn.click({ timeout: 6000 });
+      call = await Promise.race([allowed, new Promise<undefined>((r) => setTimeout(() => r(undefined), 15_000))]);
+      let status: number | undefined;
+      if (call) for (let i = 0; i < 40 && status === undefined; i++) { status = responses.get(call.url); if (status === undefined) await page.waitForTimeout(500); }
+      await page.waitForTimeout(2500);
+      const after = (await slip.innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const dialog = (await page.locator('[role="dialog"], .modal, .cdk-overlay-container').allInnerTexts().catch(() => [] as string[])).join(' ').replace(/\s+/g, ' ');
+      await page.screenshot({ path: path.join(shots, `${stamp}-despues.png`), timeout: 10_000 }).catch(() => undefined);
+      const callTxt = call ? `${call.method} ${new URL(call.url).pathname}` : undefined;
+      if (!call) return { outcome: 'unknown', detail: `el clic no envió ninguna apuesta (¿pidió confirmar algo?). Revisa la ventana: ${(dialog || after).slice(0, 200)}` };
+      const outcome = placeVerdict(status, `${after} ${dialog}`);
+      this.log.warn(`[novibet] colocación ${requestId}: ${outcome} · ${callTxt} → ${status ?? 'sin respuesta'}`);
+      if (outcome === 'accepted') { this.added.clear(); this.owner = undefined; }
+      return { outcome, call: callTxt, detail: outcome === 'accepted' ? undefined : `${callTxt} → ${status ?? 'sin respuesta'} · ${(dialog || after).slice(0, 200)}` };
+    } finally {
+      this.allowOne = false;
+      this.onAllowed = undefined;
+      page.off('response', onResponse);
+    }
+  }
+
   /** Lifts the network guard so the user's own final click on "Apostar" is not blocked. */
   release(): void {
     this.guard = false;
@@ -476,6 +581,7 @@ export class NovibetSlip {
   private async removeNow(picks: NovibetPick[]): Promise<void> {
     const page = await this.open();
     this.guard = true;
+    this.owner = undefined;
     for (const p of picks) {
       await this.goToEvent(page, p);
       const btn = await this.locate(page, p);
@@ -493,6 +599,7 @@ export class NovibetSlip {
   private async clearNow(): Promise<void> {
     const page = await this.open();
     this.guard = true;
+    this.owner = undefined;
     const trash = page.locator('app-betslip .betslipHeader_clear').first();
     if (await trash.count().catch(() => 0)) {
       await trash.click({ timeout: 4000 }).catch(() => undefined);

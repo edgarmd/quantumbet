@@ -38,6 +38,16 @@ export const NOVIBET_PLACE_TEXT = /realizar apuesta|apostar ahora|^apostar$|plac
 
 const isNovibetHost = (hostname: string) => /(^|\.)novibet\.mx$/i.test(hostname);
 
+/**
+ * The placing call, for the bot's ONE approved click (slip.ts `place`): a Novibet write that the guard blocks and that is
+ * not account / payments / cash-out / logout. Its exact path has never been captured; the first one is logged when it leaves.
+ */
+export function novibetPlacementCandidate(method: string, hostname: string, pathname: string): boolean {
+  const m = method.toUpperCase();
+  if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS' || !isNovibetHost(hostname)) return false;
+  return !/cashout|cash-out|withdraw|deposit|\/payments?\/|logout|signout|password|\/account(-api)?\/|change(email|password)|bonus|limits?\b/i.test(pathname);
+}
+
 export function novibetRequestBlocked(method: string, hostname: string, pathname: string, opts: { blockForeignWrites?: boolean } = {}): boolean {
   const m = method.toUpperCase();
   if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return false;
