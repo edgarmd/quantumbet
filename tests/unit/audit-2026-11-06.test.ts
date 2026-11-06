@@ -7,7 +7,7 @@ import { extractionToBet } from '../../src/interpret/to-bet.js';
 import { marketSeed } from '../../src/markets/dictionary.js';
 import { MarketNormalizer } from '../../src/markets/normalizer.js';
 import { normalizeName, teamSimilarity } from '../../src/catalog/normalize.js';
-import { listIsParlay } from '../../src/app/orchestrator.js';
+import { emptyQuiniela, listIsParlay } from '../../src/app/orchestrator.js';
 import { AliasStore } from '../../src/store/aliases.js';
 import { Store } from '../../src/store/db.js';
 
@@ -77,5 +77,12 @@ describe('auditoría 2026-11-06', () => {
     expect(teamSimilarity('Sparta Praga', 'Sparta Praha')).toBe(1);
     expect(teamSimilarity('Estrella Roja', 'FK Crvena Zvezda')).toBe(1);
     expect(teamSimilarity('TNS', 'The New Saints')).toBe(1);
+  });
+
+  it('quiniela de marcador exacto sin marcadores: se descarta sin IA; con marcadores no', () => {
+    const vacia = '(sin texto)\nTexto leído por OCR en las imágenes: - QUINIELA - JORNADA ESPECIAL PRONÓSTICOS VIP FECHAS: 06.11 - 08.11 RESULTADO EXACTO 1 SEVILLA VS ALAVÉS 2 MÁLAGA VS R. RACING CLUB 10 ATLÉTICO DE MADRID VS BARCELONA TELEGRAM: @DM7ALLSPORTS';
+    expect(emptyQuiniela(vacia)).toBe(true);
+    expect(emptyQuiniela(vacia.replace('SEVILLA VS ALAVÉS', 'SEVILLA VS ALAVÉS 2 - 1'))).toBe(false);
+    expect(emptyQuiniela('Sevilla vs Alavés más de 1.5 goles @1.50')).toBe(false);
   });
 });

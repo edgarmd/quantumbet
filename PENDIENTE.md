@@ -161,23 +161,20 @@ claves reales); hay que repetir ese cambio a mano en cualquier otro equipo si ta
 combinada (`QB_PARLAY_LIST_CHANNELS`), registro «madre» colgado en «Interpretando…», reglas nuevas en el prompt
 (llm:eval 28/30 → 29/30). Material: revisor-a.json / revisor-b.json (scratchpad de la sesión).
 
-**Falta (en orden):**
-1. **Quitar patas de un parlay desde la tarjeta** (pedido del usuario): Las Benditas manda combinadas de 10–15; botones
-   por pata para dejar solo las que él elija y armar eso en Playdoit/Novibet.
-2. **Quiniela de marcador exacto (Dm7 Allsports)**: la imagen «QUINIELA JORNADA ESPECIAL» trae 10 partidos con casillas;
-   cuando lleguen con marcador, cada fila = simple a marcador exacto. Plan barato: el OCR local (Apple Vision, gratis) ya
-   da las filas; un lector por reglas (fila «N EQUIPO vs EQUIPO a-b») sin pasar la imagen a la IA; solo si las reglas no
-   cuadran, IA con el texto del OCR (no la imagen).
-3. **Exónimos y bandera**: «Wisła Cracovia» quedó como «Empate o Cracovia» (lado volteado); tabla Cracovia→Kraków,
-   Praga→Prague, Colonia→Köln, Belgrado→Belgrade; la bandera del renglón (🇦🇹 SK Rapid) como pista de país para no quedar
-   «dos partidos parecidos». Alias: TNS = The New Saints, TOP Oss = Oss, Estrella Roja = Crvena Zvezda.
-4. **«Crear apuesta» con varias capturas** (Rey Analista 51592): una X2 simple + un Bet Builder de 3 patas @1.50 salió
-   partido en sencillas y la cuota pegada a la primera pata (regla ya en el prompt; falta prueba con la captura real).
-   El «1° set - Más de 8.5 juegos» debe llevar periodo de set.
-5. **Duplicados**: captura + texto del mismo pick (65007/65008, 51600/51601/51608…). El antirrepetido vive en memoria y
-   no actúa en `/reenviar`; deduplicar por canal + evento + mercado + lado + línea en ~10 min.
-6. Etiqueta: aces descartados dicen «Deporte no soportado» en vez de «Mercado no soportado (aces)». «APLAZADO» en la
-   captura → avisar «partido aplazado» en vez de FAILED.
+**Hecho el mismo día (segunda vuelta):**
+1. ✅ «✂️ Elegir patas» en la tarjeta de todo parlay (también en «No está en…»): casillas ✅/⬜, «Cotizar N patas».
+2. ✅ Quiniela vacía se descarta sin llamar a la IA (`emptyQuiniela`, OCR local). ⏳ Con marcadores: hoy la lee la IA
+   (regla en el prompt: una sencilla a marcador exacto por fila). Falta el lector por reglas, a escribir con la primera
+   captura real CON marcadores (para no adivinar el formato).
+3. ✅ ł/ø/đ en nombres, ciudades en español (Cracovia, Praga, Belgrado…), alias SK Rapid / Estrella Roja / TNS / TOP Oss,
+   bandera del renglón como país (prompt).
+4. ⏳ **Dos capturas distintas en un álbum** (Rey Analista 51592: una X2 simple @1.50 + un «Crear apuesta» de 3 patas
+   @1.50) siguen saliendo como UNA combinada de 4. El esquema de la IA solo admite «una apuesta» o «varias sencillas»;
+   hace falta que admita varias apuestas (sencillas y combinadas) en un mismo mensaje. Mientras: ✂️ para quedarse con las 3.
+5. ✅ Duplicados también en `/reenviar` y `/practicar` (por la hora original del mensaje).
+6. ✅ «Mercado no soportado: …» en vez de «Deporte no soportado»; «Partido aplazado» si la captura dice APLAZADO.
+7. ✅ Novibet cerraba la sesión por inactividad (login 10:24, apuesta 10:48, fuera a las 11:29): recarga cada 8 min mientras
+   haya sesión y no se esté usando el cupón. Vigilar en el log `[login] Novibet` si aún se cae.
 
 ## 8. Prompt para retomar desde otro equipo
 

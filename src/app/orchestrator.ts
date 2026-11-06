@@ -93,6 +93,18 @@ const card = (lines: string[]) => {
  * Canales cuyas listas de pronósticos son UNA combinada (`QB_PARLAY_LIST_CHANNELS`, palabras separadas por coma; por defecto
  * «benditas»). Si el mensaje dice «simples», «sencillas», «sueltas» o «individuales», se respeta.
  */
+/**
+ * «QUINIELA … RESULTADO EXACTO» con las casillas vacías: la tabla de partidos sin marcadores (todavía no es apuesta). Por el OCR
+ * local, sin IA. Con marcadores («Sevilla 2-1 Alavés») NO entra aquí: la lee la IA (una sencilla a marcador exacto por fila).
+ */
+export function emptyQuiniela(text: string): boolean {
+  const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (!/quiniela/.test(t) || !/resultado exacto|marcador exacto/.test(t)) return false;
+  const ocr = t.split(/texto leido por ocr/).slice(1).join(' ') || t;
+  // marcadores escritos: «2-1», «2 - 1», «2:1» (sin contar fechas tipo 06.11)
+  return !/(^|[^\d.])\d{1,2}\s*[-–:]\s*\d{1,2}(?![\d.])/.test(ocr.replace(/\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b/g, ' ').replace(/\b\d{1,2}:\d{2}\s*h?\b/g, ' '));
+}
+
 export function listIsParlay(channel: string, text: string, env = process.env.QB_PARLAY_LIST_CHANNELS ?? 'benditas'): boolean {
   const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const words = env.split(',').map((w) => fold(w.trim())).filter(Boolean);
@@ -228,6 +240,13 @@ export class Orchestrator {
       } else this.d.log.warn(`[orchestrator] ${id}: intérprete no configurado`);
       return 'FAILED';
     }
+    // quiniela de marcador exacto SIN marcadores (Dm7, 2026-11-06): se ve en el OCR local, gratis — no se gasta la IA en ella
+    if (emptyQuiniela(u.transcript ?? u.text ?? '')) {
+      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: 'Quiniela sin marcadores todavía (no se avisa)', rawText: u.text, channel, receivedAt: u.receivedAt });
+      this.d.log.info(`[orchestrator] ${id}: quiniela sin marcadores (sin llamar a la IA)`);
+      if (u.practice) await this.practiceSilent(id, u, 'Quiniela sin marcadores todavía');
+      return 'NOT_A_BET';
+    }
     const input: TipInput = { text: u.text, images: u.images, transcript: u.transcript, lessons: this.d.feedback?.lessons() };
     let extraction: Extraction;
     try {
@@ -341,15 +360,19 @@ export class Orchestrator {
     }
     const bet = ib.bet;
     // el mismo pick dos veces (la captura y luego el texto, minutos después): una sola alerta
-    if (!u.practice) {
+    {
+      // en práctica / reenvío también (2026-11-06: la captura y el texto del mismo pick llegaban como dos alertas): ahí cuenta la
+      // hora ORIGINAL del mensaje, porque el reenvío los repite seguidos; en vivo, la de llegada. Prácticas y vivo no se mezclan.
       const sig = betSignature(bet);
-      const prev = this.lastPick.get(u.channelId);
-      if (prev && prev.sig === sig && prev.id !== id && Date.now() - prev.at < 20 * 60_000) {
+      const key = `${u.practice ? 'pr:' : ''}${u.channelId}`;
+      const at = u.practice ? Date.parse(u.receivedAt) || Date.now() : Date.now();
+      const prev = this.lastPick.get(key);
+      if (prev && prev.sig === sig && prev.id !== id && Math.abs(at - prev.at) < 20 * 60_000) {
         this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Repetido de ${prev.id} (no se avisa)`, rawText: u.text, channel, receivedAt: u.receivedAt });
         this.d.log.info(`[orchestrator] ${id}: mismo pick que ${prev.id}, no se avisa otra vez`);
         return;
       }
-      this.lastPick.set(u.channelId, { sig, id, at: Date.now() });
+      this.lastPick.set(key, { sig, id, at });
     }
     if (!u.stale || Date.now() - Date.parse(u.receivedAt) <= STALE_NOTIFY_MAX_MIN * 60_000) await this.showSource(id, u);
     if (u.stale) {

@@ -164,6 +164,9 @@ export function loginCookiesToKeep(cookies: Cookie[], nowSec: number): Cookie[] 
   return sessionCookiesToKeep(cookies, /(?:^|\.)novibet\.mx$/i, nowSec);
 }
 
+/** Reload cadence to keep Novibet's login alive (its idle cut seemed to be < 40 min). */
+const KEEP_SESSION_ALIVE_MS = 8 * 60_000;
+
 const pickKey = (p: NovibetPick) => `${p.eventId}:${p.marketId}:${p.caption}`;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -180,6 +183,8 @@ export class NovibetSlip {
   private owner?: string;
   /** One-shot permission for the placing request (see `place`). */
   private allowOne = false;
+  /** Last time the cupón was touched (add/stake/place…): the keep-alive reload never runs right after. */
+  private lastCuponAt = 0;
   private onAllowed?: (call: { url: string; method: string }) => void;
   /** pid of the Brave this instance launched (it can outlive its last window on macOS). */
   private launchedPid?: number;
@@ -250,10 +255,27 @@ export class NovibetSlip {
       this.page = page;
       const keeping = setInterval(() => void this.keepLogin(), KEEP_LOGIN_EVERY_MS);
       keeping.unref();
-      this.ctx.on('close', () => { clearInterval(keeping); this.page = undefined; this.ctx = undefined; });
+      // Novibet closes an idle login on its side (2026-11-06: logged in 10:24, bet 10:48, logged out by 11:29 with only feed
+      // reads in between). While logged in, reload the page now and then like a person using it — never mid-cupón.
+      const alive = setInterval(() => void this.keepSessionAlive(), KEEP_SESSION_ALIVE_MS);
+      alive.unref();
+      this.ctx.on('close', () => { clearInterval(keeping); clearInterval(alive); this.page = undefined; this.ctx = undefined; });
       return page;
     })().finally(() => { this.opening = undefined; });
     return this.opening;
+  }
+
+  private async keepSessionAlive(): Promise<void> {
+    if (!this.page || this.page.isClosed() || Date.now() - this.lastCuponAt < 5 * 60_000) return;
+    if (!(await this.loggedIn())) return;
+    await this.serial(async () => {
+      const page = this.page;
+      if (!page || page.isClosed() || Date.now() - this.lastCuponAt < 5 * 60_000) return;
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 45_000 }).catch(() => undefined);
+      await page.waitForTimeout(2500);
+      await this.clearOverlays(page).catch(() => undefined);
+      this.log.info(`[novibet] sesión mantenida (recarga cada ${KEEP_SESSION_ALIVE_MS / 60_000} min)`);
+    }).catch(() => undefined);
   }
 
   private async keepLogin(): Promise<void> {
@@ -321,6 +343,7 @@ export class NovibetSlip {
 
   private async addNow(picks: NovibetPick[]): Promise<NovibetSlipView> {
     const page = await this.open();
+    this.lastCuponAt = Date.now();
     this.guard = true;
     this.owner = undefined;
     for (const p of picks) {
@@ -386,6 +409,7 @@ export class NovibetSlip {
 
   private async setStakeNow(amount: number, mode: 'single' | 'parlay'): Promise<boolean> {
     const page = await this.open();
+    this.lastCuponAt = Date.now();
     await this.clearOverlays(page);
     await this.expand(page);
     const field = mode === 'parlay' ? await this.parlayField(page) : page.locator('app-betslip input.betslipInput_display:visible').first();
@@ -433,6 +457,7 @@ export class NovibetSlip {
 
   private async betBuildersNow(max: number): Promise<NovibetSlipView> {
     const page = await this.open();
+    this.lastCuponAt = Date.now();
     this.guard = true;
     await this.expand(page);
     const btn = page.locator('app-betslip').getByText('Crear Bet Builder', { exact: true });
@@ -524,6 +549,7 @@ export class NovibetSlip {
 
   private async placeNow(requestId: string, expect: { amount: number; legs: number }): Promise<NovibetPlaceOutcome> {
     if (process.env.QB_ALLOW_PLACEMENT !== '1') return { outcome: 'not_held', detail: 'colocación desactivada (QB_ALLOW_PLACEMENT≠1)' };
+    this.lastCuponAt = Date.now();
     if (this.owner !== requestId) return { outcome: 'not_held', detail: 'el cupón de Novibet ya no es el de esta apuesta (se armó otra después): vuelve a elegir casa y monto' };
     if (this.added.size !== expect.legs) return { outcome: 'mismatch', detail: `el cupón tiene ${this.added.size} selecciones y la apuesta ${expect.legs}` };
     const page = await this.open();
@@ -589,6 +615,7 @@ export class NovibetSlip {
 
   private async removeNow(picks: NovibetPick[]): Promise<void> {
     const page = await this.open();
+    this.lastCuponAt = Date.now();
     this.guard = true;
     this.owner = undefined;
     for (const p of picks) {
@@ -607,6 +634,7 @@ export class NovibetSlip {
 
   private async clearNow(): Promise<void> {
     const page = await this.open();
+    this.lastCuponAt = Date.now();
     this.guard = true;
     this.owner = undefined;
     const trash = page.locator('app-betslip .betslipHeader_clear').first();
