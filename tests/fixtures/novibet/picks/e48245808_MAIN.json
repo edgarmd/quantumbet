@@ -1,0 +1,192 @@
+{
+ "marketCategories": [
+  {
+   "sysname": "MAIN",
+   "caption": "Apuestas Principales",
+   "items": [
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548286,
+       "marketInstanceId": 1757548286,
+       "marketSysname": "SOCCER_MATCH_RESULT_PRELIVE",
+       "caption": "Resultado final 🚀",
+       "betItems": [
+        {
+         "id": "7326900697",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.07,
+         "oddsText": "-1429",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900698",
+         "code": "X",
+         "caption": "Empate",
+         "instanceCaption": null,
+         "price": 12,
+         "oddsText": "+1100",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900699",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 20,
+         "oddsText": "+1900",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548225,
+       "marketInstanceId": 1757548225,
+       "marketSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+       "caption": "Ambos equipos anotarán 🚀",
+       "betItems": [
+        {
+         "id": "7326900559",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 1.68,
+         "oddsText": "-147",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900560",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 2.1,
+         "oddsText": "+110",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548147,
+       "marketInstanceId": 1757548147,
+       "marketSysname": "SOCCER_DOUBLE_CHANCE",
+       "caption": "Doble oportunidad",
+       "betItems": [
+        {
+         "id": "7326900355",
+         "code": "1X",
+         "caption": "1X",
+         "instanceCaption": null,
+         "price": 1.02,
+         "oddsText": "-5000",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900356",
+         "code": "X2",
+         "caption": "Χ2",
+         "instanceCaption": null,
+         "price": 7.5,
+         "oddsText": "+650",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900357",
+         "code": "12",
+         "caption": "12",
+         "instanceCaption": null,
+         "price": 1.04,
+         "oddsText": "-2500",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548136,
+       "marketInstanceId": 1757548136,
+       "marketSysname": "SOCCER_MATCH_RESULT_NODRAW",
+       "caption": "Apuesta sin Empate",
+       "betItems": [
+        {
+         "id": "7326900305",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.01,
+         "oddsText": "-10000",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900306",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 12,
+         "oddsText": "+1100",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548315,
+       "marketInstanceId": 1757548315,
+       "marketSysname": "SOCCER_FIRST_HALF_RESULT",
+       "caption": "1ª Mitad Resultado 🚀",
+       "betItems": [
+        {
+         "id": "7326900774",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.27,
+         "oddsText": "-370",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900775",
+         "code": "X",
+         "caption": "Empate",
+         "instanceCaption": null,
+         "price": 4.45,
+         "oddsText": "+345",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900776",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 12.75,
+         "oddsText": "+1175",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

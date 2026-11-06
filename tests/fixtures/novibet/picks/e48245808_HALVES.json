@@ -1,0 +1,263 @@
+{
+ "marketCategories": [
+  {
+   "sysname": "HALVES",
+   "caption": "Mitades",
+   "items": [
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548315,
+       "marketInstanceId": 1757548315,
+       "marketSysname": "SOCCER_FIRST_HALF_RESULT",
+       "caption": "1ª Mitad Resultado 🚀",
+       "betItems": [
+        {
+         "id": "7326900774",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.27,
+         "oddsText": "-370",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900775",
+         "code": "X",
+         "caption": "Empate",
+         "instanceCaption": null,
+         "price": 4.45,
+         "oddsText": "+345",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900776",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 12.75,
+         "oddsText": "+1175",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548317,
+       "marketInstanceId": 1757548317,
+       "marketSysname": "SOCCER_FIRST_HALF_BOTH_TEAMS_TO_SCORE",
+       "caption": "1ª Mitad - Ambos equipos anotarán",
+       "betItems": [
+        {
+         "id": "7326900780",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 3.35,
+         "oddsText": "+235",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900781",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 1.28,
+         "oddsText": "-357",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548316,
+       "marketInstanceId": 1757548316,
+       "marketSysname": "SOCCER_FIRST_HALF_DOUBLE_CHANCE",
+       "caption": "1ª Mitad - Doble oportunidad",
+       "betItems": [
+        {
+         "id": "7326900777",
+         "code": "1X",
+         "caption": "1X",
+         "instanceCaption": null,
+         "price": 1.04,
+         "oddsText": "-2500",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900778",
+         "code": "X2",
+         "caption": "X2",
+         "instanceCaption": null,
+         "price": 2.9,
+         "oddsText": "+190",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900779",
+         "code": "12",
+         "caption": "12",
+         "instanceCaption": null,
+         "price": 1.17,
+         "oddsText": "-588",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548258,
+       "marketInstanceId": 1757548258,
+       "marketSysname": "SOCCER_FIRST_HALF_RESULT_NODRAW",
+       "caption": "1ª Mitad - Empate No Accion",
+       "betItems": [
+        {
+         "id": "7326900640",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.06,
+         "oddsText": "-1667",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900641",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 7.1,
+         "oddsText": "+610",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548240,
+       "marketInstanceId": 1757548240,
+       "marketSysname": "SOCCER_SECOND_HALF_RESULT",
+       "caption": "2ª Mitad Resultado",
+       "betItems": [
+        {
+         "id": "7326900598",
+         "code": "1",
+         "caption": "PSV Eindhoven",
+         "instanceCaption": null,
+         "price": 1.23,
+         "oddsText": "-435",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900599",
+         "code": "X",
+         "caption": "Empate",
+         "instanceCaption": null,
+         "price": 5.15,
+         "oddsText": "+415",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900600",
+         "code": "2",
+         "caption": "Willem II",
+         "instanceCaption": null,
+         "price": 10.25,
+         "oddsText": "+925",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548231,
+       "marketInstanceId": 1757548231,
+       "marketSysname": "SOCCER_SECOND_HALF_BOTH_TEAMS_TO_SCORE",
+       "caption": "2ª Mitad -  Ambos equipos anotarán",
+       "betItems": [
+        {
+         "id": "7326900573",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 2.55,
+         "oddsText": "+155",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900574",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 1.46,
+         "oddsText": "-217",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548244,
+       "marketInstanceId": 1757548244,
+       "marketSysname": "SOCCER_SECOND_HALF_DOUBLE_CHANCE",
+       "caption": "2ª Mitad - Doble oportunidad",
+       "betItems": [
+        {
+         "id": "7326900607",
+         "code": "1X",
+         "caption": "PSV Eindhoven / Empate",
+         "instanceCaption": null,
+         "price": 1.06,
+         "oddsText": "-1667",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900608",
+         "code": "X2",
+         "caption": "Willem II / Empate",
+         "instanceCaption": null,
+         "price": 3.15,
+         "oddsText": "+215",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900609",
+         "code": "12",
+         "caption": "PSV Eindhoven / Willem II",
+         "instanceCaption": null,
+         "price": 1.14,
+         "oddsText": "-714",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

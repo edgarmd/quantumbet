@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { listMatches } from '../books/novibet/feed.js';
-import { buildSlip, checkLegs, extractPicks, picksToBetLegs, resolvePicks, type PickRequest, type ResolvedPick } from '../books/novibet/picks.js';
+import { buildSlip, checkLegs, extractPicks, isTotal, outcomeLabel, picksToBetLegs, resolvePicks, type PickRequest, type ResolvedPick } from '../books/novibet/picks.js';
 import { NovibetSlip } from '../books/novibet/slip.js';
 import { whyNot } from '../present/cards.js';
 
@@ -27,7 +27,7 @@ const PROFILE = flag('profile') ?? process.env.NOVIBET_UI_PROFILE ?? '.profile-n
 const PAGE = fs.readFileSync(fileURLToPath(new URL('../service/novibet-ui.html', import.meta.url)), 'utf8');
 
 // el rótulo amarillo arriba al centro identifica ESTA ventana entre las demás que haya abiertas (los clics lo atraviesan)
-const slip = new NovibetSlip({ profileDir: PROFILE, banner: 'AGENTE «UI» · QuantumBet · meter apuestas' });
+const slip = new NovibetSlip({ profileDir: PROFILE, banner: 'AGENTE «UI» · QuantumBet · meter apuestas', closesOnSignals: true });
 const log = (m: string) => console.log(`${new Date().toLocaleTimeString('es-MX')}  ${m}`);
 
 let browser: 'cerrado' | 'abriendo' | 'listo' | 'error' = 'cerrado';
@@ -83,11 +83,21 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
 
   const resolved = await resolvePicks(slip, ex.picks, { choices });
   const legs = resolved.map(legView);
-  const failed = resolved.filter((r) => !r.ok).length;
+  const failedRows = resolved.filter((r) => !r.ok).map((r) => r.req.row);
+  const failed = failedRows.length;
   const toChoose = resolved.filter((r) => !r.ok && r.options?.length).length;
-  if (failed && toChoose === failed) return { ok: false, choose: true, error: `${toChoose === 1 ? 'Una jugada coincide' : `${toChoose} jugadas coinciden`} con varios partidos: elige el correcto en la lista y se mete solo.`, skipped: ex.skipped, legs };
-  if (failed) return { ok: false, error: `${failed} jugada${failed > 1 ? 's' : ''} no se pudo${failed > 1 ? 'ieron' : ''} resolver: no armé nada para no dejar el cupón a medias.`, skipped: ex.skipped, legs };
   const ok = resolved.filter((r): r is Extract<ResolvedPick, { ok: true }> => r.ok);
+  // con jugadas sin resolver no se toca el cupón hasta que la persona decida: elegir el partido, armar sin ellas, dejarlo o integrarlas a mano
+  const onMissing = body.onMissing === 'skip' || body.onMissing === 'manual' ? body.onMissing : undefined;
+  if (failed && !(onMissing && ok.length)) {
+    const decide = ok.length > 0;
+    if (toChoose) return { ok: false, choose: true, decide, ready: ok.length, error: `${toChoose === 1 ? 'Una jugada no coincide' : `${toChoose} jugadas no coinciden`} con un solo partido: elige el correcto en la lista (mira la hora) y se mete solo.`, skipped: ex.skipped, legs };
+    return { ok: false, decide, ready: ok.length, error: `${failed} jugada${failed > 1 ? 's' : ''} no se pudo${failed > 1 ? 'ieron' : ''} resolver: todavía no armé nada.`, skipped: ex.skipped, legs };
+  }
+  // «la integro yo a mano»: la jugada cambia el tipo de apuesta y su caja de monto, así que el monto lo escribe la persona al final
+  const stakeNow = onMissing === 'manual' ? undefined : stake;
+  const modeNow = failed && ok.length < 2 ? 'auto' : mode;
+  const missing = failed ? { omitted: failedRows, ...(onMissing === 'manual' ? { manual: true } : {}) } : {};
   const closed = ok.filter((r) => !r.available);
   if (closed.length) return { ok: false, error: `Novibet marca como no disponible: ${closed.map((c) => `${c.event.name} ${c.pick.caption}`).join(', ')}.`, skipped: ex.skipped, legs };
 
@@ -95,12 +105,12 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
   if (check.impossible.length) return { ok: false, error: `Esas jugadas no pueden cumplirse juntas: ${check.impossible.join('; ')}.`, skipped: ex.skipped, legs };
 
   // Playdoit (o las dos): el motor del servicio arma su cupón con los partidos ya identificados
-  const pd = casa === 'novibet' ? undefined : await playdoit(ok, stake);
-  if (casa === 'playdoit') return { ok: pd!.ok, casa, legs, skipped: ex.skipped, playdoit: pd, ...(pd!.ok ? {} : { error: pd!.message }) };
+  const pd = casa === 'novibet' ? undefined : await playdoit(ok, stakeNow);
+  if (casa === 'playdoit') return { ok: pd!.ok, casa, legs, skipped: ex.skipped, playdoit: pd, ...missing, ...(pd!.ok ? {} : { error: pd!.message }) };
 
-  log(`armando ${ok.length} selección(es), monto ${stake ?? '—'}, modo ${mode}`);
+  log(`armando ${ok.length} selección(es), monto ${stakeNow ?? '—'}, modo ${modeNow}`);
   try {
-    const built = await buildSlip(slip, ok.map((r) => r.pick), { stake, mode });
+    const built = await buildSlip(slip, ok.map((r) => r.pick), { stake: stakeNow, mode: modeNow });
     const v = built.view;
     const house = v.parleyAmerican ? r2(americanToDecimal(Number(v.parleyAmerican))) : v.betBuilders.length === 1 ? r2(americanToDecimal(Number(v.betBuilders[0]!.american))) : undefined;
     return {
@@ -109,6 +119,7 @@ async function meter(body: Record<string, unknown>): Promise<Record<string, unkn
       ...(pd ? { playdoit: pd } : {}),
       legs,
       skipped: ex.skipped,
+      ...missing,
       mode: built.mode,
       betBuilder: built.betBuilder,
       stake: built.stake ?? null,
@@ -153,7 +164,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/extract') {
       const b = await readBody(req);
       const ex = extractPicks(String(b.text ?? ''));
-      return send(res, 200, { picks: ex.picks.map((p: PickRequest) => ({ row: p.row, teams: p.teams, home: p.home ?? null, away: p.away ?? null, kind: p.kind, period: p.period ?? 'full', team: p.team ?? null, wholeMatch: !!p.wholeMatch, side: p.side, line: p.line, odds: p.odds ?? null, note: p.note ?? null })), skipped: ex.skipped });
+      return send(res, 200, { picks: ex.picks.map((p: PickRequest) => ({ row: p.row, teams: p.teams, home: p.home ?? null, away: p.away ?? null, kind: p.kind, period: p.period ?? 'full', team: p.team ?? null, wholeMatch: !!p.wholeMatch, ...(isTotal(p) ? { side: p.side, line: p.line } : { label: outcomeLabel(p) }), odds: p.odds ?? null, note: p.note ?? null })), skipped: ex.skipped });
     }
     if (req.method === 'POST' && path === '/api/meter') {
       if (busy) return send(res, 409, { ok: false, error: 'Ya estoy armando otra apuesta; espera a que termine.' });
@@ -170,6 +181,13 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   log(`Novibet · meter apuestas → http://127.0.0.1:${PORT}   (perfil ${PROFILE}; nunca se pulsa «Apostar»)`);
 });
-const bye = () => { void slip.close().finally(() => process.exit(0)); };
+// Ctrl+C llega dos veces (a npm y a este proceso): salir a la segunda cortaría el cierre de la ventana y con él la sesión guardada
+let leaving = false;
+const bye = () => {
+  if (leaving) return;
+  leaving = true;
+  void slip.close().finally(() => process.exit(0));
+};
 process.on('SIGINT', bye);
 process.on('SIGTERM', bye);
+process.on('SIGHUP', bye);

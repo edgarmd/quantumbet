@@ -1,0 +1,103 @@
+{
+ "marketCategories": [
+  {
+   "sysname": "GOALS",
+   "caption": "Goles",
+   "items": [
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548225,
+       "marketInstanceId": 1757548225,
+       "marketSysname": "SOCCER_BOTH_TEAMS_TO_SCORE",
+       "caption": "Ambos equipos anotarán 🚀",
+       "betItems": [
+        {
+         "id": "7326900559",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 1.68,
+         "oddsText": "-147",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900560",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 2.1,
+         "oddsText": "+110",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548317,
+       "marketInstanceId": 1757548317,
+       "marketSysname": "SOCCER_FIRST_HALF_BOTH_TEAMS_TO_SCORE",
+       "caption": "1ª Mitad - Ambos equipos anotarán",
+       "betItems": [
+        {
+         "id": "7326900780",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 3.35,
+         "oddsText": "+235",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900781",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 1.28,
+         "oddsText": "-357",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caption": null,
+     "betViews": [
+      {
+       "marketId": 1757548231,
+       "marketInstanceId": 1757548231,
+       "marketSysname": "SOCCER_SECOND_HALF_BOTH_TEAMS_TO_SCORE",
+       "caption": "2ª Mitad -  Ambos equipos anotarán",
+       "betItems": [
+        {
+         "id": "7326900573",
+         "code": "Y",
+         "caption": "Sí",
+         "instanceCaption": null,
+         "price": 2.55,
+         "oddsText": "+155",
+         "isAvailable": true
+        },
+        {
+         "id": "7326900574",
+         "code": "N",
+         "caption": "No",
+         "instanceCaption": null,
+         "price": 1.46,
+         "oddsText": "-217",
+         "isAvailable": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

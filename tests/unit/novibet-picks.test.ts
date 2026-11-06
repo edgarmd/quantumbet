@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { FeedSession, NovibetMatch } from '../../src/books/novibet/feed.js';
 import { listMatches, eventMarkets } from '../../src/books/novibet/feed.js';
-import { buildSlip, checkLegs, extractPicks, findEvent, findEventByText, fold, parseRow, picksToBetLegs, resolveInMarkets, resolvePicks, teamScore, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
-import type { NovibetPick, NovibetSlipView } from '../../src/books/novibet/slip.js';
+import { buildSlip, checkLegs, extractPicks, findEvent, findEventByText, fold, outcomeLabel, parseRow, picksToBetLegs, resolveInMarkets, resolvePicks, teamScore, type OutcomeRequest, type PickRequest, type SlipLike } from '../../src/books/novibet/picks.js';
+import { loginCookiesToKeep, type NovibetPick, type NovibetSlipView } from '../../src/books/novibet/slip.js';
+import { parseBet } from '../../src/model/bet.js';
 
 // La tabla del usuario (2026-10-16), tal cual: columnas separadas por tabulador, signo − unicode, guion largo en el partido.
 const TABLA = `#\tPartido\tPick\tCuota\tP\tVeredicto
@@ -69,7 +70,8 @@ describe('parseRow — otras formas de escribirlo', () => {
     expect(parseRow('Kiel-Hertha Total goles –2.5')).toMatchObject({ home: 'Kiel', away: 'Hertha', side: 'U', line: 2.5 });
   });
   it('explica lo que no entiende en vez de adivinar', () => {
-    expect(parseRow('Rapid–Hartberg gana')).toMatchObject({ reason: expect.stringMatching(/línea/) });
+    expect(parseRow('Rapid–Hartberg gana')).toMatchObject({ reason: expect.stringMatching(/qué equipo/) });
+    expect(parseRow('Rapid–Hartberg cualquier cosa')).toMatchObject({ reason: expect.stringMatching(/no entendí el mercado/) });
     expect(parseRow('Total goles +1.5 1.11')).toMatchObject({ reason: expect.stringMatching(/partido/) });
     expect(parseRow('Rapid–Hartberg ambos anotan +1.5')).toMatchObject({ reason: expect.stringMatching(/mercado/) });
   });
@@ -450,5 +452,351 @@ describe('picksToBetLegs — jugadas de Novibet como apuesta del motor para Play
       { sport: 'soccer', event: { home: 'Birmingham City', away: 'Queens Park Rangers' }, market: { kind: 'team_total', period: 'full_game', team: 'home' }, selection: { side: 'over', line: 0.5, team: 'Birmingham City' } },
       { sport: 'soccer', event: { home: 'Birmingham City', away: 'Queens Park Rangers' }, market: { kind: 'team_corners', period: 'first_half', team: 'away' }, selection: { side: 'under', line: 4.5, team: 'Queens Park Rangers' } },
     ]);
+  });
+});
+
+describe('mercados sin línea — el caso real «PSV Eindhoven gana» (2026-10-30, payloads reales del feed)', () => {
+  const at = (eventId: number, home: string, away: string, iso: string) => ({ eventId, home, away, competitionId: 1, competition: 'Eredivisie', region: 'Países Bajos', startDateTimeUtc: iso, startDateTimeUnix: 0, path: `matches/e${eventId}`, numMarkets: 1, competitionOrdering: 1, sportradarMatchId: null }) as NovibetMatch;
+  const PSV = at(48245808, 'PSV Eindhoven', 'Willem II', '2026-10-31T17:45:00+00:00');
+  const FILIAL = at(48819582, 'PSV Eindhoven II', 'NAC Breda', '2026-11-02T19:00:00+00:00');
+  const OTRO = at(48773684, 'Helmond Sport', 'FC Eindhoven', '2026-10-30T19:00:00+00:00');
+  const AHORA = Date.parse('2026-10-30T15:00:00Z');
+  const run = (t: string, m = [PSV, FILIAL, OTRO]) => resolvePicks(feedFor(m), extractPicks(t).picks, { now: AHORA, days: 1 });
+
+  describe('parseRow', () => {
+    it.each([
+      ['PSV Eindhoven gana', { teams: 'PSV Eindhoven', kind: 'result' }],
+      ['Gana PSV Eindhoven', { teams: 'PSV Eindhoven', kind: 'result' }],
+      ['Gana el PSV', { teams: 'PSV', kind: 'result' }],
+      ['PSV Eindhoven ganará', { teams: 'PSV Eindhoven', kind: 'result' }],
+      ['PSV Eindhoven gana 1.07', { teams: 'PSV Eindhoven', kind: 'result', odds: 1.07 }],
+      ['PSV Eindhoven vs Willem II gana PSV', { home: 'PSV Eindhoven', away: 'Willem II', team: 'PSV', kind: 'result' }],
+      ['PSV Eindhoven vs Willem II - PSV gana', { home: 'PSV Eindhoven', away: 'Willem II', team: 'PSV', kind: 'result' }],
+      ['PSV–Willem II: Willem gana', { home: 'PSV', away: 'Willem II', team: 'Willem', kind: 'result' }],
+      ['| 1 | PSV–Willem II | Ganador PSV | 1.07 | 80% | 🟢 Dejar |', { home: 'PSV', team: 'PSV', kind: 'result', odds: 1.07 }],
+      ['PSV gana primer tiempo', { teams: 'PSV', kind: 'result', period: '1H' }],
+      ['PSV gana la segunda mitad', { teams: 'PSV', kind: 'result', period: '2H' }],
+      ['PSV–Willem II empate', { home: 'PSV', kind: 'result', code: 'X' }],
+      ['Empate PSV vs Willem II', { home: 'PSV', away: 'Willem II', kind: 'result', code: 'X' }],
+      ['PSV o empate', { teams: 'PSV', kind: 'double_chance' }],
+      ['Empate o PSV', { teams: 'PSV', kind: 'double_chance' }],
+      ['PSV no pierde', { teams: 'PSV', kind: 'double_chance' }],
+      ['PSV gana o empata', { teams: 'PSV', kind: 'double_chance' }],
+      ['Gana PSV o empate', { teams: 'PSV', kind: 'double_chance' }],
+      ['PSV doble oportunidad', { teams: 'PSV', kind: 'double_chance' }],
+      ['PSV vs Willem II doble oportunidad PSV', { home: 'PSV', team: 'PSV', kind: 'double_chance' }],
+      ['PSV–Willem II 1X', { home: 'PSV', kind: 'double_chance', code: '1X' }],
+      ['PSV–Willem II doble oportunidad X2', { home: 'PSV', kind: 'double_chance', code: 'X2' }],
+      ['PSV–Willem II doble oportunidad 12', { home: 'PSV', kind: 'double_chance', code: '12' }],
+      ['PSV sin empate', { teams: 'PSV', kind: 'dnb' }],
+      ['PSV empate no acción', { teams: 'PSV', kind: 'dnb' }],
+      ['PSV–Willem II ambos anotan', { home: 'PSV', kind: 'btts', code: 'Y' }],
+      ['PSV–Willem II ambos equipos marcan: no', { home: 'PSV', kind: 'btts', code: 'N' }],
+      ['PSV–Willem II ambos no anotan', { home: 'PSV', kind: 'btts', code: 'N' }],
+      ['PSV–Willem II BTTS sí 1.68', { home: 'PSV', kind: 'btts', code: 'Y', odds: 1.68 }],
+    ])('%s', (row, want) => expect(parseRow(row)).toMatchObject(want));
+
+    it.each([
+      ['PSV gana a cero', /no leo ese mercado/],
+      ['PSV gana por 2', /no leo ese mercado/],
+      ['PSV hándicap', /no leo ese mercado/],
+      ['PSV anota', /no leo ese mercado/],
+      ['PSV gana y ambos anotan', /una jugada por línea/],
+      ['Gana', /falta el equipo/],
+      ['PSV Eindhoven', /no entendí el mercado/],
+    ])('no adivina: %s', (row, why) => expect(parseRow(row)).toMatchObject({ reason: expect.stringMatching(why) }));
+
+    it('con línea sigue siendo total: «ambos anotan +1.5» no se confunde con ambos anotan', () => {
+      expect(parseRow('Rapid–Hartberg ambos anotan +1.5')).toMatchObject({ reason: expect.stringMatching(/mercado/) });
+    });
+  });
+
+  describe('resolvePicks', () => {
+    it('«PSV Eindhoven gana»: 1X2 del PSV (no de su filial ni de FC Eindhoven), con la selección exacta', async () => {
+      const [r] = await run('PSV Eindhoven gana');
+      expect(r).toMatchObject({ ok: true, price: 1.07, outcome: '1', scope: 'match', pick: { eventId: 48245808, caption: 'PSV Eindhoven', alias: 'MAIN' } });
+      expect(r!.ok && r!.warnings.join(' ')).not.toMatch(/cuota/);
+      expect(r!.ok && r!.notes).toEqual([]);
+    });
+
+    it('el lado sale del partido: Willem II es la visita, aunque se escriba a medias', async () => {
+      const [a, b] = await run('Willem gana\nPSV vs Willem II gana Willem');
+      expect(a).toMatchObject({ ok: true, outcome: '2', pick: { caption: 'Willem II' } });
+      expect(b).toMatchObject({ ok: true, outcome: '2', pick: { caption: 'Willem II' } });
+    });
+
+    it('empate, doble oportunidad, sin empate y ambos anotan toman su mercado real', async () => {
+      const [e, dc1, dc2, dnb, btts] = await run('PSV–Willem II empate\nPSV o empate\nWillem II no pierde\nPSV sin empate\nPSV–Willem II ambos anotan no');
+      expect(e).toMatchObject({ ok: true, outcome: 'X', pick: { caption: 'Empate' } });
+      expect(dc1).toMatchObject({ ok: true, outcome: '1X', marketCaption: 'Doble oportunidad' });
+      expect(dc2).toMatchObject({ ok: true, outcome: 'X2', marketCaption: 'Doble oportunidad' });
+      expect(dnb).toMatchObject({ ok: true, outcome: '1', marketCaption: 'Apuesta sin Empate', pick: { caption: 'PSV Eindhoven' } });
+      expect(btts).toMatchObject({ ok: true, outcome: 'N', pick: { caption: 'No' } });
+    });
+
+    it('por tiempos, en la categoría donde viven (1.er tiempo en MAIN, 2.º en HALVES, ambos anotan en GOALS)', async () => {
+      const [a, b, c] = await run('PSV gana primer tiempo\nPSV gana segundo tiempo\nPSV–Willem II ambos anotan primer tiempo');
+      expect(a).toMatchObject({ ok: true, pick: { alias: 'MAIN' }, marketCaption: expect.stringMatching(/1ª Mitad/) });
+      expect(b).toMatchObject({ ok: true, pick: { alias: 'HALVES' }, marketCaption: expect.stringMatching(/2ª Mitad/) });
+      expect(c).toMatchObject({ ok: true, pick: { alias: 'GOALS' }, marketCaption: expect.stringMatching(/1ª Mitad/) });
+    });
+
+    it('avisa si la cuota de la tabla se movió', async () => {
+      const [r] = await run('PSV Eindhoven gana 1.30');
+      expect(r!.ok && r!.warnings.join(' ')).toMatch(/la cuota hoy es 1\.07 \(tu tabla decía 1\.30\)/);
+    });
+
+    it('equipos pegados sin decir quién gana: pide el equipo; un equipo ajeno al partido: lo dice', async () => {
+      const [a, b] = await run('PSV Eindhoven Willem II gana\nPSV vs Willem II gana Ajax');
+      expect(a).toMatchObject({ ok: false, error: expect.stringMatching(/falta qué equipo/) });
+      expect(b).toMatchObject({ ok: false, error: expect.stringMatching(/no es ninguno de los dos equipos/) });
+    });
+
+    it('«Eindhoven gana» coincide con dos equipos: pregunta cuál, no elige en silencio', async () => {
+      const [r] = await run('Eindhoven gana');
+      expect(r).toMatchObject({ ok: false, options: expect.arrayContaining([expect.objectContaining({ eventId: 48245808 }), expect.objectContaining({ eventId: 48773684 })]) });
+    });
+
+    it('un guion sin espacios se prueba como partido o como nombre', async () => {
+      const [a] = await run('PSV-Willem empate');
+      expect(a).toMatchObject({ ok: true, outcome: 'X', pick: { eventId: 48245808 } });
+    });
+
+    it('un resultado que no trae Novibet (2.º tiempo sin empate) lo dice', async () => {
+      const [r] = await run('PSV sin empate segundo tiempo');
+      expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/no ofrece ese mercado/) });
+    });
+  });
+
+  describe('checkLegs y Playdoit', () => {
+    const oks = async (t: string) => (await run(t)).filter((r): r is Extract<typeof r, { ok: true }> => r.ok);
+
+    it('dos resultados distintos del mismo partido son imposibles; sumar un total no molesta', async () => {
+      expect(checkLegs(await oks('PSV Eindhoven gana\nPSV–Willem II empate')).impossible).toHaveLength(1);
+      expect(checkLegs(await oks('PSV Eindhoven gana\nPSV o empate')).impossible).toEqual([]);
+    });
+
+    it('se traducen a la apuesta del motor con su lado', async () => {
+      expect(picksToBetLegs(await oks('PSV Eindhoven gana\nWillem gana primer tiempo\nPSV–Willem II empate\nPSV o empate\nPSV sin empate\nPSV–Willem II ambos anotan no'))).toEqual([
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'match_result', period: 'full_game' }, selection: { side: 'home', team: 'PSV Eindhoven' } },
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'match_result', period: 'first_half' }, selection: { side: 'away', team: 'Willem II' } },
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'match_result', period: 'full_game' }, selection: { side: 'draw' } },
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'double_chance', period: 'full_game' }, selection: { side: 'home_or_draw' } },
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'draw_no_bet', period: 'full_game' }, selection: { side: 'home', team: 'PSV Eindhoven' } },
+        { sport: 'soccer', event: { home: 'PSV Eindhoven', away: 'Willem II' }, market: { kind: 'btts', period: 'full_game' }, selection: { side: 'no' } },
+      ]);
+    });
+
+    it('la etiqueta de lo que se entendió', () => {
+      const lab = (row: string) => outcomeLabel(parseRow(row) as OutcomeRequest);
+      expect(lab('PSV Eindhoven gana')).toBe('PSV Eindhoven gana');
+      expect(lab('PSV–Willem II empate')).toBe('empate');
+      expect(lab('PSV o empate')).toMatch(/PSV o empate/);
+      expect(lab('PSV gana primer tiempo')).toBe('PSV gana en el 1.er tiempo');
+    });
+  });
+});
+
+describe('el partido no existe, pero los equipos sí juegan (Waalwijk vs Volendam, 2026-10-30)', () => {
+  const at = (eventId: number, home: string, away: string) => ({ eventId, home, away, competitionId: 1, competition: 'Eerste Divisie', region: 'Países Bajos', startDateTimeUtc: '2026-10-30T19:00:00+00:00', startDateTimeUnix: 0, path: `matches/e${eventId}`, numMarkets: 1, competitionOrdering: 1, sportradarMatchId: null }) as NovibetMatch;
+  const feed = [at(48773685, 'RKC Waalwijk', 'Almere City'), at(48773683, 'Volendam', 'De Graafschap')];
+  const run = async (t: string) => (await resolvePicks(feedFor(feed), extractPicks(t).picks, { now: Date.parse('2026-10-30T15:00:00Z'), days: 1 }))[0]!;
+
+  it('dice contra quién juega cada uno y no arma nada parecido', async () => {
+    const r = await run('Waalwijk vs Volendam over 1.5 goles');
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.error).toMatch(/no encontré «Waalwijk» vs «Volendam».*RKC Waalwijk juega contra Almere City.*Volendam juega contra De Graafschap.*por la hora/);
+  });
+
+  it('ofrece los partidos de los dos equipos con su hora, para confirmar', async () => {
+    const r = await run('Waalwijk vs Volendam over 1.5 goles');
+    expect(!r.ok && r.options?.map((o) => [o.eventId, o.name, o.startMs])).toEqual(expect.arrayContaining([
+      [48773685, 'RKC Waalwijk vs Almere City', Date.parse('2026-10-30T19:00:00Z')],
+      [48773683, 'Volendam vs De Graafschap', Date.parse('2026-10-30T19:00:00Z')],
+    ]));
+  });
+
+  it('nunca elige solo por la cuota de la tabla: aquí la confirmación es de la persona', async () => {
+    const r = await run('Waalwijk vs Volendam over 1.5 goles 1.07');
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.options).toHaveLength(2);
+  });
+
+  it('un partido ya empezado no se ofrece', async () => {
+    const empezado = { ...feed[0]!, startDateTimeUtc: '2026-10-30T14:00:00+00:00' } as NovibetMatch;
+    const [r] = await resolvePicks(feedFor([empezado, feed[1]!]), extractPicks('Waalwijk vs Volendam over 1.5 goles').picks, { now: Date.parse('2026-10-30T15:00:00Z'), days: 1 });
+    expect(!r!.ok && r!.options?.map((o) => o.eventId)).toEqual([48773683]);
+  });
+
+  it('con el partido confirmado se completa la jugada en ese partido', async () => {
+    const reales = [{ ...RAPID, home: 'SK Rapid Viena' } as NovibetMatch];
+    const row = 'Rapid vs Inventado Total goles +1.5';
+    const [antes] = await resolvePicks(feedFor(reales), extractPicks(row).picks, { now: NOW, days: 1 });
+    expect(!antes!.ok && antes!.options).toEqual([expect.objectContaining({ eventId: RAPID.eventId, price: 1.11 })]);
+    const [r] = await resolvePicks(feedFor(reales), extractPicks(row).picks, { now: NOW, days: 1, choices: { [row]: RAPID.eventId } });
+    expect(r).toMatchObject({ ok: true, price: 1.11, pick: { eventId: RAPID.eventId, caption: 'Más de 1.5' } });
+    expect(r!.ok && r!.notes.join(' ')).toMatch(/elegido por ti/);
+  });
+
+  it('también de visita, y si solo uno aparece lo dice', async () => {
+    const a = await run('Almere vs Volendam over 1.5 goles');
+    expect(!a.ok && a.error).toMatch(/Almere City juega contra RKC Waalwijk/);
+    const b = await run('Waalwijk vs Inventado over 1.5 goles');
+    expect(!b.ok && b.error).toMatch(/RKC Waalwijk juega contra Almere City.*«Inventado» no aparece/);
+  });
+
+  it('si ninguno aparece, el mensaje de siempre', async () => {
+    const r = await run('Inventado vs Tampoco over 1.5 goles');
+    expect(!r.ok && r.error).toMatch(/próximos 0 días\)$/);
+    expect(!r.ok && r.options).toBeUndefined();
+  });
+
+  it('el partido bien escrito sí se encuentra', async () => {
+    const r = await run('RKC Waalwijk vs Almere City over 1.5 goles');
+    expect(!r.ok && r.error).toMatch(/no ofrece ese mercado/); // este feed de prueba no trae mercados: el partido sí se halló
+  });
+});
+
+describe('básquetbol y partidos en vivo', () => {
+  const NOW_B = Date.parse('2026-10-30T19:15:00Z');
+  const LIVE_LYON = { betContextId: 48182018, eventSysname: 'BASKETBALL_GAME', path: 'matches/lyon-villeurbanne-baskonia-vitoria', additionalCaptions: { competitor1: 'Lyon Villeurbanne', competitor2: 'Baskonia Vitoria' } };
+  const day = (eventBetContextId: number, competitor1: string, competitor2: string, competitionCaption: string, startDateTime = '2026-11-01T15:30:00+00:00') => ({ eventBetContextId, competitionCaption, regionCaption: 'Francia', startDateTime, path: `matches/e${eventBetContextId}`, numMarkets: 10, sportradarMatchId: null, additionalCaptions: { competitor1, competitor2 } });
+  const bet = (code: string, caption: string, price: number) => ({ code, caption, instanceCaption: null, price, oddsText: String(price), isAvailable: true });
+  const view = (marketId: number, marketSysname: string, caption: string, group: string | null, betItems: ReturnType<typeof bet>[]) => ({ caption: group, betViews: [{ marketId, marketSysname, caption, betItems }] });
+  const LYON_MAIN = [
+    view(1, 'BASKETBALL_MATCH_RESULT_NODRAW', 'Ganador 🚀', null, [bet('1', 'Lyon Villeurbanne', 1.46), bet('2', 'Baskonia Vitoria', 2.75)]),
+    view(2, 'BASKETBALL_MATCH_RESULT_HANDICAP', 'Handicap 🚀', 'Handicap 🚀', [bet('1', 'Lyon Villeurbanne -4.5', 1.83), bet('2', 'Baskonia Vitoria +4.5', 1.94)]),
+    view(3, 'BASKETBALL_MATCH_RESULT_HANDICAP_ADDITIONAL', 'Handicap (adicional) 🚀', 'Handicap (Adicional) 🚀', [bet('1', 'Lyon Villeurbanne +3.5', 1.25), bet('2', 'Baskonia Vitoria -3.5', 3.6)]),
+    view(4, 'BASKETBALL_UNDER_OVER', 'Total de puntos 🚀', 'Total 🚀', [bet('O', 'Más de 175.5', 1.91), bet('U', 'Menos de 175.5', 1.86)]),
+    view(5, 'BASKETBALL_UNDER_OVER_ADDITIONAL', 'Total de puntos (adicional) 🚀', 'Total (Adicional) 🚀', [bet('O', 'Más de 168.5', 1.42), bet('U', 'Menos de 168.5', 2.8)]),
+    view(6, 'BASKETBALL_HOME_UNDER_OVER', 'Lyon Villeurbanne Total de puntos', 'Lyon Villeurbanne Total de puntos', [bet('O', 'Más de 86.5', 1.52), bet('U', 'Menos de 86.5', 2.4)]),
+  ];
+  const WIN_ONLY = (a: string, b: string) => [view(7, 'BASKETBALL_MATCH_RESULT_NODRAW', 'Ganador', null, [bet('1', a, 1.5), bet('2', b, 2.5)])];
+  const SOCCER_RESULT = (a: string, b: string) => [view(8, 'SOCCER_MATCH_RESULT', 'Resultado final', null, [bet('1', a, 1.5), bet('X', 'Empate', 4), bet('2', b, 6)])];
+
+  const feed = ({ live = [LIVE_LYON], soccer = [] as ReturnType<typeof day>[], basket = [day(48553590, 'Saint-Quentin', 'Lyon Villeurbanne', 'Pro A'), day(48868728, 'Asvel (F)', 'Landerneau Bretagne (F)', 'LFB (F)')] } = {}): FeedSession => ({
+    async fetchJson<T>(path: string): Promise<T> {
+      if (path.includes('/location/v2/4324/4390/')) return [{ betViews: [{ competitions: [{ competitionId: 33400, caption: 'Euroleague', regionCaption: 'Euroleague', events: [...live, { ...LIVE_LYON, betContextId: 1, eventSysname: 'TENNIS_SINGLES_MATCH' }] }] }] }] as T;
+      if (path.includes('/location/')) {
+        const items = /\/5117403\/0\//.test(path) ? basket : /\/5117425\/0\//.test(path) ? soccer : [];
+        return [{ betViews: [{ items }] }] as T;
+      }
+      const id = Number(/event\/\d+\/(\d+)/.exec(path)![1]);
+      const alias = /filterAlias=(\w+)/.exec(path)![1];
+      if (alias !== 'MAIN') return { marketCategories: [] } as T;
+      const item = [...basket, ...soccer].find((x) => x.eventBetContextId === id);
+      const items = id === 48182018 ? LYON_MAIN : item ? (basket.includes(item) ? WIN_ONLY : SOCCER_RESULT)(item.additionalCaptions.competitor1, item.additionalCaptions.competitor2) : [];
+      return { marketCategories: [{ sysname: 'x', caption: 'x', items }] } as T;
+    },
+  });
+  const run = (text: string, f = feed(), choices?: Record<string, number>) => resolvePicks(f, extractPicks(text).picks, { now: NOW_B, days: 1, ...(choices ? { choices } : {}) });
+
+  it('lee hándicap, puntos y el deporte escrito', () => {
+    expect(parseRow('Lyon Villeurbanne hándicap -4.5 1.83')).toMatchObject({ kind: 'handicap', teams: 'Lyon Villeurbanne', line: -4.5, odds: 1.83 });
+    expect(parseRow('Lyon vs Baskonia hándicap Lyon +3.5')).toMatchObject({ kind: 'handicap', home: 'Lyon', away: 'Baskonia', team: 'Lyon', line: 3.5 });
+    expect(parseRow('Lyon vs Baskonia hándicap -4.5')).toMatchObject({ reason: expect.stringMatching(/qué equipo/) });
+    expect(parseRow('Lakers vs Celtics más de 220.5 puntos')).toMatchObject({ kind: 'points', side: 'O', line: 220.5 });
+    expect(parseRow('Lakers vs Celtics over 220.5')).toMatchObject({ kind: 'points', side: 'O', line: 220.5 });
+    expect(parseRow('Lakers vs Celtics 1ª mitad menos de 110.5 puntos')).toMatchObject({ kind: 'points', period: '1H', side: 'U' });
+    expect(parseRow('NBA: Lakers gana')).toMatchObject({ kind: 'result', teams: 'Lakers', sport: 'basketball' });
+    expect(parseRow('Barcelona gana futbol')).toMatchObject({ teams: 'Barcelona', sport: 'soccer' });
+    expect(parseRow('Lyon -4.5')).toMatchObject({ reason: expect.stringMatching(/mercado/) }); // sin «hándicap» no se adivina
+  });
+
+  it('nombres: ASVEL es Lyon Villeurbanne, y la NBA acepta la ciudad completa', () => {
+    expect(teamScore('Asvel Lyon-Villeurbanne', 'Lyon Villeurbanne')).toBe(1);
+    expect(teamScore('Asvel', 'Lyon Villeurbanne')).toBe(1);
+    expect(teamScore('Cleveland Cavaliers', 'CLE Cavaliers')).toBeGreaterThan(0);
+    expect(teamScore('Los Angeles Lakers', 'LA Lakers')).toBeGreaterThan(0);
+    expect(teamScore('Philadelphia', 'PHI 76ers')).toBeGreaterThan(0);
+    expect(teamScore('Boston', 'CLE Cavaliers')).toBe(0);
+  });
+
+  it('«Asvel Lyon-Villeurbanne gana» toma el partido que se está jugando, no el siguiente', async () => {
+    const [r] = await run('Asvel Lyon-Villeurbanne gana');
+    expect(r).toMatchObject({ ok: true, price: 1.46, outcome: '1', event: { eventId: 48182018, live: true, sport: 'basketball', minutes: 0 }, pick: { caption: 'Lyon Villeurbanne', market: 'Ganador 🚀', url: 'https://www.novibet.mx/apuestas-deportivas/matches/lyon-villeurbanne-baskonia-vitoria/e48182018' } });
+    expect(r!.ok && r!.warnings.join(' ')).toMatch(/EN VIVO/);
+  });
+
+  it('sin partido en vivo, toma el próximo y no lleva el título de mercado de la página en vivo', async () => {
+    const [r] = await run('Lyon Villeurbanne gana', feed({ live: [] }));
+    expect(r).toMatchObject({ ok: true, outcome: '2', event: { eventId: 48553590 } });
+    expect(r!.ok && r!.event.live).toBeUndefined();
+    expect(r!.ok && r!.pick.market).toBeUndefined();
+  });
+
+  it('hándicap: la línea exacta del equipo, también en «adicional»; si no está, dice cuáles hay', async () => {
+    const [a, b, c] = await run('Lyon Villeurbanne hándicap -4.5\nLyon Villeurbanne hándicap +3.5\nLyon Villeurbanne hándicap -7.5');
+    expect(a).toMatchObject({ ok: true, price: 1.83, pick: { caption: 'Lyon Villeurbanne -4.5', market: 'Handicap 🚀' } });
+    expect(b).toMatchObject({ ok: true, price: 1.25, pick: { caption: 'Lyon Villeurbanne +3.5', market: 'Handicap (Adicional) 🚀' } });
+    expect(c).toMatchObject({ ok: false, error: expect.stringMatching(/que sí ofrece: -4\.5, \+3\.5/) });
+  });
+
+  it('puntos: del partido (también líneas adicionales), de un equipo, y línea inexistente', async () => {
+    const [a, b, c, d] = await run('Lyon vs Baskonia más de 175.5 puntos\nLyon vs Baskonia más de 168.5 puntos\nLyon Villeurbanne más de 86.5 puntos\nLyon vs Baskonia más de 200.5 puntos');
+    expect(a).toMatchObject({ ok: true, price: 1.91, scope: 'match', pick: { market: 'Total 🚀' } });
+    expect(b).toMatchObject({ ok: true, price: 1.42, pick: { market: 'Total (Adicional) 🚀' } });
+    expect(c).toMatchObject({ ok: true, price: 1.52, scope: 'home' });
+    expect(d).toMatchObject({ ok: false, error: expect.stringMatching(/168\.5, 175\.5/) });
+  });
+
+  const BARCA = { soccer: [day(1, 'Barcelona', 'Alaves', 'LaLiga')], basket: [day(2, 'Barcelona', 'Valencia', 'ACB')], live: [] as (typeof LIVE_LYON)[] };
+
+  it('el mismo nombre en dos deportes se pregunta, y la opción dice el deporte', async () => {
+    const [r] = await run('Barcelona gana', feed(BARCA));
+    expect(r).toMatchObject({ ok: false });
+    expect(!r!.ok && r!.options?.map((o) => o.competition)).toEqual(['Francia - LaLiga', 'Básquetbol · Francia - ACB']);
+  });
+
+  it('el mercado o la palabra escrita fijan el deporte', async () => {
+    const [basket, empate, futbol] = await run('Barcelona gana basket\nBarcelona empate\nBarcelona gana futbol', feed(BARCA));
+    expect(basket).toMatchObject({ ok: true, event: { eventId: 2 } });
+    expect(empate).toMatchObject({ ok: true, outcome: 'X', event: { eventId: 1 } });
+    expect(futbol).toMatchObject({ ok: true, event: { eventId: 1 } });
+  });
+
+  it('nombre que no coincide completo: ofrece los parecidos, no elige solo, y al confirmar sabe de qué lado juega', async () => {
+    const [r] = await run('Villeurbanne Lyonnais gana');
+    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/parecidos/) });
+    const ids = !r!.ok ? r!.options!.map((o) => o.eventId) : [];
+    expect(ids).toContain(48182018);
+    expect(!r!.ok && r!.options!.find((o) => o.eventId === 48182018)).toMatchObject({ live: true });
+    const [c] = await run('Villeurbanne Lyonnais gana', feed(), { 'Villeurbanne Lyonnais gana': 48182018 });
+    expect(c).toMatchObject({ ok: true, outcome: '1', price: 1.46 });
+  });
+
+  it('un listado en vivo que falla no impide armar pre-partido', async () => {
+    const f = feed({ live: [] });
+    const roto: FeedSession = { fetchJson: async <T,>(p: string) => { if (p.includes('/4390/')) throw new Error('caído'); return f.fetchJson<T>(p); } };
+    const [r] = await run('Lyon Villeurbanne gana', roto);
+    expect(r).toMatchObject({ ok: true, event: { eventId: 48553590 } });
+  });
+
+  it('a otras casas van como apuesta de básquetbol válida', async () => {
+    const ok = (await run('Asvel gana\nLyon Villeurbanne hándicap -4.5\nLyon vs Baskonia más de 175.5 puntos\nLyon Villeurbanne más de 86.5 puntos')).filter((r): r is Extract<typeof r, { ok: true }> => r.ok);
+    const legs = picksToBetLegs(ok);
+    expect(legs).toMatchObject([
+      { sport: 'basketball', market: { kind: 'moneyline' }, selection: { side: 'home', team: 'Lyon Villeurbanne' } },
+      { sport: 'basketball', market: { kind: 'handicap' }, selection: { side: 'home', line: -4.5, team: 'Lyon Villeurbanne' } },
+      { sport: 'basketball', market: { kind: 'total' }, selection: { side: 'over', line: 175.5 } },
+      { sport: 'basketball', market: { kind: 'team_total', team: 'home' }, selection: { side: 'over', line: 86.5, team: 'Lyon Villeurbanne' } },
+    ]);
+    for (const leg of legs) expect(() => parseBet({ version: 2, requestId: 'x', type: 'single', legs: [leg] })).not.toThrow();
+  });
+});
+
+describe('la sesión de Novibet sobrevive a reiniciar el programa', () => {
+  const cookie = (name: string, domain: string, expires: number) => ({ name, value: 'v', domain, path: '/', expires, httpOnly: true, secure: true, sameSite: 'Lax' as const });
+  const NOW_S = 1_800_000_000;
+
+  it('solo las cookies de sesión de Novibet reciben fecha, sin cambiar nada más', () => {
+    const out = loginCookiesToKeep([cookie('.AspNet.SharedAuth', '.novibet.mx', -1), cookie('ASP.NET_SessionId', 'www.novibet.mx', -1), cookie('_ga', '.novibet.mx', NOW_S + 100), cookie('x', '.notnovibet.mx', -1), cookie('y', '.example.com', -1)], NOW_S);
+    expect(out.map((c) => c.name)).toEqual(['.AspNet.SharedAuth', 'ASP.NET_SessionId']);
+    expect(out[0]).toEqual({ ...cookie('.AspNet.SharedAuth', '.novibet.mx', -1), expires: NOW_S + 30 * 86_400 });
+  });
+
+  it('una vez con fecha no se vuelve a tocar', () => {
+    const [kept] = loginCookiesToKeep([cookie('.AspNet.SharedAuth', '.novibet.mx', -1)], NOW_S);
+    expect(loginCookiesToKeep([kept!], NOW_S + 10)).toEqual([]);
   });
 });

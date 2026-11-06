@@ -23,7 +23,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type BrowserContext, type Locator, type Page } from 'playwright';
+import { chromium, type BrowserContext, type Cookie, type Locator, type Page } from 'playwright';
 import { EngineError } from '../../engine/errors.js';
 import type { Logger } from '../../observability/logger.js';
 import { silentLogger } from '../../observability/logger.js';
@@ -58,6 +58,11 @@ export interface NovibetSlipOptions {
    * several windows are open (e.g. «AGENTE «JORNADA»»). Visual only: it ignores clicks and never changes the page.
    */
   banner?: string;
+  /**
+   * This program calls `close()` on SIGINT, SIGTERM and SIGHUP. Without it Playwright also reacts to them and its exit handler
+   * kills the browser before the cookies reach the disk, which loses a login from the last 30 s.
+   */
+  closesOnSignals?: boolean;
 }
 
 export interface NovibetPick {
@@ -69,6 +74,8 @@ export interface NovibetPick {
   caption: string;
   /** Tab to open first (NovibetRef.alias); the others are tried if the market is not there. */
   alias?: MarketFilterAlias;
+  /** Title of the market. Only for a match being played: its page has no marketId in the DOM (see `buttonFor`). */
+  market?: string;
 }
 
 export interface NovibetSlipView {
@@ -122,6 +129,17 @@ export function parseSlipText(text: string): Pick<NovibetSlipView, 'combinable' 
 
 export { profileHolderPid };
 
+/**
+ * Novibet's login is a session cookie (`.AspNet.SharedAuth`, seen 2026-10-30), which the browser deletes on its next start
+ * (`--restore-last-session` does not keep it either). Given a date it stays in the profile; the password is never stored, the
+ * house still decides how long a login lasts, and logging out deletes the cookie as usual.
+ */
+const KEEP_LOGIN_EVERY_MS = 10_000;
+const KEEP_LOGIN_DAYS = 30;
+export function loginCookiesToKeep(cookies: Cookie[], nowSec: number): Cookie[] {
+  return cookies.filter((c) => c.expires === -1 && /(?:^|\.)novibet\.mx$/i.test(c.domain)).map((c) => ({ ...c, expires: nowSec + KEEP_LOGIN_DAYS * 86_400 }));
+}
+
 const pickKey = (p: NovibetPick) => `${p.eventId}:${p.marketId}:${p.caption}`;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -172,7 +190,7 @@ export class NovibetSlip {
       }
       // viewport: null = la página usa el tamaño REAL de la ventana. Con uno fijo (1440×900) en una pantalla distinta la página
       // quedaba encogida en una esquina; además se maximiza la ventana (ver maximizeWindow).
-      this.ctx = await chromium.launchPersistentContext(this.profileDir, { headless: this.o.headless ?? false, executablePath: this.executable(), locale: 'es-MX', timezoneId: 'America/Mexico_City', viewport: null, args: ['--start-maximized'] });
+      this.ctx = await chromium.launchPersistentContext(this.profileDir, { headless: this.o.headless ?? false, executablePath: this.executable(), locale: 'es-MX', timezoneId: 'America/Mexico_City', viewport: null, args: ['--start-maximized'], ...(this.o.closesOnSignals ? { handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false } : {}) });
       if (this.o.banner) await this.ctx.addInitScript({ content: bannerScriptSource(this.o.banner) });
       await this.ctx.route('**/*', (route) => {
         const req = route.request();
@@ -195,10 +213,19 @@ export class NovibetSlip {
         }
       });
       this.page = page;
-      this.ctx.on('close', () => { this.page = undefined; this.ctx = undefined; });
+      const keeping = setInterval(() => void this.keepLogin(), KEEP_LOGIN_EVERY_MS);
+      keeping.unref();
+      this.ctx.on('close', () => { clearInterval(keeping); this.page = undefined; this.ctx = undefined; });
       return page;
     })().finally(() => { this.opening = undefined; });
     return this.opening;
+  }
+
+  private async keepLogin(): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const keep = loginCookiesToKeep(await ctx.cookies().catch(() => []), Math.floor(Date.now() / 1000));
+    if (keep.length) await ctx.addCookies(keep).catch(() => undefined);
   }
 
   /** Cookie banner ("Aceptar") and the push-notification prompt ("No, gracias" — never "¡Sí!") cover the cupón. */
@@ -222,8 +249,14 @@ export class NovibetSlip {
   /** The button of a pick in the market view that holds it, or undefined if that view / caption is not on screen. */
   private async buttonFor(page: Page, pick: NovibetPick): Promise<Locator | undefined> {
     // the view id concatenates the marketIds of every line it groups, so match by substring
-    const view = page.locator(`app-event-marketview[id*="${pick.marketId}"]`);
-    if (!(await view.count())) return undefined;
+    let view = page.locator(`app-event-marketview[id*="${pick.marketId}"]`);
+    if (!(await view.count())) {
+      // live page (seen 2026-10-30): the views carry no id, so the market is recognized by its title («Ganador 🚀»; a «CA» badge follows it, outside app-bet-title)
+      const title = pick.market?.replace(/[^\p{L}\p{N})]+$/u, '').replace(/^[^\p{L}\p{N}(]+/u, '');
+      if (!title) return undefined;
+      view = page.locator('app-event-marketview-item').filter({ has: page.locator('.eventMarketviewItem_title app-bet-title').filter({ hasText: new RegExp(`^[^\\p{L}\\p{N}]*${escapeRe(title)}[^\\p{L}\\p{N}]*$`, 'u') }) });
+      if (!(await view.count())) return undefined;
+    }
     const btn = view.first().locator('sb-market-bet-item.marketDisplay_item').filter({ has: page.locator('.marketBetItem_caption').filter({ hasText: new RegExp(`^\\s*${escapeRe(pick.caption)}\\s*$`) }) });
     return (await btn.count()) ? btn.first() : undefined;
   }
@@ -477,6 +510,7 @@ export class NovibetSlip {
   }
 
   async close(): Promise<void> {
+    await this.keepLogin(); // a login from the last few seconds
     await this.ctx?.close().catch(() => undefined);
   }
 }

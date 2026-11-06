@@ -429,6 +429,12 @@ Formas que entiende, una jugada por línea:
 | `Man City Ipswich gol Primer Tiempo` | equipos pegados: prueba todas las particiones y se queda con un partido real; «gol» en un tiempo sin número = más de 0.5 |
 | `Birmingham vs QPR - Birmingham más de 0.5 goles` | partido + equipo tras el guion: goles de Birmingham City en Birmingham City–Queens Park Rangers |
 | `Birmingham–QPR: Birmingham +0.5 goles` | igual, con dos puntos |
+| `PSV Eindhoven gana` · `PSV vs Willem II gana PSV` | 1X2 a 90 min: gana ese equipo (un solo equipo = su **próximo** partido) |
+| `PSV–Willem II empate` | 1X2: empate |
+| `PSV o empate` · `PSV no pierde` · `PSV–Willem II 1X` | doble oportunidad |
+| `PSV sin empate` | «Apuesta sin empate» (si empatan, se devuelve) |
+| `PSV–Willem II ambos anotan` · `… ambos anotan no` | ambos anotan: sí / no |
+| `PSV gana primer tiempo` | cualquiera de los anteriores, de ese tiempo |
 
 - **Abreviaturas**: prefijos («Man» = Manchester), una letra de diferencia, `utd/spurs/wolves/nottm/gladbach/boro/barca/atleti`
   y **acrónimos** (QPR = Queens Park Rangers, PSG, WBA).
@@ -437,7 +443,14 @@ Formas que entiende, una jugada por línea:
   Si no, la jugada sale con una **lista desplegable** (partido · liga · hora · cuota de esa línea en cada uno); al elegir,
   se vuelve a meter todo con esa elección. No cuentan como duda el mismo equipo en otra jornada (se toma el próximo) ni su
   femenil / Sub-19 / filial («Everton (F)», «Rapid Vienna II»), salvo que lo escribas.
+- **Un equipo coincide y el rival no** («Waalwijk vs Volendam», cuando Novibet trae RKC Waalwijk–Almere City y
+  Volendam–De Graafschap): la jugada sale con la lista de esos partidos, con liga, hora y cuota. Se confirma por la hora y se
+  vuelve a meter todo; aquí nunca se elige solo, ni siquiera por la cuota de la tabla.
+- **Si queda una jugada sin resolver y otras sí**, no se toca el cupón hasta decidir: *Armar el cupón sin la que falta*,
+  *Dejarlo* (no arma nada) o *Esperar: la integro yo a mano* (arma lo que sí está, sin monto, y deja la ventana lista).
 - Nada se sustituye por algo parecido: si la línea no existe dice cuáles sí ofrece Novibet; si no hay partido, lo dice.
+  «PSV–Willem II gana» (sin decir quién) se rechaza pidiendo el equipo. Hándicap, gana a cero, marcador, tarjetas y goleador
+  todavía no se leen aquí: la fila se omite con esa razón.
 
 ## 8.8 Novibet en los avisos de Telegram y básquetbol (2026-10-22)
 
@@ -475,6 +488,27 @@ córners del partido o de un equipo, por mitad) y van a `POST /v2/bets/prepare?h
 arma su cupón (con «Crear apuesta» si hay piernas del mismo partido). Probado en vivo: «Flamengo vs Estudiantes más de 2.5 goles»
 + «… - Flamengo más de 1.5 goles», $20, Las dos → Playdoit «Crear apuesta» 2.30 · Novibet Bet Builder 2.22 (sin apostar).
 Sin el servicio encendido, Playdoit lo dice y Novibet funciona igual.
+
+## 8.11 «Meter apuestas»: básquetbol, partidos en vivo y sesión que sobrevive al reinicio (2026-10-30)
+
+- **Básquetbol** (`picks.ts`): «X gana» = Ganador con prórroga incluida (`BASKETBALL_MATCH_RESULT_NODRAW`), «más de 220.5 puntos» del
+  partido o de un equipo (con la línea ≥ 50, «puntos» se puede omitir) y «X hándicap -4.5» (hace falta la palabra: «X -4.5» a secas no
+  se adivina). Las líneas de «(adicional)» cuentan como el mismo mercado. Por 1.ª mitad: ganador, hándicap y puntos; 2.ª: ganador.
+- **Qué deporte**: lo escrito manda («NBA», «básquetbol», «fútbol»); si no, el mercado (puntos/hándicap = básquetbol; goles, córners,
+  empate, doble oportunidad… = fútbol). «X gana» busca en los dos: si el nombre existe en ambos, pregunta, y la opción dice «Básquetbol».
+- **En vivo**: `location/v2/4324/4390/` trae todo lo que se juega ahora (`betViews` por deporte → `competitions` → `events`, sin hora de
+  inicio). Se lee antes que los listados diarios; un equipo que juega ahora es ese partido, aunque tenga otro después (se avisa con «también
+  coincide»). La URL de pre-partido redirige sola a `/apuesta-en-vivo/`. Esa página **no pone el `marketId` en el DOM**
+  (`app-event-marketview` sin `id`), así que `slip.ts` reconoce el mercado por su título (`app-bet-title`, igual al `groupCaption` del feed o,
+  si no hay, al `caption`). Probado el 30/10 con Lyon Villeurbanne vs Baskonia: ganador, puntos y hándicap, solo una selección a la vez.
+- **Nombres**: «Asvel» = Lyon Villeurbanne; la NBA llega como «CLE Cavaliers» y también vale la ciudad completa. Si solo coincide parte del
+  nombre, se listan los parecidos con su hora; nunca se elige solo.
+- **Sesión**: el login de Novibet es una cookie de sesión (`.AspNet.SharedAuth`), que el navegador borra al arrancar; `--restore-last-session`
+  no la conserva con un cierre normal. `slip.ts` le pone caducidad (30 días) cada 10 s y al cerrar, solo en cookies de `novibet.mx`: queda en
+  el perfil, sin archivos nuevos ni contraseña. La casa sigue decidiendo cuánto dura el login, y cerrar sesión borra la cookie. La página usa
+  `closesOnSignals`: Playwright no maneja las señales, porque su salida mataba a Brave antes de escribir las cookies y Ctrl+C perdía un login reciente.
+  Sin ese modo (bot, `qb apostar`), un login de los últimos ~30 s puede perderse con Ctrl+C. Mecánica probada con perfiles desechables;
+  con una cuenta real la prueba es entrar, reiniciar y mirar el estado de la página.
 
 ## 9. Más sondas genéricas (`tools/research/`)
 

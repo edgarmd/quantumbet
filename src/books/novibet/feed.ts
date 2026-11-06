@@ -51,6 +51,9 @@ export interface NovibetMatch {
   /** Bajo = liga destacada por Novibet; 32767 = sin prioridad explícita (ver cabecera del archivo). */
   competitionOrdering: number;
   sportradarMatchId: number | null;
+  sport?: NovibetFeedSport;
+  /** Se está jugando (viene del listado en vivo): `startDateTimeUtc` no es el saque real, el feed en vivo no lo trae. */
+  live?: boolean;
 }
 
 interface RawLocationItem {
@@ -98,7 +101,58 @@ function matchesOf(raw: RawLocationResponse[]): NovibetMatch[] {
 /** Partidos de un deporte (fútbol por omisión) para un día (offset desde hoy). Una sola llamada trae todas las ligas mezcladas. */
 export async function listMatches(session: FeedSession, dayOffset = 0, sport: NovibetFeedSport = 'soccer'): Promise<NovibetMatch[]> {
   const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${DAILY_LOCATION[sport]}/${dayOffset}/?${COMMON_QS}&timestamp=${Date.now()}`;
-  return matchesOf(await session.fetchJson<RawLocationResponse[]>(path));
+  return matchesOf(await session.fetchJson<RawLocationResponse[]>(path)).map((m) => ({ ...m, sport }));
+}
+
+/**
+ * Lo que se está jugando ahora, todos los deportes juntos (recon 2026-10-30, lo pide la página /apuesta-en-vivo):
+ *   GET /spt/feed/marketviews/location/v2/4324/4390/ → betViews (uno por deporte) → competitions → events
+ * Un partido en juego sale del listado diario, y sin este su equipo caería en el partido siguiente.
+ */
+const LIVE_LOCATION_ID = 4390;
+const LIVE_SPORT: Record<string, NovibetFeedSport> = { SOCCER_MATCH: 'soccer', BASKETBALL_GAME: 'basketball' };
+
+interface RawLiveResponse {
+  betViews?: Array<{
+    competitions?: Array<{
+      competitionId?: number;
+      caption: string;
+      regionCaption: string;
+      events?: Array<{ betContextId: number; eventSysname: string; path: string; additionalCaptions?: { competitor1?: string; competitor2?: string } }>;
+    }>;
+  }>;
+}
+
+export async function listLiveMatches(session: FeedSession): Promise<NovibetMatch[]> {
+  const path = `/spt/feed/marketviews/location/v2/${CONTENT_GROUP_ID}/${LIVE_LOCATION_ID}/?${COMMON_QS}&timestamp=${Date.now()}`;
+  const raw = await session.fetchJson<RawLiveResponse[]>(path);
+  const now = new Date();
+  const out: NovibetMatch[] = [];
+  for (const bv of raw.flatMap((group) => group.betViews ?? [])) {
+    for (const c of bv.competitions ?? []) {
+      for (const e of c.events ?? []) {
+        const sport = LIVE_SPORT[e.eventSysname];
+        if (!sport) continue;
+        out.push({
+          eventId: e.betContextId,
+          competitionId: c.competitionId ?? 0,
+          home: e.additionalCaptions?.competitor1 ?? '',
+          away: e.additionalCaptions?.competitor2 ?? '',
+          competition: c.caption,
+          region: c.regionCaption,
+          startDateTimeUtc: now.toISOString(),
+          startDateTimeUnix: Math.round(now.getTime() / 1000),
+          path: e.path,
+          numMarkets: 0,
+          competitionOrdering: 32767,
+          sportradarMatchId: null,
+          sport,
+          live: true,
+        });
+      }
+    }
+  }
+  return out;
 }
 
 /**
