@@ -98,6 +98,9 @@ export class TelegramPipeline {
     if (edited) {
       // tipsters fix odds/stakes by editing: keep the new text, re-classify, and let a recent pick absorb it
       this.tg.updateText(m.chatId, m.messageId, m.text, m.editDate);
+    } else if (m.parts) {
+      // an album merged below: every part already went through the dedup when it arrived, and the merged
+      // message carries the first part's id — saving it again always "existed" and dropped every album
     } else if (!this.tg.saveMessage(m, this.source.kind)) {
       this.stats.duplicates++;
       return;

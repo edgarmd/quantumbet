@@ -124,6 +124,16 @@ export class TelegramStore {
     return this.store.all<MessageRow>('SELECT * FROM tg_messages WHERE chat_id = ? AND date >= ? AND message_id < ? ORDER BY message_id DESC LIMIT ?', chatId, sinceIso, beforeId, limit).reverse();
   }
 
+  /** Ids de los mensajes guardados desde `sinceIso`, por chat (para `/reenviar`: releer el día completo). */
+  idsSince(sinceIso: string, chatIds: string[]): Map<string, number[]> {
+    const out = new Map<string, number[]>();
+    for (const chatId of chatIds) {
+      const rows = this.store.all<{ message_id: number }>('SELECT message_id FROM tg_messages WHERE chat_id = ? AND date >= ? ORDER BY message_id', chatId, sinceIso);
+      if (rows.length) out.set(chatId, rows.map((r) => r.message_id));
+    }
+    return out;
+  }
+
   lastMessageId(chatId: string): number | undefined {
     const r = this.store.get<{ last_message_id: number | null }>('SELECT last_message_id FROM tg_chats WHERE chat_id = ?', chatId);
     return r?.last_message_id ?? undefined;

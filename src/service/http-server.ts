@@ -17,6 +17,8 @@ export interface HttpServerOptions {
   prepareTicket?: (body: unknown) => Promise<{ httpStatus: number; body: unknown }>;
   /** POST /v2/practice { ids } — repite esos picks como alertas de práctica en Telegram (como `/practicar <id>`). */
   practice?: (ids: string[]) => Promise<void>;
+  /** POST /v2/telegram/replay { hours? } — relee de Telegram los mensajes de hoy (o de las últimas `hours`) y los repite como práctica (`/reenviar`). */
+  replay?: (sinceIso: string) => Promise<void>;
   /**
    * POST /v2/telegram/simulate { text, channel? } — mete ese texto por el flujo REAL (clasifica, interpreta,
    * decide, arma el cupón) como si lo hubiera mandado un canal: tarjeta y botones reales en Telegram, 2FA real,
@@ -126,6 +128,15 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         if (!ids.length) return send(res, 400, { error: '"ids": al menos un id de pick (tg…-…)' });
         void opts.practice(ids);
         return send(res, 202, { ok: true, ids });
+      }
+      if (req.method === 'POST' && url.pathname === '/v2/telegram/replay') {
+        if (!opts.replay) return send(res, 501, { error: 'necesita `qb run` con Telegram' });
+        let body: { hours?: unknown } = {};
+        try { body = JSON.parse(await readBody(req)) as typeof body; } catch { /* sin cuerpo: todo lo de hoy */ }
+        const hours = typeof body.hours === 'number' && body.hours > 0 ? body.hours : undefined;
+        const since = hours ? new Date(Date.now() - hours * 3_600_000) : new Date(new Date().setHours(0, 0, 0, 0));
+        void opts.replay(since.toISOString());
+        return send(res, 202, { ok: true, since: since.toISOString() });
       }
       if (req.method === 'POST' && url.pathname === '/v2/telegram/simulate') {
         if (!opts.simulateTip) return send(res, 501, { error: 'necesita `qb run` (Telegram + decisión), no `qb serve`' });

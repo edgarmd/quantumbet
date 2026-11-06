@@ -47,7 +47,7 @@ import { EventStore } from '../store/events.js';
 import { TelegramStore } from '../store/telegram.js';
 import { TicketStore } from '../store/tickets.js';
 import { readSession } from '../telegram/listener.js';
-import { DEFAULT_PIPELINE, TelegramPipeline } from '../telegram/pipeline.js';
+import { DEFAULT_PIPELINE, TelegramPipeline, type PipelineUnit } from '../telegram/pipeline.js';
 import { findFolder, folderSyncPlan } from '../telegram/folders.js';
 import { TelegramPoller } from '../telegram/poller.js';
 import { localTime } from '../store/db.js';
@@ -57,7 +57,7 @@ import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
-import { photosOf } from '../telegram/model.js';
+import { photosOf, type TgMessage } from '../telegram/model.js';
 import type { TipImage } from '../interpret/interpreter.js';
 import { NoOcr, VisionOcr, type OcrEngine } from '../ocr/vision.js';
 import { Orchestrator } from './orchestrator.js';
@@ -115,6 +115,48 @@ function practiceSourceFor(tg: GramjsSource) {
   };
 }
 
+/**
+ * `/reenviar`: vuelve a leer de Telegram TODOS los mensajes del día (desde `sinceIso`) de los canales monitoreados y los pasa
+ * otra vez por el pipeline completo (álbumes, foto + texto, contexto, OCR, lector) como práctica: cada pick llega al bot con
+ * su original, la cotización de las casas, los botones de casa/monto/«🔄 Regenerar» y 👍/👎. Sirve para meter los que aún
+ * no empiezan (o siguen en vivo) y para calificar la lectura. Se guardan como `pr-…` (fuera de las estadísticas); el cupón
+ * real solo se arma cuando eliges casa y monto. Uno por uno, en orden, para no saturar al lector ni al chat.
+ */
+function replayFor(tg: GramjsSource, tgStore: TelegramStore, ocr: OcrEngine, orchestrator: () => Orchestrator, isMuted: (chatId: string) => boolean, log: Logger) {
+  let running = false;
+  return async (sinceIso: string, say: (t: string) => Promise<void>): Promise<{ messages: number; picks: number }> => {
+    if (running) { await say('Ya estoy reenviando; espera a que termine.'); return { messages: 0, picks: 0 }; }
+    running = true;
+    try {
+      const chats = tgStore.chats({ enabled: true }).map((c) => c.chat_id).filter((id) => !isMuted(id));
+      const msgs: TgMessage[] = [];
+      for (const [chatId, ids] of tgStore.idsSince(sinceIso, chats)) {
+        for (let i = 0; i < ids.length; i += 100) msgs.push(...await tg.messages(chatId, ids.slice(i, i + 100)).catch((e: unknown) => { log.warn(`[replay] ${chatId}: ${e}`); return []; }));
+      }
+      msgs.sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.messageId - b.messageId);
+      // la base real (patrones validados, OCR ya leído) pero sin el filtro de duplicados: son mensajes ya guardados
+      const store = Object.assign(Object.create(tgStore) as TelegramStore, { saveMessage: () => true });
+      const units: PipelineUnit[] = [];
+      const p = new TelegramPipeline(tg, store, ocr, (u) => { units.push(u); }, { ...DEFAULT_PIPELINE, historical: true, albumDebounceMs: 0, context: { ...DEFAULT_PIPELINE.context, settleMs: 0 } }, log);
+      for (const m of msgs) await p.push(m);
+      await p.drain();
+      // un contexto que recibe fragmentos se emite varias veces: solo cuenta su última versión
+      const latest = new Map<string, PipelineUnit>();
+      for (const u of units) { latest.delete(u.context.id); latest.set(u.context.id, u); }
+      const list = [...latest.values()].sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt));
+      await say(`🔁 <b>Reenvío</b>: ${msgs.length} mensajes leídos otra vez → ${list.length} posibles picks. Te los mando en orden; califica cada uno con 👍 o 👎.`);
+      for (const u of list) {
+        const betId = `pr-${Orchestrator.betId({ channelId: u.channelId, messageIds: [u.context.primaryId] })}`;
+        await orchestrator().handleUnit({ ...u, betId, practice: true, stale: false });
+      }
+      await say(`✅ Reenvío terminado: ${list.length} picks.`);
+      return { messages: msgs.length, picks: list.length };
+    } finally {
+      running = false;
+    }
+  };
+}
+
 export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   const stores = openStores();
   const { app, bets, memory } = stores;
@@ -166,6 +208,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
 
   const startedAt = Date.now();
   let poller: TelegramPoller | undefined;
+  let replayDay: ReturnType<typeof replayFor> | undefined;
   let verifier: ResultVerifier | undefined;
   const statusLines = async (): Promise<string[]> => {
     const h = engine ? await engine.health() : undefined;
@@ -256,7 +299,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       : undefined;
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, placeBet, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined, replay: (replayDay = telegram && ocr ? replayFor(telegram, tgStore, ocr, (): Orchestrator => orchestrator!, (chatId) => planReader.isMuted(chatId), log) : undefined) }));
     // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
     const practiceN = Number(process.env.QB_PRACTICE_AT_START ?? 0);
     if (practiceN > 0) setTimeout(() => void o.practice(Math.min(practiceN, 15), (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)), 20_000).unref();
@@ -300,6 +343,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       // vivos de este proceso — Ivibet/Betway quedan sin armar automático si sus cupones no están disponibles.
       prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
       practice: orchestrator ? (ids) => orchestrator!.practice(ids, (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)) : undefined,
+      replay: replayDay ? (since) => replayDay!(since, (t) => notifier.send(t).then(() => undefined)).then(() => undefined).catch((e: unknown) => log.warn(`[replay] ${e instanceof Error ? e.message : e}`)) : undefined,
       simulateTip: orchestrator
         ? async (text, channel) => ({
             status: await orchestrator!.handleUnit({

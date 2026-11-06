@@ -65,6 +65,8 @@ export interface OrchestratorDeps {
   /** Monto por pick según el nivel del stake y el canal (src/risk/channel-stakes.ts); `/canales`. Optional. */
   /** `/practicar`: vuelve a leer de Telegram un mensaje ya recibido (texto + fotos). Optional. */
   practiceSource?: { fetch(chatId: string, messageId: number): Promise<{ text?: string; photos: TipImage[] } | undefined> };
+  /** `/reenviar`: relee de Telegram todos los mensajes desde `sinceIso` y los repite como práctica (src/app/system.ts). Optional. */
+  replay?: (sinceIso: string, say: (t: string) => Promise<void>) => Promise<{ messages: number; picks: number }>;
   /** Calificaciones 👍/👎 de las alertas y correcciones que entran al prompt (src/app/feedback.ts). Optional. */
   feedback?: FeedbackStore;
   channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
@@ -563,7 +565,7 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n | id] — repite los últimos n picks de hoy (o ese pick) para calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n | id] — repite los últimos n picks de hoy (o ese pick) para calificarlos', '/reenviar [3h] — vuelve a leer y mandar TODOS los picks de hoy (o de las últimas horas), con botones para meterlos y calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -597,6 +599,15 @@ export class Orchestrator {
         const ids = args.filter((a) => /^tg\d+-\d+(-\d+)?$/.test(a));
         const n = ids.length ? ids : Math.max(1, Math.min(Number(args[0]) || 5, 15));
         void this.practice(n, reply).catch((e: unknown) => this.d.log.warn(`[practice] ${e instanceof Error ? e.stack : e}`));
+        return;
+      }
+      case 'reenviar': {
+        // «/reenviar» = todo lo de hoy · «/reenviar 3h» = lo de las últimas 3 horas
+        if (!this.d.replay) { await reply('El reenvío necesita Telegram en este proceso (`qb run`).'); return; }
+        const h = args[0]?.match(/^(\d+)h$/i);
+        const since = h ? new Date(Date.now() - Number(h[1]) * 3_600_000) : new Date(`${localDay()}T00:00:00`);
+        await reply(`🔁 Releo de Telegram los mensajes desde ${since.toLocaleString('es-MX', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}…`);
+        void this.d.replay(since.toISOString(), reply).catch((e: unknown) => this.d.log.warn(`[replay] ${e instanceof Error ? e.stack : e}`));
         return;
       }
       case 'aprendizaje': {

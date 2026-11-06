@@ -157,6 +157,7 @@ export async function telegramCommand(args: string[], o: Opts): Promise<void> {
 
   if (sub === 'test') return testCommand(o, tg);
   if (sub === 'simulate') return simulateCommand(o);
+  if (sub === 'reenviar' || sub === 'replay') return replayCommand(o);
   throw new Error('uso: qb telegram login | chats | folders | enable | disable | test | simulate | patterns | safety');
 }
 
@@ -179,6 +180,21 @@ async function simulateCommand(o: Opts): Promise<void> {
   const body = await res.json() as { status?: string; error?: string };
   if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
   print(`✓ metido en el flujo real: ${body.status}. Revisa Telegram — ahí sale la tarjeta de verdad.`);
+}
+
+/** `qb telegram reenviar [--horas N]`: el servicio relee de Telegram los mensajes de hoy y los manda al bot como práctica. */
+async function replayCommand(o: Opts): Promise<void> {
+  const cfg = loadConfig();
+  const hours = Number(str(o.horas) ?? str(o.hours) ?? 0) || undefined;
+  const res = await fetch(`http://${cfg.http.host}:${cfg.http.port}/v2/telegram/replay`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(cfg.http.token ? { authorization: `Bearer ${cfg.http.token}` } : {}) },
+    body: JSON.stringify(hours ? { hours } : {}),
+    signal: AbortSignal.timeout(30_000),
+  }).catch((e: unknown) => { throw new Error(`no respondió el servicio en ${cfg.http.host}:${cfg.http.port} (¿está \`qb run\` corriendo?) — ${e instanceof Error ? e.message : e}`); });
+  const body = await res.json() as { since?: string; error?: string };
+  if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+  print(`✓ reenviando al bot los mensajes desde ${body.since}. Llegan en orden, uno por uno.`);
 }
 
 async function folderChatIds(src: GramjsSource, name: string): Promise<Set<string>> {
