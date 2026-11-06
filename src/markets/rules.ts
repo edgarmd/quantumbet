@@ -347,7 +347,8 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     r.marketTeam = team?.slot;
     return r;
   }
-  const dcPhrase = /\bo empate\b|\bo empata\b|\bempate o\b|\bor draw\b|\bdraw or\b|\bno pierde\b|\bno perdera\b/;
+  // «Gana/Emp» (Las Benditas, 2026-11-06): gana o empata = doble oportunidad, no ganador
+  const dcPhrase = /\bo empate\b|\bo empata\b|\bempate o\b|\bor draw\b|\bdraw or\b|\bno pierde\b|\bno perdera\b|\bgana\W{0,3}(o\W{0,2})?emp(ate|ata)?\b/;
   if (W.dc.test(t) || dcPhrase.test(t)) {
     kind('double_chance', 'double_chance');
     if (/\b1x\b/.test(t)) r.side = 'home_or_draw';

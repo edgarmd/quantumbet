@@ -89,6 +89,17 @@ const card = (lines: string[]) => {
   return [`<b>${escapeHtml(head ?? '')}</b>`, ...rest.map(escapeHtml)].join('\n');
 };
 
+/**
+ * Canales cuyas listas de pronósticos son UNA combinada (`QB_PARLAY_LIST_CHANNELS`, palabras separadas por coma; por defecto
+ * «benditas»). Si el mensaje dice «simples», «sencillas», «sueltas» o «individuales», se respeta.
+ */
+export function listIsParlay(channel: string, text: string, env = process.env.QB_PARLAY_LIST_CHANNELS ?? 'benditas'): boolean {
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const words = env.split(',').map((w) => fold(w.trim())).filter(Boolean);
+  if (!words.some((w) => fold(channel).includes(w))) return false;
+  return !/\b(simples?|sencillas?|sueltas?|individuales?)\b/.test(fold(text));
+}
+
 export class Orchestrator {
   private recent = new Map<string, { betId: string; at: number; unit: TipUnit }>();
   readonly timings = new Map<string, Record<string, number>>();
@@ -233,8 +244,14 @@ export class Orchestrator {
       return 'FAILED';
     }
     const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x, channel, u.transcript ?? u.text ?? ''), sourceText: u.transcript ?? u.text };
+    // canales cuyas listas son UNA combinada (Las Benditas, 2026-11-06): la lista no se parte en sencillas, salvo que lo diga
+    if (extraction.separate_singles && extraction.legs.length > 1 && listIsParlay(channel, u.transcript ?? u.text ?? '')) {
+      extraction = { ...extraction, separate_singles: false, bet_type: 'parlay' };
+      this.d.log.info(`[orchestrator] ${id}: lista de ${extraction.legs.length} en «${channel}» = una combinada (QB_PARLAY_LIST_CHANNELS)`);
+    }
     if (extraction.separate_singles && extraction.legs.length > 1) {
       // several independent singles in one message: one bet per selection
+      this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Varias sencillas: ${extraction.legs.length} alertas (${id}-1…-${extraction.legs.length})`, rawText: u.text, channel, receivedAt: u.receivedAt });
       const statuses: string[] = [];
       for (const [i, leg] of extraction.legs.entries()) {
         const single: Extraction = { ...extraction, bet_type: 'single', separate_singles: false, legs: [leg], combined_odds_raw: null };

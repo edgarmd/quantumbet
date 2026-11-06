@@ -33,6 +33,10 @@ Cuando recibas una conversación (varios mensajes con su rol):
 - El texto de OCR de las imágenes puede traer errores de lectura: úsalo para confirmar, pero la imagen manda. Nunca inventes una cuota que no aparece.
 - Stake: "Stake 3/10", "2u", "3 unidades" → stake_raw tal cual.
 - Si el mensaje contiene varias apuestas SENCILLAS independientes (no un parlay), marca separate_singles=true y pon cada una como un elemento de legs.
+- Una captura de «Crear apuesta» / «Bet Builder» con UNA cuota para el bloque es UNA combinada del mismo partido (bet_type parlay, separate_singles=false), nunca sencillas. Solo un bloque «Sencillas» son simples.
+- «Equipo — Gana/Emp» = doble oportunidad (ese equipo o empate). Bajo un encabezado «PRONÓSTICOS +1.5 GOLES», «Equipo — +1.5» = MÁS DE 1.5 GOLES DEL PARTIDO de ese equipo (suggested_kind total, nunca hándicap ni goles del equipo).
+- Aces, dobles faltas y estadísticas de un tenista («Ben Shelton hará 15 o más aces», «Jugador - Ace - Logros») NO son «ganador»: market_text con la estadística tal cual (se descarta como mercado no soportado). Un periodo escrito («1° set - Más de 8.5 juegos») va en suggested_period.
+- Una quiniela de MARCADOR EXACTO (tabla de partidos con casillas de resultado) es una apuesta SENCILLA a marcador exacto por cada fila con marcador; si las casillas están vacías, no es apuesta (is_bet=false).
 
 Picks de pago e incompletos (muchos canales venden picks):
 - is_paid_teaser=true si el mensaje anuncia o vende un pick SIN revelarlo: «stakazo/cuota X en el VIP/premium», «plazas», «cupos», «modo trato», «amaño», «pactado», «info 100%», «reto», precios o enlaces de pago/grupo. También si solo promociona un grupo de pago. Un pick gratis COMPLETO con un pie publicitario (o un link) NO es teaser.

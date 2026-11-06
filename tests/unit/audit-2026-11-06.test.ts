@@ -7,6 +7,7 @@ import { extractionToBet } from '../../src/interpret/to-bet.js';
 import { marketSeed } from '../../src/markets/dictionary.js';
 import { MarketNormalizer } from '../../src/markets/normalizer.js';
 import { teamSimilarity } from '../../src/catalog/normalize.js';
+import { listIsParlay } from '../../src/app/orchestrator.js';
 import { AliasStore } from '../../src/store/aliases.js';
 import { Store } from '../../src/store/db.js';
 
@@ -47,5 +48,17 @@ describe('auditoría 2026-11-06', () => {
     expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'handicap' }, selection: { line: 8.5 } });
     const g = read([leg({ home: 'Atlas', away: 'América', market_text: 'Hándicap asiático', selection_text: 'Atlas +1.5 goles', team: 'Atlas', line: 1.5, suggested_kind: 'handicap', suggested_side: 'home' })]);
     expect(g.bet?.legs[0]?.market.kind).toBe('handicap');
+  });
+
+  it('«Equipo — Gana/Emp» es doble oportunidad (nunca ganador con lado 1X)', () => {
+    const b = read([leg({ home: 'SK Rapid', market_text: 'Gana/Emp', selection_text: 'Gana/Emp', team: 'SK Rapid', suggested_kind: 'double_chance', suggested_side: 'home_or_draw' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'double_chance' }, selection: { side: 'home_or_draw' } });
+  });
+
+  it('las listas de Las Benditas son UNA combinada; otro canal o «sencillas» escrito se respetan', () => {
+    expect(listIsParlay('LAS BENDITAS FIJAS FREE ⚽🍀', '🎯 PRONÓSTICOS +1.5 GOLES')).toBe(true);
+    expect(listIsParlay('LAS BENDITAS FIJAS FREE ⚽🍀', 'Hoy van como SENCILLAS')).toBe(false);
+    expect(listIsParlay('Rey Analista', 'lista')).toBe(false);
+    expect(listIsParlay('Mi Canal', 'lista', 'mi canal, otro')).toBe(true);
   });
 });
