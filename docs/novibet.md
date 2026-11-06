@@ -520,8 +520,8 @@ cupón de la ventana de Novibet. Solo con `QB_ALLOW_PLACEMENT=1`.
   iniciada y el botón «Apostar» visible y activo. Si algo no cuadra, no hay clic y se dice por qué.
 - **Red**: el guardia vuelve a encenderse y arma un permiso de **un solo uso** (`novibetPlacementCandidate`, guard.ts): la primera
   escritura a Novibet que el guardia bloquearía y que no sea cuenta/pagos/retiros/cash-out/cerrar sesión sale una vez y queda en el
-  log (`[novibet] ALLOWED one placement request …`). La llamada de colocar nunca se había capturado: con la primera apuesta real
-  queda su ruta exacta en el log, y conviene nombrarla en `guard.ts`.
+  log (`[novibet] ALLOWED one placement request …`). Capturada en la primera apuesta real (2026-11-06, «Apostar $20.00» → 200):
+  **`POST /spt/betslips/betslip/submit`**; desde entonces el permiso deja salir SOLO esa llamada (`NOVIBET_PLACE_CALL`, guard.ts).
 - **Después**: veredicto por la respuesta y el texto del cupón (`placeVerdict`): aceptada, rechazada, cambió la cuota (el cupón es
   `oddsChangeStrategy: Reject`, nunca se aceptan cambios), saldo insuficiente o **no confirmada** — en ese caso no se deja volver a
   tocar «Apostar» (se revisa «Mis apuestas» a mano). Capturas antes/después en `logs/screens/`.

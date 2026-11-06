@@ -3,21 +3,16 @@ import { novibetPlacementCandidate, novibetRequestBlocked } from '../../src/book
 import { placeVerdict } from '../../src/books/novibet/slip.js';
 
 describe('Novibet: el único clic de «Apostar» (2026-11-06)', () => {
-  it('la llamada de colocar sigue bloqueada por el guardia; solo el permiso de un uso la deja salir', () => {
-    // nombres posibles (nunca observados): el guardia los bloquea siempre…
-    for (const path of ['/spt/betslips/betslip/placebets', '/spt/betslips/betslip/submit', '/spt/betslips/betslip/place']) {
-      expect(novibetRequestBlocked('POST', 'www.novibet.mx', path)).toBe(true);
-      // …y son candidatas para el permiso de un solo uso
-      expect(novibetPlacementCandidate('POST', 'www.novibet.mx', path)).toBe(true);
+  it('solo la llamada de colocar observada (POST /spt/betslips/betslip/submit) puede salir con el permiso de un uso', () => {
+    // el guardia la bloquea siempre…
+    expect(novibetRequestBlocked('POST', 'www.novibet.mx', '/spt/betslips/betslip/submit')).toBe(true);
+    // …y es la única candidata
+    expect(novibetPlacementCandidate('POST', 'www.novibet.mx', '/spt/betslips/betslip/submit')).toBe(true);
+    for (const path of ['/spt/betslips/betslip/placebets', '/spt/betslips/cashout', '/api/payments/deposit', '/account/logout', '/spt/betslips/betslip/submit/extra']) {
+      expect(novibetPlacementCandidate('POST', 'www.novibet.mx', path), path).toBe(false);
     }
-  });
-
-  it('nunca deja salir cuenta, pagos, retiros, cash-out ni cerrar sesión, ni otros hosts, ni lecturas', () => {
-    for (const path of ['/spt/betslips/cashout', '/api/payments/deposit', '/account/logout', '/account-api/withdraw', '/user/changepassword', '/spt/limits']) {
-      expect(novibetPlacementCandidate('POST', 'www.novibet.mx', path)).toBe(false);
-    }
-    expect(novibetPlacementCandidate('POST', 'evil.example.com', '/spt/betslips/betslip/placebets')).toBe(false);
-    expect(novibetPlacementCandidate('GET', 'www.novibet.mx', '/spt/betslips/betslip/placebets')).toBe(false);
+    expect(novibetPlacementCandidate('POST', 'evil.example.com', '/spt/betslips/betslip/submit')).toBe(false);
+    expect(novibetPlacementCandidate('GET', 'www.novibet.mx', '/spt/betslips/betslip/submit')).toBe(false);
   });
 
   it('veredicto según la respuesta y lo que dice el cupón', () => {

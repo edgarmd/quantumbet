@@ -39,13 +39,12 @@ export const NOVIBET_PLACE_TEXT = /realizar apuesta|apostar ahora|^apostar$|plac
 const isNovibetHost = (hostname: string) => /(^|\.)novibet\.mx$/i.test(hostname);
 
 /**
- * The placing call, for the bot's ONE approved click (slip.ts `place`): a Novibet write that the guard blocks and that is
- * not account / payments / cash-out / logout. Its exact path has never been captured; the first one is logged when it leaves.
+ * The placing call, for the bot's ONE approved click (slip.ts `place`). Captured on the first real placement (2026-11-06,
+ * «Apostar $20.00» → 200): `POST /spt/betslips/betslip/submit`. Only that exact call; anything else stays blocked.
  */
+export const NOVIBET_PLACE_CALL = /^\/spt\/betslips\/betslip\/submit$/i;
 export function novibetPlacementCandidate(method: string, hostname: string, pathname: string): boolean {
-  const m = method.toUpperCase();
-  if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS' || !isNovibetHost(hostname)) return false;
-  return !/cashout|cash-out|withdraw|deposit|\/payments?\/|logout|signout|password|\/account(-api)?\/|change(email|password)|bonus|limits?\b/i.test(pathname);
+  return method.toUpperCase() === 'POST' && isNovibetHost(hostname) && NOVIBET_PLACE_CALL.test(pathname);
 }
 
 export function novibetRequestBlocked(method: string, hostname: string, pathname: string, opts: { blockForeignWrites?: boolean } = {}): boolean {
