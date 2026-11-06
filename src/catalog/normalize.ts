@@ -162,12 +162,12 @@ type Tok = Pick<NormName, 'tokens' | 'city'>;
  * CITY_WEIGHT and only match exactly (so "angeles" never fuzzy-matches "angels"); a lowercase
  * abbreviation token ("ny") covers its expansion on the other side and vice versa.
  */
-function coverage(from: Tok, to: Tok): number {
+function coverage(from: Tok, to: Tok, exact = false): number {
   if (!from.tokens.length) return 0;
   const cityWord = new Set<string>();
   from.tokens.forEach((w, i) => from.city[i] && cityWord.add(w));
   to.tokens.forEach((w, i) => to.city[i] && cityWord.add(w));
-  const covered = from.tokens.map((f) => to.tokens.some((t) => tokenMatch(f, t, !cityWord.has(f) && !cityWord.has(t))));
+  const covered = from.tokens.map((f) => to.tokens.some((t) => tokenMatch(f, t, !exact && !cityWord.has(f) && !cityWord.has(t))));
   for (const t of to.tokens) {
     const exp = expansionOf(t);
     if (exp?.length) markSequence(from.tokens, exp, covered);
@@ -187,10 +187,10 @@ function coverage(from: Tok, to: Tok): number {
 }
 
 /** Every real word of `from` (not a city word, not a 2-letter tag like «RJ», «LP») is in `to`. */
-function coreCovered(from: NormName, to: NormName): boolean {
+function coreCovered(from: NormName, to: NormName, exact = false): boolean {
   const cityWord = new Set([...from.tokens.filter((_, i) => from.city[i]), ...to.tokens.filter((_, i) => to.city[i])]);
   const core = from.tokens.filter((t, i) => !from.city[i] && t.length > 2);
-  return core.length > 0 && core.every((f) => to.tokens.some((t) => tokenMatch(f, t, !cityWord.has(f) && !cityWord.has(t))));
+  return core.length > 0 && core.every((f) => to.tokens.some((t) => tokenMatch(f, t, !exact && !cityWord.has(f) && !cityWord.has(t))));
 }
 
 function markSequence(tokens: string[], seq: string[], covered: boolean[]) {
@@ -202,8 +202,11 @@ function markSequence(tokens: string[], seq: string[], covered: boolean[]) {
 /**
  * Similarity between a team name from a tip (`query`) and a feed competitor name, in [0,1].
  * Query coverage dominates (tips usually give fewer words: "Yankees" vs "NY Yankees").
+ * `exact`: words must match exactly, no fuzzy spelling — for PEOPLE (tennis players): «Shelton» is not «Sheldon» (2026-11-06,
+ * a Ben Shelton aces pick resolved to «Felix Corwin vs. Max Sheldon»).
  */
-export function teamSimilarity(query: string | NormName, candidate: string | NormName): number {
+export function teamSimilarity(query: string | NormName, candidate: string | NormName, opts: { exact?: boolean } = {}): number {
+  const exact = !!opts.exact;
   const c = typeof candidate === 'string' ? normalizeName(candidate) : candidate;
   const qn = typeof query === 'string' ? normalizeName(query) : query;
   let best = 0;
@@ -211,13 +214,13 @@ export function teamSimilarity(query: string | NormName, candidate: string | Nor
     const q = alt === qn.text ? qn : normalizeName(alt);
     if (!q.tokens.length || !c.tokens.length) continue;
     if (q.text === c.text) return 1;
-    const qc = coverage(q, c);
-    const cq = coverage(c, q);
+    const qc = coverage(q, c, exact);
+    const cq = coverage(c, q, exact);
     let s = 0.7 * qc + 0.3 * cq;
     // one name contains the other («Olympiacos Piraeus» ⊃ «Olympiacos», «Hoffenheim» ⊂ «TSG Hoffenheim»): enough when the shorter
     // one has a distinctive word, not just «Olympique» or «Sparta»
     // (2-letter tags and city words of the shorter one may be missing on the other side: «Estudiantes LP» ⊂ «Estudiantes de La Plata»)
-    const [short, full] = qc === 1 || coreCovered(q, c) ? [q, c] : cq === 1 || coreCovered(c, q) ? [c, q] : [undefined, undefined];
+    const [short, full] = qc === 1 || coreCovered(q, c, exact) ? [q, c] : cq === 1 || coreCovered(c, q, exact) ? [c, q] : [undefined, undefined];
     if (short && full && short.tokens.some((t, i) => !short.city[i] && t.length >= 5 && !GENERIC_CLUB_WORDS.has(t))) s = Math.max(s, 0.86);
     if (s > best) best = s;
   }

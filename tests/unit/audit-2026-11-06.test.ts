@@ -1,0 +1,38 @@
+/**
+ * Regresiones del 2026-11-06 (reenvío del día completo y auditoría doble): cada caso es un error real que llegó al bot.
+ */
+import { describe, expect, it } from 'vitest';
+import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
+import { extractionToBet } from '../../src/interpret/to-bet.js';
+import { marketSeed } from '../../src/markets/dictionary.js';
+import { MarketNormalizer } from '../../src/markets/normalizer.js';
+import { teamSimilarity } from '../../src/catalog/normalize.js';
+import { AliasStore } from '../../src/store/aliases.js';
+import { Store } from '../../src/store/db.js';
+
+const aliases = new AliasStore(Store.memory());
+aliases.seed(marketSeed());
+const norm = new MarketNormalizer(aliases);
+const leg = (l: Partial<ExtractedLeg>): ExtractedLeg => ({
+  sport: 'soccer', league: null, home: null, away: null, participants: [], event_text: null, event_time_raw: null, market_text: null, selection_text: null,
+  line: null, odds_raw: null, team: null, player: null, suggested_kind: null, suggested_period: null, suggested_side: null, suggested_value: null,
+  confidence: 0.95, ambiguity_reasons: [], ...l,
+});
+const ex = (legs: ExtractedLeg[]): Extraction => ({ is_bet: true, bet_type: legs.length > 1 ? 'parlay' : 'single', legs, combined_odds_raw: null, stake_raw: null, units: null, separate_singles: false, overall_confidence: 0.95, ambiguity_reasons: [], is_paid_teaser: false, is_trato: false, missing: [] } as unknown as Extraction);
+const read = (legs: ExtractedLeg[]) => extractionToBet(ex(legs), norm, { requestId: 'a', receivedAt: new Date().toISOString() });
+
+describe('auditoría 2026-11-06', () => {
+  it('aces de un tenista (Ben Shelton hará 15 o más aces) no se convierten en «ganador»: mercado que no se arma', () => {
+    for (const [m, s] of [['aces', '15 aces'], ['Jugador - Ace - Logros', 'Ben Shelton hará 15 o más aces'], ['aces', 'cuatro aces']] as const) {
+      const b = read([leg({ sport: 'tennis', participants: ['Shelton'], player: 'Shelton', market_text: m, selection_text: s, line: 14.5, suggested_kind: 'total', suggested_side: 'over' })]);
+      expect(b.status, s).toBe('NOT_A_BET');
+      expect(b.ignore, s).toBe('unsupported');
+    }
+  });
+
+  it('tenis: «Shelton» no es «Sheldon» (personas: el apellido va exacto); en equipos se siguen aceptando erratas', () => {
+    expect(teamSimilarity('Shelton', 'Max Sheldon', { exact: true })).toBeLessThan(0.5);
+    expect(teamSimilarity('Shelton', 'Ben Shelton', { exact: true })).toBeGreaterThanOrEqual(0.86);
+    expect(teamSimilarity('Shelton', 'Max Sheldon')).toBeGreaterThan(0.8); // sin exact (clubes) sigue tolerando erratas
+  });
+});

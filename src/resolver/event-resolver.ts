@@ -2,7 +2,10 @@ import type { AltenarClient } from '../altenar/client.js';
 import { SPORT_IDS } from '../altenar/enums.js';
 import type { EventIndex, IndexedEvent } from '../catalog/event-index.js';
 import type { IndexRefresher } from '../catalog/index-refresher.js';
-import { leagueSimilarity, normalizeName, stripAccents, teamSimilarity, type TeamFlags } from '../catalog/normalize.js';
+import { leagueSimilarity, normalizeName, stripAccents, teamSimilarity, teamSimilarity as similarity, type TeamFlags } from '../catalog/normalize.js';
+
+/** Sports whose «teams» are people: names are matched word for word (no fuzzy spelling). */
+const INDIVIDUAL_SPORTS = new Set<string>(['tennis', 'table_tennis', 'badminton', 'darts', 'snooker', 'mma', 'boxing']);
 import { EngineError } from '../engine/errors.js';
 import { legTeams } from '../model/bet.js';
 import type { SportKey } from '../model/market.js';
@@ -111,6 +114,9 @@ export class EventResolver {
     const out: EventCandidate[] = [];
     const now = this.now();
     const tStart = bet.event.startTime ? Date.parse(bet.event.startTime) : undefined;
+    // people, not clubs: a surname one letter off is somebody else («Shelton» ≠ «Sheldon»)
+    const exact = INDIVIDUAL_SPORTS.has(bet.sport);
+    const teamSimilarity = (a: Parameters<typeof similarity>[0], b: Parameters<typeof similarity>[1]) => similarity(a, b, { exact });
 
     for (const ev of this.index.bySport(sportId)) {
       if (ev.isEsport) continue;
