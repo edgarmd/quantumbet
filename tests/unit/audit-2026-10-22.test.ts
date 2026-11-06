@@ -40,6 +40,15 @@ describe('auditoría 2026-10-22', () => {
     }
   });
 
+  it('no se adivina: mercado tapado, solo botones con cuota / encuesta → incompleto (Sevilla–Alavés 2026-11-06)', () => {
+    const sevilla = { home: 'Sevilla FC', away: 'Alavés', team: 'Sevilla FC', odds_raw: '3,00', suggested_kind: 'moneyline' as const, suggested_side: 'home' as const };
+    expect(read([leg({ ...sevilla, selection_text: '3,00' })])).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
+    expect(read([leg({ ...sevilla, selection_text: 'Sevilla FC', ambiguity_reasons: ['Mercado inferido por los porcentajes y cuotas visibles en la captura de votación'] })])).toMatchObject({ status: 'NOT_A_BET', ignore: 'incomplete' });
+    // escrito por el tipster: sí se avisa
+    expect(read([leg({ home: 'A FC', away: 'B FC', team: 'A FC', market_text: '+1.5', selection_text: '+1.5', line: 1.5, suggested_kind: 'team_total', suggested_side: 'over' })]).ignore).toBeUndefined();
+    expect(read([leg({ ...sevilla, selection_text: 'Sevilla FC', ambiguity_reasons: ['El mercado de victoria no está explícitamente nombrado, se deduce del argumento.'] })]).ignore).toBeUndefined();
+  });
+
   it('«Menos de 12.0 córners» escrito con .0 es línea asiática: se queda en 12 aunque la IA diga 11.5', () => {
     const b = read([leg({ home: 'A FC', away: 'B FC', market_text: 'Total de córners', selection_text: 'Menos de 12.0', line: 11.5, suggested_kind: 'corners_total', suggested_side: 'under' })]);
     expect(b.bet?.legs[0]?.selection.line).toBe(12);

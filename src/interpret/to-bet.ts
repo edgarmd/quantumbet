@@ -51,6 +51,19 @@ const PROMO_BANNER = /juega con responsabilidad|autoprohibicion|sin diversion no
 const UNSUPPORTED_MARKET = /mercado no soportado|puntos y asistencias|puntos y rebotes|rebotes y asistencias|pts ?y ?ast|pts ?\+ ?reb(?! ?\+)|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|puntos? ?\+ ?asistencias|pts ?\+ ?ast|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta/;
 const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
+/**
+ * El modelo admite que el mercado no se ve y lo dedujo de la cuota, los % de una encuesta o la posición del botón.
+ * Acotado a propósito: «se deduce del argumento» (el tipster lo escribe en el texto) sigue siendo un pick válido.
+ */
+const GUESSED_MARKET = /(mercado|seleccion|pick)[^.;]{0,40}(inferid|tapad|ocult|borros|censurad|no (es )?visible|no se ve|no se lee)|(inferid|deducid|asumid|se asume|se infiere)[^.;]{0,50}(porcentaje|encuesta|sondeo|votacion|posicion del boton|por la cuota)|\b(encuesta|sondeo|votacion)\b/;
+/** Cuota decimal suelta («3,00», «@1.80»): no es una selección. «+1.5» (con signo) sí es una línea escrita. */
+const PRICE_ONLY = /^@?\s*\d{1,3}[.,]\d{2}$/;
+/** La pierna no dice qué se apuesta: mercado y selección vacíos o solo la cuota. */
+const onlyPrice = (l: ExtractedLeg) => {
+  const parts = [l.market_text, l.selection_text].map((t) => t?.trim()).filter((t): t is string => !!t);
+  return parts.length > 0 && parts.every((t) => PRICE_ONLY.test(t) || (!!l.odds_raw && t === l.odds_raw.trim()));
+};
+
 /** Digits of an odds token, format-insensitive ("+100" ~ "100", "1,85" ~ "1.85"). */
 const oddsKey = (s: string) => s.replace(',', '.').replace(/^\+/, '').replace(/\s/g, '');
 
@@ -111,8 +124,13 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   const named = (l: ExtractedLeg) => !!(l.home || l.away || l.team || l.player || l.participants.length);
   if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.some(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
   if (x.missing?.includes('selection') || x.legs.every((l) => !l.selection_text && !l.market_text)) return ignored('incomplete', 'pick incompleto: no dice la selección');
-  // una sola pierna de un deporte que no se apuesta tumba la combinada (no se puede armar); el mensaje también delata el deporte (🎮 🏓 «pádel»)
   const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // regla del usuario (2026-11-06): si ni la captura ni el mensaje dicen QUÉ se apuesta, no se adivina. Caso Sevilla–Alavés:
+  // mercado tapado, solo dos botones 3,00 / 1,80 con %; la IA «asumió» Sevilla ganador (estaba a 1,35). Se descarta como incompleto.
+  if (x.legs.some((l) => onlyPrice(l)) || [...x.ambiguity_reasons, ...x.legs.flatMap((l) => l.ambiguity_reasons)].some((a) => GUESSED_MARKET.test(fold(a)))) {
+    return ignored('incomplete', 'pick incompleto: la captura no muestra qué se apuesta (no se adivina)');
+  }
+  // una sola pierna de un deporte que no se apuesta tumba la combinada (no se puede armar); el mensaje también delata el deporte (🎮 🏓 «pádel»)
   const sourceUnsupported = !!ctx.sourceText && (UNSUPPORTED.test(fold(ctx.sourceText)) || /🎮|🏓|🏎/u.test(ctx.sourceText));
   // sin deporte NI liga: casi siempre esports con nombres de equipo («Aurora vs 9z»); con liga (Liga MX) va a revisión como antes
   const unsupported = (l: ExtractedLeg) => !l.sport && (!l.league || sourceUnsupported || UNSUPPORTED.test(fold([l.league, l.event_text, l.market_text, l.selection_text, ...l.participants, ...l.ambiguity_reasons, ...x.ambiguity_reasons].filter(Boolean).join(' '))));
