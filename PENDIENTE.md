@@ -174,8 +174,11 @@ combinada (`QB_PARLAY_LIST_CHANNELS`), registro «madre» colgado en «Interpret
 6. ✅ «Mercado no soportado: …» en vez de «Deporte no soportado»; «Partido aplazado» si la captura dice APLAZADO.
 7. ✅ Novibet cerraba la sesión por inactividad (login 10:24, apuesta 10:48, fuera a las 11:29): recarga cada 8 min mientras
    haya sesión y no se esté usando el cupón. Vigilar en el log `[login] Novibet` si aún se cae.
-8. ⏳ llm:eval: «2 o más remates a puerta de Ferran Torres» (pick válido) lo descarta el MODELO como mercado no soportado
-   (ya fallaba antes de estos cambios). 🎮/🏓 en el mensaje ya descartan siempre.
+8. ✅ llm:eval: «2 o más remates a puerta de Ferran Torres» sale descartado, igual que «Mbappé 2+ tiros a puerta» desde la
+   auditoría del 22/10 (tiros de un jugador no se arman en las casas). La etiqueta PICK de la muestra está desactualizada,
+   no es un error del lector. 🎮/🏓 en el mensaje ya descartan siempre.
+9. ✅ Verificado en vivo (reenvío de 12:00): Shelton → «Mercado no soportado» en los 7; Rey 51592 → 2 alertas; «✂️ Elegir
+   patas» usado por el usuario (lista +1.5 de Las Benditas, 10 patas, Playdoit 3.84); sesión de Novibet viva con la recarga.
 
 ## 8. Prompt para retomar desde otro equipo
 
