@@ -35,4 +35,17 @@ describe('auditoría 2026-11-06', () => {
     expect(teamSimilarity('Shelton', 'Ben Shelton', { exact: true })).toBeGreaterThanOrEqual(0.86);
     expect(teamSimilarity('Shelton', 'Max Sheldon')).toBeGreaterThan(0.8); // sin exact (clubes) sigue tolerando erratas
   });
+
+  it('Las Benditas «PRONÓSTICOS +1.5 GOLES · Equipo — +1.5» es más de 1.5 goles del PARTIDO, no hándicap', () => {
+    const b = read([leg({ home: 'VVV-Venlo', market_text: '+1.5 GOLES', selection_text: 'VVV-Venlo — +1.5', line: 1.5, suggested_kind: 'total', suggested_side: 'over' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'total' }, selection: { side: 'over', line: 1.5 } });
+    expect(b.bet?.legs[0]?.selection.team).toBeUndefined();
+  });
+
+  it('un hándicap escrito como tal sigue siendo hándicap (no se toca)', () => {
+    const b = read([leg({ sport: 'basketball', home: 'MIL Bucks', away: 'WAS Wizards', market_text: 'Hándicap', selection_text: 'Bucks +8.5', team: 'MIL Bucks', line: 8.5, suggested_kind: 'handicap', suggested_side: 'home' })]);
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'handicap' }, selection: { line: 8.5 } });
+    const g = read([leg({ home: 'Atlas', away: 'América', market_text: 'Hándicap asiático', selection_text: 'Atlas +1.5 goles', team: 'Atlas', line: 1.5, suggested_kind: 'handicap', suggested_side: 'home' })]);
+    expect(g.bet?.legs[0]?.market.kind).toBe('handicap');
+  });
 });

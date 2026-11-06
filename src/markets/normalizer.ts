@@ -166,6 +166,17 @@ export class MarketNormalizer {
       }
     }
 
+    // «🎯 PRONÓSTICOS +1.5 GOLES · Antalyaspor — +1.5» (Las Benditas, 2026-11-06): para la gramática un número con signo a secas
+    // es hándicap, pero si el texto habla de GOLES, no dice «hándicap» y la IA leyó un total, es el total (el del partido salvo
+    // que la IA diga del equipo). La línea escrita como hándicap («Hándicap · Bucks +8.5») no entra aquí.
+    if (r.rule === 'handicap_signed' && !alias && (sug.kind === 'total' || sug.kind === 'team_total') && /\bgol/.test(fold(text)) && !/handicap|ventaja/.test(fold(text))) {
+      kind = sug.kind;
+      source = 'llm';
+      r.side = sug.side ?? 'over';
+      if (sug.kind === 'total') { r.team = undefined; r.teamSlot = undefined; }
+      notes.push(`«+N goles» sin la palabra hándicap: total de goles (${sug.kind}), como lo leyó la IA`);
+    }
+
     // 2) structured suggestion (LLM): must agree with the deterministic reading
     if (sug.kind) {
       if (kind) {
