@@ -30,12 +30,53 @@ export interface PickRow {
   reported?: 'W' | 'L' | 'silence' | 'pending';
   /** Equipos del pick (para cruzarlo con los mensajes de resultados del canal). */
   teams?: string[];
+  /** Partido(s) y selección(es) por separado, para el CSV. */
+  match?: string;
+  selection?: string;
+  /** Monto que se ve en la captura o el stake del mensaje («300,00€», «stake 2»). */
+  stake?: string;
+  /** Marcador / explicación de la última calificación automática. */
+  detail?: string;
+}
+
+// ── Monto que muestra la captura (gratis, por reglas sobre el OCR) ───────────────────────────────────────────
+const MONEY = /(?:(\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{2})?)\s*(€|\$|MXN|USD|COP|EUR))|(?:(\$|€)\s*(\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{2})?))/i;
+const money = (line: string): string | undefined => {
+  const m = line.match(MONEY);
+  if (!m) return undefined;
+  return m[1] ? `${m[1].trim()}${m[2] === '$' ? ' $' : m[2]}` : `${m[3]}${m[4]}`;
+};
+const SLIP_HEAD = /^\s*(sencillas?|simples?|crear apuesta|dobles?|triples?|combinadas?|m[uú]ltiples?|parlay|apuesta)\b/i;
+const STAKE_LABEL = /^\s*(imp(orte)?\s*:?|cantidad( apostada)?|apostad[oa]|monto( apostado)?|apuesta total|apuesta\s*$|stake\s*:)\s*/i;
+const NOT_STAKE = /cerrar apuesta|gana\b.*gratis|gratis|ganancias?|bono|bonus|retiro|cash ?out|pago potencial|posibles? ganancias?/i;
+
+/**
+ * El monto apostado que se ve en la captura (estilo bet365: «300,00€ Sencillas», «Imp: 300,00€», «Cantidad apostada $200») y, si
+ * el canal lo dice, el stake («STAKE 2», «stake 3 sobre 10»). Sin IA; si no hay nada claro devuelve undefined.
+ */
+export function stakeShown(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  const lines = raw.split(/\n/);
+  let amount: string | undefined;
+  for (let i = 0; i < lines.length && !amount; i++) {
+    const l = lines[i]!;
+    if (NOT_STAKE.test(l)) continue;
+    const m = money(l);
+    if (m && SLIP_HEAD.test(l.replace(MONEY, ''))) { amount = m; break; }
+    if (STAKE_LABEL.test(l)) {
+      // el monto en la misma línea o en las 3 siguientes («Apuesta / Retorno / 20.000,00€ / 36.000,00€»)
+      amount = money(l) ?? lines.slice(i + 1, i + 4).filter((x) => !NOT_STAKE.test(x)).map(money).find(Boolean);
+    }
+  }
+  const st = raw.match(/\bstak(?:e|azo)\s*:?\s*(\d{1,2}(?:[.,]\d)?)(?:\s*(?:\/|sobre)\s*(?:10|🔟))?/i);
+  const stake = st ? `stake ${st[1]!.replace(',', '.')}` : undefined;
+  return [amount, stake].filter(Boolean).join(' · ') || undefined;
 }
 
 /** Estados que son un pick (los demás: ignorados, sin interpretar, con error). */
 const PICK_STATUSES = `('READY','NEEDS_REVIEW','UNAVAILABLE','UNRECOGNIZED','EXPIRED','RELEASED','PLACED','DISMISSED','REJECTED','HISTORIC')`;
 
-interface BetDbRow { id: string; created_at: string; source_channel: string | null; data_json: string; result: string | null; result_source: string | null; summary: string | null; starts_at: string | null; tip_odds: number | null; combined_odds: number | null }
+interface BetDbRow { id: string; created_at: string; source_channel: string | null; data_json: string; result: string | null; result_source: string | null; summary: string | null; starts_at: string | null; tip_odds: number | null; combined_odds: number | null; raw_text?: string | null; detail?: string | null }
 
 const betOf = (r: BetDbRow): Bet | undefined => {
   try {
@@ -51,7 +92,8 @@ const fmtDate = (iso: string, tz = process.env.QB_TIMEZONE || 'America/Mexico_Ci
 
 export function listPicks(store: Store, opts: { since?: string; channel?: string; onlyEnabled?: boolean } = {}): PickRow[] {
   const rows = store.all<BetDbRow>(
-    `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds FROM bets
+    `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds, raw_text,
+       (SELECT detail_json FROM actions_log a WHERE a.bet_id = bets.id AND a.stage = 'result_checked' ORDER BY a.id DESC LIMIT 1) AS detail FROM bets
      WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND created_at >= ? ${opts.onlyEnabled ? 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)' : ''} ORDER BY created_at`, opts.since ?? '2000-01-01');
   const ch = opts.channel?.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   return rows
@@ -61,7 +103,12 @@ export function listPicks(store: Store, opts: { since?: string; channel?: string
       const pick = b ? b.legs.map((l) => `${legEventText(l)} — ${legLabel(l)}`).join(' + ') : (r.summary ?? '?');
       const odds = r.combined_odds ?? r.tip_odds;
       const teams = b ? [...new Set(b.legs.flatMap((l) => [l.event.home, l.event.away, ...(l.event.participants ?? []), l.selection.team]).filter((x): x is string => !!x))] : [];
-      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2) } : {}), result: (r.result as PickRow['result']) ?? null, source: r.result_source, teams };
+      const match = b ? [...new Set(b.legs.map((l) => legEventText(l)))].join(' + ') : undefined;
+      const selection = b ? b.legs.map((l) => legLabel(l)).join(' + ') : undefined;
+      let detail: string | undefined;
+      try { detail = r.detail ? (JSON.parse(r.detail) as { detail?: string }).detail : undefined; } catch { /* sin detalle */ }
+      const stake = stakeShown(r.raw_text);
+      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2) } : {}), result: (r.result as PickRow['result']) ?? null, source: r.result_source, teams, ...(match ? { match } : {}), ...(selection ? { selection } : {}), ...(stake ? { stake } : {}), ...(detail ? { detail } : {}) };
     });
 }
 
@@ -135,25 +182,61 @@ async function json<T>(get: WebGet, path: string): Promise<T | undefined> {
   return r && r.status === 200 ? (r.json as T) : undefined;
 }
 
-/** El partido terminado de `leg` en SofaScore, buscado por el equipo y confirmado con el rival y la fecha. */
+// SofaScore busca en inglés: selecciones y ciudades en español («Croacia», «Marsella») no aparecían y el pick quedaba sin calificar.
+const COUNTRY_EN: Record<string, string> = {
+  alemania: 'Germany', espana: 'Spain', croacia: 'Croatia', dinamarca: 'Denmark', noruega: 'Norway', grecia: 'Greece', 'paises bajos': 'Netherlands',
+  holanda: 'Netherlands', 'republica checa': 'Czechia', chequia: 'Czechia', ucrania: 'Ukraine', hungria: 'Hungary', suiza: 'Switzerland',
+  eslovenia: 'Slovenia', eslovaquia: 'Slovakia', inglaterra: 'England', francia: 'France', italia: 'Italy', belgica: 'Belgium', escocia: 'Scotland',
+  gales: 'Wales', irlanda: 'Ireland', 'irlanda del norte': 'Northern Ireland', polonia: 'Poland', suecia: 'Sweden', turquia: 'Turkey', rumania: 'Romania',
+  finlandia: 'Finland', islandia: 'Iceland', japon: 'Japan', 'corea del sur': 'South Korea', 'estados unidos': 'USA', marruecos: 'Morocco', egipto: 'Egypt',
+  brasil: 'Brazil', canada: 'Canada', mexico: 'Mexico', 'bosnia y herzegovina': 'Bosnia & Herzegovina', 'macedonia del norte': 'North Macedonia',
+  albania: 'Albania', georgia: 'Georgia', armenia: 'Armenia', 'islas feroe': 'Faroe Islands', chipre: 'Cyprus', lituania: 'Lithuania', letonia: 'Latvia',
+  estonia: 'Estonia', bielorrusia: 'Belarus', kazajistan: 'Kazakhstan', azerbaiyan: 'Azerbaijan', moldavia: 'Moldova', montenegro: 'Montenegro',
+  luxemburgo: 'Luxembourg', 'arabia saudita': 'Saudi Arabia', sudafrica: 'South Africa', 'nueva zelanda': 'New Zealand', peru: 'Peru',
+};
+const WORD_EN: Record<string, string> = {
+  marsella: 'Marseille', napoles: 'Napoli', milan: 'Milan', friburgo: 'Freiburg', salzburgo: 'Salzburg', munich: 'München', atenas: 'Athens',
+  lisboa: 'Lisbon', praga: 'Prague', viena: 'Wien', varsovia: 'Warszawa', estambul: 'Istanbul', colonia: 'Köln', basilea: 'Basel', ginebra: 'Genève',
+  amberes: 'Antwerp', brujas: 'Brugge', copenhague: 'København', oporto: 'Porto', moscu: 'Moscow', belgrado: 'Belgrade', bucarest: 'Bucharest',
+};
+/** El nombre tal cual + su versión en inglés (selección o ciudad), sin «(F)» ni «de» sobrantes. */
+export function nameVariants(team: string): string[] {
+  const f = fold(team).replace(/\((f|w)\)/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [team];
+  if (COUNTRY_EN[f]) out.push(COUNTRY_EN[f]!);
+  const words = f.split(' ');
+  if (words.some((w) => WORD_EN[w])) out.push(words.filter((w) => w !== 'de').map((w) => WORD_EN[w] ?? w).join(' '));
+  return [...new Set(out)];
+}
+const nameScore = (q: string, name: string) => Math.max(...nameVariants(q).map((v) => teamScore(v, name)));
+
+/** El partido terminado de `leg` en SofaScore, buscado por un equipo (local y si no, visitante) y confirmado con el rival y la fecha. */
 export async function findFinished(get: WebGet, leg: Leg, refMs: number): Promise<{ ev: SsEvent; swapped: boolean } | undefined> {
   const slug = SLUG[leg.sport];
   const home = leg.event.home ?? leg.event.participants?.[0] ?? leg.selection.team;
   const away = leg.event.away ?? leg.event.participants?.[1];
   if (!slug || !home) return undefined;
-  const search = await json<{ results?: Array<{ type?: string; entity?: SsTeam & { sport?: { slug?: string }; gender?: string } }> }>(get, `/api/v1/search/all?q=${encodeURIComponent(home)}`);
-  const teams = (search?.results ?? [])
-    .filter((r) => r.type === 'team' && r.entity?.sport?.slug === slug && (r.entity.gender ?? 'M') === 'M')
-    .map((r) => ({ t: r.entity!, s: teamScore(home, r.entity!.name) }))
-    .filter((x) => x.s >= 0.5)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, 3);
-  for (const { t } of teams) {
-    const last = await json<{ events?: SsEvent[] }>(get, `/api/v1/team/${t.id}/events/last/0`);
-    const cands = (last?.events ?? []).filter((e) => e.status?.type === 'finished' && e.startTimestamp * 1000 >= refMs - 12 * 3600_000 && e.startTimestamp * 1000 <= refMs + 4 * 86_400_000);
-    const opp = (e: SsEvent) => (e.homeTeam.id === t.id ? e.awayTeam : e.homeTeam);
-    const ev = away ? cands.find((e) => teamScore(away, opp(e).name) >= 0.5) : cands.sort((a, b) => a.startTimestamp - b.startTimestamp)[0];
-    if (ev) return { ev, swapped: ev.awayTeam.id === t.id };
+  const seen = new Set<number>();
+  for (const [q, other, isHome] of [[home, away, true], ...(away ? [[away, home, false]] : [])] as Array<[string, string | undefined, boolean]>) {
+    for (const v of nameVariants(q)) {
+      const search = await json<{ results?: Array<{ type?: string; entity?: SsTeam & { sport?: { slug?: string }; gender?: string } }> }>(get, `/api/v1/search/all?q=${encodeURIComponent(v)}`);
+      const teams = (search?.results ?? [])
+        .filter((r) => r.type === 'team' && r.entity?.sport?.slug === slug && (r.entity.gender ?? 'M') === 'M' && !seen.has(r.entity.id))
+        .map((r) => ({ t: r.entity!, s: nameScore(q, r.entity!.name) }))
+        .filter((x) => x.s >= 0.5)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 3);
+      for (const { t } of teams) {
+        seen.add(t.id);
+        const last = await json<{ events?: SsEvent[] }>(get, `/api/v1/team/${t.id}/events/last/0`);
+        const cands = (last?.events ?? []).filter((e) => e.status?.type === 'finished' && e.startTimestamp * 1000 >= refMs - 12 * 3600_000 && e.startTimestamp * 1000 <= refMs + 4 * 86_400_000);
+        const opp = (e: SsEvent) => (e.homeTeam.id === t.id ? e.awayTeam : e.homeTeam);
+        const ev = other ? cands.find((e) => nameScore(other, opp(e).name) >= 0.5) : cands.sort((a, b) => a.startTimestamp - b.startTimestamp)[0];
+        // swapped = nuestro «local» es el visitante en SofaScore
+        if (ev) return { ev, swapped: isHome ? ev.awayTeam.id === t.id : ev.homeTeam.id === t.id };
+      }
+      if (teams.length) break;
+    }
   }
   return undefined;
 }
@@ -257,8 +340,12 @@ export async function attachReports(store: Store, picks: PickRow[], now = Date.n
 const REP: Record<string, string> = { W: '✅ reportó ganado', L: '❌ reportó perdido', silence: '🤐 silencio', pending: '⏳ aún no' };
 const VER: Record<string, string> = { won: '✅ ganado', lost: '❌ perdido', void: '↩️ nulo' };
 
-/** CSV pick por pick: fecha, canal, pick, cuota, resultado real (SofaScore/manual) y lo que dijo el canal. */
+/**
+ * CSV pick por pick: fecha, canal, partido, pick, cuota, monto de la captura, resultado real (SofaScore/manual), marcador y lo que
+ * dijo el canal. La columna «resultado» (ganada/perdida/nula) es la que lee `qb picks importar` para cargar los que se llenen a mano.
+ */
 export function picksCsv(rows: PickRow[]): string {
-  const head = ['Fecha', 'Canal', 'Pick', 'Cuota', 'Resultado real', 'Lo que dijo el canal', 'id'];
-  return '\uFEFF' + [head, ...rows.map((r) => [r.date.slice(0, 10), r.channel, r.pick, r.odds ?? '', VER[r.result ?? ''] ?? '⏳ sin resultado', REP[r.reported ?? ''] ?? '', r.id])].map((x) => x.map((v) => csvCell(String(v))).join(',')).join('\n') + '\n';
+  const head = ['Fecha', 'Canal', 'Partido', 'Pick', 'Cuota', 'Monto en la imagen', 'Resultado real', 'resultado', 'Marcador / detalle', 'Lo que dijo el canal', 'id'];
+  const res = (r: PickRow['result']) => (r === 'won' ? 'ganada' : r === 'lost' ? 'perdida' : r === 'void' ? 'nula' : '');
+  return '\uFEFF' + [head, ...rows.map((r) => [r.date.slice(0, 10), r.channel, r.match ?? '', r.selection ?? r.pick, r.odds ?? '', r.stake ?? '', VER[r.result ?? ''] ?? '⏳ sin resultado', res(r.result), r.result ? (r.detail ?? '') : '', REP[r.reported ?? ''] ?? '', r.id])].map((x) => x.map((v) => csvCell(String(v))).join(',')).join('\n') + '\n';
 }
