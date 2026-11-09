@@ -33,7 +33,7 @@ import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
 import { priceFarFromTip } from '../engine/price-sanity.js';
 import { equivalentLineOnly } from '../interpret/equivalent-line.js';
-import { splitExtraction } from '../interpret/split.js';
+import { focusPiece, slipChunks, splitExtraction, withOnlyChunk } from '../interpret/split.js';
 import type { BetStore } from '../store/bets.js';
 import type { TicketStore } from '../store/tickets.js';
 import { looksLikeBetText } from '../telegram/bet-text.js';
@@ -276,9 +276,16 @@ export class Orchestrator {
       // several bets in one message (independent singles, or different slips posted together): one alert per bet
       this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Varias apuestas: ${pieces.length} alertas (${id}-1…-${pieces.length})`, rawText: u.text, channel, receivedAt: u.receivedAt });
       const statuses: string[] = [];
-      for (const [i, piece] of pieces.entries()) {
+      const src = u.transcript ?? u.text ?? '';
+      for (const [i, piece0] of pieces.entries()) {
+        // cada apuesta con SU cupón: su cuota impresa y, para el verificador, solo su texto (y su foto si hay una por cupón)
+        const focus = focusPiece(src, piece0);
+        const piece = focus?.odds && !piece0.combined_odds_raw ? { ...piece0, combined_odds_raw: focus.odds } : piece0;
+        const pieceInput: TipInput = focus
+          ? { ...input, transcript: withOnlyChunk(src, focus.chunk), text: input.transcript ? input.text : withOnlyChunk(src, focus.chunk), images: input.images.length === slipChunks(src).length ? [input.images[focus.index]!] : input.images }
+          : input;
         const ib = extractionToBet(piece, this.d.normalizer, { ...base, requestId: `${id}-${i + 1}` });
-        await this.route(`${id}-${i + 1}`, u, ib, input, piece);
+        await this.route(`${id}-${i + 1}`, u, ib, pieceInput, piece);
         statuses.push(ib.status);
       }
       this.recent.set(u.channelId, { betId: `${id}-1`, at: Date.now(), unit: u });
@@ -448,7 +455,16 @@ export class Orchestrator {
       if (!verification.ok) return this.verificationFailed(bet, verification.discrepancies);
     }
     // en práctica solo se cotiza: el cupón real se arma cuando eliges casa y monto (así una práctica no traba la cola)
-    const [result, ver] = await Promise.all([this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true }), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
+    const run = async () => {
+      const r = await this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true });
+      // un TIMEOUT de Playdoit casi siempre es pasajero (el reintento a mano salía en <0.5 s, 2026-11-09): un reintento automático
+      if (r.status === 'FAILED' && r.error?.code === 'TIMEOUT') {
+        this.d.log.warn(`[orchestrator] ${bet.requestId}: Playdoit no respondió a tiempo (${r.error.stage ?? '?'}): reintento una vez`);
+        return this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true });
+      }
+      return r;
+    };
+    const [result, ver] = await Promise.all([run(), mode === 'parallel' ? verify() : Promise.resolve(verification)]);
     this.timing(bet.requestId, 'prepare', result.timings.totalMs);
     if (ver && !ver.ok) {
       if (result.status === 'READY') await this.d.engine.clearSlipFor(bet.requestId);

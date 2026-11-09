@@ -83,3 +83,33 @@ describe('baloncesto de SM Apuestas y Rey Analista (2026-11-09)', () => {
     expect(triageImage({ text: 'GANADOR\n300,00€ Simple\nRudy Gobert - 20+ puntos y rebotes 1.55\nImp:\nGanancias', engine: 'vision', ms: 0 } as never).verdict).toBe('PROOF');
   });
 });
+
+import fs from 'node:fs';
+import { focusPiece, slipChunks, withOnlyChunk } from '../../src/interpret/split.js';
+describe('álbum con 2 cupones (Rey Analista 51699): cada apuesta con su cupón y su cuota', () => {
+  const text = fs.readFileSync('tests/fixtures/rey-51699-album.txt', 'utf8');
+  const piece = (legs: Partial<ExtractedLeg>[]) => ex(legs.map((l) => leg({ sport: 'basketball', ...l })));
+  it('parte el OCR en sus 2 cupones', () => {
+    expect(slipChunks(text)).toHaveLength(2);
+  });
+  it('Jenkins → cupón 1 @1.53; Cunningham + DET → cupón 2 @1.50', () => {
+    const a = focusPiece(text, piece([{ player: 'Daniss Jenkins', selection_text: 'Daniss Jenkins - 25+ puntos' }, { player: 'Daniss Jenkins', selection_text: 'Daniss Jenkins - 3+ asistencias' }]));
+    expect(a).toMatchObject({ index: 0, odds: '1.53' });
+    const b = focusPiece(text, piece([{ player: 'Cade Cunningham', selection_text: 'Cade Cunningham - 5+ rebotes' }, { team: 'DET Pistons', selection_text: 'DET Pistons - Más de 95.5 puntos' }]));
+    expect(b).toMatchObject({ index: 1, odds: '1.50' });
+    expect(withOnlyChunk(text, b!.chunk)).not.toMatch(/Jenkins/);
+  });
+  it('una publicación con un solo cupón no se toca', () => {
+    expect(focusPiece('[#1] x\n\nTexto leído por OCR en las imágenes (puede tener errores de lectura):\n--- imagen 1 ---\n300,00€ Sencillas\nA - 1.50', piece([{ selection_text: 'A' }]))).toBeUndefined();
+  });
+});
+
+describe('capturas en vivo (Rey Analista 51635/51643, 2026-11-09)', () => {
+  it('se leen y llevan el aviso «en vivo»', () => {
+    const l = leg({ sport: 'basketball', home: 'WAS Wizards', away: 'ATL Hawks', player: 'Trae Young', market_text: 'Asistencias', selection_text: 'Trae Young - 10+ asistencias', line: 9.5, suggested_side: 'over' });
+    const src = '[#51635 · PRINCIPAL · imagen 1] (sin texto)\n\nTexto leído por OCR en las imágenes (puede tener errores de lectura):\n--- imagen 1 ---\n10.000,00 € Sencillas\nTrae Young - 10+ asistencias\n1.50\nAsistencias\n9.5\n6\n3° C 12:00\n1\n2\nMit.\nWAS Wizards\n32';
+    const b = extractionToBet(ex([l]), norm, { requestId: 'a', receivedAt: new Date().toISOString(), sourceText: src });
+    expect(b.status).not.toBe('NOT_A_BET');
+    expect(b.warnings.join(' ')).toMatch(/EN VIVO/);
+  });
+});

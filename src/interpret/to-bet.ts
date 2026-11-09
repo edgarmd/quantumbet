@@ -147,6 +147,9 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   if (ocrPart && /\b(aplazad[oa]|pospuest[oa]|postponed)\b/.test(fold(ocrPart))) return ignored('postponed', 'partido aplazado (lo dice la captura): no se apuesta');
   // la captura de un pick YA ganado («ACERTADO!», «GANADA ✅»): es presumir el resultado, no un pick nuevo (SM Apuestas 68724, 2026-11-09)
   if (ocrPart && /\bacertad[oa]s?\b|\b(ganad[oa]|cobrad[oa])\s*[!✅]|✅\s*(ganad|acertad|cobrad)/iu.test(fold(ocrPart))) return ignored('settled', 'es el resultado de un pick ya jugado (dice ACERTADO/GANADA), no un pick nuevo');
+  // captura EN VIVO (marcador con reloj: «3° C 12:00», «2° Tiempo - 84:02», «HT»): se puede meter, pero avisando (2026-11-09)
+  const live = !!ocrPart && /\b\d\s*[°º]?\s*c\s+\d{1,2}:\d{2}\b|\b(1er|2[°º]?|primer|segundo)\s*tiempo\s*-\s*\d{1,3}:\d{2}\b|^\s*(ht|descanso|en vivo|en directo|live)\s*$/im.test(fold(ocrPart));
+  if (live) warnings.push('captura EN VIVO: el partido ya está corriendo, la cuota cambia rápido');
   // publicidad de una casa (banner con su leyenda legal), no un pick del canal
   if (ctx.sourceText && PROMO_BANNER.test(fold(ctx.sourceText))) return ignored('unsupported', 'publicidad de una casa, no un pick del canal');
 

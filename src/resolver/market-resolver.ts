@@ -176,6 +176,19 @@ export class MarketResolver {
       if (h2) return this.match(h2, spec, 'over', q, player, 'details', warnings, fromOu);
     }
 
+    // 2b) hándicap asiático −N.5 que la casa no tiene = hándicap europeo con N−0.5 goles de ventaja al rival: la MISMA apuesta
+    // («Leganés −1.5» = ganar por 2+ = «Leganes (1:0)» en «Hándicap 1x2», 2026-11-09). Solo el lado negativo: el positivo sería
+    // «gana o empata» el europeo, que no es una sola selección.
+    const asian = q.sport === 'soccer' && q.market.kind === 'handicap' && !q.market.team && q.selection.line !== undefined && q.selection.line < 0 && Math.abs((q.selection.line * 2) % 2) === 1;
+    if (asian && (effSide === 'home' || effSide === 'away') && !(q as { euroFallback?: boolean }).euroFallback) {
+      const k = -q.selection.line! - 0.5;
+      const pair = effSide === 'home' ? `0:${k}` : `${k}:0`;
+      const named = (effSide === 'home' ? ev.home : ev.away).name;
+      const eq = { ...q, euroFallback: true, market: { ...q.market, kind: 'euro_handicap' as const }, selection: { side: effSide, team: named, value: pair } } as MarketQuery;
+      const m = await this.resolve(eq, ev, 'direct').catch(() => undefined);
+      if (m) return { ...m, warnings: [...m.warnings, `hándicap asiático ${q.selection.line} no ofrecido: es la misma apuesta en hándicap europeo (${pair})`] };
+    }
+
     // 3) not offered → typed error + availability report
     const all = fromDetails.length ? fromDetails : fromIndex;
     const requested = { kind: q.market.kind, period, side: effSide, line: q.selection.line, player, value: q.selection.value ?? milestone, team: q.selection.team };

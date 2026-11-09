@@ -138,17 +138,23 @@ export class BrowserSession {
     const now = Date.now();
     if (!force && this.loggedInCache && now - this.loggedInCache.at < 300_000) return this.loggedInCache.value;
     const page = this.requirePage();
-    const value = await page
+    const res = await page
       .evaluate(async () => {
         try {
           const r = await fetch('/api/player/initDetails', { credentials: 'include' });
           const j = await r.json();
-          return !(j && (j.error === 'NoAvailableSessionException' || j.errorCode === 115));
-        } catch {
-          return null;
+          const ok = !(j && (j.error === 'NoAvailableSessionException' || j.errorCode === 115));
+          // lo justo para saber POR QUÉ se cerró (sin datos de la cuenta): estado HTTP, error y qué cookies de sesión quedan
+          const names = document.cookie.split(';').map((c) => c.split('=')[0]!.trim()).filter((n) => /sess|auth|token|jsession/i.test(n));
+          return { ok, why: `HTTP ${r.status} · ${j?.error ?? j?.errorCode ?? 'ok'} · cookies visibles: ${names.join(',') || 'ninguna'}` };
+        } catch (e) {
+          return { ok: null, why: String(e) };
         }
       })
-      .catch(() => null);
+      .catch(() => ({ ok: null, why: 'la página no respondió' }));
+    const value = res.ok;
+    // al cambiar de iniciada a cerrada, al log el motivo (2026-11-09: se cerró 6 min después de iniciar y no se sabía por qué)
+    if (this.loggedInCache?.value === true && value === false) this.log.warn(`[login] Playdoit cerró la sesión: ${res.why}`);
     this.loggedInCache = { value: value ?? undefined, at: now };
     return value ?? undefined;
   }

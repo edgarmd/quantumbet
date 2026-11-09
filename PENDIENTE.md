@@ -197,17 +197,24 @@ Revisores: A 66 bien / 12 mal / 1 dudoso · B 64 / 14 / 1 (coinciden en casi tod
 - Navegadores: Novibet se cierra si falla al abrir (scout huérfano 31 h al 100 % CPU); cotizador cerrado tras 5 min sin uso;
   Cloudflare challenge permitido.
 
+**Hecho después (commits 442ae96 y siguiente):**
+- Baloncesto revisado con partidos reales de hoy (simulación, sin tocar el cupón): puntos/rebotes/asistencias/triples de jugador
+  («20+» = Más De 19.5 en las escaleras NBA), combinados pts+reb / pts+ast / reb+ast / PRA, ganador, hándicap, total por equipo y
+  cuartos: todo se encuentra. «Combinado de jugador» ya no se descarta; triples tampoco; «Equipo DET» → total del equipo.
+- Filtro de fotos: el cupón de bet365 (Reutilizar selecciones, Crear apuesta, Imp:) y «N+ asistencias/rebotes» ya no se tiran sin
+  leer. Eran los picks perdidos: Grimes 3+ ast, Trae Young 10+ ast, Flagg 10+ reb, Lady Doble Alcaraz+Villarreal, Dm7 VIP 3-0.
+- Álbum con 2 cupones: cada alerta lleva SU cupón (cuota impresa 1.53 / 1.50) y el verificador solo ve ese.
+- Hándicap asiático −N.5 sin línea → la misma apuesta en «Hándicap 1x2» (Leganés −1.5 = «Leganes (1:0)»).
+- Capturas en vivo: se leen con el aviso «EN VIVO». TIMEOUT de Playdoit: un reintento automático.
+- Playdoit: al cerrarse la sesión se registra el motivo («[login] Playdoit cerró la sesión: …»).
+
 **Falta:**
-1. Álbumes con 2 apuestas: pasar a cada alerta SOLO su foto/OCR (el verificador ve las dos y da falsas alarmas) y su cuota impresa.
-2. Texto-argumento con jugador + estadística («Tatum … asistencias») nunca es moneyline; pegarlo a la captura previa del canal.
-3. Picks perdidos: LADY DOBLE #8712/8713 (Alcaraz + Villarreal/empate), Rey Analista #51689 (Grimes 3+ ast), Dm7 VIP #1870 (marcador exacto).
-4. Hándicap asiático −1.5 = hándicap europeo «(1:0)»/«(0:1)» o 1X2 cuando la casa no tiene el asiático (Leganés; verificar notación).
-   Novibet: mapear el hándicap asiático (hoy solo el europeo de 3 vías → «no ofrece hándicap» es inexacto).
-5. Capturas en vivo (reloj, «HT»): marcarlas como en vivo.
-6. Timeout de una casa: mostrar la otra que sí respondió (48844: Novibet 1.752 y quedó UNAVAILABLE).
-7. Playdoit: se cerró la sesión 6 min después de iniciarla (9-nov 10:44 → 10:50): loguear `initDetails` cuando cambie el estado.
-8. Índice de Playdoit: 746 eventos tras reiniciar vs 3 452 antes (`GetSportMenu` 403 al arrancar): vigilar que suba.
-9. Combos de jugador NBA (pts+reb, pts+ast, reb+ast): faltan como mercados (18642/18643/18645).
+1. Texto-argumento «7 o más asistencias de Tatum» sale como «Tatum gana» (el modelo pone a Tatum de equipo): convertirlo en prop
+   de jugador o pegarlo a la captura previa del canal.
+2. Novibet: mapear hándicap asiático y props de jugador NBA (hoy solo Playdoit los arma).
+3. Índice de Playdoit tras reiniciar: `GetSportMenu` da 403 → solo las ligas configuradas (~740 eventos vs ~3 450); las demás salen
+   por búsqueda (más lento, hasta 7 s). Reintentar el menú cuando la ventana ya pasó Cloudflare.
+4. El estado en `bets` queda UNAVAILABLE aunque Novibet sí la tenía (la tarjeta sí ofrece Novibet): solo afecta a estadísticas.
 
 ## 8. Prompt para retomar desde otro equipo
 

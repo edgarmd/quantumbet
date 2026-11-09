@@ -189,3 +189,14 @@ describe('tenis — sets, games and player markets (Tabilo vs. Mannarino)', () =
     expect((await resolve(TAB_MAN, { sport: 'tennis', market: { kind: 'result_total' }, selection: { value: 'home&over', line: 22.5 } })).odd.name).toBe('Alejandro Tabilo y más de 22.5');
   });
 });
+
+describe('hándicap asiático −N.5 sin línea → hándicap europeo (Leganés, 2026-11-09)', () => {
+  it('«Italia −3.5» sin asiático −3.5 = ganar por 4+ = «Italia (0:3)» en Hándicap 1x2', async () => {
+    const r = await resolver.resolve(leg({ sport: 'soccer', event: { home: 'Italia', away: 'Bélgica' }, market: { kind: 'handicap' }, selection: { side: 'home', team: 'Italia', line: -3.5 } }), index.get(ITA_BEL)!, 'direct').catch((e) => e);
+    expect(r.odd.name).toBe('Italia (0:3)');
+    expect(r.warnings.join(' ')).toMatch(/misma apuesta en hándicap europeo/);
+    // la que sí existe en asiático se queda en asiático
+    const ah = await resolver.resolve(leg({ sport: 'soccer', event: { home: 'Italia', away: 'Bélgica' }, market: { kind: 'handicap' }, selection: { side: 'away', team: 'Bélgica', line: -1.5 } }), index.get(ITA_BEL)!, 'direct');
+    expect(ah.odd.name).toBe('Bélgica (-1.5)');
+  });
+});
