@@ -600,3 +600,32 @@ describe('toques repetidos (2026-11-09: «Reintentar» tocado varias veces → 3
     expect(answers.filter((a) => a === 'Ya lo estoy haciendo…')).toHaveLength(1);
   });
 });
+
+describe('ráfaga de picks (MK BETS 3 en 1 min, 2026-11-09): con tarjeta de decisión solo se cotiza al llegar', () => {
+  it('no se aparta el cupón (dryRun) y la tarjeta sale', async () => {
+    const opts: Array<Record<string, unknown> | undefined> = [];
+    const proposed: string[] = [];
+    const decision = { propose: async (b: { requestId: string }) => { proposed.push(b.requestId); return true; }, button: async () => false };
+    const t = setup(extraction([MTY]), {}, { decision: decision as never });
+    const orig = t.engine.prepareBet.bind(t.engine);
+    t.engine.prepareBet = (async (b: never, o?: Record<string, unknown>) => { opts.push(o); return orig(b, o as never); }) as never;
+    await t.o.handleUnit({ ...t.unit('Monterrey gana +100', 701), classified: true });
+    expect(opts[0]).toMatchObject({ dryRun: true });
+    expect(proposed).toHaveLength(1);
+  });
+});
+
+describe('BotApiNotifier: el mismo original no se manda dos veces', () => {
+  it('dos envíos iguales (aunque vayan a la par) → una sola foto', async () => {
+    const calls: string[] = [];
+    const fakeFetch = (async (url: string) => { calls.push(url.split('/').pop()!); await new Promise((r) => setTimeout(r, 20)); return { json: async () => ({ ok: true, result: { message_id: 7 } }) } as Response; }) as unknown as typeof fetch;
+    const bot = new BotApiNotifier('T', '42', silentLogger, fakeFetch);
+    const src = { channel: 'MK BETS', text: undefined, photos: [{ data: Buffer.from('foto'), mediaType: 'image/jpeg' }] };
+    const [a, b] = await Promise.all([bot.sendSource(src as never), bot.sendSource(src as never)]);
+    expect(a).toBe('7');
+    expect(b).toBe('7');
+    expect(calls.filter((c) => c === 'sendPhoto')).toHaveLength(1);
+    await bot.sendSource({ ...src, photos: [{ data: Buffer.from('otra'), mediaType: 'image/jpeg' }] } as never);
+    expect(calls.filter((c) => c === 'sendPhoto')).toHaveLength(2);
+  });
+});

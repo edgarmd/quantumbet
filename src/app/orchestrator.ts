@@ -455,12 +455,15 @@ export class Orchestrator {
       if (!verification.ok) return this.verificationFailed(bet, verification.discrepancies);
     }
     // en práctica solo se cotiza: el cupón real se arma cuando eliges casa y monto (así una práctica no traba la cola)
+    // con la tarjeta de decisión el cupón real se arma al elegir casa y monto (decision.amount): aquí solo se COTIZA. Antes se
+    // apartaba el cupón y el siguiente pick esperaba en fila (MK BETS mandó 3 en 1 min: el 2º tardó 85 s y el 3º no salía, 2026-11-09)
+    const quoteOnly = !!v?.practice || (!!this.d.decision && !opts.quiet);
     const run = async () => {
-      const r = await this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true });
+      const r = await this.d.engine.prepareBet(bet, quoteOnly ? { dryRun: true } : { hold: true });
       // un TIMEOUT de Playdoit casi siempre es pasajero (el reintento a mano salía en <0.5 s, 2026-11-09): un reintento automático
       if (r.status === 'FAILED' && r.error?.code === 'TIMEOUT') {
         this.d.log.warn(`[orchestrator] ${bet.requestId}: Playdoit no respondió a tiempo (${r.error.stage ?? '?'}): reintento una vez`);
-        return this.d.engine.prepareBet(bet, v?.practice ? { dryRun: true } : { hold: true });
+        return this.d.engine.prepareBet(bet, quoteOnly ? { dryRun: true } : { hold: true });
       }
       return r;
     };

@@ -3,6 +3,7 @@
  * work from a bot, not from a user account — that is why betbot's confirmation buttons could not
  * work. Only the configured admin chat is obeyed; other chats are told their id and ignored.
  */
+import { createHash } from 'node:crypto';
 import type { Logger } from '../observability/logger.js';
 import { sourceCaption, type Button, type ButtonContext, type CommandContext, type Notifier, type SendOptions, type SourceMessage, type TextContext } from './notifier.js';
 
@@ -131,8 +132,31 @@ export class BotApiNotifier implements Notifier {
     return opts?.replyTo ? { reply_parameters: { message_id: Number(opts.replyTo), allow_sending_without_reply: true } } : {};
   }
 
+  /**
+   * El mismo original (mismas fotos + mismo texto) en los últimos 30 min → no se manda otra vez: se devuelve el mensaje ya enviado.
+   * Candado final contra fotos dobles (2026-11-09: MK BETS 48888/48892 llegaron dos veces cada una); también si dos envíos van a la par.
+   */
+  private readonly sourceCache = new Map<string, { at: number; sent: Promise<string | undefined> }>();
+
   /** The tipster's original: one photo with the caption, an album (caption on the first), or the text quoted. */
   async sendSource(src: SourceMessage): Promise<string | undefined> {
+    if (!this.adminChatId) return undefined;
+    const h = createHash('sha1').update(sourceCaption(src));
+    for (const p of src.photos.slice(0, 10)) h.update(p.data);
+    const key = h.digest('hex');
+    const now = Date.now();
+    for (const [k, v] of this.sourceCache) if (now - v.at > 30 * 60_000) this.sourceCache.delete(k);
+    const hit = this.sourceCache.get(key);
+    if (hit) {
+      this.log.info(`[bot] original de «${src.channel}» ya enviado: no se repite`);
+      return hit.sent;
+    }
+    const sent = this.sendSourceNow(src);
+    this.sourceCache.set(key, { at: now, sent });
+    return sent;
+  }
+
+  private async sendSourceNow(src: SourceMessage): Promise<string | undefined> {
     if (!this.adminChatId) return undefined;
     const caption = sourceCaption(src);
     const photos = src.photos.slice(0, 10);
