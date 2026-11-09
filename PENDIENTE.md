@@ -180,6 +180,35 @@ combinada (`QB_PARLAY_LIST_CHANNELS`), registro «madre» colgado en «Interpret
 9. ✅ Verificado en vivo (reenvío de 12:00): Shelton → «Mercado no soportado» en los 7; Rey 51592 → 2 alertas; «✂️ Elegir
    patas» usado por el usuario (lista +1.5 de Las Benditas, 10 patas, Playdoit 3.84); sesión de Novibet viva con la recarga.
 
+## 10. Auditoría del 2026-11-09 (79 alertas del 8–9 nov, 2 revisores + supervisor del servicio)
+
+Revisores: A 66 bien / 12 mal / 1 dudoso · B 64 / 14 / 1 (coinciden en casi todo). Material e informes en el scratchpad de la sesión
+(`auditoria-2026-11-09/`: revisor-a.json, revisor-b.json, supervisor-servicio.md).
+
+**Hecho (commits 2616d89 y 93c27a4, servicio reiniciado):**
+- Bot: el sondeo se abortaba en cadena (~110/h desde el 6-nov) → botones con hasta 1 min de retraso → toques dobles → tarjetas
+  repetidas. Arreglado; el mismo botón dentro de 20 s ya no repite la acción; la foto original se reenvía una sola vez.
+- «Conflict: terminated by other getUpdates request» desde el 9-nov 00:07: OTRO equipo usa el mismo bot (¿la otra Mac?). El bot ahora
+  avisa por Telegram. Mientras sigan los dos, cada alerta sale doble.
+- NBA «N+» de jugador: 0 de 22 encontrados en un mes (se miraban ids de la WNBA). Ahora busca «Más De N−0.5» en las escaleras de NBA.
+- Cuota de la casa a >35 % de la de la captura → revisión. team_cards/team_corners como más/menos (la línea «segura» subía el over).
+- Lado/línea/periodo: «Más/menos de 1,5 · Más 1,5», «2 opciones», «1° set». 1X2 → moneyline en deportes sin empate. «ACERTADO!» =
+  resultado. Repetidos: 90 min y varios picks por canal. Falsas alarmas de la segunda lectura «Más de 4» ↔ 4.5, «N+» ↔ N−0.5.
+- Navegadores: Novibet se cierra si falla al abrir (scout huérfano 31 h al 100 % CPU); cotizador cerrado tras 5 min sin uso;
+  Cloudflare challenge permitido.
+
+**Falta:**
+1. Álbumes con 2 apuestas: pasar a cada alerta SOLO su foto/OCR (el verificador ve las dos y da falsas alarmas) y su cuota impresa.
+2. Texto-argumento con jugador + estadística («Tatum … asistencias») nunca es moneyline; pegarlo a la captura previa del canal.
+3. Picks perdidos: LADY DOBLE #8712/8713 (Alcaraz + Villarreal/empate), Rey Analista #51689 (Grimes 3+ ast), Dm7 VIP #1870 (marcador exacto).
+4. Hándicap asiático −1.5 = hándicap europeo «(1:0)»/«(0:1)» o 1X2 cuando la casa no tiene el asiático (Leganés; verificar notación).
+   Novibet: mapear el hándicap asiático (hoy solo el europeo de 3 vías → «no ofrece hándicap» es inexacto).
+5. Capturas en vivo (reloj, «HT»): marcarlas como en vivo.
+6. Timeout de una casa: mostrar la otra que sí respondió (48844: Novibet 1.752 y quedó UNAVAILABLE).
+7. Playdoit: se cerró la sesión 6 min después de iniciarla (9-nov 10:44 → 10:50): loguear `initDetails` cuando cambie el estado.
+8. Índice de Playdoit: 746 eventos tras reiniciar vs 3 452 antes (`GetSportMenu` 403 al arrancar): vigilar que suba.
+9. Combos de jugador NBA (pts+reb, pts+ast, reb+ast): faltan como mercados (18642/18643/18645).
+
 ## 8. Prompt para retomar desde otro equipo
 
 ```
