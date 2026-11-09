@@ -9,6 +9,8 @@ import type { PageHealth } from '../betslip/driver.js';
 import { PAGE_HELPER } from './page-helper.js';
 import { SafetyGuard } from './safety.js';
 
+/** Cada cuánto se consulta la sesión de Playdoit (y con eso se mantiene viva del lado del servidor). */
+export const LOGIN_PING_MS = 60_000;
 const THIRD_PARTY = /(googletagmanager|google-analytics|doubleclick|googleadservices|optimove|d2wzl9lnvjz3bh\.cloudfront|branch\.io|app\.link|fanplayr|freshchat|sentry\.io|tm\.ads\.sportradar|inpref\.com|facebook|tiktok|hotjar|clarity\.ms)/i;
 
 interface Probe {
@@ -30,6 +32,9 @@ export class BrowserSession {
   readonly safety: SafetyGuard;
   private healthCache?: PageHealth;
   private loggedInCache?: { value: boolean | undefined; at: number };
+  private lastLoginOkAt?: number;
+  /** Momentos en que la propia página pidió /logout (para saber quién cerró la sesión). */
+  private readonly logoutCalls: number[] = [];
   private timers: NodeJS.Timeout[] = [];
   /** Last page errors (console errors, uncaught exceptions, failed Playdoit/Altenar requests). */
   readonly recentErrors: string[] = [];
@@ -63,6 +68,9 @@ export class BrowserSession {
     this.page.on('crash', () => this.log.error('page crashed'));
     this.page.on('pageerror', (e) => this.remember(`pageerror: ${e.message}`));
     this.page.on('console', (m) => { if (m.type() === 'error') this.remember(`console: ${m.text()}`); });
+    this.page.on('request', (r) => {
+      if (/playdoit\.mx\/.*\/logout\b/i.test(r.url())) { this.logoutCalls.push(Date.now()); this.log.warn(`[login] la página de Playdoit pidió ${r.method()} /logout`); }
+    });
     this.page.on('requestfailed', (r) => { if (/playdoit\.mx|biahosted/.test(r.url())) this.remember(`requestfailed: ${r.url().split('?')[0]} ${r.failure()?.errorText ?? ''}`); });
     await this.gotoHome();
     if (opts.waitReady !== false) {
@@ -136,7 +144,9 @@ export class BrowserSession {
   /** Session check via the shell's own endpoint (same origin, cookies). Cached 5 min unless forced. */
   async loggedIn(force = false): Promise<boolean | undefined> {
     const now = Date.now();
-    if (!force && this.loggedInCache && now - this.loggedInCache.at < 300_000) return this.loggedInCache.value;
+    // cada ~1 min (antes 5): esta consulta es lo único que le dice al servidor de Playdoit que la sesión sigue en uso. Con 5 min
+    // la sesión se caía sola 6–16 min después de iniciarla (2026-11-09, tres veces en un día)
+    if (!force && this.loggedInCache && now - this.loggedInCache.at < LOGIN_PING_MS) return this.loggedInCache.value;
     const page = this.requirePage();
     const res = await page
       .evaluate(async () => {
@@ -154,7 +164,14 @@ export class BrowserSession {
       .catch(() => ({ ok: null, why: 'la página no respondió' }));
     const value = res.ok;
     // al cambiar de iniciada a cerrada, al log el motivo (2026-11-09: se cerró 6 min después de iniciar y no se sabía por qué)
-    if (this.loggedInCache?.value === true && value === false) this.log.warn(`[login] Playdoit cerró la sesión: ${res.why}`);
+    if (this.loggedInCache?.value === true && value === false) {
+      // si la página misma pidió /logout es un cierre del lado del navegador; si no, la cerró el servidor (otra sesión con tu cuenta
+      // —celular, otra Mac— o vencimiento). «última OK hace N s» separa las dos: con N≈60 no fue por falta de uso
+      const okAgo = this.lastLoginOkAt ? Math.round((now - this.lastLoginOkAt) / 1000) : undefined;
+      const lo = this.logoutCalls.filter((t) => now - t < 10 * 60_000).length;
+      this.log.warn(`[login] Playdoit cerró la sesión: ${res.why} · última comprobación OK hace ${okAgo ?? '?'} s · ${lo ? `la página pidió /logout ${lo} vez/veces` : 'la página NO pidió /logout (la cerró el servidor: ¿sesión abierta en otro lado?)'}`);
+    }
+    if (value === true) this.lastLoginOkAt = now;
     this.loggedInCache = { value: value ?? undefined, at: now };
     return value ?? undefined;
   }
@@ -196,12 +213,17 @@ export class BrowserSession {
     return this.healthCache;
   }
 
-  /** Keep the SDK polling alive in a long-lived page (inactivity timer defaults to 2700 s). */
+  /**
+   * Keep the SDK polling alive in a long-lived page (inactivity timer defaults to 2700 s), and look «in use» to the page itself:
+   * nadie mueve el mouse en esta ventana, así que se simula actividad (sin clics: un movimiento y una tecla neutra sobre el documento).
+   */
   async keepAlive(): Promise<void> {
     const page = this.requirePage();
     await page.evaluate(() => {
       const w = (window as unknown as { altenarWSDK?: { resumeActivity?: () => void } }).altenarWSDK;
       w?.resumeActivity?.();
+      document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 5, clientY: 5 }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Shift' }));
     });
   }
 

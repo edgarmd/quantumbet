@@ -117,7 +117,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     prepareTimeoutMs: num(env.QB_PREPARE_TIMEOUT_MS, 10_000),
     readyTimeoutMs: num(env.QB_READY_TIMEOUT_MS, 45_000),
     healthIntervalMs: num(env.QB_HEALTH_INTERVAL_MS, 30_000),
-    keepAliveMs: num(env.QB_KEEPALIVE_MS, 300_000),
+    keepAliveMs: num(env.QB_KEEPALIVE_MS, 60_000),
     logDir: path.resolve(env.QB_LOG_DIR || 'logs'),
     logLevel: (env.QB_LOG_LEVEL as EngineConfig['logLevel']) || 'info',
     http: { host: env.QB_HTTP_HOST || '127.0.0.1', port: num(env.QB_HTTP_PORT, 8787), token: env.QB_HTTP_TOKEN || undefined },
