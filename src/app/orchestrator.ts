@@ -31,6 +31,7 @@ import { feedbackRow, type FeedbackStore } from './feedback.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
+import { equivalentLineOnly } from '../interpret/equivalent-line.js';
 import { splitExtraction } from '../interpret/split.js';
 import type { BetStore } from '../store/bets.js';
 import type { TicketStore } from '../store/tickets.js';
@@ -297,8 +298,12 @@ export class Orchestrator {
   private readonly lastPick = new Map<string, { sig: string; id: string; at: number }>();
   /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
   private readonly replyFor = new Map<string, string>();
-  /** Un original por mensaje del canal (las revisiones y las sencillas separadas lo comparten). */
-  private readonly sourceSent = new Map<string, string>();
+  /**
+   * Un original por mensaje del canal (las revisiones y las sencillas separadas lo comparten). Se guarda la PROMESA del envío, no el id:
+   * dos alertas del mismo mensaje que llegan juntas comparten el mismo envío, y si el envío falla (p. ej. se agotó el tiempo pero
+   * Telegram sí lo entregó) no se vuelve a mandar la foto.
+   */
+  private readonly sourceSent = new Map<string, Promise<string | undefined>>();
   /** 👎 pulsado: la siguiente línea de texto libre es la corrección de esta alerta. */
   private awaitingNote?: { betId: string; at: number };
 
@@ -306,16 +311,17 @@ export class Orchestrator {
   private async showSource(id: string, u: TipUnit): Promise<void> {
     if (!this.d.notifier.sendSource || !u.original || process.env.QB_SHOW_SOURCE === '0') return;
     const key = u.betId ?? `${u.channelId}:${u.messageIds[0]}`;
-    let msg = this.sourceSent.get(key);
-    if (!msg) {
-      msg = await this.d.notifier.sendSource({ channel: u.channelName ?? u.channelId, text: u.original.text, photos: u.original.photos }).catch((e: unknown) => {
+    let sent = this.sourceSent.get(key);
+    if (!sent) {
+      sent = this.d.notifier.sendSource({ channel: u.channelName ?? u.channelId, text: u.original.text, photos: u.original.photos }).catch((e: unknown) => {
         this.d.log.warn(`[orchestrator] ${id}: no pude reenviar el original: ${e instanceof Error ? e.message : e}`);
         return undefined;
       });
-      if (!msg) return;
-      this.sourceSent.set(key, msg);
+      this.sourceSent.set(key, sent);
       if (this.sourceSent.size > 300) this.sourceSent.delete(this.sourceSent.keys().next().value!);
     }
+    const msg = await sent;
+    if (!msg) return;
     this.replyFor.set(id, msg);
     if (this.replyFor.size > 300) this.replyFor.delete(this.replyFor.keys().next().value!);
   }
@@ -424,7 +430,10 @@ export class Orchestrator {
       try {
         const r = await this.d.interpreter!.verify(v!.input, v!.extraction);
         this.timing(bet.requestId, 'verify', r.ms);
-        return { ok: r.verification.matches && r.verification.confidence >= 0.6, discrepancies: r.verification.discrepancies };
+        // «Más de 4» ↔ 4.5 y «20+» ↔ 19.5 son la misma apuesta: si solo hay eso, no es discrepancia
+        const real = r.verification.discrepancies.filter((d) => !equivalentLineOnly(d));
+        const onlyEquivalent = r.verification.discrepancies.length > 0 && real.length === 0;
+        return { ok: onlyEquivalent || (r.verification.matches && r.verification.confidence >= 0.6), discrepancies: real };
       } catch (e) {
         return { ok: false, discrepancies: [`verification failed: ${e instanceof Error ? e.message : e}`] };
       }
@@ -565,7 +574,20 @@ export class Orchestrator {
     }
   }
 
+  /** Último toque de cada botón: un doble toque (o los toques que Telegram entrega juntos tras un corte) no repite la acción. */
+  private readonly recentTaps = new Map<string, number>();
+
+  /** true si ese mismo botón ya se tocó hace menos de 20 s (los que alternan —patas del parlay, menús— nunca se frenan). */
+  private repeatedTap(data: string, now = Date.now()): boolean {
+    if (/^(dlt|dlall|ab|dl):/.test(data)) return false;
+    const last = this.recentTaps.get(data);
+    this.recentTaps.set(data, now);
+    if (this.recentTaps.size > 200) this.recentTaps.delete(this.recentTaps.keys().next().value!);
+    return last !== undefined && now - last < 20_000;
+  }
+
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
+    if (this.repeatedTap(data)) { await answer('Ya lo estoy haciendo…'); return; }
     if (data.startsWith('ab:')) { await this.betsMenu(data.slice(3), answer, reply); return; }
     if (data.startsWith('ev:')) { await this.feedbackButton(data, answer, reply); return; }
     if (this.d.decision && (await this.d.decision.button(data, answer, reply))) return;

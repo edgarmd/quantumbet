@@ -585,3 +585,18 @@ describe('betSignature (repeated picks)', () => {
     expect(betSignature(mk('Leipzig', 'moneyline'))).not.toBe(betSignature({ legs: [{ sport: 'soccer', event: { home: 'Real Madrid', away: 'Leipzig' }, market: { kind: 'moneyline', period: 'full_game' }, selection: { side: 'away' } }] } as never));
   });
 });
+
+describe('toques repetidos (2026-11-09: «Reintentar» tocado varias veces → 3 tarjetas iguales)', () => {
+  it('el mismo botón dentro de 20 s no repite la acción; los de patas del parlay sí alternan', async () => {
+    const t = setup(extraction([MTY]));
+    const o = new Orchestrator({ engine: t.engine, bets: t.bets, normalizer: new MarketNormalizer(t.aliases), staking: t.staking, notifier: t.notifier, interpreter: t.interpreter, cfg: loadAppConfig({}), log: silentLogger });
+    const answers: string[] = [];
+    const ans = async (x: string) => { answers.push(x); };
+    await o.button('retry:nada', ans, async () => {});
+    await o.button('retry:nada', ans, async () => {});
+    expect(answers).toEqual(['No encontré esa apuesta', 'Ya lo estoy haciendo…']);
+    await o.button('dlt:1:nada', ans, async () => {});
+    await o.button('dlt:1:nada', ans, async () => {});
+    expect(answers.filter((a) => a === 'Ya lo estoy haciendo…')).toHaveLength(1);
+  });
+});

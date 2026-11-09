@@ -74,6 +74,9 @@ export class NovibetSession {
       if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return route.continue();
       // deny-by-default: cualquier método no-GET, a cualquier host, queda bloqueado (nunca solo Novibet)
       const url = new URL(req.url());
+      // excepción: la comprobación anti-bots de Cloudflare (/cdn-cgi/challenge-platform/) no toca la cuenta ni el cupón; bloquearla
+      // cada minuto arriesga que Cloudflare acabe cerrando la sesión con un 403
+      if (/(^|\.)novibet\.mx$/i.test(url.hostname) && url.pathname.startsWith('/cdn-cgi/challenge-platform/')) return route.continue();
       this.blocked++;
       this.log.warn('BLOCKED (novibet session, deny-by-default)', { method, url: `${url.origin}${url.pathname}` });
       return route.abort('blockedbyclient');

@@ -47,14 +47,20 @@ export class BotApiNotifier implements Notifier {
     this.abort?.abort();
   }
 
+  /**
+   * Sondeo largo. Cada vuelta tiene SU controlador y su temporizador, y el temporizador se limpia siempre (finally). Antes, si una vuelta
+   * fallaba («fetch failed»), su temporizador seguía vivo y abortaba la vuelta siguiente, y esa la siguiente…: una cadena sin fin de
+   * «This operation was aborted» (~110 por hora, 2026-11-06 → 09) que dejaba los botones respondiendo hasta un minuto tarde.
+   */
   private async poll(): Promise<void> {
     let backoff = 1000;
+    let conflictWarned = 0;
     while (this.running) {
+      const ctrl = new AbortController();
+      this.abort = ctrl;
+      const t = setTimeout(() => ctrl.abort(), 35_000);
       try {
-        this.abort = new AbortController();
-        const t = setTimeout(() => this.abort?.abort(), 35_000);
-        const updates = await this.api<Update[]>('getUpdates', { offset: this.offset, timeout: 25, allowed_updates: ['message', 'callback_query'] }, 35_000, this.abort.signal);
-        clearTimeout(t);
+        const updates = await this.api<Update[]>('getUpdates', { offset: this.offset, timeout: 25, allowed_updates: ['message', 'callback_query'] }, 35_000, ctrl.signal);
         backoff = 1000;
         for (const u of updates) {
           this.offset = u.update_id + 1;
@@ -62,9 +68,19 @@ export class BotApiNotifier implements Notifier {
         }
       } catch (e) {
         if (!this.running) return;
-        this.log.warn(`[bot] polling error: ${e instanceof Error ? e.message : e}`);
+        const msg = e instanceof Error ? e.message : String(e);
+        if (/Conflict/i.test(msg)) {
+          // otro proceso (otra Mac, otro `qb run`) usa el MISMO bot: cada uno manda sus tarjetas → duplicadas
+          if (Date.now() - conflictWarned > 60 * 60_000) {
+            conflictWarned = Date.now();
+            this.log.warn('[bot] OTRO proceso está usando este mismo bot (Conflict en getUpdates): apaga la otra Mac / el otro «qb run», o habrá tarjetas repetidas');
+            void this.send('⚠️ <b>Otro equipo está usando este mismo bot</b> (¿la otra Mac prendida?). Mientras sigan los dos, cada alerta puede llegar repetida y los botones pueden fallar. Apaga el otro «qb run».').catch(() => undefined);
+          }
+        } else this.log.warn(`[bot] polling error: ${msg}`);
         await new Promise((r) => setTimeout(r, backoff));
-        backoff = Math.min(backoff * 2, 30_000);
+        backoff = Math.min(backoff * 2, 5_000);
+      } finally {
+        clearTimeout(t);
       }
     }
   }

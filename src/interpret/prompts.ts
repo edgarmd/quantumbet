@@ -54,9 +54,9 @@ export const VERIFY_SYSTEM = `Eres un auditor escéptico e independiente. Recibe
 Revisa: evento y participantes, mercado, selección, línea/hándicap, momio (compáralo carácter por carácter), número de selecciones, tipo de apuesta (sencilla o parlay) y el orden de las selecciones.
 Cualquier discrepancia real o cualquier cosa que el JSON asumió y que en el original es ambigua → descríbela en discrepancies y pon matches=false. matches=true solo si estás realmente seguro de que coincide en su totalidad.
 
-NO son discrepancias (no las reportes): el monto/stake/importe (no se usa para apostar), el orden local/visitante cuando el original no lo indica, diferencias de formato de la cuota (1.5 = 1.50) o de nombre del mismo equipo (MIL Bucks = Milwaukee Bucks).
+NO son discrepancias (no las reportes): el monto/stake/importe (no se usa para apostar), el orden local/visitante cuando el original no lo indica, diferencias de formato de la cuota (1.5 = 1.50) o de nombre del mismo equipo (MIL Bucks = Milwaukee Bucks), ni las líneas equivalentes: «Más de 4» en un mercado de 3 opciones (Más de / Exactamente / Menos de) = más de 4.5 (al menos 5); «20+» = más de 19.5; «Más de 7.0» cuando la casa solo tiene medias líneas = 7.5.
 
-Cada discrepancia: en ESPAÑOL, una sola frase corta (máx. 90 caracteres) para un apostador, sin mencionar «JSON» ni nombres de campos. Ej.: «La captura dice 20+ puntos y se leyó como 20», «La cuota del mensaje es 1.85, no 1.58».`;
+Cada discrepancia: en ESPAÑOL, una sola frase corta (máx. 90 caracteres) para un apostador, sin mencionar «JSON» ni nombres de campos. Ej.: «La captura dice 20+ puntos y se leyó como más de 20.5», «La cuota del mensaje es 1.85, no 1.58».`;
 
 /** Correcciones del usuario (va al final del mensaje, no al system: el system se queda fijo y en caché). */
 const lessonsBlock = (lessons?: string) => (lessons ? `\n\nCorrecciones que el usuario hizo a lecturas anteriores. Si este mensaje se parece, aplica el mismo criterio:\n${lessons}` : '');
