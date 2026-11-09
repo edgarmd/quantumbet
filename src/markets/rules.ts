@@ -320,7 +320,13 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     return r;
   }
   if (ctx.sport === 'basketball') {
-    const stats = W.pra.test(t) ? ['player_pra'] : ([['player_rebounds', W.rebounds], ['player_assists', W.assists], ['player_threes', W.threes], ['player_points', W.points]] as const).filter(([, re]) => re.test(t)).map(([k]) => k);
+    let stats: string[] = W.pra.test(t) ? ['player_pra'] : ([['player_rebounds', W.rebounds], ['player_assists', W.assists], ['player_threes', W.threes], ['player_points', W.points]] as const).filter(([, re]) => re.test(t)).map(([k]) => k);
+    // «20+ puntos, asistencias y rebotes» / «puntos y asistencias»: combinados que Playdoit sí ofrece en la NBA (2026-11-09)
+    const has = (k: string) => stats.includes(k);
+    if (stats.length === 3 && has('player_points') && has('player_rebounds') && has('player_assists')) stats = ['player_pra'];
+    else if (stats.length === 2 && has('player_points') && has('player_rebounds')) stats = ['player_pts_reb'];
+    else if (stats.length === 2 && has('player_points') && has('player_assists')) stats = ['player_pts_ast'];
+    else if (stats.length === 2 && has('player_rebounds') && has('player_assists')) stats = ['player_reb_ast'];
     if (stats.length > 1) r.notes.push(`several player stats in one selection (${stats.join(', ')}) — combined props are not supported`);
     const stat: MarketKind | undefined = stats.length === 1 ? (stats[0] as MarketKind) : undefined;
     const name = stat ? leftover(original, t, teamNames) : undefined;

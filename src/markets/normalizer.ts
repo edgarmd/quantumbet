@@ -257,6 +257,18 @@ export class MarketNormalizer {
       const want = !which ? sd : sd === 'home' || sd === 'away' ? which : which === 'home' ? 'home_or_draw' : 'draw_or_away';
       if (want !== sd) { leg.selection.side = want; notes.push(`side ${sd}→${want} from team "${named}"`); }
     }
+    // «DET Pistons - Más de 95.5 puntos · Equipo - Totales» leído como jugador «Equipo DET» (51699-2, 2026-11-09): es el total del EQUIPO
+    if (leg.market.kind === 'player_points' && leg.selection.player && event.home && event.away) {
+      const p = leg.selection.player;
+      const sh = teamSimilarity(p.replace(/\bequipo\b/i, '').trim(), event.home);
+      const sa = teamSimilarity(p.replace(/\bequipo\b/i, '').trim(), event.away);
+      if (/\bequipo\b/i.test(p) || Math.max(sh, sa) >= 0.8) {
+        const team = sh >= sa ? event.home : event.away;
+        leg.market = { ...leg.market, kind: 'team_total', player: undefined };
+        leg.selection = { ...leg.selection, player: undefined, team };
+        notes.push(`«${p}» es un equipo: team_total`);
+      }
+    }
     // sin empate (baloncesto, americano, béisbol, tenis): «ganador» es moneyline, nunca 1X2 (51687 «DET Pistons gana», 2026-11-09)
     if (leg.market.kind === 'match_result' && ['basketball', 'american_football', 'baseball', 'tennis'].includes(raw.sport) && leg.selection.side !== 'draw') {
       leg.market.kind = 'moneyline';

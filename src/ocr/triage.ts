@@ -19,8 +19,12 @@ export interface Triage {
 }
 
 const ODDS_TOKEN = /(?:^|[\s(@])([+-]\d{3,4}|\d{1,2}[.,]\d{2,3})(?=$|[\s)])/g;
-const MARKET = /\b(ganador|resultado|total|mas de|menos de|over|under|handicap|ambos|doble oportunidad|empate|corners?|tiros de esquina|tarjetas|goleador|puntos|juegos|set|1x2|moneyline|spread|linea|cuota|momios?|seleccion|mercado)\b/;
-const TICKET = /\b(boleto|ticket|apuesta total|apuesta|parlay|combinada|sencilla|cupon|bet ?slip|stake|monto|ganancia potencial|posible ganancia|a ganar)\b/;
+const MARKET = /\b(ganador|resultado|total|totales|mas de|menos de|over|under|handicap|ambos|doble oportunidad|empate|corners?|tiros de esquina|tarjetas|goleador|goles|puntos|rebotes|asistencias|triples|juegos|set|1x2|moneyline|spread|linea|cuota|momios?|seleccion|mercado)\b/;
+const TICKET = /\b(boleto|ticket|apuesta total|apuesta|parlay|combinadas?|sencillas?|simples?|dobles|cupon|bet ?slip|stake|monto|ganancias?|ganancia potencial|posible ganancia|a ganar)\b/;
+/** El cupón de bet365 y parecidos: casi siempre un pick (o su resultado, que SETTLED descarta aparte). «Grimes 3+ asistencias»
+ * (Rey Analista, 2026-11-08) sacaba 1 punto y se tiraba sin leer. */
+const SLIP = /reutilizar selecciones|crear apuesta|cerrar apuesta|\bimp:|su apuesta ha sido aceptada|\bN\+ (puntos|rebotes|asistencias|triples)/i;
+const PLAYER_MILESTONE = /\b\d{1,2}\+\s*(puntos|rebotes|asistencias|triples|goles|tiros|remates)/;
 const MATCHUP = /[\p{L}.]{3,}\s+(?:vs\.?|v\.?|@|-)\s+[\p{L}]{3,}/iu;
 const PROOF = /\b(ganancia total|cobrado|cobrada|pagado|ganada ✅|ganadas|resultados de la|unidades (este|del)|profit|balance|historial|racha|retiro|retirado)\b/;
 const SETTLED = /^\s*(GANADOR|GANADA|GANADO|PERDIDA|PERDIDO|WON|LOST|PAGADA|COBRADA)\s*$|^\s*(Ganada|Ganado|Perdida|Perdido|Pagada|Cobrada)\b/m;
@@ -41,6 +45,8 @@ export function triageImage(ocr: OcrResult | undefined, hints: { captionBetLike?
     if (MARKET.test(t)) { score += 1.5; reasons.push('market words'); }
     if (TICKET.test(t)) { score += 1.5; reasons.push('ticket words'); }
     if (MATCHUP.test(ocr.text)) { score += 2; reasons.push('matchup'); }
+    if (SLIP.test(t)) { score += 2.5; reasons.push('betting slip'); }
+    if (PLAYER_MILESTONE.test(t)) { score += 1.5; reasons.push('player milestone'); }
     // boleto ya resuelto o en juego: la casa le pone «GANADOR»/«GANADA»/«PERDIDA» arriba, o trae estadísticas en vivo
     // (minuto y posesión) — es un resultado, no un pick nuevo (visto en «SISTEMA DE FÚTBOL», 2026-10-21)
     const proof = PROOF.test(t) || SETTLED.test(ocr.text) || LIVE_TICKET.test(t);

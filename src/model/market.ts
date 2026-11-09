@@ -28,6 +28,8 @@ export const MARKET_KINDS = [
   'team_corners', 'team_cards',
   // players
   'goalscorer', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra',
+  // combinados de dos estadísticas (NBA en Playdoit: «20+ puntos y asistencias»)
+  'player_pts_reb', 'player_pts_ast', 'player_reb_ast',
 ] as const;
 
 export const SIDES = [
@@ -44,9 +46,9 @@ export type Side = (typeof SIDES)[number];
 /** Markets whose selection carries a numeric line. */
 export const LINE_KINDS = new Set<MarketKind>(['total', 'handicap', 'euro_handicap', 'team_total', 'set_handicap', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots', 'team_corners', 'team_cards', 'team_corners', 'team_cards']);
 /** Over/under markets. */
-export const OU_KINDS = new Set<MarketKind>(['total', 'team_total', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots', 'team_corners', 'team_cards', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra']);
+export const OU_KINDS = new Set<MarketKind>(['total', 'team_total', 'corners_total', 'cards_total', 'shots_on_target_total', 'team_shots_on_target', 'shots_total', 'team_shots', 'team_corners', 'team_cards', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra', 'player_pts_reb', 'player_pts_ast', 'player_reb_ast']);
 /** Markets about one player (name in the odd/market name). */
-export const PLAYER_KINDS = new Set<MarketKind>(['goalscorer', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra']);
+export const PLAYER_KINDS = new Set<MarketKind>(['goalscorer', 'player_points', 'player_rebounds', 'player_assists', 'player_threes', 'player_pra', 'player_pts_reb', 'player_pts_ast', 'player_reb_ast']);
 /** Markets selected by value ("2:1", "home/draw", "home&yes"). */
 export const VALUE_KINDS = new Set<MarketKind>(['correct_score', 'ht_ft', 'result_btts', 'result_total', 'total_btts']);
 /** Markets scoped to one team (market.team or selection.team decides which). */
@@ -73,7 +75,7 @@ export const KIND_LABEL: Record<MarketKind, string> = {
   shots_on_target_total: 'Remates a puerta', team_shots_on_target: 'Remates a puerta del equipo', shots_total: 'Remates totales', team_shots: 'Remates del equipo',
   team_corners: 'Córners del equipo', team_cards: 'Tarjetas del equipo',
   goalscorer: 'Goleador', player_points: 'Puntos jugador', player_rebounds: 'Rebotes jugador', player_assists: 'Asistencias jugador',
-  player_threes: 'Triples jugador', player_pra: 'Pts+Reb+Ast jugador',
+  player_threes: 'Triples jugador', player_pra: 'Pts+Reb+Ast jugador', player_pts_reb: 'Pts+Reb jugador', player_pts_ast: 'Pts+Ast jugador', player_reb_ast: 'Reb+Ast jugador',
 };
 
 const SIDE_LABEL: Partial<Record<Side, string>> = {

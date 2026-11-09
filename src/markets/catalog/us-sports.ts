@@ -53,6 +53,10 @@ function usTemplate(sport: 'basketball' | 'american_football'): MarketSpec[] {
       f.m('player_assists', [770, 18626], PLAYER_OU, { player: 'odd', milestoneTypeIds: [31042], labels: ['Asistencias de jugador Más de/Menos de (incl. prórroga)', 'Player Assists'] }),
       f.m('player_threes', [774, 18630], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2111], labels: ['Triples anotados de jugador Mas de / Menos de (incl. prorroga)', 'Player Threes'] }),
       f.m('player_pra', [18644, 30072], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2110], priority: 'P1', labels: ['Pts-reb-ast totales del jugador (incl. prórroga)', 'Player PRA'] }),
+      // combinados de dos estadísticas (ids de las escaleras de la NBA en Playdoit, vistos el 2026-11-09)
+      f.m('player_pts_reb', [18642, 30070], PLAYER_OU, { player: 'odd', labels: ['Puntos y rebotes (incl. prórroga)', 'Player Points + Rebounds'] }),
+      f.m('player_pts_ast', [18643, 30071], PLAYER_OU, { player: 'odd', labels: ['Puntos y asistencias (incl. prórroga)', 'Player Points + Assists'] }),
+      f.m('player_reb_ast', [18645, 30073], PLAYER_OU, { player: 'odd', labels: ['Rebotes y asistencias (incl. prórroga)', 'Player Rebounds + Assists'] }),
     );
   }
   return out;

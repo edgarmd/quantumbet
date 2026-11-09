@@ -33,7 +33,7 @@ describe('auditoría 2026-10-22', () => {
   });
 
   it('mercados que no se pueden armar no se avisan ni se convierten en otro: gol antes del minuto, líder tras N juegos, robos, paradas, tiros de jugador, clasifica', () => {
-    for (const [m, s] of [['Inter anota antes del minuto 30', 'Sí'], ['1º set - líder tras 4 juegos', 'Empate'], ['Lu Dort - Robos', 'Más de 1.5'], ['Courtois - Paradas', 'Más de 3.5'], ['Kylian Mbappé: Jugador realiza 2+ Tiros a Puerta', 'Sí'], ['Palmeiras Clasifica', 'Palmeiras'], ['Luka Dončić puntos + asistencias', 'Más de 40.5']] as const) {
+    for (const [m, s] of [['Inter anota antes del minuto 30', 'Sí'], ['1º set - líder tras 4 juegos', 'Empate'], ['Lu Dort - Robos', 'Más de 1.5'], ['Courtois - Paradas', 'Más de 3.5'], ['Kylian Mbappé: Jugador realiza 2+ Tiros a Puerta', 'Sí'], ['Palmeiras Clasifica', 'Palmeiras']] as const) {
       const b = read([leg({ home: 'A', away: 'B', market_text: m, selection_text: s, suggested_kind: 'moneyline', suggested_side: 'home' })]);
       expect(b.status, m).toBe('NOT_A_BET');
       expect(b.ignore, m).toBe('unsupported');
@@ -59,11 +59,12 @@ describe('auditoría 2026-10-22', () => {
     expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'euro_handicap' }, selection: { side: 'away', team: 'Estudiantes de La Plata', line: 2 } });
   });
 
-  it('3ª pasada: banner de una casa y prop combinado de jugador no se avisan', () => {
+  it('3ª pasada: banner de una casa no se avisa; el prop combinado de jugador sí se arma desde el 2026-11-09 (Playdoit lo ofrece en la NBA)', () => {
     const banner = extractionToBet(ex([leg({ participants: ['Real Madrid'], market_text: 'Real Madrid gana y ambos equipos anotan', selection_text: 'Sí', suggested_kind: 'result_btts' })]), norm, { requestId: 'b', receivedAt: new Date().toISOString(), sourceText: '*betfair APUESTA 10€ GANA30€ ESPECIAL LA LIGA … JUEGA CON RESPONSABILIDAD +18 AutoProhibición' });
     expect(banner).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
     const combo = read([leg({ sport: 'basketball', home: 'Dallas Mavericks', away: 'Phoenix Suns', market_text: 'Luka Dončić puntos y asistencias', selection_text: 'Más de 40.5', line: 40.5, player: 'Luka Dončić', suggested_kind: 'player_points', suggested_side: 'over' })]);
-    expect(combo).toMatchObject({ status: 'NOT_A_BET', ignore: 'unsupported' });
+    expect(combo.status).not.toBe('NOT_A_BET');
+    expect(combo.bet?.legs[0]).toMatchObject({ market: { kind: 'player_pts_ast' }, selection: { player: 'Luka Dončić', side: 'over', line: 40.5 } });
   });
 
   it('3ª pasada: líneas enteras de «Crear apuesta» / 3 opciones = N±0.5 aunque el modelo deje N', () => {

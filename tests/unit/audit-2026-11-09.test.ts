@@ -54,3 +54,32 @@ describe('auditoría 2026-11-09: reglas sin IA', () => {
     expect(extractionToBet(ex([l]), norm, { requestId: 'a', receivedAt: new Date().toISOString(), sourceText: pick }).status).not.toBe('NOT_A_BET');
   });
 });
+
+import { triageImage } from '../../src/ocr/triage.js';
+describe('baloncesto de SM Apuestas y Rey Analista (2026-11-09)', () => {
+  const nba = (market_text: string, selection_text: string, extra: Partial<ExtractedLeg> = {}) =>
+    extractionToBet(ex([leg({ sport: 'basketball', league: 'NBA', home: 'ORL Magic', away: 'PHX Suns', market_text, selection_text, ...extra })]), norm, { requestId: 'a', receivedAt: new Date().toISOString() });
+  it('combinados de jugador ya no se descartan', () => {
+    const pa = nba('Puntos y asistencias', 'Anthony Black - 20+ puntos y asistencias', { player: 'Anthony Black', line: 19.5, suggested_kind: 'player_pra', suggested_side: 'over' });
+    expect(pa.status).not.toBe('NOT_A_BET');
+    expect(pa.bet?.legs[0]).toMatchObject({ market: { kind: 'player_pts_ast' }, selection: { side: 'over', line: 19.5 } });
+    const pra = nba('Puntos, asistencias y rebotes', 'Jrue Holiday - 20+ puntos, asistencias y rebotes', { player: 'Jrue Holiday', line: 19.5, suggested_kind: 'player_pra', suggested_side: 'over' });
+    expect(pra.bet?.legs[0]?.market.kind).toBe('player_pra');
+    const pr = nba('Puntos y rebotes', 'Rudy Gobert - 20+ puntos y rebotes', { player: 'Rudy Gobert', line: 19.5, suggested_side: 'over' });
+    expect(pr.bet?.legs[0]?.market.kind).toBe('player_pts_reb');
+  });
+  it('triples de un jugador se arman', () => {
+    const t = nba('Triples anotados', '3+ triples anotados', { player: 'Darius Acuff Jr.', line: 2.5, suggested_side: 'over', suggested_value: '3+' });
+    expect(t.bet?.legs[0]).toMatchObject({ market: { kind: 'player_threes' }, selection: { line: 2.5 } });
+  });
+  it('«Equipo DET» es el total del equipo, no un jugador (51699-2)', () => {
+    const b = extractionToBet(ex([leg({ sport: 'basketball', home: 'DET Pistons', away: 'LA Lakers', market_text: 'Equipo - Totales', selection_text: 'DET Pistons - Más de 95.5 puntos', player: 'Equipo DET', line: 95.5, suggested_kind: 'player_points', suggested_side: 'over' })]), norm, { requestId: 'a', receivedAt: new Date().toISOString() });
+    expect(b.bet?.legs[0]).toMatchObject({ market: { kind: 'team_total' }, selection: { side: 'over', line: 95.5, team: 'DET Pistons' } });
+  });
+  it('la captura del cupón «Grimes 3+ asistencias» pasa el filtro de fotos (51689)', () => {
+    const ocr = '10.000,00€ Sencillas\nReutilizar\nCompartir\nselecciones\n• Quentin Grimes - 3+ asistencias\n1.68\nAsistencias\nLA Lakers\nLun 9 nov\nDET Pistons\n00:10\nImp:\nGanancias\n10.000,00€\n16.800,00€';
+    expect(triageImage({ text: ocr, engine: 'vision', ms: 0 } as never).verdict).toBe('BET');
+    // un boleto ya cobrado sigue siendo resultado
+    expect(triageImage({ text: 'GANADOR\n300,00€ Simple\nRudy Gobert - 20+ puntos y rebotes 1.55\nImp:\nGanancias', engine: 'vision', ms: 0 } as never).verdict).toBe('PROOF');
+  });
+});

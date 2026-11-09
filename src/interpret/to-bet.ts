@@ -48,7 +48,7 @@ export interface ToBetContext {
 /** «Crear apuesta» / totales de 3 opciones: sus líneas enteras son N.5 (más de 0 = más de 0.5). */
 const THREE_WAY = /crear apuesta|3 opciones|tres opciones/;
 const PROMO_BANNER = /juega con responsabilidad|autoprohibicion|sin diversion no hay juego|apuesta \d+ ?€? ?gana \d+|bono de bienvenida|cuota mejorada|supercuota/;
-const UNSUPPORTED_MARKET = /mercado no soportado|puntos y asistencias|puntos y rebotes|rebotes y asistencias|pts ?y ?ast|pts ?\+ ?reb(?! ?\+)|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|puntos? ?\+ ?asistencias|pts ?\+ ?ast|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta|\baces?\b|dobles? faltas?/;
+const UNSUPPORTED_MARKET = /mercado no soportado|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta|\baces?\b|dobles? faltas?/;
 const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
 /**
