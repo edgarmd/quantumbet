@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { Logger } from '../observability/logger.js';
-import { sourceCaption, type Button, type ButtonContext, type CommandContext, type Notifier, type SendOptions, type SourceMessage, type TextContext } from './notifier.js';
+import { sourceCaption, stripHtml, type Button, type ButtonContext, type CommandContext, type Notifier, type SendOptions, type SourceMessage, type TextContext } from './notifier.js';
 
 interface Update {
   update_id: number;
@@ -15,6 +15,8 @@ interface Update {
 
 export class BotApiNotifier implements Notifier {
   readonly kind = 'bot';
+  /** @usuario del bot (tras start), para leer su chat en auditorías. */
+  username?: string;
   private offset = 0;
   private running = false;
   private abort?: AbortController;
@@ -38,6 +40,7 @@ export class BotApiNotifier implements Notifier {
 
   async start(): Promise<void> {
     const me = await this.api<{ username: string }>('getMe', {});
+    this.username = me.username;
     this.log.info(`[bot] @${me.username} ready${this.adminChatId ? '' : ' — send /start to it and set TG_ADMIN_CHAT_ID to the id it replies with'}`);
     this.running = true;
     void this.poll();
@@ -90,7 +93,37 @@ export class BotApiNotifier implements Notifier {
     return !!this.adminChatId && String(chatId) === String(this.adminChatId);
   }
 
+  /**
+   * Ids del chat del bot que ESTE proceso conoce (lo que mandó + lo que escribiste). Los ids de un chat son consecutivos: si entre
+   * dos mensajes nuestros aparece un hueco que nadie de aquí ocupó, otro proceso con el mismo bot está mandando (2026-11-09: la otra
+   * Mac, con código viejo, duplicaba cada foto y cada tarjeta sin hacer getUpdates, así que nunca hubo «Conflict» que lo delatara).
+   */
+  private readonly knownIds = new Set<number>();
+  private maxKnown = 0;
+  private gaps: Array<{ id: number; at: number }> = [];
+  private foreign: number[] = [];
+  private foreignWarned = 0;
+
+  /** Un id del chat del bot visto por este proceso; revisa los huecos con un minuto de margen (tu mensaje puede llegar después). */
+  private mark(id: number, now = Date.now()): void {
+    if (!Number.isFinite(id) || id <= 0) return;
+    this.knownIds.add(id);
+    if (this.knownIds.size > 2000) this.knownIds.delete(this.knownIds.values().next().value!);
+    if (this.maxKnown && id > this.maxKnown + 1) for (let g = this.maxKnown + 1; g < id && g - this.maxKnown <= 50; g++) this.gaps.push({ id: g, at: now });
+    if (id > this.maxKnown) this.maxKnown = id;
+    const due = this.gaps.filter((g) => now - g.at >= 60_000);
+    if (!due.length) return;
+    this.gaps = this.gaps.filter((g) => now - g.at < 60_000);
+    this.foreign = [...this.foreign.filter((t) => now - t < 15 * 60_000), ...due.filter((g) => !this.knownIds.has(g.id)).map(() => now)];
+    if (this.foreign.length >= 3 && now - this.foreignWarned > 60 * 60_000) {
+      this.foreignWarned = now;
+      this.log.warn(`[bot] OTRO proceso manda mensajes con este mismo bot (${this.foreign.length} mensajes ajenos en 15 min): por eso llegan fotos y tarjetas dobles`);
+      void this.send('⚠️ <b>Otro equipo está mandando alertas con este mismo bot</b> (¿la otra Mac con QuantumBet prendido?). Por eso te llegan fotos y tarjetas DOBLES, y algunas con código viejo. Apaga QuantumBet en el otro equipo (o renueva el token del bot en BotFather y ponlo solo aquí).').catch(() => undefined);
+    }
+  }
+
   private async dispatch(u: Update): Promise<void> {
+    if (u.message && this.isAdmin(u.message.chat.id)) this.mark(u.message.message_id);
     if (u.message?.text) {
       const chatId = u.message.chat.id;
       if (!this.isAdmin(chatId)) {
@@ -170,11 +203,15 @@ export class BotApiNotifier implements Notifier {
       form.set('caption', caption);
       form.set('parse_mode', 'HTML');
       const r = await this.apiForm<{ message_id: number }>('sendPhoto', form);
+      this.mark(r.message_id);
+      this.log.info(`[bot] → foto #${r.message_id} «${src.channel}»`);
       return String(r.message_id);
     }
     form.set('media', JSON.stringify(photos.map((f, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}) }))));
     photos.forEach((p, i) => form.set(`p${i}`, blob(p), fileName(p, i)));
     const r = await this.apiForm<Array<{ message_id: number }>>('sendMediaGroup', form);
+    r.forEach((x) => this.mark(x.message_id));
+    this.log.info(`[bot] → álbum #${r.map((x) => x.message_id).join(',')} «${src.channel}»`);
     return r[0] ? String(r[0].message_id) : undefined;
   }
 
@@ -191,6 +228,9 @@ export class BotApiNotifier implements Notifier {
       ...this.markup(buttons),
       ...BotApiNotifier.reply(opts),
     });
+    this.mark(result.message_id);
+    // una línea por mensaje enviado: así una auditoría ve qué salió dos veces y desde dónde
+    this.log.info(`[bot] → #${result.message_id}${opts?.replyTo ? ` ↪${opts.replyTo}` : ''} ${stripHtml(html).replace(/\s+/g, ' ').slice(0, 90)}`);
     return String(result.message_id);
   }
 

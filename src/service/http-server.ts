@@ -27,6 +27,8 @@ export interface HttpServerOptions {
    * wired); ausente bajo `qb serve`.
    */
   simulateTip?: (text: string, channel?: string) => Promise<{ status: string }>;
+  /** GET /v2/telegram/botchat?limit=N — SOLO LECTURA: los últimos mensajes del chat con el bot (lo que de verdad llegó), para auditar dobles. */
+  botChat?: (limit: number) => Promise<unknown>;
 }
 
 const TICKET_UI_PATH = fileURLToPath(new URL('./ticket-ui.html', import.meta.url));
@@ -138,6 +140,11 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         const since = hours ? new Date(Date.now() - hours * 3_600_000) : new Date(new Date().setHours(0, 0, 0, 0));
         void opts.replay(since.toISOString(), ids?.length ? ids : undefined);
         return send(res, 202, { ok: true, since: since.toISOString(), ...(ids?.length ? { ids } : {}) });
+      }
+      if (req.method === 'GET' && url.pathname === '/v2/telegram/botchat') {
+        if (!opts.botChat) return send(res, 501, { error: 'necesita `qb run` con Telegram' });
+        const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 50, 1), 100);
+        return send(res, 200, await opts.botChat(limit));
       }
       if (req.method === 'POST' && url.pathname === '/v2/telegram/simulate') {
         if (!opts.simulateTip) return send(res, 501, { error: 'necesita `qb run` (Telegram + decisión), no `qb serve`' });

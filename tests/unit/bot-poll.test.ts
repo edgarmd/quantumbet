@@ -28,3 +28,36 @@ describe('BotApiNotifier: un fallo de red no deja un temporizador que aborte la 
     await bot.stop();
   });
 });
+
+describe('BotApiNotifier: detecta otro proceso mandando con el mismo bot (huecos en los ids del chat)', () => {
+  const botWith = (ids: number[]) => {
+    const sent: string[] = [];
+    let i = 0;
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as { text: string };
+      sent.push(body.text);
+      return { json: async () => ({ ok: true, result: { message_id: ids[i++] ?? 9999 } }) } as Response;
+    }) as unknown as typeof fetch;
+    return { bot: new BotApiNotifier('T', '42', silent, fakeFetch), sent };
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it('cada mensaje nuestro deja un hueco (la otra Mac duplicó la foto y la tarjeta) → un aviso, una sola vez', async () => {
+    vi.useFakeTimers();
+    const { bot, sent } = botWith([100, 102, 104, 106, 108, 110, 112, 9999, 114]);
+    for (let k = 0; k < 7; k++) { await bot.send(`alerta ${k}`); await vi.advanceTimersByTimeAsync(20_000); }
+    await bot.send('otra');
+    expect(sent.filter((t) => /Otro equipo está mandando/.test(t))).toHaveLength(1);
+  });
+
+  it('ids seguidos (o el hueco de tu propio mensaje) → sin aviso', async () => {
+    vi.useFakeTimers();
+    const { bot, sent } = botWith([200, 201, 202, 204, 205, 206, 207]);
+    for (let k = 0; k < 7; k++) {
+      await bot.send(`alerta ${k}`);
+      if (k === 2) await (bot as unknown as { dispatch(u: unknown): Promise<void> }).dispatch({ update_id: 1, message: { message_id: 203, chat: { id: 42, type: 'private' }, text: '10' } });
+      await vi.advanceTimersByTimeAsync(30_000);
+    }
+    expect(sent.some((t) => /Otro equipo/.test(t))).toBe(false);
+  });
+});
