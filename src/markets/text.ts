@@ -6,7 +6,8 @@ export function stripAccents(s: string): string {
 
 /** lowercase, no accents, single spaces, decimal comma → dot. */
 export function norm(s: string): string {
-  return stripAccents(s.replace(/ª/g, 'a').replace(/º/g, 'o'))
+  // «1° set» / «1º tiempo» → «1 set» / «1 tiempo» (el «°» no se reconocía y el periodo quedaba como partido completo, 2026-11-09)
+  return stripAccents(s.replace(/(\d)\s*[°º]\s*/g, '$1 ').replace(/ª/g, 'a').replace(/º/g, 'o'))
     .toLowerCase()
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/[\t\r\n]+/g, ' ')

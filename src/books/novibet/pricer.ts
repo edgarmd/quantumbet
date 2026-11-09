@@ -36,6 +36,8 @@ interface BetslipModel {
   state?: { $type?: string; selections?: Array<{ $type?: string; errors?: unknown[] }>; combinations?: Array<{ $type?: string; prices?: { current?: { value?: number } }; errors?: unknown[] }> };
 }
 
+const IDLE_CLOSE_MS = 5 * 60_000;
+
 export class NovibetBuilderPricer {
   private ctx?: BrowserContext;
   private page?: Page;
@@ -69,11 +71,16 @@ export class NovibetBuilderPricer {
       if (/(^|\.)novibet\.mx$/i.test(u.hostname) && ALLOWED.test(u.pathname)) return route.continue();
       return route.abort('blockedbyclient');
     });
-    this.page = this.ctx.pages()[0] ?? (await this.ctx.newPage());
-    const res = await this.page.goto(`${BASE_URL}/apuestas-deportivas`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
-    if (res && res.status() >= 400) throw new Error(`Novibet respondió ${res.status()} al abrir el cotizador (Cloudflare): ábrelo una vez con ventana`);
-    await this.page.waitForTimeout(1500);
-    return this.page;
+    try {
+      this.page = this.ctx.pages()[0] ?? (await this.ctx.newPage());
+      const res = await this.page.goto(`${BASE_URL}/apuestas-deportivas`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+      if (res && res.status() >= 400) throw new Error(`Novibet respondió ${res.status()} al abrir el cotizador (Cloudflare): ábrelo una vez con ventana`);
+      await this.page.waitForTimeout(1500);
+      return this.page;
+    } catch (e) {
+      await this.close(); // no dejar el navegador huérfano
+      throw e;
+    }
   }
 
   private async post(p: string, body: unknown): Promise<BetslipModel> {
@@ -91,10 +98,18 @@ export class NovibetBuilderPricer {
    * as a parlay). Undefined when Novibet does not combine them (errors in the betslip) or the window cannot be opened.
    */
   price(legs: PricerLeg[]): Promise<number | undefined> {
+    if (this.idle) { clearTimeout(this.idle); this.idle = undefined; }
     const run = this.queue.then(() => this.priceNow(legs));
     this.queue = run.catch(() => undefined);
+    // sin uso 5 min → se cierra (estaba abierto días enteros gastando ~30 % de un núcleo, 2026-11-06 → 09); se reabre con el próximo parlay
+    void this.queue.then(() => {
+      if (this.idle) clearTimeout(this.idle);
+      this.idle = setTimeout(() => { this.idle = undefined; void this.close(); }, IDLE_CLOSE_MS);
+      this.idle.unref?.();
+    });
     return run;
   }
+  private idle?: ReturnType<typeof setTimeout>;
 
   private async priceNow(legs: PricerLeg[]): Promise<number | undefined> {
     try {

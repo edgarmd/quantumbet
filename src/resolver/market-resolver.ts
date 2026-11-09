@@ -167,6 +167,14 @@ export class MarketResolver {
     const fromDetails = familyFromDetails(d, spec, ev, !!milestone);
     const hit = selectExact(fromDetails, spec, want);
     if (hit) return this.match(hit, spec, effSide, q, player, 'details', warnings, [...fromIndex, ...fromDetails]);
+    // «20+ puntos» = más de 19.5: si no hay mercado de hitos (la NBA en Playdoit no los publica con los ids de la WNBA), se busca
+    // como más/menos en las escaleras «Más De X.5» del jugador (2026-11-09: 22 picks «N+» de NBA, 0 encontrados en un mes)
+    if (milestone && spec.sides.over) {
+      const n = Number(milestone.replace(/\D/g, ''));
+      const fromOu = familyFromDetails(d, spec, ev, false);
+      const h2 = n > 0 ? selectExact(fromOu, spec, { side: 'over', line: n - 0.5, player }) : undefined;
+      if (h2) return this.match(h2, spec, 'over', q, player, 'details', warnings, fromOu);
+    }
 
     // 3) not offered → typed error + availability report
     const all = fromDetails.length ? fromDetails : fromIndex;

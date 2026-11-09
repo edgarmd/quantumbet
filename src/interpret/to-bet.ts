@@ -12,7 +12,7 @@ import type { Extraction, ExtractedLeg } from './schema.js';
 export type InterpretedStatus = 'OK' | 'REVIEW' | 'NOT_A_BET' | 'UNRECOGNIZED';
 
 /** Por qué un mensaje que parecía pick NO se avisa: de pago, incompleto (sin partido o sin selección) o de un deporte que no se apuesta. */
-export type IgnoreReason = 'paid' | 'incomplete' | 'unsupported' | 'postponed';
+export type IgnoreReason = 'paid' | 'incomplete' | 'unsupported' | 'postponed' | 'settled';
 
 export interface InterpretedBet {
   status: InterpretedStatus;
@@ -145,6 +145,8 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // solo lo que dice la CAPTURA (el cupón de la casa marca «APLAZADO»), no el texto del tipster («el de ayer se aplazó, hoy…»)
   const ocrPart = ctx.sourceText?.split(/texto le[ií]do por ocr/i).slice(1).join(' ');
   if (ocrPart && /\b(aplazad[oa]|pospuest[oa]|postponed)\b/.test(fold(ocrPart))) return ignored('postponed', 'partido aplazado (lo dice la captura): no se apuesta');
+  // la captura de un pick YA ganado («ACERTADO!», «GANADA ✅»): es presumir el resultado, no un pick nuevo (SM Apuestas 68724, 2026-11-09)
+  if (ocrPart && /\bacertad[oa]s?\b|\b(ganad[oa]|cobrad[oa])\s*[!✅]|✅\s*(ganad|acertad|cobrad)/iu.test(fold(ocrPart))) return ignored('settled', 'es el resultado de un pick ya jugado (dice ACERTADO/GANADA), no un pick nuevo');
   // publicidad de una casa (banner con su leyenda legal), no un pick del canal
   if (ctx.sourceText && PROMO_BANNER.test(fold(ctx.sourceText))) return ignored('unsupported', 'publicidad de una casa, no un pick del canal');
 

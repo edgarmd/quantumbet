@@ -81,12 +81,18 @@ export class NovibetSession {
       this.log.warn('BLOCKED (novibet session, deny-by-default)', { method, url: `${url.origin}${url.pathname}` });
       return route.abort('blockedbyclient');
     });
-    this.page = this.context.pages()[0] ?? (await this.context.newPage());
-    const res = await this.page.goto(`${BASE_URL}/apuestas-deportivas`, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch((e) => {
-      throw new EngineError('PAGE_NOT_READY', `navegación a Novibet falló: ${e instanceof Error ? e.message : e}`);
-    });
-    if (res && res.status() === 403) throw new EngineError('ACCESS_BLOCKED', 'Novibet respondió 403 (Cloudflare) — intenta abrir el sitio manualmente primero', { retryable: false });
-    await this.page.waitForTimeout(2500);
+    // si el arranque falla, se cierra el navegador: antes quedaba abierto y huérfano (perfil scout al 100 % de CPU 31 h, 2026-11-08)
+    try {
+      this.page = this.context.pages()[0] ?? (await this.context.newPage());
+      const res = await this.page.goto(`${BASE_URL}/apuestas-deportivas`, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch((e) => {
+        throw new EngineError('PAGE_NOT_READY', `navegación a Novibet falló: ${e instanceof Error ? e.message : e}`);
+      });
+      if (res && res.status() === 403) throw new EngineError('ACCESS_BLOCKED', 'Novibet respondió 403 (Cloudflare) — intenta abrir el sitio manualmente primero', { retryable: false });
+      await this.page.waitForTimeout(2500);
+    } catch (e) {
+      await this.stop();
+      throw e;
+    }
   }
 
   async stop(): Promise<void> {

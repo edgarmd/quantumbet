@@ -52,6 +52,12 @@ const PERIOD_RULES: Array<[RegExp, Period]> = [
   [/\b(3er set|tercer set|3rd set|third set|set 3|s3)\b/, 'set_3'],
   [/\b(4to set|cuarto set|4th set|fourth set|set 4)\b/, 'set_4'],
   [/\b(5to set|quinto set|5th set|fifth set|set 5)\b/, 'set_5'],
+  [/\b1\s+(tiempo|mitad)\b/, 'first_half'],
+  [/\b2\s+(tiempo|mitad)\b/, 'second_half'],
+  [/\b1\s+cuarto\b/, 'q1'],
+  [/\b2\s+cuarto\b/, 'q2'],
+  [/\b3\s+cuarto\b/, 'q3'],
+  [/\b4\s+cuarto\b/, 'q4'],
   [/\b1\s+set\b/, 'set_1'],
   [/\b2\s+set\b/, 'set_2'],
   [/\b3\s+set\b/, 'set_3'],
@@ -176,6 +182,8 @@ function yesNo(t: string, dflt: Side = 'yes'): Side {
 }
 
 function ou(t: string): { side?: 'over' | 'under'; line?: number; signed?: boolean } {
+  // «Total de goles - Más/menos de 1,5 · Más 1,5 Goles» (2026-11-09): el encabezado «más/menos de N» no dice el lado; se borra
+  t = t.replace(/\b(mas|over)\s*\/\s*(menos|under)(\s+de)?(\s+\d+(\.\d+)?)?/g, ' ').replace(/\b(menos|under)\s*\/\s*(mas|over)(\s+de)?(\s+\d+(\.\d+)?)?/g, ' ');
   const o = t.match(OVER_RE);
   const u = t.match(UNDER_RE);
   if (o && (!u || o.index! <= u.index!)) return { side: 'over', line: Number(o[1]) };
@@ -187,7 +195,8 @@ function ou(t: string): { side?: 'over' | 'under'; line?: number; signed?: boole
 
 /** Parse one leg's market + selection wording. `original` keeps casing for player names. */
 export function parseMarketText(original: string, ctx: RuleContext): RuleResult {
-  let t = ` ${norm(original).replace(/[·•|]/g, ' ')} `;
+  // «Hándicap - Otras opciones - 2 opciones · ATL Falcons +9.5»: el «- 2» de «2 opciones» se leía como la línea (2026-11-09)
+  let t = ` ${norm(original).replace(/[·•|]/g, ' ').replace(/(?:-\s*)?\b\d+\s+opciones\b/g, ' ').replace(/\botras opciones\b/g, ' ')} `;
   const r: RuleResult = { confidence: 1, notes: [] };
 
   // HT/FT first: its keywords ("ht", "medio tiempo") would otherwise be read as a period

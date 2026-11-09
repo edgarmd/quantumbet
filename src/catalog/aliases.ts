@@ -71,6 +71,8 @@ const ALIASES: Record<string, string[]> = {
   'sk rapid': ['rapid wien', 'rapid vienna', 'sk rapid wien'],
   'rapid viena': ['rapid wien', 'rapid vienna'],
   'estrella roja': ['crvena zvezda', 'red star belgrade', 'fk crvena zvezda'],
+  'estrella roja de belgrado': ['crvena zvezda', 'red star belgrade', 'fk crvena zvezda', 'kk crvena zvezda'],
+  'estrella roja belgrado': ['crvena zvezda', 'red star belgrade', 'fk crvena zvezda', 'kk crvena zvezda'],
   tns: ['the new saints'],
   'top oss': ['oss'],
 };

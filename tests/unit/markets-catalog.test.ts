@@ -136,6 +136,22 @@ describe('básquetbol — player props and quarters (Besiktas vs. Valencia)', ()
     expect(ms.market.typeId).toBe(2105);
   });
 
+  it('NBA en Playdoit (2026-11-09): sin mercado de hitos, «14+» = «Más De 13.5» en la escalera 18625 del jugador', async () => {
+    const c = new FixtureClient([...LISTINGS, ...MARKET_LISTINGS], [...DETAILS, ...MARKET_DETAILS]);
+    type Mk = { typeId: number };
+    for (const d of (c as unknown as { details: Array<{ markets?: Mk[]; childMarkets?: Mk[] }> }).details) {
+      for (const k of ['markets', 'childMarkets'] as const) {
+        if (!d[k]) continue;
+        d[k] = d[k]!.filter((m) => m.typeId !== 2105);
+        for (const m of d[k]!) if (m.typeId === 768) m.typeId = 18625;
+      }
+    }
+    const r = new MarketResolver(c.asClient(), { detailsTtlMs: 60_000 });
+    const ladder = await r.resolve(leg({ sport: 'basketball', market: { kind: 'player_points' }, selection: { player: 'Jaylen Nowell', value: '14+' } }), index.get(BJK_VAL)!, 'direct');
+    expect(ladder.odd.name).toMatch(/Jaylen Nowell.*M[aá]s De 13\.5/);
+    expect(ladder.market.typeId).toBe(18625);
+  });
+
   it('a player line that is not offered lists THAT player\'s lines', async () => {
     const err = await resolve(BJK_VAL, { sport: 'basketball', market: { kind: 'player_points' }, selection: { player: 'TJ Shorts', side: 'over', line: 30.5 } }).catch((e) => e);
     expect(err.code).toBe('LINE_NOT_FOUND');

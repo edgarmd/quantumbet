@@ -257,6 +257,11 @@ export class MarketNormalizer {
       const want = !which ? sd : sd === 'home' || sd === 'away' ? which : which === 'home' ? 'home_or_draw' : 'draw_or_away';
       if (want !== sd) { leg.selection.side = want; notes.push(`side ${sd}→${want} from team "${named}"`); }
     }
+    // sin empate (baloncesto, americano, béisbol, tenis): «ganador» es moneyline, nunca 1X2 (51687 «DET Pistons gana», 2026-11-09)
+    if (leg.market.kind === 'match_result' && ['basketball', 'american_football', 'baseball', 'tennis'].includes(raw.sport) && leg.selection.side !== 'draw') {
+      leg.market.kind = 'moneyline';
+      notes.push('match_result→moneyline (deporte sin empate)');
+    }
     // una línea en un mercado sin línea («1X 0.5») sobra
     if (NO_LINE.has(kind)) leg.selection.line = undefined;
     if (r.player && sug.player && r.player.toLowerCase() !== sug.player.toLowerCase()) {

@@ -48,11 +48,11 @@ function usTemplate(sport: 'basketball' | 'american_football'): MarketSpec[] {
   );
   if (sport === 'basketball') {
     out.push(
-      f.m('player_points', [768], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2105], labels: ['Puntos de Jugador Más de/Menos de (incl. prórroga)', 'Player Points'] }),
-      f.m('player_rebounds', [772], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2107], labels: ['Rebotes de jugador Más de/Menos de (incl. prórroga)', 'Player Rebounds'] }),
-      f.m('player_assists', [770], PLAYER_OU, { player: 'odd', milestoneTypeIds: [31042], labels: ['Asistencias de jugador Más de/Menos de (incl. prórroga)', 'Player Assists'] }),
-      f.m('player_threes', [774], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2111], labels: ['Triples anotados de jugador Mas de / Menos de (incl. prorroga)', 'Player Threes'] }),
-      f.m('player_pra', [], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2110], priority: 'P1', labels: ['Pts-reb-ast totales del jugador (incl. prórroga)', 'Player PRA'] }),
+      f.m('player_points', [768, 18625], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2105], labels: ['Puntos de Jugador Más de/Menos de (incl. prórroga)', 'Player Points'] }),
+      f.m('player_rebounds', [772, 18628], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2107], labels: ['Rebotes de jugador Más de/Menos de (incl. prórroga)', 'Player Rebounds'] }),
+      f.m('player_assists', [770, 18626], PLAYER_OU, { player: 'odd', milestoneTypeIds: [31042], labels: ['Asistencias de jugador Más de/Menos de (incl. prórroga)', 'Player Assists'] }),
+      f.m('player_threes', [774, 18630], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2111], labels: ['Triples anotados de jugador Mas de / Menos de (incl. prorroga)', 'Player Threes'] }),
+      f.m('player_pra', [18644, 30072], PLAYER_OU, { player: 'odd', milestoneTypeIds: [2110], priority: 'P1', labels: ['Pts-reb-ast totales del jugador (incl. prórroga)', 'Player PRA'] }),
     );
   }
   return out;

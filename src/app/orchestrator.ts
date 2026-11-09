@@ -31,6 +31,7 @@ import { feedbackRow, type FeedbackStore } from './feedback.js';
 import { resultLines, reviewLines } from '../present/describe.js';
 import { parseStake, RiskBlocked, type Staking } from '../risk/staking.js';
 import { localDay } from '../store/db.js';
+import { priceFarFromTip } from '../engine/price-sanity.js';
 import { equivalentLineOnly } from '../interpret/equivalent-line.js';
 import { splitExtraction } from '../interpret/split.js';
 import type { BetStore } from '../store/bets.js';
@@ -295,7 +296,8 @@ export class Orchestrator {
 
   private lastStakeWhy = new Map<string, string>();
   /** Último pick de cada canal (para no avisar dos veces el mismo pick mandado como captura y como texto). */
-  private readonly lastPick = new Map<string, { sig: string; id: string; at: number }>();
+  /** Últimos picks de cada canal (varios, no solo uno): el mismo pick mandado como captura y como texto, aunque haya otro en medio. */
+  private readonly lastPick = new Map<string, Array<{ sig: string; id: string; at: number }>>();
   /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
   private readonly replyFor = new Map<string, string>();
   /**
@@ -349,6 +351,7 @@ export class Orchestrator {
       const summary = ib.ignore === 'paid' ? 'Pick de pago (no se avisa)'
         : ib.ignore === 'incomplete' ? `Pick incompleto (no se avisa): ${why0.replace(/^pick incompleto: /, '')}`
         : ib.ignore === 'postponed' ? 'Partido aplazado (no se avisa)'
+        : ib.ignore === 'settled' ? 'Resultado de un pick ya jugado (no se avisa)'
         // «mercado que no se puede armar: «Jugador - Ace - Logros…»» no es un deporte: que la etiqueta diga cuál es
         : ib.ignore === 'unsupported' ? (/^mercado/.test(why0) ? `Mercado no soportado (no se avisa): ${why0.replace(/^mercado que no se puede armar: /, '')}` : /^publicidad/.test(why0) ? 'Publicidad de una casa (no se avisa)' : 'Deporte no soportado (no se avisa)')
         : 'Mensaje sin apuesta';
@@ -373,13 +376,15 @@ export class Orchestrator {
       const sig = betSignature(bet);
       const key = `${u.practice ? 'pr:' : ''}${u.channelId}`;
       const at = u.practice ? Date.parse(u.receivedAt) || Date.now() : Date.now();
-      const prev = this.lastPick.get(key);
-      if (prev && prev.sig === sig && prev.id !== id && Math.abs(at - prev.at) < 20 * 60_000) {
+      // 90 min (antes 20): SM Apuestas mandó el mismo parlay a los 20 min 22 s (68723/68724, 2026-11-09)
+      const recent = (this.lastPick.get(key) ?? []).filter((p) => Math.abs(at - p.at) < 90 * 60_000);
+      const prev = recent.find((p) => p.sig === sig && p.id !== id);
+      if (prev) {
         this.d.bets.upsertRaw(id, { status: 'IGNORED', summary: `Repetido de ${prev.id} (no se avisa)`, rawText: u.text, channel, receivedAt: u.receivedAt });
         this.d.log.info(`[orchestrator] ${id}: mismo pick que ${prev.id}, no se avisa otra vez`);
         return;
       }
-      this.lastPick.set(key, { sig, id, at });
+      this.lastPick.set(key, [...recent.slice(-9), { sig, id, at }]);
     }
     if (!u.stale || Date.now() - Date.parse(u.receivedAt) <= STALE_NOTIFY_MAX_MIN * 60_000) await this.showSource(id, u);
     if (u.stale) {
@@ -448,6 +453,13 @@ export class Orchestrator {
     if (ver && !ver.ok) {
       if (result.status === 'READY') await this.d.engine.clearSlipFor(bet.requestId);
       await this.verificationFailed(bet, ver.discrepancies, result);
+      return result;
+    }
+    // la casa cotiza muy distinto que la captura → casi seguro es otra apuesta: a revisión, no «lista»
+    const far = priceFarFromTip(result);
+    if (far.length) {
+      await this.d.engine.clearSlipFor(bet.requestId);
+      await this.verificationFailed(bet, far, result);
       return result;
     }
     // armada desde la página «Meter apuestas» / la API: el resultado ya se ve ahí; sin tarjeta en Telegram (no viene de un canal)
