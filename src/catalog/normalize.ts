@@ -41,11 +41,13 @@ const CITY_SPELLING: Record<string, string> = {
   basilea: 'basel', ginebra: 'geneva', zurich: 'zurich', amberes: 'antwerp', antwerpen: 'antwerp', gante: 'gent', ghent: 'gent',
   oporto: 'porto', eindhoven: 'eindhoven', esmirna: 'izmir', kiev: 'kyiv', kyiv: 'kyiv', jarkov: 'kharkiv', kharkov: 'kharkiv',
 };
+/** Abreviaturas inglesas de los nombres de club (Playdoit: «Oxford Utd», «Eastbourne Boro»; el canal: «Oxford United», «Eastbourne Borough»). */
+const CLUB_WORD_FORMS: Record<string, string> = { utd: 'united', boro: 'borough' };
 /** Words too common to identify a club on their own («Olympique», «Sparta», «Real»…): never enough for a containment match. */
 export const GENERIC_CLUB_WORDS = new Set(['united', 'city', 'real', 'sporting', 'athletic', 'atletico', 'deportivo', 'racing', 'olympique', 'olympic', 'internacional',
   'inter', 'dynamo', 'dinamo', 'spartak', 'sparta', 'lokomotiv', 'lokomotiva', 'red', 'star', 'union', 'rangers', 'wanderers', 'rovers', 'town',
   'county', 'albion', 'young', 'boys', 'nacional', 'universidad', 'independiente', 'san', 'santa', 'saint', 'sport', 'esporte', 'clube', 'basket',
-  'basketball', 'women', 'national', 'academy', 'stars', 'unido', 'juniors', 'central', 'atletica', 'america']);
+  'basketball', 'women', 'national', 'academy', 'stars', 'unido', 'juniors', 'central', 'atletica', 'america', 'borough']);
 /** City words identify the franchise far less than the nickname ("NY Mets" vs "NY Yankees"). */
 const CITY_WEIGHT = 0.25;
 
@@ -107,7 +109,7 @@ export function normalizeName(raw: string): NormName {
     .replace(/\s+/g, ' ')
     .trim();
   if (flags.reserve) t = t.replace(/\s(b|ii)$/, '').trim();
-  const words = t.split(' ').filter((x) => x && !STOPWORDS.has(x)).map((x) => CITY_SPELLING[x] ?? x);
+  const words = t.split(' ').filter((x) => x && !STOPWORDS.has(x)).map((x) => CITY_SPELLING[x] ?? CLUB_WORD_FORMS[x] ?? x);
   // numbers only go when there are words left («Mainz 05» → «mainz»; «1860» alone stays)
   const tokens = words.some((x) => !NUMERIC.test(x)) ? words.filter((x) => !NUMERIC.test(x)) : words;
   const city = tokens.map((x) => cityWords.has(x) || (x.length <= 3 && !!expansionOf(x)?.length));

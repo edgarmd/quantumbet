@@ -90,3 +90,11 @@ describe('name normalization', () => {
     expect(teamSimilarity('Monterrey', 'Atlante FC')).toBeLessThan(0.3);
   });
 });
+
+describe('abreviaturas inglesas de club (Benditas 2026-11-10: «Oxford United» / «Eastbourne Borough» no salían en Playdoit)', () => {
+  it('Utd = United y Boro = Borough, sin confundir con el otro Oxford', () => {
+    expect(teamSimilarity('Oxford United', 'Oxford Utd')).toBeGreaterThan(0.95);
+    expect(teamSimilarity('Eastbourne Borough', 'Eastbourne Boro')).toBeGreaterThan(0.95);
+    expect(teamSimilarity('Oxford United', 'Oxford Utd')).toBeGreaterThan(teamSimilarity('Oxford United', 'Oxford City'));
+  });
+});
