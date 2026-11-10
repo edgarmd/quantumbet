@@ -33,6 +33,7 @@ export class BrowserSession {
   private healthCache?: PageHealth;
   private loggedInCache?: { value: boolean | undefined; at: number };
   private lastLoginOkAt?: number;
+  private lastLoginState?: boolean;
   /** Momentos en que la propia página pidió /logout (para saber quién cerró la sesión). */
   private readonly logoutCalls: number[] = [];
   private timers: NodeJS.Timeout[] = [];
@@ -164,12 +165,24 @@ export class BrowserSession {
       .catch(() => ({ ok: null, why: 'la página no respondió' }));
     const value = res.ok;
     // al cambiar de iniciada a cerrada, al log el motivo (2026-11-09: se cerró 6 min después de iniciar y no se sabía por qué)
-    if (this.loggedInCache?.value === true && value === false) {
+    // el estado anterior va aparte: invalidateLogin() borra la caché en cada revisión cuando la página ya vio un signOut, y con la
+    // caché vacía el cambio iniciada→cerrada nunca se anotaba (2026-11-10 11:12)
+    const before = this.lastLoginState;
+    if (value === true || value === false) this.lastLoginState = value;
+    if (before === true && value === false) {
       // si la página misma pidió /logout es un cierre del lado del navegador; si no, la cerró el servidor (otra sesión con tu cuenta
       // —celular, otra Mac— o vencimiento). «última OK hace N s» separa las dos: con N≈60 no fue por falta de uso
       const okAgo = this.lastLoginOkAt ? Math.round((now - this.lastLoginOkAt) / 1000) : undefined;
       const lo = this.logoutCalls.filter((t) => now - t < 10 * 60_000).length;
       this.log.warn(`[login] Playdoit cerró la sesión: ${res.why} · última comprobación OK hace ${okAgo ?? '?'} s · ${lo ? `la página pidió /logout ${lo} vez/veces` : 'la página NO pidió /logout (la cerró el servidor: ¿sesión abierta en otro lado?)'}`);
+      // lo que el widget de apuestas avisó antes (token vencido, salida, actividad), con la hora: dice qué pasó primero
+      const evs = await page
+        .evaluate(() => ((window as unknown as { __qb?: { events: Array<{ t: number; ev: string; d: string | null }> } }).__qb?.events ?? [])
+          .filter((e) => /SignIn|SignOut|TokenExpiration|ActivityChange/.test(e.ev)).slice(-8))
+        .catch(() => [] as Array<{ t: number; ev: string; d: string | null }>);
+      const errs = this.recentErrors.filter((l) => !/googletag|analytics|facebook|tiktok/i.test(l)).slice(-5);
+      if (errs.length) this.log.warn(`[login] últimos errores de la página: ${errs.join(' · ')}`);
+      if (evs.length) this.log.warn(`[login] avisos del widget antes del cierre: ${evs.map((e) => `${new Date(e.t).toLocaleTimeString('es-MX', { hour12: false })} ${e.ev.replace(/^onUser/, '')}${e.d && e.d !== 'null' ? ` ${e.d.slice(0, 60)}` : ''}`).join(' · ')}`);
     }
     if (value === true) this.lastLoginOkAt = now;
     this.loggedInCache = { value: value ?? undefined, at: now };
