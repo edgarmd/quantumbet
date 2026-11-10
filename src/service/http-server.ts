@@ -29,8 +29,6 @@ export interface HttpServerOptions {
   simulateTip?: (text: string, channel?: string) => Promise<{ status: string }>;
   /** GET /v2/telegram/botchat?limit=N — SOLO LECTURA: los últimos mensajes del chat con el bot (lo que de verdad llegó), para auditar dobles. */
   botChat?: (limit: number) => Promise<unknown>;
-  /** GET /v2/telegram/sessions — equipos con tu cuenta de Telegram abierta · POST /v2/telegram/sessions/end { hash } — cierra uno (nunca este). */
-  tgSessions?: { list(): Promise<unknown>; end(hash: string): Promise<void> };
 }
 
 const TICKET_UI_PATH = fileURLToPath(new URL('./ticket-ui.html', import.meta.url));
@@ -142,17 +140,6 @@ export function startHttpServer(engine: PlaydoitEngine, opts: HttpServerOptions)
         const since = hours ? new Date(Date.now() - hours * 3_600_000) : new Date(new Date().setHours(0, 0, 0, 0));
         void opts.replay(since.toISOString(), ids?.length ? ids : undefined);
         return send(res, 202, { ok: true, since: since.toISOString(), ...(ids?.length ? { ids } : {}) });
-      }
-      if (url.pathname === '/v2/telegram/sessions' && req.method === 'GET') {
-        if (!opts.tgSessions) return send(res, 501, { error: 'necesita `qb run` con Telegram' });
-        return send(res, 200, await opts.tgSessions.list());
-      }
-      if (url.pathname === '/v2/telegram/sessions/end' && req.method === 'POST') {
-        if (!opts.tgSessions) return send(res, 501, { error: 'necesita `qb run` con Telegram' });
-        let body: { hash?: unknown } = {};
-        try { body = JSON.parse(await readBody(req)) as typeof body; } catch { /* cuerpo inválido */ }
-        if (typeof body.hash !== 'string' || !/^-?\d+$/.test(body.hash)) return send(res, 400, { error: '"hash": el de la sesión a cerrar (GET /v2/telegram/sessions)' });
-        try { await opts.tgSessions.end(body.hash); return send(res, 200, { ok: true }); } catch (e) { return send(res, 409, { error: e instanceof Error ? e.message : String(e) }); }
       }
       if (req.method === 'GET' && url.pathname === '/v2/telegram/botchat') {
         if (!opts.botChat) return send(res, 501, { error: 'necesita `qb run` con Telegram' });

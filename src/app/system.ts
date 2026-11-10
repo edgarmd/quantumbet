@@ -401,7 +401,6 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       prepareTicket: (body) => prepareTicketHttp({ stores, playdoit: playdoitHandle, ivibetSlip, betwaySlip, novibetSlip, log }, body),
       practice: orchestrator ? (ids) => orchestrator!.practice(ids, (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)) : undefined,
       replay: replayDay ? (since, ids) => replayDay!(since, (t) => notifier.send(t).then(() => undefined), ids).then(() => undefined).catch((e: unknown) => log.warn(`[replay] ${e instanceof Error ? e.message : e}`)) : undefined,
-      tgSessions: telegram ? { list: () => telegram!.sessions(), end: (h) => telegram!.endSession(h) } : undefined,
       botChat: telegram && 'username' in notifier
         ? async (limit) => (await telegram!.history(`@${(notifier as BotApiNotifier).username}`, { limit })).map((m) => ({ id: m.messageId, date: m.date, from: m.senderId, replyTo: m.replyToId, media: m.media?.kind, album: m.groupedId, text: (m.text ?? '').slice(0, 200) }))
         : undefined,

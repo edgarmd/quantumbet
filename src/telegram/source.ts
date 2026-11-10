@@ -13,7 +13,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import bigInt from 'big-integer';
 import { Api, TelegramClient, utils } from 'telegram';
 import { EditedMessage, type EditedMessageEvent } from 'telegram/events/EditedMessage.js';
 import { NewMessage, type NewMessageEvent } from 'telegram/events/index.js';
@@ -213,22 +212,6 @@ export class GramjsSource implements MessageSource {
     if (!msg) return undefined;
     const b = await this.client.downloadMedia(msg, {});
     return Buffer.isBuffer(b) ? b : undefined;
-  }
-
-  /** Equipos con tu cuenta de Telegram abierta (para cerrar la de un equipo que ya no debe leer los canales). */
-  async sessions(): Promise<Array<{ hash: string; current: boolean; device: string; platform: string; system: string; app: string; ip: string; place: string; created: string; active: string }>> {
-    const r = await this.client.invoke(new Api.account.GetAuthorizations());
-    return r.authorizations.map((a) => ({
-      hash: a.hash.toString(), current: !!a.current, device: a.deviceModel, platform: a.platform, system: a.systemVersion, app: `${a.appName} ${a.appVersion}`,
-      ip: a.ip, place: [a.region, a.country].filter(Boolean).join(', '), created: new Date(a.dateCreated * 1000).toISOString(), active: new Date(a.dateActive * 1000).toISOString(),
-    }));
-  }
-
-  /** Cierra UNA sesión de otro equipo (nunca la de este proceso). */
-  async endSession(hash: string): Promise<void> {
-    const mine = (await this.sessions()).find((x) => x.current);
-    if (mine?.hash === hash) throw new Error('esa es la sesión de este equipo');
-    await this.client.invoke(new Api.account.ResetAuthorization({ hash: bigInt(hash) }));
   }
 
   async me(): Promise<string> {
