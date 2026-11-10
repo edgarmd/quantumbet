@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import { AltenarClient } from '../altenar/client.js';
 import { formatOdds } from '../altenar/odds.js';
 import { buildSystem, openStores, type Stores } from '../app/system.js';
@@ -65,7 +66,15 @@ function keepAwake(log: { info: (m: string) => void; warn: (m: string) => void }
 }
 
 async function runForever(opts: Parameters<typeof buildSystem>[0]): Promise<void> {
+  // un solo equipo con QuantumBet: el último que enciendes manda; un arranque automático no le quita el mando a otro equipo
+  const lead = opts?.telegram ? await leadershipFor() : undefined;
+  if (lead === null) return;
   const sys = await buildSystem(opts);
+  if (lead) {
+    const { Leadership, stopThisService } = await import('../service/leader.js');
+    const l = new Leadership({ ...lead.deps, notify: (h) => sys.notifier.send(h), stop: stopThisService, log: sys.log }, lead.claim);
+    await l.start();
+  }
   keepAwake(sys.log);
   // a 24/7 process must not die silently: log every stray rejection; on a real crash exit non-zero so the
   // service manager (launchd, tools/service.sh) restarts it and the bot announces the restart
@@ -83,6 +92,22 @@ async function runForever(opts: Parameters<typeof buildSystem>[0]): Promise<void
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
   await new Promise(() => {});
+}
+
+/** undefined = sin bot (no hay mando que llevar) · null = otro equipo tiene el mando y este arranque fue automático: no se enciende. */
+async function leadershipFor(): Promise<{ claim: string; deps: { read(): Promise<string | undefined>; write(t: string): Promise<void> } } | null | undefined> {
+  const app = loadAppConfig();
+  if (!app.telegram.botToken) return undefined;
+  const L = await import('../service/leader.js');
+  const { botShortDescription } = await import('../notify/bot-api.js');
+  const deps = botShortDescription(app.telegram.botToken);
+  const manual = L.consumeTakeOver(path.join(app.dataDir, L.TAKE_OVER_FILE)) || !L.underLaunchd();
+  const d = await L.decideStart(deps, manual);
+  if (d.run) return { claim: d.claim, deps };
+  print(c.yellow(`QuantumBet está encendido en ${d.holder.host} (desde ${d.holder.since}): este equipo se queda apagado. Para usarlo aquí: tools/service.sh start`));
+  L.stopThisService();
+  await new Promise((r) => setTimeout(r, 5_000)); // launchctl bootout termina este proceso
+  return null;
 }
 
 export const commands: Record<string, Cmd> = {

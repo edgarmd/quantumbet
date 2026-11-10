@@ -29,3 +29,4 @@ data/plan.json
 
 # 2FA de «Apostar»: por máquina, nunca en git (docs/FUNCIONAMIENTO.md §3)
 data/2fa.secret*
+data/.tomar-mando

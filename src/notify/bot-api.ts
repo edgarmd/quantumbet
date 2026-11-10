@@ -261,3 +261,17 @@ export class BotApiNotifier implements Notifier {
     this.txt = fn;
   }
 }
+
+/** Descripción corta del bot (su perfil): ahí se anota qué equipo tiene el mando (src/service/leader.ts). */
+export function botShortDescription(token: string, fetchImpl: typeof fetch = fetch) {
+  const call = async <T>(method: string, body: Record<string, unknown>): Promise<T> => {
+    const res = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
+    const j = (await res.json()) as { ok: boolean; result: T; description?: string };
+    if (!j.ok) throw new Error(`Bot API ${method}: ${j.description}`);
+    return j.result;
+  };
+  return {
+    read: async () => (await call<{ short_description?: string }>('getMyShortDescription', {})).short_description || undefined,
+    write: async (text: string) => { await call('setMyShortDescription', { short_description: text }); },
+  };
+}

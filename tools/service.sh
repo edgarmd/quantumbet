@@ -25,6 +25,9 @@ NODE="$(command -v node || true)"
 
 die() { print -u2 "✗ $*"; exit 1; }
 
+# encender a mano = este equipo toma el mando: el QuantumBet de otro equipo se apaga solo en ≤1 min (src/service/leader.ts)
+take_over() { mkdir -p "$REPO/data" && : > "$REPO/data/.tomar-mando"; }
+
 others_running() {
   # a manual `npm start` / `qb run` would share the Telegram session and the Playdoit profile
   pgrep -f "$REPO/node_modules/.bin/tsx src/cli/qb.ts run|$REPO/bin/qb.mjs run" | grep -v "^$$\$" || true
@@ -83,6 +86,7 @@ case "${1:-status}" in
     [[ -z "$(others_running)" ]] || die "hay un 'npm start' / 'qb run' corriendo a mano: deténlo (Ctrl+C) antes de instalar el servicio"
     write_plist
     loaded && launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+    take_over
     launchctl bootstrap "$DOMAIN" "$PLIST"
     launchctl enable "$DOMAIN/$LABEL"
     print "✓ Servicio instalado y arrancado ($PLIST). Arranca solo en cada inicio de sesión y se reinicia si se cae."
@@ -91,15 +95,17 @@ case "${1:-status}" in
   start)
     [[ -f "$PLIST" ]] || die "no está instalado: tools/service.sh install"
     fix_moved
+    take_over
     loaded || launchctl bootstrap "$DOMAIN" "$PLIST"
     launchctl kickstart "$DOMAIN/$LABEL"
-    print "✓ Arrancado"
+    print "✓ Arrancado (este equipo toma el mando: si QuantumBet está prendido en otro, se apaga solo en ≤1 min)"
     ;;
   stop)
     loaded && launchctl bootout "$DOMAIN/$LABEL" && print "✓ Detenido (no se reinicia hasta 'tools/service.sh start')" || print "No estaba corriendo"
     ;;
   restart)
     fix_moved
+    take_over
     loaded || launchctl bootstrap "$DOMAIN" "$PLIST" 2>/dev/null || die "no está cargado: tools/service.sh start"
     launchctl kickstart -k "$DOMAIN/$LABEL"
     print "✓ Reiniciado"
