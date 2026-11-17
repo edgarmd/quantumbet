@@ -426,14 +426,27 @@ const isOpen = (m: NovibetMatch, now: number) => !!m.live || startOf(m) >= now;
 const rank = (m: NovibetMatch, now: number) => (m.live ? 0 : startOf(m) >= now ? 1 : 2);
 const byStart = (now: number) => (x: NovibetMatch, y: NovibetMatch) => rank(x, now) - rank(y, now) || startOf(x) - startOf(y);
 
+/** Partidos simulados / virtuales / eSports: «Alemania (SRL) vs. Países Bajos (SRL)», «Simulated Reality League», «Italy (Esports)». */
+const VIRTUAL = /\((?:srl|esports?|e-sports?|virtual|v|cyber)\)|\bsrl\b|\bsimulated\b|\bsimulad[oa]s?\b|\bsimulation\b|\be-?sports?\b|\bvirtual(?:es)?\b|\bcyber\b|\bebasketball\b|\befootball\b|\b2k\d{2}\b/;
+const isVirtual = (s: string) => VIRTUAL.test(fold(s));
+/**
+ * Lo escrito y el equipo del feed son el mismo club en la misma categoría: «Italia» no es «Italia Sub 21», ni «Everton» es
+ * «Everton (F)», salvo que lo escrito también diga Sub-21/femenil/II (Bélgica–Italia emparejaba «Italia Sub 21 vs. Bélgica Sub 21»).
+ */
+const sameCategory = (written: string, feedTeam: string) => isVariant(written) === isVariant(feedTeam);
+
 /** El partido de Novibet que corresponde a "Local–Visita": ambos equipos deben coincidir (así "Hertha" no es "Hertha Wels"). */
 export function findEvent(req: { home?: string; away?: string }, matches: NovibetMatch[], now = Date.now()): { match: NovibetMatch; alternatives: NovibetMatch[]; /** partidos de OTROS equipos que coinciden igual de bien: se pregunta cuál */ ambiguous: NovibetMatch[]; swapped: boolean } | undefined {
   if (!req.home || !req.away) return undefined;
   const { home, away } = req;
+  const wantVirtual = isVirtual(`${home} ${away}`);
+  const score = (w: string, f: string) => (sameCategory(w, f) ? teamScore(w, f) : 0);
   const cands = matches
+    // un simulado/eSports nunca es el partido real que se escribió (Alemania–Países Bajos ≠ «Alemania (SRL) vs. Países Bajos (SRL)»)
+    .filter((m) => wantVirtual || !isVirtual(`${m.home} ${m.away} ${m.competition} ${m.path}`))
     .map((m) => {
-      const a = teamScore(home, m.home) * teamScore(away, m.away);
-      const b = teamScore(home, m.away) * teamScore(away, m.home);
+      const a = score(home, m.home) * score(away, m.away);
+      const b = score(home, m.away) * score(away, m.home);
       return { m, s: Math.max(a, b), swapped: b > a };
     })
     .filter((c) => c.s > 0)

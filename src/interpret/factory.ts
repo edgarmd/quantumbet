@@ -36,7 +36,10 @@ export function buildLlm(llm: AppConfig['llm'], usage: LlmUsageStore, alert: (me
     if (!geminiClient && !llm.geminiApiKey) throw new Error('GEMINI_API_KEY not configured (QB_LLM_PROVIDER=gemini)');
     const client = geminiClient ?? (new GoogleGenAI({ apiKey: llm.geminiApiKey }) as unknown as GeminiClientLike);
     const guard = new BudgetGuard(usage, { provider: llm.geminiFree ? 'gemini-gratis' : 'gemini', budgetMxn: llm.budgetMxn, usdMxn: llm.usdMxn, free: llm.geminiFree }, alert);
-    const interpreter = new GeminiInterpreter(llm, client, { guard, ...(llm.geminiFree ? { minGapMs: 4300 } : {}) });
+    // capa gratuita: 15 peticiones/min POR modelo → 12/min con margen (QB_LLM_RPM lo cambia), reintentos incluidos, y como mucho
+    // 2 en vuelo: una ráfaga al despertar la Mac hace fila en vez de disparar el 429; con un intento más que en la de pago
+    const rpm = Number(process.env.QB_LLM_RPM) || (llm.geminiFree ? 12 : 0);
+    const interpreter = new GeminiInterpreter(llm, client, { guard, ...(rpm > 0 ? { minGapMs: Math.ceil(60_000 / rpm), maxConcurrent: 2 } : {}), ...(llm.geminiFree ? { retries: 3 } : {}) });
     // la búsqueda de resultados con Google Search no entra en la capa gratuita: sin ella en modo gratis
     return { interpreter, lookup: llm.geminiFree ? undefined : buildGeminiLookup(llm, client, guard), guard, label: `${llm.geminiModel}${llm.geminiFree ? ' (gratis)' : ''}` };
   }

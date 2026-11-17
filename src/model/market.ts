@@ -86,9 +86,12 @@ const SIDE_LABEL: Partial<Record<Side, string>> = {
 /** Short human label of a selection: "Over 2.5", "Monterrey", "LeBron James Over 25.5", "2:1". */
 export function selectionLabel(kind: MarketKind, sel: { side?: Side; team?: string; line?: number; player?: string; value?: string }): string {
   const parts: string[] = [];
-  if (sel.player) parts.push(sel.player);
+  // tenis: el «jugador» y el «equipo» suelen ser la misma persona («Mirra Andreeva Mirra Andreeva»): no se repite
+  const same = (a: string, b: string) => { const x = a.trim().toLowerCase(); const y = b.trim().toLowerCase(); return x.includes(y) || y.includes(x); };
+  const dup = !!(sel.team && sel.player && same(sel.player, sel.team));
+  if (sel.player) parts.push(dup && sel.team!.length > sel.player.length ? sel.team! : sel.player);
   if (sel.value) parts.push(sel.value);
-  else if (sel.team && (sel.side === 'home' || sel.side === 'away' || !sel.side)) parts.push(sel.team);
+  else if (sel.team && (sel.side === 'home' || sel.side === 'away' || !sel.side)) { if (!dup) parts.push(sel.team); }
   else if (sel.side) parts.push(SIDE_LABEL[sel.side] ?? sel.side);
   if (sel.line !== undefined) parts.push(LINE_KINDS.has(kind) && (kind === 'handicap' || kind === 'set_handicap' || kind === 'euro_handicap') && sel.line > 0 ? `+${sel.line}` : String(sel.line));
   return parts.join(' ');

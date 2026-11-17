@@ -1,8 +1,8 @@
 import type { GenerateContentParameters, GenerateContentResponse } from '@google/genai';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadAppConfig } from '../../src/config/app-config.js';
 import { BudgetGuard } from '../../src/interpret/budget.js';
-import { GeminiInterpreter, toGeminiSchema, type GeminiClientLike } from '../../src/interpret/gemini.js';
+import { GeminiInterpreter, retryDelayMs, toGeminiSchema, type GeminiClientLike } from '../../src/interpret/gemini.js';
 import { InterpretationError } from '../../src/interpret/errors.js';
 import { costUsd, ratesFor } from '../../src/interpret/pricing.js';
 import { EXTRACTION_JSON_SCHEMA, VERIFICATION_JSON_SCHEMA } from '../../src/interpret/schema.js';
@@ -210,5 +210,92 @@ describe('capa gratuita: 500 llamadas/día POR modelo', () => {
     await g.extract({ text: 'x', images: [] });
     await g.extract({ text: 'y', images: [] });
     expect(calls.map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite']);
+  });
+});
+
+describe('IA saturada (16–17 nov 2026: 34 picks perdidos por 503/429/aborted)', () => {
+  const free = loadAppConfig({ GEMINI_API_KEY: 'k', QB_LLM_PROVIDER: 'gemini-gratis', GEMINI_MODEL: 'gemini-3.5-flash-lite' }).llm;
+  const solo = { ...free, geminiFallbacks: [] };
+  const perMinute = (secs: number) => Object.assign(new Error(`{"error":{"code":429,"message":"You exceeded your current quota ... limit: 15, model: gemini-3.5-flash-lite ... Please retry in ${secs}.6s.","status":"RESOURCE_EXHAUSTED","details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]},{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"${secs}s"}]}}`), { status: 429 });
+  const overloaded = () => Object.assign(new Error('{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'), { status: 503 });
+  /** Reloj falso: `sleep` lo avanza y registra cada espera. */
+  const fakeTime = () => {
+    const c = { t: 1_000_000, waits: [] as number[], now: () => c.t, sleep: async (ms: number) => { c.waits.push(ms); c.t += ms; } };
+    return c;
+  };
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('lee el retryDelay de Google en sus dos formas', () => {
+    expect(retryDelayMs(perMinute(44).message)).toBe(44_000);
+    expect(retryDelayMs('Please retry in 53.603146793s.')).toBe(53_603);
+    expect(retryDelayMs('HTTP 503')).toBeUndefined();
+  });
+
+  it('503 en el principal: pasa YA al modelo gratis de respaldo (sin esperar) y el pick se lee', async () => {
+    const c = fakeTime();
+    const { client, calls } = fakeClient((n) => (n === 1 ? overloaded() : ok(JSON.stringify(extraction))));
+    const g = new GeminiInterpreter(free, client, { sleep: c.sleep, now: c.now });
+    await g.extract({ text: 'x', images: [] });
+    expect(calls.map((x) => x.model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+    expect(c.waits).toEqual([]);
+    // el saturado descansa un minuto: la siguiente lectura ya va al respaldo; pasado el minuto vuelve al principal
+    await g.extract({ text: 'y', images: [] });
+    expect(calls.at(-1)!.model).toBe('gemini-3.1-flash-lite');
+    c.t += 61_000;
+    await g.extract({ text: 'z', images: [] });
+    expect(calls.at(-1)!.model).toBe('gemini-3.5-flash-lite');
+  });
+
+  it('429 por minuto sin respaldo: espera el retryDelay que pide Google (+1 s) y reintenta', async () => {
+    const c = fakeTime();
+    const { client, calls } = fakeClient((n) => (n === 1 ? perMinute(44) : ok(JSON.stringify(extraction))));
+    await new GeminiInterpreter(solo, client, { sleep: c.sleep, now: c.now, minGapMs: 5000 }).extract({ text: 'x', images: [] });
+    expect(calls).toHaveLength(2);
+    expect(c.waits[0]).toBe(45_000);
+  });
+
+  it('la espera tiene tope (90 s) aunque Google pida más', async () => {
+    const c = fakeTime();
+    const { client } = fakeClient((n) => (n === 1 ? perMinute(600) : ok(JSON.stringify(extraction))));
+    await new GeminiInterpreter(solo, client, { sleep: c.sleep, now: c.now }).extract({ text: 'x', images: [] });
+    expect(c.waits).toEqual([90_000]);
+  });
+
+  it('429 por minuto con respaldo: cambia de modelo (cada modelo tiene su propia cuota por minuto)', async () => {
+    const c = fakeTime();
+    const { client, calls } = fakeClient((n) => (n === 1 ? perMinute(44) : ok(JSON.stringify(extraction))));
+    await new GeminiInterpreter(free, client, { sleep: c.sleep, now: c.now, minGapMs: 5000 }).extract({ text: 'x', images: [] });
+    expect(calls.map((x) => x.model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+    expect(c.waits.filter((w) => w > 5000)).toEqual([]);
+  });
+
+  it('si sigue saturada tras los reintentos, el error dice que es PASAJERO (el pick va a la cola, no se pierde)', async () => {
+    const c = fakeTime();
+    const down = fakeClient(() => perMinute(44));
+    const e = await new GeminiInterpreter(solo, down.client, { sleep: c.sleep, now: c.now, retries: 3 }).extract({ text: 'x', images: [] }).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(InterpretationError);
+    expect(e).toMatchObject({ kind: 'api', transient: true, retryAfterMs: 44_000 });
+    expect(down.calls).toHaveLength(4);
+    const bad = fakeClient(http(400));
+    await expect(new GeminiInterpreter(solo, bad.client, { sleep: instant }).extract({ text: 'x', images: [] })).rejects.toMatchObject({ transient: false });
+  });
+
+  it('«aborted» / sin respuesta también se reintenta', async () => {
+    const c = fakeTime();
+    const { client, calls } = fakeClient((n) => (n === 1 ? new Error('This operation was aborted') : ok(JSON.stringify(extraction))));
+    await new GeminiInterpreter(solo, client, { sleep: c.sleep, now: c.now }).extract({ text: 'x', images: [] });
+    expect(calls).toHaveLength(2);
+  });
+
+  it('una llamada colgada (la Mac se suspendió) no se queda «Interpretando…» para siempre: vence y se reintenta', async () => {
+    vi.useFakeTimers();
+    const cfg1 = { ...solo, timeoutMs: 1000 };
+    let n = 0;
+    const client: GeminiClientLike = { models: { generateContent: async () => (++n === 1 ? new Promise<never>(() => {}) : ({ usageMetadata, ...ok(JSON.stringify(extraction)) } as GenerateContentResponse)) } };
+    const p = new GeminiInterpreter(cfg1, client, { sleep: instant }).extract({ text: 'x', images: [] });
+    await vi.advanceTimersByTimeAsync(16_100);
+    await expect(p).resolves.toMatchObject({ extraction: { is_bet: true } });
+    expect(n).toBe(2);
   });
 });

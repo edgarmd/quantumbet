@@ -11,7 +11,7 @@ import { runPlan, type PlanDeps } from './plan-commands.js';
 import type { StakeSuggestion } from '../risk/channel-stakes.js';
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
-import { comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
+import { ComparisonMemo, comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
 import type { PickDecision } from './decision.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
@@ -34,7 +34,7 @@ import { localDay } from '../store/db.js';
 import { priceFarFromTip } from '../engine/price-sanity.js';
 import { equivalentLineOnly } from '../interpret/equivalent-line.js';
 import { focusPiece, slipChunks, splitExtraction, withOnlyChunk } from '../interpret/split.js';
-import type { BetStore } from '../store/bets.js';
+import type { BetRow, BetStore } from '../store/bets.js';
 import type { TicketStore } from '../store/tickets.js';
 import { looksLikeBetText } from '../telegram/bet-text.js';
 import type { TipUnit } from '../telegram/listener.js';
@@ -73,11 +73,35 @@ export interface OrchestratorDeps {
   /** Calificaciones 👍/👎 de las alertas y correcciones que entran al prompt (src/app/feedback.ts). Optional. */
   feedback?: FeedbackStore;
   channelStakes?: { suggest(channel: string, text: string, stakeRaw: string | null | undefined): StakeSuggestion; lines(): string[] };
+  /** Reintentos con la IA saturada (tests): esperas entre rondas y cuánto se juntan los picks antes del aviso único. */
+  llmRetry?: { delaysMs?: number[]; noticeDelayMs?: number };
 }
 
 const REMOTE_FLAG = 'remote_mode';
 /** Picks recovered after downtime are announced (not prepared) while younger than this. */
 const STALE_NOTIFY_MAX_MIN = 90;
+/**
+ * IA saturada (429 por minuto, 503 «high demand», sin respuesta): el pick no se pierde, vuelve a intentarse a los 2, 5, 10 y 20 min
+ * (o lo que pida la API, si es más). 16–17 nov 2026: 34 picks se perdieron así sin ningún aviso.
+ */
+const LLM_RETRY_DELAYS_MS = [2, 5, 10, 20].map((m) => m * 60_000);
+/** Un pick leído tarde (reintento o recuperado) pasado esto ya no se prepara solo: va como «🕒 Pick atrasado», igual que el catch-up. */
+const FRESH_MIN = 15;
+/** Más de esto en RECEIVED («Interpretando…» o a medio preparar) sin moverse = atorado. */
+const STUCK_MIN = 10;
+/** Una preparación en vuelo desde hace más de esto (la Mac se suspendió a media llamada) también cuenta como atorada. */
+const STUCK_INFLIGHT_MIN = 20;
+/** Cada cuánto se buscan picks atorados, y cuántos se reprocesan como mucho por pasada. */
+const RECOVER_EVERY_MS = 5 * 60_000;
+const RECOVER_LIMIT = 10;
+
+const hhmm = (t: number) => new Date(t).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+/** Falla pasajera de la IA (saturada, límite por minuto, sin respuesta): el pick va a la cola de reintento en vez de perderse. */
+export function llmTransient(e: unknown): boolean {
+  if (!(e instanceof InterpretationError) || e.kind !== 'api') return false;
+  return e.transient || /\b(408|429|500|502|503|504|529)\b|abort|timeout|timed out|ECONNRESET|ETIMEDOUT|fetch failed|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(e.message);
+}
 
 /** Huella de una apuesta: partidos (sin acentos, en cualquier orden), mercado, lado y línea de cada pierna. */
 export function betSignature(bet: Bet): string {
@@ -143,11 +167,11 @@ export class Orchestrator {
   }
 
   /** Every message about a pick says which channel it came from (second line, under the title). */
-  private async notify(lines: string[], buttons?: Button[][], ctx: { betId?: string; channel?: string } = {}): Promise<void> {
+  private async notify(lines: string[], buttons?: Button[][], ctx: { betId?: string; channel?: string; replyTo?: string } = {}): Promise<void> {
     const channel = ctx.channel ?? (ctx.betId ? this.d.bets.get(ctx.betId)?.bet.source_channel ?? undefined : undefined);
     if (channel && lines.length) lines = [lines[0]!, `📢 ${channel}`, ...lines.slice(1)];
     try {
-      await this.d.notifier.send(card(lines), buttons);
+      await this.d.notifier.send(card(lines), buttons, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined);
     } catch (e) {
       this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
     }
@@ -189,7 +213,11 @@ export class Orchestrator {
   private async card(html: string, buttons?: Button[][], betId?: string): Promise<void> {
     try {
       const rows = betId && this.d.feedback ? [...(buttons ?? []), feedbackRow(betId)] : buttons;
-      await this.d.notifier.send(html, rows, betId ? { replyTo: this.replyFor.get(betId) } : undefined);
+      const mid = await this.d.notifier.send(html, rows, betId ? { replyTo: this.replyFor.get(betId) } : undefined);
+      if (betId && mid) {
+        this.cardFor.set(betId, mid);
+        if (this.cardFor.size > 300) this.cardFor.delete(this.cardFor.keys().next().value!);
+      }
     } catch (e) {
       this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
     }
@@ -207,6 +235,9 @@ export class Orchestrator {
   async handleUnit(u: TipUnit): Promise<InterpretedBet['status'] | 'IGNORED' | 'FAILED'> {
     const id = u.betId ?? Orchestrator.betId(u);
     const t0 = performance.now();
+    if (!u.practice) this.maybeRecover();
+    const mark = Date.now();
+    this.inFlight.set(id, mark);
     try {
       if (!u.classified && !u.images.length) {
         // a short text right after a bet under review completes it ("el momio es +100", "1u")
@@ -228,6 +259,8 @@ export class Orchestrator {
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Error procesando mensaje', rawText: u.text, error: { code: 'INTERNAL', message: String(e) }, receivedAt: u.receivedAt });
       await this.notify([`✗ Error procesando un mensaje (${id})`, String(e instanceof Error ? e.message : e)], undefined, { channel: u.channelName ?? u.channelId });
       return 'FAILED';
+    } finally {
+      if (this.inFlight.get(id) === mark) this.inFlight.delete(id);
     }
   }
 
@@ -258,6 +291,8 @@ export class Orchestrator {
       this.timing(id, 'extract', x.ms);
     } catch (e) {
       const msg = e instanceof InterpretationError ? `${e.kind}: ${e.message}` : String(e);
+      // IA saturada (429/503/sin respuesta): a la cola de reintento, con UN aviso para todos, en vez de perderlo sin decir nada
+      if (llmTransient(e) && this.queueLlmRetry(id, u, msg, (e as InterpretationError).retryAfterMs)) return 'FAILED';
       this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'No se pudo interpretar', rawText: u.text, channel, error: { code: 'INTERPRETATION', message: msg }, receivedAt: u.receivedAt });
       // Fallas de la API del modelo (p. ej. saldo agotado) y tope de presupuesto alcanzado: solo al log, sin
       // avisar por Telegram en cada mensaje (el aviso del presupuesto lo envía una sola vez el BudgetGuard).
@@ -265,6 +300,7 @@ export class Orchestrator {
       else await this.notify([`✗ No se pudo interpretar un mensaje (${id})`, msg], undefined, { channel });
       return 'FAILED';
     }
+    this.llmRead(id);
     const base = { receivedAt: u.receivedAt, channel, messageIds: u.messageIds.map(String), rawText: u.transcript ?? u.text, imagePaths: u.imagePaths, stakeFor: (x: Extraction) => this.stakeFor(x, channel, u.transcript ?? u.text ?? ''), sourceText: u.transcript ?? u.text };
     // canales cuyas listas son UNA combinada (Las Benditas, 2026-11-06): la lista no se parte en sencillas, salvo que lo diga
     if (extraction.separate_singles && extraction.legs.length > 1 && listIsParlay(channel, u.transcript ?? u.text ?? '')) {
@@ -307,6 +343,10 @@ export class Orchestrator {
   private readonly lastPick = new Map<string, Array<{ sig: string; id: string; at: number }>>();
   /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
   private readonly replyFor = new Map<string, string>();
+  /** Id del mensaje de la tarjeta de cada pick: el ⚖️ de cuotas va como respuesta a ella (antes salía suelto). */
+  private readonly cardFor = new Map<string, string>();
+  /** No repetir un ⚖️ idéntico para el mismo pick (49967/49968 salieron dos iguales seguidos). */
+  private readonly compared = new ComparisonMemo();
   /**
    * Un original por mensaje del canal (las revisiones y las sencillas separadas lo comparten). Se guarda la PROMESA del envío, no el id:
    * dos alertas del mismo mensaje que llegan juntas comparten el mismo envío, y si el envío falla (p. ej. se agotó el tiempo pero
@@ -398,10 +438,7 @@ export class Orchestrator {
       // catch-up after downtime: too old to prepare automatically; kept for review and statistics, and
       // announced (with buttons) while it may still be actionable — the human decides, never automatic
       this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'mensaje antiguo (recuperado al reconectar): no se prepara automáticamente' });
-      const ageMin = Math.round((Date.now() - Date.parse(u.receivedAt)) / 60_000);
-      if (ageMin <= STALE_NOTIFY_MAX_MIN) {
-        await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), this.prepButtons(id), id);
-      }
+      await this.announceStale(id, bet, channel, u.receivedAt);
       return;
     }
     if (this.remoteModeOn()) {
@@ -435,6 +472,17 @@ export class Orchestrator {
 
   /** Prepare a bet in Playdoit (optionally verifying the interpretation in parallel). */
   async prepare(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[]; practice?: boolean }, opts: { quiet?: boolean } = {}): Promise<BetResult> {
+    // en proceso: la recuperación de atorados no lo toca (salvo que pase de STUCK_INFLIGHT_MIN colgado)
+    const mark = Date.now();
+    if (!this.inFlight.has(bet.requestId)) this.inFlight.set(bet.requestId, mark);
+    try {
+      return await this.prepareNow(bet, v, opts);
+    } finally {
+      if (this.inFlight.get(bet.requestId) === mark) this.inFlight.delete(bet.requestId);
+    }
+  }
+
+  private async prepareNow(bet: Bet, v?: { input: TipInput; extraction: Extraction; warnings?: string[]; practice?: boolean }, opts: { quiet?: boolean } = {}): Promise<BetResult> {
     this.d.bets.upsert(bet, 'RECEIVED');
     const mode = v && this.d.interpreter ? this.d.cfg.llm.verifyMode : 'off';
     let verification: { ok: boolean; discrepancies: string[] } | undefined;
@@ -507,7 +555,9 @@ export class Orchestrator {
       ]);
       const prices = [pd, ...rest];
       this.d.bets.log(bet.requestId, 'books_compared', { prices });
-      await this.notify(comparisonLines(bet, prices), undefined, { betId: bet.requestId });
+      const lines = comparisonLines(bet, prices);
+      if (!this.compared.fresh(bet.requestId, lines)) return;
+      await this.notify(lines, undefined, { betId: bet.requestId, replyTo: this.cardFor.get(bet.requestId) ?? this.replyFor.get(bet.requestId) });
     })().catch((e) => this.d.log.warn(`[compare] ${bet.requestId}: ${e instanceof Error ? e.message : e}`));
   }
 
@@ -778,6 +828,253 @@ export class Orchestrator {
       default:
         await reply('Comando desconocido. /ayuda');
     }
+  }
+
+  // ── IA saturada: cola de reintento y aviso único ─────────────────────────────────────────────────────────────────────────
+
+  /** Picks que la IA no pudo leer por estar saturada (con sus fotos, en memoria): se reintentan solos. */
+  private readonly llmRetries = new Map<string, { unit: TipUnit; attempts: number; at: number }>();
+  private llmRetryTimer?: ReturnType<typeof setTimeout>;
+  private llmNoticeTimer?: ReturnType<typeof setTimeout>;
+  /** Un episodio de IA saturada: desde el primer pick en la cola hasta que se vacía (un aviso para todos, no uno por pick). */
+  private llmEpisode?: { noticed: boolean; read: number; stale: number; failed: number };
+  private retrying = false;
+  /** Picks en proceso ahora mismo (id → desde cuándo): la recuperación de atorados no los toca. */
+  private readonly inFlight = new Map<string, number>();
+  private recovering = false;
+  private lastRecover = 0;
+
+  private episode() {
+    return (this.llmEpisode ??= { noticed: false, read: 0, stale: 0, failed: 0 });
+  }
+
+  /** Cuántos picks esperan a que la IA responda (para el estado). */
+  get llmPending(): number {
+    return this.llmRetries.size;
+  }
+
+  /**
+   * El pick va a la cola (sigue en RECEIVED: «IA saturada: reintento a las HH:MM», nunca FAILED definitivo mientras haya rondas).
+   * false = ya se agotaron las rondas (el que llama lo deja como fallido). Si para la hora del reintento ya tendría más de 90 min,
+   * no se reintenta: queda como STALE (los atrasados no se preparan solos).
+   */
+  private queueLlmRetry(id: string, u: TipUnit, msg: string, retryAfterMs?: number): boolean {
+    const channel = u.channelName ?? u.channelId;
+    const delays = this.d.llmRetry?.delaysMs ?? LLM_RETRY_DELAYS_MS;
+    const attempts = (this.llmRetries.get(id)?.attempts ?? 0) + 1;
+    const ep = this.episode();
+    if (attempts > delays.length) {
+      this.llmRetries.delete(id);
+      ep.failed++;
+      this.d.log.warn(`[orchestrator] ${id}: la IA siguió saturada tras ${delays.length} rondas de reintento; queda como fallido`);
+      void this.closeLlmEpisode();
+      return false;
+    }
+    const at = Date.now() + Math.max(retryAfterMs ?? 0, delays[attempts - 1]!);
+    if (!u.practice && at - Date.parse(u.receivedAt) > STALE_NOTIFY_MAX_MIN * 60_000) {
+      this.llmRetries.delete(id);
+      this.markUnreadStale(id, { rawText: u.text, channel, receivedAt: u.receivedAt }, `la IA estuvo saturada (${msg})`);
+      ep.stale++;
+      void this.closeLlmEpisode();
+      return true;
+    }
+    this.llmRetries.set(id, { unit: u, attempts, at });
+    this.d.bets.upsertRaw(id, { status: 'RECEIVED', summary: `IA saturada: reintento a las ${hhmm(at)}`, rawText: u.text, channel, error: { code: 'LLM_RETRY', message: msg.slice(0, 500) }, receivedAt: u.receivedAt });
+    this.d.log.warn(`[orchestrator] ${id}: IA saturada (${msg.slice(0, 160)}); reintento ${attempts}/${delays.length} a las ${hhmm(at)}`);
+    this.scheduleLlmRetry();
+    if (!ep.noticed && !this.llmNoticeTimer) {
+      // se juntan los de la ráfaga antes de avisar: un solo mensaje con el total
+      this.llmNoticeTimer = setTimeout(() => void this.flushLlmNotice().catch(() => undefined), this.d.llmRetry?.noticeDelayMs ?? 60_000);
+      this.llmNoticeTimer.unref?.();
+    }
+    return true;
+  }
+
+  /** Se leyó (en vivo o en un reintento): sale de la cola. */
+  private llmRead(id: string): void {
+    if (!this.llmRetries.has(id)) return;
+    this.llmRetries.delete(id);
+    this.episode().read++;
+    this.scheduleLlmRetry();
+    void this.closeLlmEpisode();
+  }
+
+  private scheduleLlmRetry(): void {
+    if (this.llmRetryTimer) clearTimeout(this.llmRetryTimer);
+    this.llmRetryTimer = undefined;
+    const next = Math.min(...[...this.llmRetries.values()].map((r) => r.at));
+    if (!Number.isFinite(next)) return;
+    this.llmRetryTimer = setTimeout(() => void this.retryLlmDue().catch((e: unknown) => this.d.log.warn(`[orchestrator] reintento de la IA: ${e instanceof Error ? e.stack : e}`)), Math.max(1000, next - Date.now()));
+    this.llmRetryTimer.unref?.();
+  }
+
+  /** Reintenta los picks de la cola a los que ya les toca (uno por uno: el ritmo de la IA lo pone el cliente). */
+  async retryLlmDue(now = Date.now()): Promise<number> {
+    if (this.retrying) return 0;
+    this.retrying = true;
+    let n = 0;
+    try {
+      for (const [id, r] of [...this.llmRetries]) {
+        if (r.at > now || this.llmRetries.get(id) !== r) continue;
+        const age = now - Date.parse(r.unit.receivedAt);
+        if (!r.unit.practice && age > STALE_NOTIFY_MAX_MIN * 60_000) {
+          this.llmRetries.delete(id);
+          this.markUnreadStale(id, { rawText: r.unit.text, channel: r.unit.channelName ?? r.unit.channelId, receivedAt: r.unit.receivedAt }, 'la IA estuvo saturada');
+          this.episode().stale++;
+          continue;
+        }
+        r.at = Number.POSITIVE_INFINITY; // en curso
+        n++;
+        await this.handleUnit({ ...r.unit, betId: id, stale: r.unit.stale || (!r.unit.practice && age > FRESH_MIN * 60_000) });
+        // ni se leyó ni volvió a la cola (otro error): fuera de la cola, ya quedó registrado
+        if (this.llmRetries.get(id) === r) { this.llmRetries.delete(id); this.episode().failed++; }
+      }
+    } finally {
+      this.retrying = false;
+      this.scheduleLlmRetry();
+    }
+    await this.closeLlmEpisode();
+    return n;
+  }
+
+  /** El aviso único del episodio: «N picks sin leer por la IA saturada, reintento a las HH:MM». */
+  async flushLlmNotice(): Promise<void> {
+    if (this.llmNoticeTimer) clearTimeout(this.llmNoticeTimer);
+    this.llmNoticeTimer = undefined;
+    const ep = this.llmEpisode;
+    const waiting = [...this.llmRetries.values()];
+    if (!ep || ep.noticed || !waiting.length) return;
+    ep.noticed = true;
+    const next = Math.min(...waiting.map((w) => w.at).filter(Number.isFinite));
+    const n = waiting.length;
+    const when = Number.isFinite(next) ? `reintento a las ${hhmm(next)}` : 'reintentando';
+    try {
+      await this.d.notifier.send(`⏳ <b>${n} pick${n === 1 ? '' : 's'} sin leer por la IA saturada</b>, ${when}. No se pierden: te llegan en cuanto se lean (los que pasen de ${STALE_NOTIFY_MAX_MIN} min quedan como atrasados, sin preparar).`);
+    } catch (e) {
+      this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+
+  /** Se vació la cola: fin del episodio. Solo se avisa si hubo aviso y quedaron picks sin leer (los leídos ya llegaron como alerta). */
+  private async closeLlmEpisode(): Promise<void> {
+    const ep = this.llmEpisode;
+    if (!ep || this.llmRetries.size) return;
+    this.llmEpisode = undefined;
+    if (this.llmNoticeTimer) clearTimeout(this.llmNoticeTimer);
+    this.llmNoticeTimer = undefined;
+    if (!ep.noticed || (!ep.stale && !ep.failed)) return;
+    const lost = [ep.stale ? `${ep.stale} ya atrasado${ep.stale === 1 ? '' : 's'} (sin preparar)` : '', ep.failed ? `${ep.failed} sin poder leer` : ''].filter(Boolean).join(' y ');
+    await this.d.notifier.send(`✅ La IA volvió a responder: ${ep.read} leído${ep.read === 1 ? '' : 's'}; ${lost} — quedan en /fallidas.`).catch((e: unknown) => this.d.log.warn(`notification failed: ${e instanceof Error ? e.message : e}`));
+  }
+
+  /** Sin leer y ya atrasado: no se reintenta ni se prepara (queda en /fallidas como STALE). */
+  private markUnreadStale(id: string, r: { rawText?: string | null; channel?: string | null; receivedAt: string }, why: string): void {
+    this.d.bets.upsertRaw(id, { status: 'FAILED', summary: 'Sin leer y ya atrasado (no se prepara)', rawText: r.rawText ?? undefined, channel: r.channel ?? undefined, error: { code: 'STALE', message: `más de ${STALE_NOTIFY_MAX_MIN} min sin leerlo: ${why}`.slice(0, 500) }, receivedAt: r.receivedAt });
+    this.d.log.info(`[orchestrator] ${id}: sin leer y ya atrasado (${why.slice(0, 120)}): queda como STALE`);
+  }
+
+  /** «🕒 Pick atrasado» con sus botones, mientras tenga menos de 90 min (después solo queda en el registro). */
+  private async announceStale(id: string, bet: Bet, channel: string | undefined, receivedAt: string, now = Date.now()): Promise<void> {
+    const ageMin = Math.round((now - Date.parse(receivedAt)) / 60_000);
+    if (ageMin > STALE_NOTIFY_MAX_MIN) return;
+    await this.card(reviewCard({ icon: '🕒', title: 'Pick atrasado', subtitle: `Llegó hace ${ageMin < 60 ? `${ageMin} min` : `${Math.floor(ageMin / 60)} h ${ageMin % 60} min`} · revisa que no haya empezado y que la cuota siga`, bet, channel }), this.prepButtons(id), id);
+  }
+
+  // ── Picks atorados: al arrancar y cada 5 min ───────────────────────────────────────────────────────────────────────────────
+
+  /** Al llegar mensajes, una pasada de recuperación como mucho cada 5 min (funciona aunque nadie llame a `startRecovery`). */
+  private maybeRecover(): void {
+    if (this.recovering || Date.now() - this.lastRecover < RECOVER_EVERY_MS) return;
+    this.lastRecover = Date.now();
+    void this.recoverStuck().catch((e: unknown) => this.d.log.warn(`[recover] ${e instanceof Error ? e.stack : e}`));
+  }
+
+  /** Recuperación al arrancar (a los `firstMs`) y cada `everyMs`. Devuelve cómo detenerla. */
+  startRecovery(everyMs = RECOVER_EVERY_MS, firstMs = 30_000): () => void {
+    const tick = () => {
+      this.lastRecover = Date.now();
+      void this.recoverStuck().catch((e: unknown) => this.d.log.warn(`[recover] ${e instanceof Error ? e.stack : e}`));
+    };
+    const first = setTimeout(tick, firstMs);
+    const every = setInterval(tick, everyMs);
+    first.unref?.();
+    every.unref?.();
+    return () => { clearTimeout(first); clearInterval(every); };
+  }
+
+  /**
+   * Picks atorados: más de 10 min en RECEIVED sin moverse («Interpretando…» que nunca terminó —la Mac se suspendió a media
+   * llamada, o el servicio se reinició con picks en la cola de la IA— o a medio preparar). Cada uno se reprocesa UNA sola vez (queda
+   * `recovered` en su historial) y como mucho `limit` por pasada. Los de más de 90 min no se reintentan: quedan como STALE. Los
+   * demás se vuelven a leer (texto + OCR guardados y las fotos otra vez de Telegram, como /practicar) y, si ya pasaron 15 min,
+   * llegan como «🕒 Pick atrasado» (nunca se preparan solos). Los que ya estaban leídos y se quedaron a medio preparar no gastan IA:
+   * pasan directo a revisión con su tarjeta.
+   */
+  async recoverStuck(o: { now?: number; limit?: number } = {}): Promise<{ reprocessed: number; stale: number }> {
+    const out = { reprocessed: 0, stale: 0 };
+    if (this.recovering) return out;
+    this.recovering = true;
+    const now = o.now ?? Date.now();
+    const limit = o.limit ?? RECOVER_LIMIT;
+    try {
+      const rows = this.d.bets.recent(400).filter((r) => r.status === 'RECEIVED' && !r.id.startsWith('pr-') && !this.llmRetries.has(r.id) && now - Date.parse(r.updated_at) >= STUCK_MIN * 60_000);
+      for (const r of rows.reverse()) {
+        const bet = this.loadBet(r.id);
+        const since = this.inFlight.get(r.id);
+        // en proceso (p. ej. en la fila de la IA durante una ráfaga): se respeta; solo una preparación colgada de más de 20 min cuenta
+        if (since !== undefined && (!bet || now - since < STUCK_INFLIGHT_MIN * 60_000)) continue;
+        const ageMin = Math.round((now - Date.parse(r.created_at)) / 60_000);
+        const channel = r.source_channel ?? bet?.source?.channel ?? undefined;
+        if (ageMin > STALE_NOTIFY_MAX_MIN) {
+          if (bet) this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'se quedó a medio preparar y ya es atrasado: no se prepara automáticamente' });
+          else this.markUnreadStale(r.id, { rawText: r.raw_text, channel, receivedAt: r.created_at }, 'se quedó atorado («Interpretando…»)');
+          this.d.bets.log(r.id, 'recovered', { as: 'stale', ageMin });
+          out.stale++;
+          continue;
+        }
+        if (this.d.bets.get(r.id)?.actions.some((a) => a.stage === 'recovered')) {
+          // ya se reprocesó una vez y se volvió a atorar: no se insiste
+          if (bet) this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STUCK', error_message: 'se atoró otra vez tras recuperarlo: no se prepara automáticamente' });
+          else this.d.bets.upsertRaw(r.id, { status: 'FAILED', summary: 'Se atoró otra vez al leerlo (no se reintenta)', rawText: r.raw_text ?? undefined, channel, error: { code: 'STUCK', message: 'atorado en RECEIVED tras reprocesarlo una vez' }, receivedAt: r.created_at });
+          continue;
+        }
+        if (out.reprocessed >= limit) continue;
+        out.reprocessed++;
+        this.d.bets.log(r.id, 'recovered', { ageMin, stuckMin: Math.round((now - Date.parse(r.updated_at)) / 60_000), read: !!bet });
+        if (bet) {
+          this.d.bets.upsert(bet, 'NEEDS_REVIEW', { error_code: 'STALE', error_message: 'se quedó a medio preparar (recuperado): no se prepara automáticamente' });
+          await this.announceStale(r.id, bet, channel, r.created_at, now);
+          continue;
+        }
+        const unit = await this.unitFromRow(r, now);
+        if (!unit) {
+          this.d.bets.upsertRaw(r.id, { status: 'FAILED', summary: 'Atorado y sin texto para volver a leerlo', channel, error: { code: 'STUCK', message: 'atorado en RECEIVED sin texto ni fotos recuperables' }, receivedAt: r.created_at });
+          continue;
+        }
+        await this.handleUnit(unit);
+      }
+    } finally {
+      this.recovering = false;
+    }
+    if (out.reprocessed || out.stale) this.d.log.info(`[recover] picks atorados: ${out.reprocessed} reprocesados, ${out.stale} atrasados (STALE)`);
+    return out;
+  }
+
+  /** El pick tal como se guardó (transcripción con el OCR) y sus fotos otra vez de Telegram, si se puede (como /practicar). */
+  private async unitFromRow(r: BetRow, now: number): Promise<TipUnit | undefined> {
+    const m = r.id.match(/^tg(\d+)-(\d+)$/);
+    if (!m) return undefined;
+    const msgId = Number(m[2]);
+    let chatId = `-100${m[1]}`;
+    let src = await this.d.practiceSource?.fetch(chatId, msgId).catch(() => undefined);
+    if (!src && this.d.practiceSource) {
+      src = await this.d.practiceSource.fetch(`-${m[1]}`, msgId).catch(() => undefined);
+      if (src) chatId = `-${m[1]}`;
+    }
+    const text = r.raw_text ?? src?.text;
+    const photos = src?.photos ?? [];
+    if (!text && !photos.length) return undefined;
+    return { channelId: chatId, channelName: r.source_channel ?? undefined, messageIds: [msgId], text, transcript: text, images: photos, imagePaths: [], receivedAt: r.created_at, classified: true, betId: r.id, stale: now - Date.parse(r.created_at) > FRESH_MIN * 60_000, ...(src ? { original: { text: src.text, photos } } : {}) };
   }
 
   private timing(id: string, k: string, ms: number): void {

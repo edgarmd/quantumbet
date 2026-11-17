@@ -155,7 +155,7 @@ export class PickDecision {
     const tagOf = (book: BookId, r: BetResult) => (r.warnings?.some((w) => w.code === 'BET_BUILDER') ? 'Crear apuesta' : book === 'novibet' && sameMatch ? (novibetReal ? 'Bet Builder' : 'Bet Builder, cuota aprox.') : undefined);
     const prices = [...results.entries()].map(([book, r]) => ({ ...priceOf(book, r), ...(book === 'novibet' && novibetReal ? { price: novibetReal } : {}), ...(altNotes.has(book) ? { note: altNotes.get(book) } : {}), ...(tagOf(book, r) ? { tag: tagOf(book, r) } : {}) }));
     this.d.bets.log(bet.requestId, 'books_compared', { prices });
-    const card = proposalText(bet, playdoit, prices, ctx);
+    const card = proposalText(bet, playdoit, prices, { ...ctx, others: [...results.values()] });
     const available = prices.filter((p) => p.price !== undefined).map((p) => p.book);
     if (!available.length) {
       // ninguna casa lo tiene (ni con una línea vecina): una tarjeta corta con el porqué de cada una
@@ -527,8 +527,9 @@ function label(c: Choice, available: BookId[] = []): string {
  * Tarjeta del pick (2026-10-21, estilo limpio): el canal arriba · partido y hora · el pick en grande y su mercado en cursiva · una línea por casa con la
  * mejor marcada (★ y cuánto paga de más) · monto y por qué. Los motivos largos se quedan en el registro.
  */
-export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[], ctx: { channel?: string; warnings?: string[] } = {}): string {
-  const lines = [...(ctx.channel ? [`📢 <b>${escapeHtml(ctx.channel)}</b>`, ''] : []), ...picksBlock(bet, playdoit)];
+export function proposalText(bet: Bet, playdoit: BetResult, prices: BookPrice[], ctx: { channel?: string; warnings?: string[]; others?: BetResult[] } = {}): string {
+  // la hora del partido sale de la casa que lo encontró (si Playdoit no, la de Novibet…)
+  const lines = [...(ctx.channel ? [`📢 <b>${escapeHtml(ctx.channel)}</b>`, ''] : []), ...picksBlock(bet, playdoit, undefined, ctx.others)];
   if (bet.meta?.deal === 'trato') lines.push('🤝 <i>Trato: gratis; si gana, piden pagar la siguiente (esa la decides tú)</i>');
   lines.push(RULE);
   const ok = prices.filter((p): p is BookPrice & { price: number } => p.price !== undefined).sort((a, b) => b.price - a.price);

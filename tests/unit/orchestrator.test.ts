@@ -9,7 +9,7 @@ import { loadAppConfig } from '../../src/config/app-config.js';
 import { loadConfig } from '../../src/config/config.js';
 import { PlaydoitEngine } from '../../src/engine/engine.js';
 import { rank, leagueTier } from '../../src/football/ranking.js';
-import type { Interpreter, TipInput } from '../../src/interpret/interpreter.js';
+import { InterpretationError, type Interpreter, type TipInput } from '../../src/interpret/interpreter.js';
 import type { Extraction, ExtractedLeg } from '../../src/interpret/schema.js';
 import { extractionToBet } from '../../src/interpret/to-bet.js';
 import { marketSeed } from '../../src/markets/dictionary.js';
@@ -627,5 +627,122 @@ describe('BotApiNotifier: el mismo original no se manda dos veces', () => {
     expect(calls.filter((c) => c === 'sendPhoto')).toHaveLength(1);
     await bot.sendSource({ ...src, photos: [{ data: Buffer.from('otra'), mediaType: 'image/jpeg' }] } as never);
     expect(calls.filter((c) => c === 'sendPhoto')).toHaveLength(2);
+  });
+});
+
+describe('Orchestrator — IA saturada y picks atorados (16–17 nov 2026)', () => {
+  const saturated = () => new InterpretationError('Gemini API 503: {"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}', 'api', { transient: true });
+  /** El intérprete falla con 503 mientras `down` sea true. */
+  function flaky(t: ReturnType<typeof setup>) {
+    const ctl = { down: true, extracts: 0 };
+    const real = t.interpreter.extract.bind(t.interpreter);
+    t.interpreter.extract = async (i: TipInput) => { ctl.extracts++; if (ctl.down) throw saturated(); return real(i); };
+    return ctl;
+  }
+  const at = (minAgo: number) => new Date(Date.now() - minAgo * 60_000).toISOString();
+
+  it('con la IA saturada, los picks quedan en la cola (RECEIVED, no FAILED) con UN solo aviso para todos; al volver, se leen', async () => {
+    const t = setup(extraction([MTY]));
+    const ctl = flaky(t);
+    for (const [n, id] of [[1, 501], [2, 502], [3, 503]] as const) await t.o.handleUnit({ ...t.unit(`Monterrey ML +100 1u #${n}`, id), classified: true });
+    for (const id of [501, 502, 503]) {
+      const row = t.bets.get(`tg1234-${id}`)!.bet;
+      expect(row.status).toBe('RECEIVED');
+      expect(row.error_code).toBe('LLM_RETRY');
+      expect(row.summary).toMatch(/^IA saturada: reintento a las \d{2}:\d{2}$/);
+    }
+    expect(t.notifier.sent).toEqual([]); // ni un aviso por pick
+    await t.o.flushLlmNotice();
+    await t.o.flushLlmNotice();
+    expect(t.notifier.sent).toHaveLength(1);
+    expect(t.notifier.last()).toMatch(/3 picks sin leer por la IA saturada, reintento a las \d{2}:\d{2}/);
+    // todavía no les toca
+    expect(await t.o.retryLlmDue()).toBe(0);
+    ctl.down = false;
+    expect(await t.o.retryLlmDue(Date.now() + 3 * 60_000)).toBe(3);
+    for (const id of [501, 502, 503]) expect(t.bets.get(`tg1234-${id}`)!.bet.status).not.toBe('RECEIVED');
+    expect(t.o.llmPending).toBe(0);
+    // todos leídos: no hay aviso de cierre (cada pick llegó con su alerta)
+    expect(t.notifier.sent.filter((m) => /La IA volvió/.test(m.text))).toEqual([]);
+  });
+
+  it('si sigue saturada tras todas las rondas, queda como fallido y el cierre lo dice en un solo mensaje', async () => {
+    const t = setup(extraction([MTY]), {}, { llmRetry: { delaysMs: [60_000] } });
+    flaky(t);
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 510), classified: true });
+    await t.o.flushLlmNotice();
+    await t.o.retryLlmDue(Date.now() + 2 * 60_000);
+    const row = t.bets.get('tg1234-510')!.bet;
+    expect(row.status).toBe('FAILED');
+    expect(row.error_code).toBe('INTERPRETATION');
+    expect(t.notifier.sent.map((m) => m.text)).toEqual([expect.stringMatching(/1 pick sin leer/), expect.stringMatching(/La IA volvió a responder: 0 leídos; 1 sin poder leer/)]);
+  });
+
+  it('un pick que ya estaría atrasado (>90 min) para el reintento se marca STALE en vez de reintentarse', async () => {
+    const t = setup(extraction([MTY]));
+    const ctl = flaky(t);
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 520), classified: true, receivedAt: at(89) });
+    const row = t.bets.get('tg1234-520')!.bet;
+    expect(row).toMatchObject({ status: 'FAILED', error_code: 'STALE' });
+    expect(t.o.llmPending).toBe(0);
+    expect(ctl.extracts).toBe(1);
+  });
+
+  it('un reintento leído pasados 15 min llega como «Pick atrasado» (no se prepara solo)', async () => {
+    const t = setup(extraction([MTY]));
+    const ctl = flaky(t);
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 530), classified: true, receivedAt: at(14) });
+    ctl.down = false;
+    await t.o.retryLlmDue(Date.now() + 5 * 60_000);
+    expect(t.driver.state.selections).toHaveLength(0);
+    expect(t.bets.get('tg1234-530')!.bet).toMatchObject({ status: 'NEEDS_REVIEW', error_code: 'STALE' });
+    expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
+  });
+
+  it('un error de la API que NO es pasajero (400) sigue como antes: fallido, sin cola', async () => {
+    const t = setup(extraction([MTY]));
+    t.interpreter.extract = async () => { throw new InterpretationError('Gemini API 400: bad request', 'api'); };
+    await t.o.handleUnit({ ...t.unit('Monterrey ML +100 1u', 540), classified: true });
+    expect(t.bets.get('tg1234-540')!.bet).toMatchObject({ status: 'FAILED', error_code: 'INTERPRETATION' });
+    expect(t.o.llmPending).toBe(0);
+  });
+
+  it('recupera los atorados en «Interpretando…» (una sola vez cada uno); los de más de 90 min quedan STALE sin gastar IA', async () => {
+    const t = setup(extraction([MTY]));
+    t.bets.upsertRaw('tg1234-601', { status: 'RECEIVED', summary: 'Interpretando…', rawText: 'Monterrey ML +100 1u', channel: 'Tips VIP', receivedAt: at(30) });
+    t.bets.upsertRaw('tg1234-602', { status: 'RECEIVED', summary: 'Interpretando…', rawText: 'Monterrey ML +100 1u', channel: 'Tips VIP', receivedAt: at(5 * 60) });
+    // recién recibido: todavía no está atorado
+    expect(await t.o.recoverStuck()).toEqual({ reprocessed: 0, stale: 0 });
+    const later = Date.now() + 11 * 60_000;
+    expect(await t.o.recoverStuck({ now: later })).toEqual({ reprocessed: 1, stale: 1 });
+    expect(t.interpreter.inputs.at(-1)!.transcript).toBe('Monterrey ML +100 1u');
+    expect(t.interpreter.calls.filter((c) => c === 'extract')).toHaveLength(1);
+    expect(t.bets.get('tg1234-601')!.bet).toMatchObject({ status: 'NEEDS_REVIEW', error_code: 'STALE' });
+    expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
+    expect(t.driver.state.selections).toHaveLength(0);
+    expect(t.bets.get('tg1234-602')!.bet).toMatchObject({ status: 'FAILED', error_code: 'STALE' });
+    // se vuelve a atorar: no se insiste
+    t.bets.upsertRaw('tg1234-601', { status: 'RECEIVED', summary: 'Interpretando…', rawText: 'Monterrey ML +100 1u', channel: 'Tips VIP', receivedAt: at(30) });
+    await t.o.recoverStuck({ now: later + 11 * 60_000 });
+    expect(t.interpreter.calls.filter((c) => c === 'extract')).toHaveLength(1);
+    expect(t.bets.get('tg1234-601')!.bet).toMatchObject({ status: 'FAILED', error_code: 'STUCK' });
+  });
+
+  it('con límite por pasada: los demás esperan a la siguiente', async () => {
+    const t = setup(extraction([MTY]));
+    for (const id of [611, 612, 613]) t.bets.upsertRaw(`tg1234-${id}`, { status: 'RECEIVED', summary: 'Interpretando…', rawText: `Monterrey ML +100 1u #${id}`, channel: 'Tips VIP', receivedAt: at(20) });
+    expect(await t.o.recoverStuck({ now: Date.now() + 11 * 60_000, limit: 2 })).toEqual({ reprocessed: 2, stale: 0 });
+    expect(await t.o.recoverStuck({ now: Date.now() + 11 * 60_000, limit: 2 })).toEqual({ reprocessed: 1, stale: 0 });
+  });
+
+  it('un pick ya leído que se quedó a medio preparar pasa a revisión con su tarjeta, sin volver a llamar a la IA', async () => {
+    const t = setup(extraction([MTY]));
+    await t.o.handleUnit(t.unit('Monterrey ML +100 1u', 620));
+    const extracts = t.interpreter.calls.filter((c) => c === 'extract').length;
+    t.bets.setStatus('tg1234-620', 'RECEIVED');
+    expect(await t.o.recoverStuck({ now: Date.now() + 11 * 60_000 })).toEqual({ reprocessed: 1, stale: 0 });
+    expect(t.interpreter.calls.filter((c) => c === 'extract')).toHaveLength(extracts);
+    expect(t.bets.get('tg1234-620')!.bet).toMatchObject({ status: 'NEEDS_REVIEW', error_code: 'STALE' });
+    expect(t.notifier.last()).toMatch(/🕒 Pick atrasado/);
   });
 });

@@ -47,6 +47,10 @@ export interface EventResolverOptions {
   now?: () => number;
 }
 
+/** The background index normally refreshes every 10 s – 2 min: older than this, it stopped refreshing. */
+const STALE_INDEX_MS = 2 * 3600_000;
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e ?? 'unknown error')).slice(0, 200);
+
 export const DEFAULT_EVENT_RESOLVER_OPTIONS: EventResolverOptions = { minTeamScore: 0.62, minSingleTeamScore: 0.8, ambiguityMargin: 0.06 };
 
 interface Query {
@@ -260,17 +264,36 @@ export class EventResolver {
     const first = this.pick(this.candidates(bet), ctx);
     if (first && first.best.score >= 0.75) return this.toMatch(first, 'index');
 
+    // the warm index did not have it: how old is it? (an index that stopped refreshing — 403 for days — is not "the match isn't there")
+    const lastRefresh = (this.index as Partial<Pick<EventIndex, 'lastRefreshAt'>>).lastRefreshAt;
+    const staleSince = typeof lastRefresh === 'number' && lastRefresh > 0 && this.now() - lastRefresh > STALE_INDEX_MS ? lastRefresh : undefined;
+    const emptySport = this.index.bySport(SPORT_IDS[bet.sport]).length === 0;
+
     // 3) search fallback → index the leagues found → re-match
-    const discovered = await this.searchChampIds(bet);
+    const search = await this.searchChampIds(bet);
+    const discovered = search.champs;
+    const ingestErrors: unknown[] = [];
     if (discovered.length && this.refresher) {
-      await Promise.all(discovered.slice(0, 4).map((id) => this.refresher!.ingestChamp(id).catch(() => 0)));
+      await Promise.all(discovered.slice(0, 4).map((id) => this.refresher!.ingestChamp(id).catch((e: unknown) => { ingestErrors.push(e); return 0; })));
     }
     const second = this.pick(this.candidates(bet), ctx);
     if (second) return this.toMatch(second, discovered.length ? 'search' : 'index');
 
+    const teams = `${mentionedTeams(bet).join(' / ')} (${bet.sport})`;
+    // every source that was asked failed (network / HTTP 403 from Cloudflare): that is NOT "the match doesn't exist"
+    const searchDown = search.asked > 0 && search.failed === search.asked;
+    const ingestDown = discovered.length > 0 && !!this.refresher && ingestErrors.length >= Math.min(4, discovered.length);
+    if (searchDown || ingestDown) {
+      const cause = searchDown ? search.error : ingestErrors[0];
+      throw new EngineError('NETWORK_ERROR', `could not look up ${teams}: ${errText(cause)}${staleSince ? ` (index stale since ${new Date(staleSince).toISOString()})` : ''}`, {
+        cause,
+        details: { searchFailed: search.failed, searchAsked: search.asked, ingestFailed: ingestErrors.length, staleSince: staleSince ? new Date(staleSince).toISOString() : undefined },
+      });
+    }
     const near = this.candidates({ ...bet, league: undefined }).slice(0, 3);
-    throw new EngineError('EVENT_NOT_FOUND', `no event matches ${mentionedTeams(bet).join(' / ')} (${bet.sport})`, {
-      details: { searchedChamps: discovered, near: near.map((c) => ({ id: c.event.id, name: c.event.name, score: +c.score.toFixed(3) })) },
+    const note = staleSince ? ` (index stale since ${new Date(staleSince).toISOString()})` : emptySport ? ' (index empty for this sport)' : '';
+    throw new EngineError('EVENT_NOT_FOUND', `no event matches ${teams}${note}`, {
+      details: { searchedChamps: discovered, near: near.map((c) => ({ id: c.event.id, name: c.event.name, score: +c.score.toFixed(3) })), ...(staleSince ? { staleSince: new Date(staleSince).toISOString() } : {}) },
     });
   }
 
@@ -298,7 +321,7 @@ export class EventResolver {
   }
 
   /** SearchEvents is accent-sensitive substring search → query raw and accent-stripped forms per team. */
-  private async searchChampIds(bet: BetRequest): Promise<number[]> {
+  private async searchChampIds(bet: BetRequest): Promise<{ champs: number[]; asked: number; failed: number; error?: unknown }> {
     const sportId = SPORT_IDS[bet.sport];
     const terms = new Set<string>();
     for (const t of mentionedTeams(bet).slice(0, 2)) {
@@ -311,8 +334,14 @@ export class EventResolver {
     }
     const results = await Promise.allSettled([...terms].slice(0, 5).map((t) => this.client.searchEvents(t)));
     const champs = new Map<number, number>();
+    let failed = 0;
+    let error: unknown;
     for (const r of results) {
-      if (r.status !== 'fulfilled') continue;
+      if (r.status !== 'fulfilled') {
+        failed++;
+        error ??= r.reason;
+        continue;
+      }
       for (const ev of r.value.events ?? []) {
         if (ev.sportId !== sportId) continue;
         const comps = (r.value.competitors ?? []).filter((c) => ev.competitorIds.includes(c.id));
@@ -320,6 +349,6 @@ export class EventResolver {
         if (best >= this.opts.minTeamScore) champs.set(ev.champId, Math.max(champs.get(ev.champId) ?? 0, best));
       }
     }
-    return [...champs.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+    return { champs: [...champs.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id), asked: results.length, failed, error };
   }
 }

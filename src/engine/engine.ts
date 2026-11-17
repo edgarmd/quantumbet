@@ -28,6 +28,12 @@ import { EngineError, toEngineError, type ErrorCode } from './errors.js';
 import { combinedView, parlayConflicts } from './parlay.js';
 import { evaluatePrice, type PricePolicy } from './price-policy.js';
 
+/** Supervisor de la ventana de Playdoit: cada cuánto mira, cuánto tolera sin montar y espera entre reintentos. */
+const BROWSER_SUPERVISE_MS = 60_000;
+const BROWSER_NOT_READY_RELOAD_MS = 10 * 60_000;
+const BROWSER_BACKOFF_MIN_MS = 5 * 60_000;
+const BROWSER_BACKOFF_MAX_MS = 60 * 60_000;
+
 /** Receives every payload the engine sees (odds memory). Must be cheap: it runs on the hot path. */
 export interface PayloadObserver {
   list?(payload: AListResponse, source: string): void;
@@ -137,6 +143,12 @@ export class PlaydoitEngine {
   private placedAtReady = new Map<string, number>();
   /** Last bet that left selections in the slip (to empty it safely when no hold is active). */
   private lastInSlip?: string;
+  /** Supervisor de la ventana de Playdoit (ver `superviseBrowser`). */
+  private browserTimer?: NodeJS.Timeout;
+  private supervising = false;
+  private notReadySince?: number;
+  private nextBrowserTryAt = 0;
+  private browserBackoffMs = BROWSER_BACKOFF_MIN_MS;
 
   constructor(cfg: EngineConfig = loadConfig(), deps: EngineDeps = {}) {
     this.cfg = cfg;
@@ -181,8 +193,13 @@ export class PlaydoitEngine {
     const tasks: Promise<unknown>[] = [];
     if (opts.index !== false) tasks.push(this.refresher.warmUp().then(() => this.refresher.start()));
     if (opts.browser !== false && !this.driver) {
-      this.session = new BrowserSession(this.cfg, this.log);
+      this.session = this.makeSession();
       tasks.push(this.session.start().then(() => { this.driver = new PlaywrightBetslipDriver(this.session!); }));
+    }
+    // el supervisor se arma antes de esperar: si la ventana no abre al arrancar, también la reintenta
+    if (this.session && !this.browserTimer) {
+      this.browserTimer = setInterval(() => void this.superviseBrowser().catch((e) => this.log.warn(`[playdoit] supervisor: ${e instanceof Error ? e.message : e}`)), BROWSER_SUPERVISE_MS);
+      this.browserTimer.unref?.();
     }
     await Promise.all(tasks);
     // el índice se calentó en paralelo, antes de que existiera la ventana: si Cloudflare lo dejó vacío, se repite ya por la página
@@ -193,7 +210,72 @@ export class PlaydoitEngine {
     this.log.info('engine started', { events: this.index.size, browser: !!this.driver, blockPlacement: this.cfg.blockPlacement });
   }
 
+  /**
+   * La ventana de Playdoit es la que lee las cuotas (Cloudflare bloquea la API pedida desde Node con 403) y la que arma el cupón.
+   * 2026-11-10 14:21 la ventana se cerró o se colgó y nada la volvió a abrir: 7 días de «no encontré el partido» y 0 tarjetas.
+   * Cada minuto: cerrada → se reabre (espera creciente entre intentos: 5 min, 10, 20… hasta 1 h); abierta pero sin montar el
+   * sportsbook más de 10 min → se recarga. Nunca con un cupón retenido o una apuesta en curso. Avisa con el evento 'browser'.
+   */
+  async superviseBrowser(now = Date.now()): Promise<void> {
+    const s = this.session;
+    if (!s || this.supervising || this.held || this.pending > 0) return;
+    this.supervising = true;
+    try {
+      if (!s.isOpen) {
+        if (now < this.nextBrowserTryAt) return;
+        this.log.warn('[playdoit] la ventana de Playdoit está cerrada: la vuelvo a abrir');
+        await s.close().catch(() => undefined);
+        const fresh = this.makeSession();
+        try {
+          await fresh.start();
+        } catch (e) {
+          await fresh.close().catch(() => undefined);
+          const waitMin = Math.round(this.browserBackoffMs / 60_000);
+          this.nextBrowserTryAt = now + this.browserBackoffMs;
+          this.browserBackoffMs = Math.min(this.browserBackoffMs * 2, BROWSER_BACKOFF_MAX_MS);
+          const error = e instanceof Error ? e.message.split('\n')[0]! : String(e);
+          this.log.warn(`[playdoit] no pude reabrir la ventana: ${error} · reintento en ${waitMin} min`);
+          try { this.events.emit('browser', { type: 'reopen_failed', error, retryInMin: waitMin }); } catch { /* listeners never break the engine */ }
+          return;
+        }
+        this.session = fresh;
+        this.driver = new PlaywrightBetslipDriver(fresh);
+        this.browserBackoffMs = BROWSER_BACKOFF_MIN_MS;
+        this.nextBrowserTryAt = 0;
+        this.notReadySince = undefined;
+        this.log.info('[playdoit] ventana reabierta');
+        try { this.events.emit('browser', { type: 'reopened' }); } catch { /* listeners never break the engine */ }
+        // con la ventana de vuelta, el índice se rehace por la página (sin ella, Node recibe 403 y la lista se queda vieja)
+        await this.refresher.warmUp().catch((e) => this.log.warn('index re-warm failed', { error: String(e) }));
+        return;
+      }
+      const h = await s.health({ force: true }).catch(() => undefined);
+      if (h?.ready) { this.notReadySince = undefined; return; }
+      this.notReadySince ??= now;
+      if (now - this.notReadySince < BROWSER_NOT_READY_RELOAD_MS || now < this.nextBrowserTryAt) return;
+      try {
+        await s.recover();
+        this.notReadySince = undefined;
+        this.browserBackoffMs = BROWSER_BACKOFF_MIN_MS;
+        this.log.info('[playdoit] la página no montaba: recargada');
+      } catch (e) {
+        this.nextBrowserTryAt = now + this.browserBackoffMs;
+        this.browserBackoffMs = Math.min(this.browserBackoffMs * 2, BROWSER_BACKOFF_MAX_MS);
+        this.log.warn(`[playdoit] la recarga no montó el sportsbook: ${e instanceof Error ? e.message.split('\n')[0] : e}`);
+      }
+    } finally {
+      this.supervising = false;
+    }
+  }
+
+  /** Nueva sesión de navegador (separado para poder sustituirlo en las pruebas). */
+  protected makeSession(): BrowserSession {
+    return new BrowserSession(this.cfg, this.log);
+  }
+
   async stop(): Promise<void> {
+    if (this.browserTimer) clearInterval(this.browserTimer);
+    this.browserTimer = undefined;
     this.held?.release('RELEASED');
     this.refresher.stop();
     await this.session?.close();

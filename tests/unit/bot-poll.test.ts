@@ -61,3 +61,50 @@ describe('BotApiNotifier: detecta otro proceso mandando con el mismo bot (huecos
     expect(sent.some((t) => /Otro equipo/.test(t))).toBe(false);
   });
 });
+
+import { BotApiError, transientSendError } from '../../src/notify/bot-api.js';
+
+describe('BotApiNotifier: un envío que falla por red se reintenta (tarjeta #1412 perdida por «fetch failed», 2026-11-16)', () => {
+  const botWith = (answers: Array<'net' | 'timeout' | 400 | 429 | 502 | 'ok'>) => {
+    let i = 0;
+    const calls: string[] = [];
+    const fakeFetch = (async (url: string) => {
+      const a = answers[i++] ?? 'ok';
+      calls.push(String(a));
+      if (a === 'net') throw new TypeError('fetch failed');
+      if (a === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+      if (a === 400) return { status: 400, json: async () => ({ ok: false, error_code: 400, description: 'Bad Request: can\'t parse entities: Unsupported start tag "id"' }) } as Response;
+      if (a === 429) return { status: 429, json: async () => ({ ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 0 } }) } as Response;
+      if (a === 502) return { status: 502, json: async () => { throw new SyntaxError('Unexpected token <'); } } as unknown as Response;
+      return { status: 200, json: async () => ({ ok: true, result: { message_id: 500 + i } }) } as Response;
+    }) as unknown as typeof fetch;
+    return { bot: new BotApiNotifier('T', '42', silent, fakeFetch, [0, 0, 0]), calls };
+  };
+
+  it('fetch failed / timeout / 502 / 429 → se reintenta y la tarjeta llega', async () => {
+    const { bot, calls } = botWith(['net', 'timeout', 502, 'ok']);
+    expect(await bot.send('tarjeta')).toBe('504');
+    expect(calls).toEqual(['net', 'timeout', '502', 'ok']);
+    const b2 = botWith([429, 'ok']);
+    expect(await b2.bot.send('x')).toBe('502');
+  });
+
+  it('un 400 de formato no se reintenta (fallaría igual)', async () => {
+    const { bot, calls } = botWith([400, 'ok']);
+    await expect(bot.send('<id>')).rejects.toThrow(/can't parse entities/);
+    expect(calls).toEqual(['400']);
+  });
+
+  it('se rinde tras los reintentos configurados', async () => {
+    const { bot, calls } = botWith(['net', 'net', 'net', 'net', 'ok']);
+    await expect(bot.send('x')).rejects.toThrow(/fetch failed/);
+    expect(calls).toHaveLength(4);
+  });
+
+  it('clasifica los errores', () => {
+    expect(transientSendError(new TypeError('fetch failed'))).toBe(true);
+    expect(transientSendError(new BotApiError('sendMessage', 400, 'Bad Request'))).toBe(false);
+    expect(transientSendError(new BotApiError('sendMessage', 500, 'Internal'))).toBe(true);
+    expect(transientSendError(new BotApiError('sendMessage', 403, 'Forbidden: bot was blocked by the user'))).toBe(false);
+  });
+});

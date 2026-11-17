@@ -121,6 +121,8 @@ export class MarketNormalizer {
     const rctx = { sport: raw.sport, home: event.home, away: event.away, participants: event.participants };
     const r = parseMarketText(text, rctx);
     notes.push(...r.notes);
+    // el texto nombra un mercado que no existe («ambos equipos anotarán 90 puntos» en básquet): ni alias ni IA lo convierten en otro
+    if (r.unsupportedMarket) return { status: 'REVIEW', confidence: 0, notes: [...notes, `mercado no soportado: «${text}»`], warnings, rules: r };
 
     // 4) validated alias on the market phrase overrides the grammar's market kind
     const alias = this.aliasFor(raw.sport, raw.marketText);

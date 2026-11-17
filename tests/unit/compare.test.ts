@@ -69,3 +69,20 @@ describe('formato de las cuotas en los mensajes', () => {
     expect(oddsFormat({ QB_ODDS_FORMAT: 'raro' })).toBe('decimal');
   });
 });
+
+import { ComparisonMemo } from '../../src/app/compare.js';
+
+describe('⚖️ sin repetir y compacto (49967/49968, auditoría 2026-11-17)', () => {
+  it('ninguna casa lo tiene → dos renglones, con el porqué de cada una', () => {
+    const lines = comparisonLines(bet, [{ book: 'playdoit', reason: 'no event matches A / B (soccer)' }, { book: 'novibet', reason: 'Novibet 403: /spt/feed' }]);
+    expect(lines).toEqual(['⚖️ Ninguna casa lo tiene', '✗ Playdoit: no encontré el partido · ✗ Novibet: bloqueó la lectura (Cloudflare): reintenta en un rato']);
+  });
+  it('el mismo ⚖️ para el mismo pick no sale dos veces; si cambia, sí', () => {
+    const memo = new ComparisonMemo();
+    const a = comparisonLines(bet, [{ book: 'playdoit', price: 1.83 }, { book: 'novibet', price: 1.9 }]);
+    expect(memo.fresh('tg1-5', a)).toBe(true);
+    expect(memo.fresh('tg1-5', a)).toBe(false);
+    expect(memo.fresh('tg1-6', a)).toBe(true);
+    expect(memo.fresh('tg1-5', comparisonLines(bet, [{ book: 'playdoit', price: 1.8 }, { book: 'novibet', price: 1.9 }]))).toBe(true);
+  });
+});

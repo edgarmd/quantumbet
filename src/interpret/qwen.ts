@@ -72,7 +72,7 @@ export async function chatCompletion(cfg: AppConfig['llm'], body: Record<string,
     const usage: Usage = { inputTokens: j.usage?.prompt_tokens ?? 0, outputTokens: j.usage?.completion_tokens ?? 0, cachedTokens: j.usage?.prompt_tokens_details?.cached_tokens ?? 0, thoughtTokens: 0 };
     return { text: typeof content === 'string' ? content : '', finish: choice?.finish_reason, usage };
   }
-  throw new InterpretationError(`Qwen API${last.status ? ` ${last.status}` : ''}: ${last.message}`, 'api');
+  throw new InterpretationError(`Qwen API${last.status ? ` ${last.status}` : ''}: ${last.message}`, 'api', { transient: last.status === undefined || RETRY_STATUS.has(last.status) });
 }
 
 export class QwenInterpreter implements Interpreter {

@@ -59,8 +59,9 @@ export class ClaudeInterpreter implements Interpreter {
         ...(this.cfg.fallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
       });
     } catch (e) {
-      if (e instanceof Anthropic.APIError) throw new InterpretationError(`Claude API ${e.status ?? ''}: ${e.message}`, 'api');
-      throw new InterpretationError(e instanceof Error ? e.message : String(e), 'api');
+      // saturada (429/5xx/529) o sin conexión: pasajera, el pick se reintenta más tarde
+      if (e instanceof Anthropic.APIError) throw new InterpretationError(`Claude API ${e.status ?? ''}: ${e.message}`, 'api', { transient: e.status === undefined || [408, 429, 500, 502, 503, 504, 529].includes(e.status) });
+      throw new InterpretationError(e instanceof Error ? e.message : String(e), 'api', { transient: true });
     }
     if (response.stop_reason === 'refusal') throw new InterpretationError(`model declined (${(response as { stop_details?: { category?: string } }).stop_details?.category ?? 'refusal'})`, 'refusal');
     const text = response.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('');

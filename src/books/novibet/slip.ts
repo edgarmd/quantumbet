@@ -189,6 +189,15 @@ export class NovibetSlip {
   /** pid of the Brave this instance launched (it can outlive its last window on macOS). */
   private launchedPid?: number;
   readonly blocked: string[] = [];
+  /**
+   * Desde cuándo Novibet (Cloudflare) responde 403 a esta ventana; undefined = respondiendo bien. 2026-11-17: tras 29 h de Mac
+   * dormida, 403 en cada lectura del feed y la página quieta en el logo, mientras el log decía «sesión mantenida» cada 8 min.
+   */
+  blockedSince?: number;
+  /** Últimas respuestas ≥400 de Novibet vistas por la página (método, ruta, estado, cf-mitigated): para saber QUÉ bloquea Cloudflare. */
+  readonly pageFailures: string[] = [];
+  private lastBlockReportAt = 0;
+  private lastBlockRelaunchAt = 0;
 
   constructor(private readonly o: NovibetSlipOptions = {}) {
     this.log = o.log ?? silentLogger;
@@ -252,6 +261,13 @@ export class NovibetSlip {
           void res.text().then((t) => this.log.warn(`[novibet] cupón: ${res.request().method()} ${u.pathname} → ${res.status()} ${t.slice(0, 300)}`)).catch(() => undefined);
         }
       });
+      page.on('response', (res) => {
+        const u = new URL(res.url());
+        if (!/novibet\.mx$/i.test(u.hostname) || res.status() < 400) return;
+        const cf = res.headers()['cf-mitigated'];
+        this.pageFailures.push(`${new Date().toISOString().slice(11, 19)} ${res.request().method()} ${u.pathname.slice(0, 80)} → ${res.status()}${cf ? ` (cf-mitigated: ${cf})` : ''}`);
+        if (this.pageFailures.length > 30) this.pageFailures.shift();
+      });
       this.page = page;
       const keeping = setInterval(() => void this.keepLogin(), KEEP_LOGIN_EVERY_MS);
       keeping.unref();
@@ -265,6 +281,48 @@ export class NovibetSlip {
     return this.opening;
   }
 
+  /** Lectura ligera del feed (menú, ~2.5 KB) para saber si Novibet responde de verdad a esta ventana. */
+  private async probeFeed(page: Page): Promise<{ status: number; cf?: string; html?: boolean; error?: string }> {
+    return page.evaluate(async () => {
+      try {
+        const res = await fetch('/spt/feed/navigation/menu/4323?lang=es-MX&timeZ=Central%20Standard%20Time%20(Mexico)&oddsR=3&usrGrp=MX', { credentials: 'include' });
+        const text = await res.text();
+        return { status: res.status, cf: res.headers.get('cf-mitigated') ?? undefined, html: /^\s*</.test(text) };
+      } catch (e) {
+        return { status: 0, error: String(e).slice(0, 120) };
+      }
+    }).catch((e: unknown) => ({ status: 0, error: e instanceof Error ? e.message.split('\n')[0] : String(e) }));
+  }
+
+  private markOk(): void {
+    if (this.blockedSince) this.log.info(`[novibet] Novibet vuelve a responder (bloqueada desde ${new Date(this.blockedSince).toISOString().slice(11, 16)} UTC)`);
+    this.blockedSince = undefined;
+  }
+
+  /**
+   * 403 de Cloudflare: se anota desde cuándo y, cada 30 min como mucho, QUÉ está rechazando (para distinguir un reto que se resuelve
+   * en la ventana de un bloqueo del API). Si sigue bloqueada más de 30 min se cierra la ventana (máx. una vez cada 2 h, nunca con un
+   * cupón en uso): la siguiente lectura abre un navegador nuevo con el mismo perfil (misma sesión de la cuenta).
+   */
+  private markBlocked(r: { cf?: string; html?: boolean }): void {
+    const now = Date.now();
+    this.blockedSince ??= now;
+    if (now - this.lastBlockReportAt >= 30 * 60_000) {
+      this.lastBlockReportAt = now;
+      const kind = r.cf ? `reto de Cloudflare (cf-mitigated: ${r.cf})` : r.html ? 'página HTML de Cloudflare' : 'respuesta 403 sin reto';
+      this.log.warn(`[novibet] bloqueo: ${kind} · la página vio: ${this.pageFailures.slice(-8).join(' | ') || '(nada fallido en la página)'}`);
+    }
+    const idle = !this.owner && now - this.lastCuponAt > 5 * 60_000;
+    if (now - this.blockedSince >= 30 * 60_000 && now - this.lastBlockRelaunchAt >= 2 * 3_600_000 && idle) {
+      this.lastBlockRelaunchAt = now;
+      setTimeout(() => void this.serial(async () => {
+        if (!this.ctx || this.owner) return;
+        this.log.warn('[novibet] sigue bloqueada más de 30 min: cierro la ventana; la siguiente lectura abre un navegador nuevo con el mismo perfil');
+        await this.ctx.close().catch(() => undefined);
+      }).catch(() => undefined), 0).unref?.();
+    }
+  }
+
   private async keepSessionAlive(): Promise<void> {
     if (!this.page || this.page.isClosed() || Date.now() - this.lastCuponAt < 5 * 60_000) return;
     if (!(await this.loggedIn())) return;
@@ -276,6 +334,15 @@ export class NovibetSlip {
       if (res instanceof Error) { this.log.warn(`[novibet] no pude recargar para mantener la sesión: ${res.message.split('\n')[0]}`); return; }
       await page.waitForTimeout(2500);
       await this.clearOverlays(page).catch(() => undefined);
+      // «mantenida» solo si Novibet de verdad responde: una lectura ligera del feed (antes se escribía aunque todo diera 403)
+      const probe = await this.probeFeed(page);
+      if (probe.status === 403) {
+        this.markBlocked(probe);
+        this.log.warn(`[novibet] recargué la ventana pero Novibet sigue bloqueando (403${probe.cf ? `, cf-mitigated: ${probe.cf}` : ''}) desde ${new Date(this.blockedSince!).toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' })}`);
+        return;
+      }
+      if (probe.status !== 200) { this.log.warn(`[novibet] recargué la ventana pero el feed respondió ${probe.status}${probe.error ? ` (${probe.error})` : ''}`); return; }
+      this.markOk();
       this.log.info(`[novibet] sesión mantenida (recarga cada ${KEEP_SESSION_ALIVE_MS / 60_000} min)`);
     }).catch(() => undefined);
   }
@@ -500,12 +567,17 @@ export class NovibetSlip {
             const id = setTimeout(() => ctrl.abort(), 8000);
             try {
               const res = await fetch(u, { credentials: 'include', signal: ctrl.signal });
-              return { status: res.status, text: await res.text() };
+              const text = await res.text();
+              return { status: res.status, text, cf: res.headers.get('cf-mitigated') ?? undefined, html: /^\s*</.test(text) };
             } finally {
               clearTimeout(id);
             }
           }, pathAndQuery);
-          if (r.status === 403) throw new EngineError('ACCESS_BLOCKED', `Novibet 403: ${pathAndQuery}`, { stage: 'novibet.feed', retryable: false });
+          if (r.status === 403) {
+            this.markBlocked(r);
+            throw new EngineError('ACCESS_BLOCKED', `Novibet 403: ${pathAndQuery}`, { stage: 'novibet.feed', retryable: false });
+          }
+          if (r.status === 200) this.markOk();
           if (r.status >= 400) throw new EngineError('NETWORK_ERROR', `Novibet HTTP ${r.status}: ${pathAndQuery}`, { stage: 'novibet.feed' });
           return JSON.parse(r.text) as T;
         } catch (e) {

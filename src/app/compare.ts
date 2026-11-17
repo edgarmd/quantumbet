@@ -50,6 +50,8 @@ export function priceOf(book: BookId, r: BetResult): BookPrice {
 /** Telegram lines: one per book, best first, and the recommendation with the extra payout for the stake. */
 export function comparisonLines(bet: Bet, prices: BookPrice[]): string[] {
   const ok = prices.filter((p): p is BookPrice & { price: number } => !!p.price).sort((a, b) => b.price - a.price);
+  // ninguna casa lo tiene: versión compacta (un renglón con el porqué de cada una), no otra tarjeta completa
+  if (!ok.length && prices.length) return ['⚖️ Ninguna casa lo tiene', prices.map((p) => `✗ ${bookName(p.book)}: ${whyNot(p.reason, p.alts)}`).join(' · ')];
   const out = ['⚖️ Cuotas en las casas'];
   for (const p of ok) out.push(`${p === ok[0] && ok.length > 1 ? '✅' : '•'} ${bookName(p.book)}: ${am(p.price)}${p.label ? ` — ${p.label}` : ''}`);
   for (const p of prices.filter((x) => !x.price)) out.push(`✗ ${bookName(p.book)}: ${whyNot(p.reason, p.alts)}`);
@@ -65,6 +67,24 @@ export function comparisonLines(bet: Bet, prices: BookPrice[]): string[] {
   } else if (ok.length === 1 && prices.length > 1) out.push(`Solo disponible en ${bookName(ok[0]!.book)}.`);
   if (ok[0] && !['playdoit', 'novibet', 'ivibet', 'betway'].includes(ok[0].book) && ok.length >= 2) out.push(`En ${bookName(ok[0].book)} se mete a mano (no hay cupón automático).`);
   return out;
+}
+
+/**
+ * El mismo «⚖️» para el mismo pick no se manda dos veces seguidas (2026-11-16: 49967/49968 idénticos, el pick se reinterpretó al
+ * llegar otro fragmento del mensaje). `fresh` = true la primera vez o cuando el texto cambió (otra cuota, otra casa).
+ */
+export class ComparisonMemo {
+  private readonly last = new Map<string, string>();
+  constructor(private readonly max = 300) {}
+
+  fresh(betId: string, lines: string[]): boolean {
+    const text = lines.join('\n');
+    if (this.last.get(betId) === text) return false;
+    this.last.delete(betId);
+    this.last.set(betId, text);
+    if (this.last.size > this.max) this.last.delete(this.last.keys().next().value!);
+    return true;
+  }
 }
 
 /** Dry-run `bet` in every other book in parallel; errors become "no disponible" with their reason. */

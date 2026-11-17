@@ -197,3 +197,45 @@ describe('EventResolver — one team named: its live game is not an ambiguity (2
     expect(() => resolver.pick([a, b], { oriented: false, single: true })).toThrow(/ambiguous/);
   });
 });
+
+describe('EventResolver — un 403 no es «no existe» (auditoría 2026-11-17)', () => {
+  const blocked = () => new EngineError('NETWORK_ERROR', 'widget/SearchEvents → HTTP 403', { details: { status: 403 } });
+
+  it('todas las búsquedas fallaron por 403 → NETWORK_ERROR con la causa (antes EVENT_NOT_FOUND)', async () => {
+    const { resolver, client } = setup(['champ-nfl']);
+    client.searchEvents = async () => { throw blocked(); };
+    const e = (await resolver.resolve(bet({ sport: 'soccer', event: { home: 'Atlante', away: 'Monterrey' } })).then(() => undefined, (x: unknown) => x)) as EngineError;
+    expect(e).toBeInstanceOf(EngineError);
+    expect(e.code).toBe('NETWORK_ERROR');
+    expect(e.message).toMatch(/could not look up Atlante \/ Monterrey \(soccer\): widget\/SearchEvents → HTTP 403/);
+    expect(e.retryable).toBe(true);
+  });
+
+  it('la búsqueda encontró la liga pero leerla falló (403) → NETWORK_ERROR', async () => {
+    const client = new FixtureClient();
+    const index = buildIndex(['champ-nfl']);
+    const refresher = { ingestChamp: async () => { throw new EngineError('NETWORK_ERROR', 'widget/GetEvents → HTTP 403'); } };
+    const resolver = new EventResolver(index, client.asClient(), refresher, { now });
+    await expect(resolver.resolve(bet({ sport: 'soccer', event: { home: 'Atlante', away: 'Monterrey' } }))).rejects.toMatchObject({ code: 'NETWORK_ERROR', message: expect.stringMatching(/GetEvents → HTTP 403/) });
+  });
+
+  it('solo algunas búsquedas fallaron y ninguna lo trae → sigue siendo EVENT_NOT_FOUND', async () => {
+    const { resolver, client } = setup();
+    let n = 0;
+    const orig = client.searchEvents.bind(client);
+    client.searchEvents = async (t: string) => (n++ === 0 ? Promise.reject(blocked()) : orig(t));
+    await expect(resolver.resolve(bet({ sport: 'soccer', event: { home: 'Real Madrid', away: 'Barcelona' } }))).rejects.toMatchObject({ code: 'EVENT_NOT_FOUND' });
+  });
+
+  it('índice congelado (>2 h sin actualizar) → el «no encontré» lo dice', async () => {
+    const client = new FixtureClient();
+    const index = buildIndex();
+    const resolver = new EventResolver(index, client.asClient(), undefined, { now: () => now() + 5 * 3600_000 });
+    await expect(resolver.resolve(bet({ sport: 'soccer', event: { home: 'Real Madrid', away: 'Barcelona' } }))).rejects.toMatchObject({ code: 'EVENT_NOT_FOUND', message: expect.stringMatching(/index stale since/) });
+  });
+
+  it('lista vacía para ese deporte (Novibet con 0 eventos por 403) → el «no encontré» lo dice', async () => {
+    const { resolver } = setup(['champ-nfl']);
+    await expect(resolver.resolve(bet({ sport: 'tennis', event: { home: 'Mirra Andreeva', away: 'Aryna Sabalenka' } }))).rejects.toMatchObject({ code: 'EVENT_NOT_FOUND', message: expect.stringMatching(/index empty for this sport/) });
+  });
+});

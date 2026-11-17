@@ -22,6 +22,8 @@ export interface RuleResult {
   period?: Period;
   /** A period-like phrase the system does not support ("2do periodo", "F5", "4 entradas"): must not become full game. */
   unsupportedPeriod?: string;
+  /** The wording names a market that does not exist in the catalog («ambos equipos anotarán 90 puntos» en básquet): never read as a look-alike. */
+  unsupportedMarket?: string;
   kind?: MarketKind;
   /** Name of the rule that decided the kind (traceability). */
   rule?: string;
@@ -69,6 +71,12 @@ const UNDER_RE = new RegExp(`\\b(?:under|menos de|menos|bajas?|baja|u|abajo de|a
 /** "+2.5 goles" / "-3.5 goles" (Latin-American slang for totals): sign + number + unit. */
 const SIGNED_TOTAL_RE = new RegExp(`(?:^|\\s)([+-])\\s*${N}\\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards|remates|tiros|disparos)\\b`);
 const SIGNED_RE = /(?:^|[\s(])([+-]\s?\d+(?:\.\d+)?)(?=$|[\s)]|,)/;
+/** «7+ goles» / «20+ puntos» (also «7 o más» / «al menos 7», rewritten as «7+» before parsing): over N−0.5. */
+const PLUS_TOTAL_RE = /(?<![\d.])(\d{1,3})\s*\+(?!\s*\d)\s*(goles|goals|gol|puntos|points|pts|juegos|games|carreras|runs|corners|tiros de esquina|tarjetas|cards)\b/;
+/** Asian quarter line written as its two halves: «+1.0,+1.5» / «+1/+1.5» / «-0.5/-1» → ±1.25 / ±0.75. */
+const QUARTER_HCP_RE = /(?:^|[\s(])([+-]?\d+(?:\.\d+)?)\s*(\/|,)\s*([+-]?\d+(?:\.\d+)?)(?=$|[\s)])/;
+/** A player/team statistic: with one of these words a bare name is never «ganador» (Wemby «7 o más asistencias», PENDIENTE §10.1). */
+const STAT_WORD = /\b(puntos|pts|points|rebotes|reb|rebounds|asistencias|ast|assists|triples|3pts|threes|pra|aces?|robos?|tapones?|bloqueos?|dobles faltas|juegos|games|goles|goals|tarjetas|cards|corners?|remates|tiros|disparos)\b/;
 const SCORE_RE = /\b(\d{1,2})\s*[-:]\s*(\d{1,2})\b/;
 const MILESTONE_RE = /\b(\d{1,3})\s*\+\s*(puntos|pts|points|rebotes|reb|rebounds|asistencias|ast|assists|triples|3pts|threes|pra)?/;
 
@@ -94,10 +102,12 @@ const W = {
   sets: /\b(sets?)\b/,
   oddEven: /\b(par|impar|odd|even)\b/,
   correctScore: /\b(marcador exacto|resultado exacto|correct score|exact score|marcador correcto)\b/,
-  htft: /\b(ht\/ft|ht ft|medio tiempo\/final|medio tiempo final|descanso\/final|primera mitad\/final|mt\/ft)\b/,
+  // «Doble resultado» (Codere/Bet365 ES) = descanso/final (68805 «Doble resultado · Partizan - Partizan»: no es ganador)
+  htft: /\b(ht\/ft|ht ft|medio tiempo\/final|medio tiempo final|descanso\/final|descanso final|primera mitad\/final|mt\/ft|doble resultado)\b/,
   cleanSheet: /\b(porteria a cero|porteria en cero|valla invicta|clean sheet|arco en cero)\b/,
   winToNil: /\b(gana a cero|win to nil|gana sin recibir)\b/,
-  winsSet: /\b(gana (al menos )?un set|gana 1 set|to win a set|win a set|gana set)\b/,
+  // «gana algún set», «Ganará 1 set · Sí» (Playdoit «Jugador - Ganará 1 set»), «Un set Pegula», «al menos un set»: gana AL MENOS un set
+  winsSet: /\b(gana(?:r|ra)? (?:al menos |por lo menos |algun |algún )?(?:un|1) set|gana(?:r|ra)? algun set|(?:al|por lo) menos (?:un|1) set|algun set|to win a set|win a set|gana set|un set)\b/,
   total: /\b(total|totales|o\/u|ou|over\/under|altas y bajas)\b/,
   teamTotal: /\b(team total|total del equipo|total de equipo|tt)\b/,
   result: /\b(1x2|resultado final|resultado|tiempo regular 1x2|3 vias|three way|match result|full time result)\b/,
@@ -108,7 +118,7 @@ const W = {
   match: /\b(partido|match|juego total|total del partido)\b/,
 };
 
-const STOP = new Set(['primer', 'primero', 'ultimo', 'cualquier', 'momento', 'goleador', 'anotador', 'anytime', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'a', 'al', 'y', 'o', 'vs', 'v', 'to', 'the', 'por', 'para', 'con', 'que', 'mas', 'menos', 'total', 'over', 'under', 'jugador', 'player', 'goles', 'gol', 'goals', 'puntos', 'pts', 'points', 'juegos', 'games', 'linea', 'line']);
+const STOP = new Set(['primer', 'primero', 'ultimo', 'cualquier', 'momento', 'goleador', 'anotador', 'anytime', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'a', 'al', 'y', 'o', 'vs', 'v', 'to', 'the', 'por', 'para', 'con', 'que', 'mas', 'menos', 'total', 'over', 'under', 'jugador', 'player', 'goles', 'gol', 'goals', 'puntos', 'pts', 'points', 'juegos', 'games', 'linea', 'line', 'encuentro']);
 
 /** Betting vocabulary that must never fuzzy-match a team name ("Altas" ≈ "Atlas", "Over" ≈ "Rover"). */
 const MARKET_WORDS = new Set(['altas', 'alta', 'bajas', 'baja', 'over', 'under', 'mas', 'menos', 'total', 'totales', 'gana', 'ganador', 'ganar', 'empate', 'empata',
@@ -181,22 +191,49 @@ function yesNo(t: string, dflt: Side = 'yes'): Side {
   return dflt;
 }
 
-function ou(t: string): { side?: 'over' | 'under'; line?: number; signed?: boolean } {
+function ou(t: string): { side?: 'over' | 'under'; line?: number; signed?: boolean; plus?: boolean } {
   // «Total de goles - Más/menos de 1,5 · Más 1,5 Goles» (2026-11-09): el encabezado «más/menos de N» no dice el lado; se borra
   t = t.replace(/\b(mas|over)\s*\/\s*(menos|under)(\s+de)?(\s+\d+(\.\d+)?)?/g, ' ').replace(/\b(menos|under)\s*\/\s*(mas|over)(\s+de)?(\s+\d+(\.\d+)?)?/g, ' ');
   const o = t.match(OVER_RE);
   const u = t.match(UNDER_RE);
-  if (o && (!u || o.index! <= u.index!)) return { side: 'over', line: Number(o[1]) };
-  if (u) return { side: 'under', line: Number(u[1]) };
+  // «Más de 2.5/3» = 2.75 (línea asiática de cuarto escrita en dos mitades); solo con «/» (tras una coma suele ir la cuota)
+  const quarter = (m: RegExpMatchArray) => {
+    const a = Number(m[1]);
+    const b = t.slice(m.index! + m[0].length).match(/^\s*\/\s*(\d+(?:\.\d+)?)/);
+    return b && Math.abs(Number(b[1]) - a) === 0.5 && (a * 2) % 1 === 0 ? (a + Number(b[1])) / 2 : a;
+  };
+  if (o && (!u || o.index! <= u.index!)) return { side: 'over', line: quarter(o) };
+  if (u) return { side: 'under', line: quarter(u) };
   const s = t.match(SIGNED_TOTAL_RE);
   if (s) return { side: s[1] === '+' ? 'over' : 'under', line: Number(s[2]), signed: true };
+  const p = t.match(PLUS_TOTAL_RE);
+  if (p) return { side: 'over', line: Number(p[1]) - 0.5, plus: true };
   return {};
+}
+
+/** «+1.0,+1.5» / «+1/+1.5» → 1.25: the two halves of an Asian quarter line (the second inherits the first's sign). */
+function quarterLine(t: string): number | undefined {
+  const m = t.match(QUARTER_HCP_RE);
+  if (!m) return undefined;
+  const [sa, sep, sb] = [m[1]!, m[2]!, m[3]!];
+  // con coma, solo si las dos mitades llevan signo («+1.0,+1.5»): «-3.5, 1.90» es línea y cuota
+  if (sep === ',' && !(/^[+-]/.test(sa) && /^[+-]/.test(sb))) return undefined;
+  const a = Number(sa);
+  const b = /^[+-]/.test(sb) || !/^-/.test(sa) ? Number(sb) : -Number(sb);
+  if (![a, b].every((x) => Number.isFinite(x) && (x * 2) % 1 === 0) || Math.abs(a - b) !== 0.5 || (a > 0 && b < 0) || (a < 0 && b > 0)) return undefined;
+  return (a + b) / 2;
 }
 
 /** Parse one leg's market + selection wording. `original` keeps casing for player names. */
 export function parseMarketText(original: string, ctx: RuleContext): RuleResult {
   // «Hándicap - Otras opciones - 2 opciones · ATL Falcons +9.5»: el «- 2» de «2 opciones» se leía como la línea (2026-11-09)
   let t = ` ${norm(original).replace(/[·•|]/g, ' ').replace(/(?:-\s*)?\b\d+\s+opciones\b/g, ' ').replace(/\botras opciones\b/g, ' ')} `;
+  // «7 o más asistencias» / «al menos 7 asistencias» / «10 or more» = «7+» (sin esto «al menos 7» se leía «menos de 7» y
+  // «7 o más asistencias (Wemby)» acababa en «Wemby ganador», 51972 / PENDIENTE §10.1). «al menos un set» no es un N+.
+  t = t
+    .replace(/\b(?:al|por lo) menos (\d{1,3})(?![\d.])(?!\s*sets?\b)/g, ' $1+ ')
+    .replace(/(?<![\d.])(\d{1,3}) (?:o|or) (?:mas|more)\b(?!\s+de\b)/g, ' $1+ ')
+    .replace(/\bminimo (\d{1,3})(?![\d.])(?!\s*sets?\b)/g, ' $1+ ');
   const r: RuleResult = { confidence: 1, notes: [] };
 
   // HT/FT first: its keywords ("ht", "medio tiempo") would otherwise be read as a period
@@ -205,7 +242,8 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     r.kind = 'ht_ft';
     r.rule = 'ht_ft';
     const rest = t.replace(W.htft, ' ');
-    const m = rest.match(htftPair);
+    // con la palabra explícita («Doble resultado · Partizan - Partizan») el par también puede ir separado por guion
+    const m = rest.match(htftPair) ?? (W.htft.test(t) ? rest.match(/(?:^|\s)([a-z0-9.]+(?: [a-z0-9.]+)?)\s+-\s+([a-z0-9.]+(?: [a-z0-9.]+)?)(?=\s|$)/) : null);
     if (m) {
       const slot = (s: string) => {
         const x = s.trim().split(' ').pop()!;
@@ -219,6 +257,24 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
       if (a && b) r.value = `${a}/${b}`;
     }
     if (!r.value) r.notes.push('HT/FT without a readable pair');
+    return r;
+  }
+
+  // tenis «gana algún set» / «Ganará 1 set · Sí» / «Un set Pegula» = gana AL MENOS un set (tipos 192/193), antes de que «1 set» se
+  // lea como «1er set» (51874 acabó en ganador del set 1, 51886/49133 en ganador del partido). «Gana 1° set» sí es el primer set.
+  if (ctx.sport === 'tennis' && W.winsSet.test(t) && !/\d\s*[°º]|\b\d(?:st|er|ro)\b/i.test(original) && !W.hcp.test(t)) {
+    const teamsWs = findTeams(t, ctx);
+    if (ou(t).side) {
+      // «gana un set y más de 20.5 juegos»: combinado que no existe en el catálogo
+      r.notes.push('wins a set combined with a total is not supported');
+      r.unsupportedMarket = 'wins_a_set + total';
+      return r;
+    }
+    r.kind = 'wins_a_set';
+    r.rule = 'wins_a_set';
+    if (teamsWs[0]) { r.team = teamsWs[0].name; r.teamSlot = teamsWs[0].slot; r.marketTeam = teamsWs[0].slot; }
+    if (teamsWs.length !== 1) r.notes.push(teamsWs.length ? 'wins a set: two players named' : 'wins a set without player');
+    r.side = yesNo(t.replace(W.winsSet, ' '));
     return r;
   }
 
@@ -258,6 +314,12 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     return r;
   }
   const bttsHit = W.btts.test(t);
+  // «Ambos equipos anotarán 90/100 puntos» (básquet) no es el «ambos marcan» del fútbol: ese mercado no está en el catálogo
+  if (bttsHit && (!['soccer', 'ice_hockey'].includes(ctx.sport) || /\b(?:marcan|anotan|anotaran|marcaran)\s+(?:x|\d+)\b|\bpuntos\b/.test(t))) {
+    r.notes.push('«ambos equipos anotan N puntos» is not supported (not soccer «ambos marcan»)');
+    r.unsupportedMarket = 'btts_points';
+    return r;
+  }
   if (bttsHit && oux.side && /\by\b|&|\+/.test(t)) {
     kind('total_btts', 'total_btts');
     r.value = `${oux.side}&${yesNo(t.replace(OVER_RE, ' ').replace(UNDER_RE, ' '))}`;
@@ -319,7 +381,8 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     if (!r.player) r.notes.push('goalscorer without player name');
     return r;
   }
-  if (ctx.sport === 'basketball') {
+  // «Hándicap · BKN Nets +8.5 puntos»: la palabra hándicap manda; «puntos» es la unidad de la línea, no un prop de jugador (58930, 51928)
+  if (ctx.sport === 'basketball' && !W.hcp.test(t)) {
     let stats: string[] = W.pra.test(t) ? ['player_pra'] : ([['player_rebounds', W.rebounds], ['player_assists', W.assists], ['player_threes', W.threes], ['player_points', W.points]] as const).filter(([, re]) => re.test(t)).map(([k]) => k);
     // «20+ puntos, asistencias y rebotes» / «puntos y asistencias»: combinados que Playdoit sí ofrece en la NBA (2026-11-09)
     const has = (k: string) => stats.includes(k);
@@ -330,12 +393,14 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     if (stats.length > 1) r.notes.push(`several player stats in one selection (${stats.join(', ')}) — combined props are not supported`);
     const stat: MarketKind | undefined = stats.length === 1 ? (stats[0] as MarketKind) : undefined;
     const name = stat ? leftover(original, t, teamNames) : undefined;
-    const isTeam = name && teamNames.some((n) => teamSimilarity(name, n) >= 0.8);
+    // «BOS Celtics -3.5 puntos» deja «BOS»: las palabras que quedan son del equipo nombrado, no un jugador
+    const teamToks = new Set(teams.flatMap((h) => normalizeName(h.name).tokens));
+    const isTeam = name && (teamNames.some((n) => teamSimilarity(name, n) >= 0.8) || (teamToks.size > 0 && normalizeName(name).tokens.every((tok) => teamToks.has(tok))));
     if (stat && name && !isTeam) {
       kind(stat, 'player_stat');
       r.player = name;
       const ms = t.match(MILESTONE_RE);
-      if (!oux.side && ms && ms[1]) r.value = `${ms[1]}+`;
+      if ((!oux.side || oux.plus) && ms && ms[1]) r.value = `${ms[1]}+`;
       else Object.assign(r, { side: oux.side, line: oux.line });
       return r;
     }
@@ -352,13 +417,6 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     kind('clean_sheet', 'clean_sheet');
     setTeam(team);
     r.side = yesNo(t.replace(W.cleanSheet, ' '));
-    r.marketTeam = team?.slot;
-    return r;
-  }
-  if (ctx.sport === 'tennis' && W.winsSet.test(t)) {
-    kind('wins_a_set', 'wins_a_set');
-    setTeam(team);
-    r.side = yesNo(t.replace(W.winsSet, ' '));
     r.marketTeam = team?.slot;
     return r;
   }
@@ -403,6 +461,16 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
   const signedLine = signedAll.find((x) => Math.abs(Number(x)) < 100);
   const signed = signedLine ? ([signedLine, signedLine] as unknown as RegExpMatchArray) : null;
   const hcpWord = W.hcp.test(t);
+  // tenis «Lorenzo Musetti - Ganará 2-0 (Apuestas al set)»: marcador exacto en sets (tipo 199), no hándicap de sets 0.0 (8777)
+  const setScore = ctx.sport === 'tennis' && !hcpWord && !oux.side ? t.match(SCORE_RE) : null;
+  if (setScore && Number(setScore[1]) <= 3 && Number(setScore[2]) <= 3 && Number(setScore[1]) !== Number(setScore[2]) && (W.sets.test(t) || W.win.test(t))) {
+    kind('correct_score', 'set_score');
+    setTeam(team);
+    const [a, b] = [Number(setScore[1]), Number(setScore[2])];
+    r.value = team?.slot === 'away' ? `${Math.min(a, b)}:${Math.max(a, b)}` : team?.slot === 'home' ? `${Math.max(a, b)}:${Math.min(a, b)}` : `${a}:${b}`;
+    if (!team?.slot) r.notes.push('set score read without knowing which player it refers to');
+    return r;
+  }
   if (ctx.sport === 'tennis' && W.sets.test(t) && (hcpWord || signed) && !W.total.test(t)) {
     kind('set_handicap', 'set_handicap');
     setTeam(team);
@@ -419,7 +487,10 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     }
     r.side = team?.slot ?? (r.team ? 'home' : undefined);
     const num = signed ?? t.match(/\(\s*([+-]?\d{1,2}(?:\.\d+)?)\s*\)/) ?? (hcpWord ? t.match(/(?:^|\s)(0(?:\.\d+)?)(?=\s|$)/) : null);
-    if (num) r.line = Number(num[1]!.replace(/\s/g, ''));
+    // «Países Bajos +1.0,+1.5» es +1.25 (antes se quedaba en +1, 9396)
+    const q = quarterLine(t);
+    if (q !== undefined) r.line = q;
+    else if (num) r.line = Number(num[1]!.replace(/\s/g, ''));
     if (!team && !r.team) r.notes.push('handicap without team');
     return r;
   }
@@ -428,15 +499,27 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
     r.side = /\b(impar|odd)\b/.test(t) ? 'odd' : 'even';
     return r;
   }
-  if (oux.side && team && W.win.test(t) && /\by\b|&|\+/.test(t.replace(OVER_RE, ' ').replace(UNDER_RE, ' '))) {
-    kind('result_total', 'result_total');
+  // «Encuentro - Resultado y total de juegos · Tomas Machac y menos de 21.5» (51205): ganador Y total del partido, no juegos de Machac.
+  // En tenis «Jugador y menos de N» sin más palabras también es ese combinado (inferido: confianza baja → se confirma con la IA)
+  const joined = /\by\b|&|\+/.test(t.replace(OVER_RE, ' ').replace(UNDER_RE, ' ').replace(PLUS_TOTAL_RE, ' '));
+  const tennisCombo = ctx.sport === 'tennis' && teams.length === 1 && /\by\s+(?:mas|menos|over|under)\b/.test(t) && !W.teamTotal.test(t);
+  if (oux.side && team && joined && (W.win.test(t) || W.result.test(t) || tennisCombo)) {
+    if (ctx.sport === 'tennis' && r.period?.startsWith('set_')) {
+      // «Muchova gana y menos de 10.5 juegos 2º set»: ¿gana el set o el partido? y «ganador y total» de un set no está en el catálogo
+      r.notes.push('winner & total of a single set is not supported');
+      r.unsupportedMarket = 'result_total_set';
+      return r;
+    }
+    kind('result_total', 'result_total', W.win.test(t) || W.result.test(t) ? 1 : 0.85);
     setTeam(team);
     if (team.slot) r.value = `${team.slot}&${oux.side}`;
     r.line = oux.line;
     return r;
   }
   if (oux.side || W.total.test(t)) {
-    const teamScoped = W.teamTotal.test(t) || (!!team && teams.length === 1 && !W.match.test(t) && !/\bvs\b/.test(t));
+    // tenis: los juegos de UN set siempre son el total del set (no existe «juegos del jugador» por set: «menos de 10.5 juegos 2º set (Muchova)», 51847)
+    const setTotal = ctx.sport === 'tennis' && !!r.period?.startsWith('set_') && !W.teamTotal.test(t);
+    const teamScoped = !setTotal && (W.teamTotal.test(t) || (!!team && teams.length === 1 && !W.match.test(t) && !/\bvs\b/.test(t)));
     if (teamScoped && team) {
       kind('team_total', 'team_total', W.teamTotal.test(t) ? 1 : 0.85);
       setTeam(team);
@@ -477,6 +560,11 @@ export function parseMarketText(original: string, ctx: RuleContext): RuleResult 
       setTeam(team);
       r.side = team?.slot ?? (team ? 'home' : undefined);
     }
+    return r;
+  }
+  // un nombre con una estadística que no se entendió («7 o más asistencias (Wemby)», «Shelton 15 aces») nunca es «ganador»
+  if (STAT_WORD.test(t)) {
+    r.notes.push(`statistic mentioned but not understood — not read as winner`);
     return r;
   }
   if (W.win.test(t) || team) {

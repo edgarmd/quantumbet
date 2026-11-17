@@ -13,7 +13,7 @@
  *   💰 Playdoit 1.51 ✓
  *   💵 $20 · normal
  */
-import { formatOdds } from '../altenar/odds.js';
+import { formatOdds, parseOddsText } from '../altenar/odds.js';
 import { legEventText, type Bet, type Leg } from '../model/bet.js';
 import { KIND_LABEL, PERIOD_LABEL, selectionLabel, TEAM_SCOPED_KINDS } from '../model/market.js';
 import type { BetResult } from '../model/result.js';
@@ -36,10 +36,39 @@ const SPANISH: Array<[RegExp, (...m: string[]) => string]> = [
   [/LLM period (\S+) (?:≠ (\S+)|not in the text)/, () => 'la IA leyó otro periodo (tiempo/mitad) del que dice el texto'],
   [/total read as team total of "([^"]+)"/, (_, t) => `el total parece ser solo de ${t}`],
   [/inferred (\w+) \(rule [^)]*\) without confirmation/, (_, k) => `se dedujo ${KIND_ES(k)} sin confirmarlo`],
+  // notas de src/markets (rules.ts / normalizer.ts), en inglés para el registro
+  [/(?:double chance |european handicap )?side taken from the named team$/, () => 'no dice si el equipo es local o visita: se tomó por su nombre'],
+  [/side \S+→\S+ from team "([^"]+)"$/, (_, t) => `el lado se tomó del equipo nombrado (${t})`],
+  [/HT\/FT without a readable pair$/, () => 'medio tiempo/final sin un resultado legible'],
+  [/period "([^"]+)" not supported$/, (_, p) => `el periodo «${p}» no se maneja`],
+  [/set winner without set number$/, () => 'ganador de set sin decir qué set'],
+  [/shots of a player .* not supported$/, () => 'los remates de un jugador no se manejan'],
+  [/goalscorer without player name$/, () => 'goleador sin nombre del jugador'],
+  [/several player stats in one selection.*$/, () => 'varias estadísticas de jugador juntas: no se manejan'],
+  [/handicap without team$/, () => 'hándicap sin equipo'],
+  [/total without over\/under$/, () => 'total sin decir más o menos'],
+  [/score read without knowing which side it refers to$/, () => 'marcador sin saber de qué lado es'],
+  [/alias "([^"]+)" → (\w+) but the selection reads as (\w+)$/, (_, a, k1, k2) => `«${a}» suele ser ${KIND_ES(k1)}, pero la selección se lee como ${KIND_ES(k2)}`],
+  [/market of team "([^"]+)" \(from the AI\)$/, (_, t) => `mercado del equipo ${t} (según la IA)`],
+  [/"([^"]+)" looks like "([^"]+)" \((\w+)\) — needs validation$/, (_, a, b, k) => `«${a}» se parece a «${b}» (${KIND_ES(k)}): falta confirmarlo`],
 ];
 const toSpanish = (r: string) => SPANISH.reduce((t, [re, f]) => t.replace(re, (...m: string[]) => f(...m)), r);
+/** Lo que siga en inglés tras traducir es una nota interna: no va al chat (2026-11-16: «side taken from the named team», tarjeta 49966). */
+const ENGLISH = /\b(the|without|from|taken|supported|needs|should|found|missing|unknown|of|and|but|looks|reads?|named|side|with|by|is|are|was|picked|listed|to)\b/i;
 export const cleanReasons = (reasons: string[] = [], max = 3) =>
-  reasons.map(toSpanish).filter((r) => r && !TECHNICAL.test(r) && !/\bLLM\b/.test(r)).slice(0, max).map((r) => (r.length > 110 ? `${r.slice(0, 107)}…` : r));
+  reasons.map(toSpanish).filter((r) => r && !TECHNICAL.test(r) && !/\bLLM\b/.test(r) && !ENGLISH.test(r)).slice(0, max).map((r) => (r.length > 110 ? `${r.slice(0, 107)}…` : r));
+
+/**
+ * La cuota que escribió el tipster, siempre en decimal con 2 decimales: «1.600» → 1.60, «-110» → 1.91, «+150» → 2.50, «5/2» → 3.50.
+ * Si no se entiende con certeza, undefined (no se muestra un texto crudo que podría ser americano).
+ */
+export function tipOdds(raw: string | null | undefined): string | undefined {
+  const t = raw?.trim();
+  if (!t) return undefined;
+  const p = parseOddsText(t) ?? parseOddsText(t.match(/[+-]\d{3,5}(?!\d)|\d+[.,]\d+|\d+\/\d+/)?.[0]);
+  if (!p) return undefined;
+  return formatOdds(p.format === 'decimal' ? p.decimal : Math.round(p.decimal * 100) / 100, 'decimal');
+}
 
 /** Lo que quede en inglés de las etiquetas canónicas («Over 2.5», «Yes») → español. */
 const es = (t: string) => t.replace(/\bOver\b/g, 'Más de').replace(/\bUnder\b/g, 'Menos de').replace(/\bYes\b/g, 'Sí').replace(/\bDraw\b/g, 'Empate').replace(/\bHome\b/g, 'Local').replace(/\bAway\b/g, 'Visita');
@@ -75,14 +104,17 @@ export function legParts(leg: Leg, resolved?: BetResult['legs'][number]['resolve
 }
 
 const eventLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved']) => escapeHtml(resolved?.event.name ?? legEventText(leg));
-const whenLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved']) => {
-  const at = hhmm(resolved?.event.startTime ?? leg.event.startTime);
-  const league = resolved?.event.league ?? leg.league;
+/** Hora del partido: la de la casa que lo resolvió (Playdoit, o cualquier otra que sí lo encontró), si no la del tipster. */
+const startOf = (leg: Leg, i: number, resolved?: BetResult['legs'][number]['resolved'], others?: Array<BetResult | undefined>) =>
+  resolved?.event.startTime ?? others?.map((o) => o?.legs[i]?.resolved?.event.startTime).find(Boolean) ?? leg.event.startTime;
+const whenLine = (leg: Leg, resolved?: BetResult['legs'][number]['resolved'], others?: Array<BetResult | undefined>) => {
+  const at = hhmm(startOf(leg, 0, resolved, others));
+  const league = resolved?.event.league ?? others?.map((o) => o?.legs[0]?.resolved?.event.league).find(Boolean) ?? leg.league;
   return [at ? `🕔 ${at}` : '', league ? escapeHtml(league) : ''].filter(Boolean).join(' · ');
 };
 
-/** Bloque del/los pick(s): sencilla = partido grande + pick; combinada = lista numerada. */
-export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => string | undefined): string[] {
+/** Bloque del/los pick(s): sencilla = partido grande + pick; combinada = lista numerada. `others`: lo que resolvieron las demás casas (hora del partido). */
+export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => string | undefined, others?: Array<BetResult | undefined>): string[] {
   const icon = SPORT_ICON[bet.legs[0]?.sport ?? ''] ?? '🎯';
   const out: string[] = [];
   if (bet.legs.length === 1) {
@@ -90,7 +122,7 @@ export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => s
     const r = result?.legs[0]?.resolved;
     const { pick, market } = legParts(leg, r);
     out.push(`${icon} <b>${eventLine(leg, r)}</b>`);
-    const w = whenLine(leg, r);
+    const w = whenLine(leg, r, others);
     if (w) out.push(w);
     out.push('', `🎯 <b>${escapeHtml(pick)}</b>${odds?.(0) ? `  ·  ${odds(0)}` : ''}`, `<i>${escapeHtml(market)}</i>`);
     return out;
@@ -99,8 +131,8 @@ export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => s
   bet.legs.forEach((leg, i) => {
     const r = result?.legs[i]?.resolved;
     const { pick, market } = legParts(leg, r);
-    const at = hhmm(r?.event.startTime ?? leg.event.startTime);
-    const o = odds?.(i) ?? (r?.selection.priceDecimal ? formatOdds(r.selection.priceDecimal) : leg.raw?.odds ? escapeHtml(leg.raw.odds) : undefined);
+    const at = hhmm(startOf(leg, i, r, others));
+    const o = odds?.(i) ?? (r?.selection.priceDecimal ? formatOdds(r.selection.priceDecimal) : tipOdds(leg.raw?.odds));
     out.push(`${NUM[i] ?? `${i + 1}.`} <b>${eventLine(leg, r)}</b>${at ? ` · ${at}` : ''}`, `      ${escapeHtml(pick)}${o ? ` · <b>${o}</b>` : ''} · <i>${escapeHtml(market)}</i>`);
   });
   return out;
@@ -108,9 +140,11 @@ export function picksBlock(bet: Bet, result?: BetResult, odds?: (i: number) => s
 
 const legOdds = (bet: Bet) => (i: number) => {
   const l = bet.legs[i];
-  const raw = l?.raw?.odds?.trim();
-  if (raw) return escapeHtml(raw);
-  return l?.odds ? (l.odds.format === 'decimal' ? l.odds.value.toFixed(2) : formatOdds(l.odds.format === 'american' ? (l.odds.value > 0 ? 1 + l.odds.value / 100 : 1 + 100 / Math.abs(l.odds.value)) : l.odds.value)) : undefined;
+  const raw = tipOdds(l?.raw?.odds);
+  if (raw) return raw;
+  if (!l?.odds) return undefined;
+  const d = l.odds.format === 'american' ? (Math.abs(l.odds.value) >= 100 ? (l.odds.value > 0 ? 1 + l.odds.value / 100 : 1 + 100 / Math.abs(l.odds.value)) : NaN) : l.odds.value;
+  return d > 1 ? formatOdds(Math.round(d * 100) / 100, 'decimal') : undefined;
 };
 
 /**
@@ -140,6 +174,12 @@ export function whyNot(reason: string | undefined, alts?: string): string {
   const mk = r.match(/^(\w+)\/\w+ not offered for/);
   if (mk) return `${pre}no ofrece ${KIND_ES(mk[1]!)} en ese partido`;
   if (/no está en «Crear apuesta»|no deja juntar/.test(r)) return `${pre}${r.replace(/ de Playdoit/, '')}`;
+  // la causa real antes que «no encontré el partido»: un 403 de Cloudflare o una lista que dejó de actualizarse no son «no existe»
+  if (/\b403\b|cloudflare|ACCESS_BLOCKED|CAPTCHA|challenge|acceso bloqueado/i.test(r)) return `${pre}bloqueó la lectura (Cloudflare): reintenta en un rato`;
+  if (/index stale/i.test(r)) return `${pre}su lista de partidos está desactualizada (no se ha podido leer la casa)`;
+  if (/index empty/i.test(r)) return `${pre}no pude leer su lista de partidos (llegó vacía)`;
+  if (/timeout|timed out|exceeded|TIMEOUT|aborted/i.test(r)) return `${pre}no respondió a tiempo`;
+  if (/could not look up|NETWORK|fetch failed|HTTP \d{3}|ECONN|ENOTFOUND|socket|network/i.test(r)) return `${pre}no se pudo leer la casa (falla de red)`;
   if (/no event matches|EVENT_NOT_FOUND|not indexed|not available/i.test(r)) return 'no encontré el partido';
   if (/^line .* not offered|LINE_NOT/i.test(r)) return 'no tiene esa línea';
   if (/not offered for|MARKET_NOT_FOUND/i.test(r)) return 'no ofrece ese mercado';
@@ -150,6 +190,7 @@ export function whyNot(reason: string | undefined, alts?: string): string {
   if (/same event|repeats the selection|PARLAY_INCOMPATIBLE/i.test(r)) return `${pre}no combina piernas del mismo partido`;
   if (/matches neither/i.test(r)) return 'el equipo no es de ese partido';
   if (/ambiguous/i.test(r)) return 'hay dos partidos parecidos: no adivino';
-  if (/timeout|exceeded|NETWORK/i.test(r)) return 'no respondió a tiempo';
+  // nada técnico al chat (rutas, flechas, códigos, inglés): el detalle se queda en el registro
+  if (/→|\/\w+\/|\bHTTP\b|Error\b|undefined|\b[A-Z]{3,}_[A-Z_]+\b/.test(r) || ENGLISH.test(r)) return `${pre}no se pudo consultar`;
   return r.length > 70 ? `${r.slice(0, 67)}…` : r || 'sin respuesta';
 }

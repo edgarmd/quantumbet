@@ -13,6 +13,31 @@ interface Update {
   callback_query?: { id: string; data?: string; from: { id: number }; message?: { chat: { id: number } } };
 }
 
+/** A Bot API answer with `ok: false` (Telegram received the request and said no). */
+export class BotApiError extends Error {
+  constructor(method: string, readonly code: number | undefined, description: string | undefined, readonly retryAfterS?: number) {
+    super(`Bot API ${method}: ${description}`);
+    this.name = 'BotApiError';
+  }
+}
+
+/**
+ * Worth sending again: the request never got an answer (fetch failed, connection reset, DNS, timeout) or Telegram had a moment
+ * (5xx, 429 flood control). A 400 («can't parse entities», message too long…) fails the same way every time: never retried.
+ */
+export function transientSendError(e: unknown): boolean {
+  if (e instanceof BotApiError) return e.code === 429 || (e.code !== undefined && e.code >= 500);
+  const m = `${e instanceof Error ? `${e.name} ${e.message} ${String((e as { cause?: unknown }).cause ?? '')}` : String(e)}`;
+  return /fetch failed|network|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket|other side closed|TimeoutError|timed? ?out|aborted due to timeout/i.test(m);
+}
+
+/** The `result` of a Bot API answer, or a BotApiError (a 502 page from a proxy is not JSON: it still counts as a 5xx). */
+async function botResult<T>(method: string, res: Response): Promise<T> {
+  const j = (await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status} (no JSON)` }))) as { ok: boolean; result?: T; description?: string; error_code?: number; parameters?: { retry_after?: number } };
+  if (!j.ok) throw new BotApiError(method, j.error_code ?? (res.status >= 400 ? res.status : undefined), j.description, j.parameters?.retry_after);
+  return j.result as T;
+}
+
 export class BotApiNotifier implements Notifier {
   readonly kind = 'bot';
   /** @usuario del bot (tras start), para leer su chat en auditorías. */
@@ -24,7 +49,11 @@ export class BotApiNotifier implements Notifier {
   private btn?: (b: ButtonContext) => Promise<void> | void;
   private txt?: (t: TextContext) => Promise<void> | void;
 
-  constructor(private readonly token: string, private adminChatId: string | undefined, private readonly log: Logger, private readonly fetchImpl: typeof fetch = fetch) {}
+  /**
+   * `retryDelaysMs`: waits between attempts of a send that failed by network (2026-11-16: «notification failed: fetch failed» lost
+   * the card of #1412). One entry per retry; [] = no retries.
+   */
+  constructor(private readonly token: string, private adminChatId: string | undefined, private readonly log: Logger, private readonly fetchImpl: typeof fetch = fetch, private readonly retryDelaysMs: number[] = [2_000, 5_000, 15_000]) {}
 
   private async api<T = unknown>(method: string, body: Record<string, unknown>, timeoutMs = 10_000, signal?: AbortSignal): Promise<T> {
     const res = await this.fetchImpl(`https://api.telegram.org/bot${this.token}/${method}`, {
@@ -33,9 +62,22 @@ export class BotApiNotifier implements Notifier {
       body: JSON.stringify(body),
       signal: signal ?? AbortSignal.timeout(timeoutMs),
     });
-    const j = (await res.json()) as { ok: boolean; result: T; description?: string };
-    if (!j.ok) throw new Error(`Bot API ${method}: ${j.description}`);
-    return j.result;
+    return botResult<T>(method, res);
+  }
+
+  /** Runs a send again when it failed by network / 5xx / 429, waiting `retryDelaysMs` (or Telegram's retry_after) in between. */
+  private async withRetry<T>(what: string, fn: () => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (e) {
+        const delay = this.retryDelaysMs[attempt];
+        if (delay === undefined || !transientSendError(e)) throw e;
+        const wait = e instanceof BotApiError && e.retryAfterS ? Math.max(delay, e.retryAfterS * 1000) : delay;
+        this.log.warn(`[bot] ${what} failed (${e instanceof Error ? e.message : e}): retry ${attempt + 1}/${this.retryDelaysMs.length} in ${Math.round(wait / 1000)} s`);
+        await new Promise((r) => setTimeout(r, wait));
+      }
+    }
   }
 
   async start(): Promise<void> {
@@ -156,9 +198,7 @@ export class BotApiNotifier implements Notifier {
   /** Multipart call (photos). */
   private async apiForm<T = unknown>(method: string, form: FormData, timeoutMs = 30_000): Promise<T> {
     const res = await this.fetchImpl(`https://api.telegram.org/bot${this.token}/${method}`, { method: 'POST', body: form, signal: AbortSignal.timeout(timeoutMs) });
-    const j = (await res.json()) as { ok: boolean; result: T; description?: string };
-    if (!j.ok) throw new Error(`Bot API ${method}: ${j.description}`);
-    return j.result;
+    return botResult<T>(method, res);
   }
 
   private static reply(opts?: SendOptions) {
@@ -202,14 +242,14 @@ export class BotApiNotifier implements Notifier {
       form.set('photo', blob(photos[0]!), fileName(photos[0]!, 0));
       form.set('caption', caption);
       form.set('parse_mode', 'HTML');
-      const r = await this.apiForm<{ message_id: number }>('sendPhoto', form);
+      const r = await this.withRetry('sendPhoto', () => this.apiForm<{ message_id: number }>('sendPhoto', form));
       this.mark(r.message_id);
       this.log.info(`[bot] → foto #${r.message_id} «${src.channel}»`);
       return String(r.message_id);
     }
     form.set('media', JSON.stringify(photos.map((f, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 ? { caption, parse_mode: 'HTML' } : {}) }))));
     photos.forEach((p, i) => form.set(`p${i}`, blob(p), fileName(p, i)));
-    const r = await this.apiForm<Array<{ message_id: number }>>('sendMediaGroup', form);
+    const r = await this.withRetry('sendMediaGroup', () => this.apiForm<Array<{ message_id: number }>>('sendMediaGroup', form));
     r.forEach((x) => this.mark(x.message_id));
     this.log.info(`[bot] → álbum #${r.map((x) => x.message_id).join(',')} «${src.channel}»`);
     return r[0] ? String(r[0].message_id) : undefined;
@@ -220,14 +260,15 @@ export class BotApiNotifier implements Notifier {
       this.log.warn('[bot] TG_ADMIN_CHAT_ID not set: notification not sent');
       return undefined;
     }
-    const result = await this.api<{ message_id: number }>('sendMessage', {
+    const body = {
       chat_id: this.adminChatId,
       text: html.slice(0, 4000),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
       ...this.markup(buttons),
       ...BotApiNotifier.reply(opts),
-    });
+    };
+    const result = await this.withRetry('sendMessage', () => this.api<{ message_id: number }>('sendMessage', body));
     this.mark(result.message_id);
     // una línea por mensaje enviado: así una auditoría ve qué salió dos veces y desde dónde
     this.log.info(`[bot] → #${result.message_id}${opts?.replyTo ? ` ↪${opts.replyTo}` : ''} ${stripHtml(html).replace(/\s+/g, ' ').slice(0, 90)}`);
@@ -239,14 +280,15 @@ export class BotApiNotifier implements Notifier {
       this.log.warn('[bot] TG_ADMIN_CHAT_ID not set: edit not sent');
       return;
     }
-    await this.api('editMessageText', {
+    const body = {
       chat_id: this.adminChatId,
       message_id: Number(messageId),
       text: html.slice(0, 4000),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
       ...this.markup(buttons),
-    });
+    };
+    await this.withRetry('editMessageText', () => this.api('editMessageText', body));
   }
 
   onCommand(fn: (c: CommandContext) => Promise<void> | void): void {

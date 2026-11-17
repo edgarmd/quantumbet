@@ -48,7 +48,7 @@ export interface ToBetContext {
 /** «Crear apuesta» / totales de 3 opciones: sus líneas enteras son N.5 (más de 0 = más de 0.5). */
 const THREE_WAY = /crear apuesta|3 opciones|tres opciones/;
 const PROMO_BANNER = /juega con responsabilidad|autoprohibicion|sin diversion no hay juego|apuesta \d+ ?€? ?gana \d+|bono de bienvenida|cuota mejorada|supercuota/;
-const UNSUPPORTED_MARKET = /mercado no soportado|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta|\baces?\b|dobles? faltas?/;
+const UNSUPPORTED_MARKET = /mercado no soportado|antes del minuto|antes del min\b|proximo gol antes|lider (tras|despues|luego)|clasifica|se clasific|avanza de ronda|pasa de ronda|\brobos?\b|\btapones?\b|\bparadas?\b|atajadas|jugador realiza|realiza \d+\+? tiros|ambos equipos recibir|ambos reciben tarjeta|\baces?\b|dobles? faltas?|ambos (?:equipos )?(?:anotan|anotaran|marcan|marcaran)\s+(?:x|\d+)\s*(?:puntos|pts)\b/;
 const UNSUPPORTED = /\b(lol|lcs|lec|emea|valorant|cs2?|counter.?strike|dota|mapa \d|esports?|e-sports|padel|f1|formula 1|gran premio|gp \w+|motogp|ufc|mma|boxeo|ping ?pong|tenis de mesa|dardos|darts|inhibidores|coches)\b/;
 
 /**
@@ -120,11 +120,17 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // sin partido identificable (ni equipos, ni jugador, ni evento escrito) o sin selección, no hay nada que apostar
   // un equipo o jugador nombrado basta aunque no se diga el rival («Gana Djokovic segundo set», «Portugal gana o empata»): el
   // resolvedor busca su partido. El «missing: event» del modelo solo cuenta si de verdad nadie está nombrado.
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const noEvent = (l: ExtractedLeg) => !l.home?.trim() && !l.away?.trim() && !l.participants.some((p) => p?.trim()) && !l.team?.trim() && !l.player?.trim() && !l.event_text?.trim();
   const named = (l: ExtractedLeg) => !!(l.home || l.away || l.team || l.player || l.participants.length);
-  if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.some(noEvent)) return ignored('incomplete', 'pick incompleto: no dice el partido');
+  // un JUGADOR de un deporte de equipos sin su partido («Wemby 7+ · 4.10», missing: event, 51972) no basta: el resolvedor busca
+  // equipos, y «Wemby» no lo es. En tenis el jugador sí es el participante.
+  const tok = (s: string) => fold(s).replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length >= 3);
+  const samePerson = (a: string, b: string) => { const A = tok(a); const B = tok(b); return A.some((w) => B.some((v) => v === w || (w.length >= 4 && v.length >= 4 && (v.startsWith(w.slice(0, 4)) || w.startsWith(v.slice(0, 4)))))); };
+  const playerOnly = (l: ExtractedLeg) => l.sport !== 'tennis' && !!l.player?.trim() && !l.home?.trim() && !l.away?.trim() && !l.team?.trim() && !l.event_text?.trim()
+    && (x.missing?.includes('event') || l.participants.every((p) => !p?.trim() || samePerson(p, l.player!)));
+  if ((x.missing?.includes('event') && !x.legs.some(named)) || x.legs.some(noEvent) || x.legs.some(playerOnly)) return ignored('incomplete', 'pick incompleto: no dice el partido');
   if (x.missing?.includes('selection') || x.legs.every((l) => !l.selection_text && !l.market_text)) return ignored('incomplete', 'pick incompleto: no dice la selección');
-  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // regla del usuario (2026-11-06): si ni la captura ni el mensaje dicen QUÉ se apuesta, no se adivina. Caso Sevilla–Alavés:
   // mercado tapado, solo dos botones 3,00 / 1,80 con %; la IA «asumió» Sevilla ganador (estaba a 1,35). Se descarta como incompleto.
   if (x.legs.some((l) => onlyPrice(l)) || [...x.ambiguity_reasons, ...x.legs.flatMap((l) => l.ambiguity_reasons)].some((a) => GUESSED_MARKET.test(fold(a)))) {

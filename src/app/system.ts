@@ -55,7 +55,7 @@ import { PickDecision } from './decision.js';
 import { ResultVerifier } from '../verify/results.js';
 import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
-import { formatUptime, Watchdog, type WatchProbe } from './watchdog.js';
+import { formatUptime, heartbeatHeader, plainCause, Watchdog, type HealthIssue, type WatchProbe } from './watchdog.js';
 import { GramjsSource } from '../telegram/source.js';
 import { photosOf, type TgMessage } from '../telegram/model.js';
 import type { TipImage } from '../interpret/interpreter.js';
@@ -219,6 +219,17 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     engine.events.on('slip', (e: { type: string; requestId: string; reason?: string }) => {
       if (e.type === 'released' && e.reason) bets.log(e.requestId, `slip:${e.reason}`, {});
     });
+    // la ventana de Playdoit se reabrió sola (o no pudo): avisar, porque sin ella no hay cuotas de Playdoit (notifier: late-bound)
+    let reopenFailWarnedAt = 0;
+    engine.events.on('browser', (e: { type: string; error?: string; retryInMin?: number }) => {
+      let text: string | undefined;
+      if (e.type === 'reopened') text = '🔄 <b>Reabrí la ventana de Playdoit</b> (estaba cerrada). Ya vuelvo a leer sus cuotas. Si quieres apostar desde aquí, inicia sesión en esa ventana.';
+      else if (e.type === 'reopen_failed' && Date.now() - reopenFailWarnedAt > 3 * 3_600_000) {
+        reopenFailWarnedAt = Date.now();
+        text = `⚠️ <b>No pude reabrir la ventana de Playdoit</b>: ${escapeHtml(e.error ?? 'error desconocido').slice(0, 160)}. Reintento en ${e.retryInMin ?? '?'} min. Sin esa ventana no hay cuotas de Playdoit.`;
+      }
+      if (text) void notifier.send(text).catch(() => undefined);
+    });
   }
 
   let interpreter: Interpreter | undefined;
@@ -347,6 +358,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, placeBet, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
     const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined, replay: (replayDay = telegram && ocr ? replayFor(telegram, tgStore, ocr, (): Orchestrator => orchestrator!, (chatId) => planReader.isMuted(chatId), log) : undefined) }));
+    // picks atorados («Interpretando…» o a medio preparar) y la cola de reintento de la IA: al arrancar (a los 30 s) y cada 5 min
+    o.startRecovery();
     // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
     const practiceN = Number(process.env.QB_PRACTICE_AT_START ?? 0);
     if (practiceN > 0) setTimeout(() => void o.practice(Math.min(practiceN, 15), (t) => notifier.send(t).then(() => undefined)).catch((e: unknown) => log.warn(`[practice] ${e instanceof Error ? e.message : e}`)), 20_000).unref();
@@ -437,36 +450,66 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     }
   }
 
-  // 24/7: alert through the bot when something stays broken, and say "still alive" once a day
+  // 24/7: alert through the bot when something stays broken (reminding every few hours while it lasts), and say "still alive" once a
+  // day — 🟢 only when nothing is failing. A Mac asleep (lid closed on battery) is detected by the watchdog: one 💤, no ⚠️/✅.
   let watchdog: Watchdog | undefined;
   if (opts.telegram) {
     const minute = 60_000;
-    const probes: WatchProbe[] = [
-      {
-        key: 'telegram', label: 'Lectura de Telegram', graceMs: 2 * minute,
-        check: () => {
-          if (!telegram?.client.connected) return 'desconectado de Telegram';
-          const ok = poller?.stats.lastOkAt;
-          if (!ok) return Date.now() - startedAt > 3 * minute ? 'todavía no completa una lectura de los canales' : undefined;
-          return Date.now() - ok > 3 * app.telegram.pollMs + minute ? `sin leer canales desde ${localTime(ok)}${poller?.stats.lastError ? ` (${poller.stats.lastError.slice(0, 120)})` : ''}` : undefined;
-        },
-      },
-    ];
-    if (engine && opts.browser !== false) {
-      probes.push({
-        key: 'playdoit', label: 'Navegador de Playdoit', graceMs: 10 * minute,
-        check: async () => {
-          const pg = (await engine!.health()).page as { ready?: boolean; error?: string } | null | undefined;
-          return !pg ? 'no iniciado' : pg.error ? pg.error : pg.ready ? undefined : 'la página no está lista';
-        },
-      });
-    }
+    const repeatMs = (Number(process.env.QB_ALERT_REPEAT_H) || 3) * 3600_000;
+    const telegramCheck = () => {
+      if (!telegram?.client.connected) return 'desconectado de Telegram';
+      const ok = poller?.stats.lastOkAt;
+      if (!ok) return Date.now() - startedAt > 3 * minute ? 'todavía no completa una lectura de los canales' : undefined;
+      return Date.now() - ok > 3 * app.telegram.pollMs + minute ? `sin leer canales desde ${localTime(ok)}${poller?.stats.lastError ? ` (${escapeHtml(plainCause(poller.stats.lastError))})` : ''}` : undefined;
+    };
+    const browserCheck = async () => {
+      const pg = (await engine!.health()).page as { ready?: boolean; error?: string } | null | undefined;
+      return !pg ? 'no iniciado' : pg.error ? escapeHtml(plainCause(pg.error)) : pg.ready ? undefined : 'la página no está lista';
+    };
+    // índice de Playdoit (lista de partidos en memoria): desde 2026-11-10 un 403 constante lo dejó congelado sin una sola línea en el log
+    const indexCheck = () => {
+      const st = (engine?.refresher as Partial<{ status(): import('../catalog/index-refresher.js').RefreshStatus }> | undefined)?.status?.();
+      if (!st) return undefined;
+      const since = st.lastSuccessAt ?? startedAt;
+      const h = (Date.now() - since) / 3600_000;
+      return h > 2 ? `índice de Playdoit sin actualizar desde hace ${h >= 48 ? `${Math.floor(h / 24)} días` : `${Math.floor(h)} h`}${st.lastSuccessAt ? ` (${localTime(st.lastSuccessAt)})` : ''} (causa: ${escapeHtml(plainCause(st.lastError))}) — no encontrará partidos nuevos` : undefined;
+    };
+    // Novibet: su lista por deporte (health() del motor: eventos y edad). 0 eventos = casi siempre Cloudflare (403 en cada día del feed)
+    const novibet = otherBooks.get('novibet');
+    const novibetCheck = async () => {
+      const idx = ((await novibet!.health()).index ?? {}) as Record<string, { events: number; ageS: number }>;
+      const ES: Record<string, string> = { soccer: 'fútbol', basketball: 'básquetbol', tennis: 'tenis', baseball: 'béisbol', american_football: 'americano', ice_hockey: 'hockey' };
+      const empty = Object.entries(idx).filter(([, v]) => v.events === 0).map(([k]) => ES[k] ?? k);
+      const old = Object.entries(idx).filter(([, v]) => v.ageS > 70 * 60).map(([k]) => ES[k] ?? k);
+      if (empty.length) return `Novibet con 0 eventos en ${empty.join(', ')}: casi siempre es Cloudflare bloqueando la lectura (403)`;
+      if (old.length) return `la lista de Novibet de ${old.join(', ')} no se actualiza desde hace más de una hora`;
+      return undefined;
+    };
+    const probes: WatchProbe[] = [{ key: 'telegram', label: 'Lectura de Telegram', graceMs: 2 * minute, repeatMs, check: telegramCheck }];
+    if (engine && opts.browser !== false) probes.push({ key: 'playdoit', label: 'Navegador de Playdoit', graceMs: 10 * minute, repeatMs, check: browserCheck });
+    if (engine && opts.index !== false) probes.push({ key: 'playdoit-index', label: 'Lista de partidos de Playdoit', graceMs: 0, repeatMs, check: indexCheck });
+    if (novibet) probes.push({ key: 'novibet', label: 'Novibet', graceMs: 15 * minute, repeatMs, check: novibetCheck });
+    /** Lo mismo que vigilan los avisos, para el resumen diario (🔴/🟡 diciendo qué, no un 🟢 engañoso). */
+    const issues = async (): Promise<HealthIssue[]> => {
+      const out: HealthIssue[] = [];
+      const add = async (level: HealthIssue['level'], label: string, f: () => Promise<string | undefined> | string | undefined) => {
+        const p = await Promise.resolve().then(f).catch((e: unknown) => escapeHtml(plainCause(e instanceof Error ? e.message : String(e))));
+        if (p) out.push({ level, text: `${label}: ${p}` });
+      };
+      await add('red', 'Lectura de Telegram', telegramCheck);
+      if (engine && opts.index !== false) await add('red', 'Playdoit', indexCheck);
+      if (novibet) await add('red', 'Novibet', novibetCheck);
+      if (engine && opts.browser !== false) await add('yellow', 'Navegador de Playdoit', browserCheck);
+      return out;
+    };
     watchdog = new Watchdog({
       probes,
       send: (t) => notifier.send(t),
-      heartbeat: async () => ['🟢 <b>QuantumBet sigue activo</b>', ...(await statusLines())],
+      heartbeat: async () => [...heartbeatHeader(await issues()), ...(await statusLines())],
       heartbeatHour: Number.isFinite(Number(process.env.QB_HEARTBEAT_HOUR)) && process.env.QB_HEARTBEAT_HOUR !== '' && process.env.QB_HEARTBEAT_HOUR !== undefined ? Number(process.env.QB_HEARTBEAT_HOUR) : 9,
       timeZone: app.timeZone,
+      // picks que llegaron mientras la Mac dormía (se leyeron tarde): para el «💤» al despertar
+      backlog: (from, to) => bets.recent(500).filter((r) => !r.id.startsWith('pr-') && Date.parse(r.created_at) >= from && Date.parse(r.created_at) <= to).length,
     });
     watchdog.start();
   }
@@ -500,7 +543,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     const day = planReader.current().day;
     if (!ledger || verifiedDay === day || hour !== Number(process.env.QB_VERIFY_HOUR ?? 4)) return;
     verifiedDay = day;
-    void ledger.verify().then((msg) => { log.info(`[picks] ${msg}`); return notifier.send(msg); }).catch((e) => log.warn(`[picks] verificación nocturna falló: ${e}`));
+    // texto plano («/resultado <id> …»): sin escapar, Telegram lo rechazaba siempre («Unsupported start tag "id"»); /picks ya lo escapa
+    void ledger.verify().then((msg) => { log.info(`[picks] ${msg}`); return notifier.send(escapeHtml(msg)); }).catch((e) => log.warn(`[picks] verificación nocturna falló: ${e}`));
   }, 10 * 60_000);
   nightlyVerify.unref();
 
