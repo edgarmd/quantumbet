@@ -253,6 +253,8 @@ export class NovibetSlip {
       });
       this.launchedPid = profileHolderPid(this.profileDir);
       const page = this.ctx.pages()[0] ?? (await this.ctx.newPage());
+      // Brave restaura las pestañas de la sesión anterior: cada reapertura sumaba otra «Novibet» cargando (3 vistas el 17-nov)
+      for (const extra of this.ctx.pages().slice(1)) await extra.close().catch(() => undefined);
       await maximizeWindow(this.ctx, page);
       // cupón calls that fail (stale betslipId, odds changed…) would otherwise look like a click that did nothing
       page.on('response', (res) => {

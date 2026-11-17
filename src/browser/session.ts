@@ -66,6 +66,8 @@ export class BrowserSession {
       await this.context.route((u) => THIRD_PARTY.test(u.hostname), (r) => r.abort('blockedbyclient'));
     }
     this.page = this.context.pages()[0] ?? (await this.context.newPage());
+    // pestañas restauradas de la sesión anterior: fuera (solo trabaja la primera)
+    for (const extra of this.context.pages().slice(1)) await extra.close().catch(() => undefined);
     this.page.on('crash', () => this.log.error('page crashed'));
     this.page.on('pageerror', (e) => this.remember(`pageerror: ${e.message}`));
     this.page.on('console', (m) => { if (m.type() === 'error') this.remember(`console: ${m.text()}`); });
