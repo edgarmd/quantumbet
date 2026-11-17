@@ -63,6 +63,17 @@ export class OddsMemory {
     this.opts = { historySampleMs: 15 * 60_000, maxHot: 200_000, ...opts };
   }
 
+  /**
+   * Borra cuotas observadas hace más de `days` días (historial y «últimas» de partidos ya jugados). Sin esto la base creció a
+   * 416 MB en 7 semanas (1.7 M filas de historial, 2026-11-17). Las apuestas y su registro no se tocan.
+   */
+  prune(days = 30, now = Date.now()): { history: number; latest: number } {
+    const cut = new Date(now - days * 86_400_000).toISOString();
+    const h = this.store.run('DELETE FROM odds_history WHERE observed_at < ?', cut);
+    const l = this.store.run('DELETE FROM odds_latest WHERE observed_at < ?', cut);
+    return { history: Number(h.changes), latest: Number(l.changes) };
+  }
+
   /** List payload (index refresh, explorer, bet snapshot). */
   observeList(p: AListResponse, source: string): void {
     this.queue(() => {

@@ -133,3 +133,17 @@ describe('BetStore', () => {
     expect(g.bet.closed_at).toBeTruthy();
   });
 });
+
+describe('OddsMemory.prune (la base creció a 416 MB sin límite)', () => {
+  it('borra cuotas de más de 30 días y deja las recientes', async () => {
+    const { OddsMemory } = await import('../../src/memory/odds-memory.js');
+    const store = Store.memory();
+    const now = Date.parse('2026-11-17T12:00:00Z');
+    const ins = (t: string, table: string) => store.run(`INSERT INTO ${table} (odd_id, event_id, market_type_id, odd_type_id, name, line, price, status, observed_at, source) VALUES (?, 1, 1, 1, 'x', NULL, 2, 0, ?, 't')`, Math.floor(Math.random() * 1e9), t);
+    ins('2026-10-01T00:00:00Z', 'odds_history');
+    ins('2026-11-16T00:00:00Z', 'odds_history');
+    const r = new OddsMemory(store).prune(30, now);
+    expect(r.history).toBe(1);
+    expect(store.get<{ n: number }>('SELECT COUNT(*) n FROM odds_history')!.n).toBe(1);
+  });
+});

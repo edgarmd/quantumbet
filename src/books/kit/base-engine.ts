@@ -25,6 +25,9 @@ import { EventResolver } from '../../resolver/event-resolver.js';
 import { MarketResolver } from '../../resolver/market-resolver.js';
 import type { BookEngine, BookId, PrepareOpts } from '../types.js';
 
+/** Hasta qué antigüedad una lista vencida se sirve al momento mientras se recarga por detrás. */
+const STALE_OK_MS = 2 * 3_600_000;
+
 export interface BaseEngineOptions {
   /** Events indexed ahead of now. */
   windowHours?: number;
@@ -140,7 +143,18 @@ export abstract class BaseBookEngine<TRaw, TRef> implements BookEngine {
   /** Index of one sport: reused while fresh, loaded once in flight, refreshed in the background after first use. */
   async ensure(sport: SportKey): Promise<SportIndex<TRaw>> {
     const cur = this.index.get(sport);
-    if (cur && this.opts.now() - cur.at < this.opts.maxIndexAgeMs) return cur;
+    const age = cur ? this.opts.now() - cur.at : Infinity;
+    if (cur && age < this.opts.maxIndexAgeMs) return cur;
+    // lista vencida pero reciente (p. ej. tras dormir la Mac): se usa YA y se recarga por detrás — un pick nunca espera los
+    // 25–48 s de una recarga completa de Novibet (visto 2026-11-17)
+    if (cur && cur.events.length && age < STALE_OK_MS) {
+      if (!this.loading.has(sport)) {
+        const bg = this.load(sport).finally(() => this.loading.delete(sport));
+        this.loading.set(sport, bg);
+        bg.catch((e) => this.log.warn(`[${this.spec.id}] refresh ${sport} failed: ${e instanceof Error ? e.message : e}`));
+      }
+      return cur;
+    }
     const inflight = this.loading.get(sport);
     if (inflight) return inflight;
     const p = this.load(sport).finally(() => this.loading.delete(sport));

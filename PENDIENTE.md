@@ -209,12 +209,34 @@ Revisores: A 66 bien / 12 mal / 1 dudoso · B 64 / 14 / 1 (coinciden en casi tod
 - Playdoit: al cerrarse la sesión se registra el motivo («[login] Playdoit cerró la sesión: …»).
 
 **Falta:**
-1. Texto-argumento «7 o más asistencias de Tatum» sale como «Tatum gana» (el modelo pone a Tatum de equipo): convertirlo en prop
-   de jugador o pegarlo a la captura previa del canal.
+1. ~~Texto-argumento «7 o más asistencias de Tatum» sale como «Tatum gana»~~ — **resuelto 2026-11-17** (rules.ts: «N o más / al
+   menos N» → N+, y un nombre suelto ya no es «ganador» si el texto menciona una estadística; tests/unit/audit-2026-11-17.test.ts).
 2. Novibet: mapear hándicap asiático y props de jugador NBA (hoy solo Playdoit los arma).
 3. Índice de Playdoit tras reiniciar: `GetSportMenu` da 403 → solo las ligas configuradas (~740 eventos vs ~3 450); las demás salen
    por búsqueda (más lento, hasta 7 s). Reintentar el menú cuando la ventana ya pasó Cloudflare.
 4. El estado en `bets` queda UNAVAILABLE aunque Novibet sí la tenía (la tarjeta sí ofrece Novibet): solo afecta a estadísticas.
+
+## 11. Auditoría del 2026-11-17 (7 días casi ciego: 315 mensajes, 12 apostables, todos del 10-nov)
+
+**Causas (verificadas) y arreglos (commit 60176a5 y siguientes):**
+- La ventana de Playdoit murió el 10-nov 14:21 y nada la reabría → la API de Altenar desde Node da 403 de Cloudflare → índice
+  congelado y «no encontré el partido». Ahora un supervisor la reabre (5→60 min entre intentos) y avisa por el bot.
+- Mac en batería con la tapa cerrada desde el 13-nov y hibernada del 16 04:29 al 17 09:51 (1 % de batería). Ahora: un solo 💤
+  al despertar; **la Mac debe estar conectada al cargador**.
+- Gemini gratis 429/503: 34 picks perdidos. Ahora ritmo 12/min por clave, reintentos, respaldo, cola con un aviso y recuperación
+  de atorados. Varias claves: `GEMINI_API_KEY_2…_5` en `.env` (rotan con cada 429).
+- Novibet 403 desde el 17-nov 09:54 (ventana en el logo). Ahora: «sesión mantenida» solo si responde, diagnóstico `[novibet]
+  bloqueo: …` con el tipo de rechazo, ventana nueva si sigue >30 min; lista cargada al arrancar y servida aunque esté vencida
+  (recarga por detrás) para que un pick no espere 25–48 s.
+- Lecturas: N+ props, hándicap con signo, tenis (gana un set, 2-0, juegos por set), SRL/Sub-21 en Novibet, picks sin partido.
+- Tarjetas: cuotas a 2 decimales, sin inglés/técnico, causa real del fallo, ⚖️ en el hilo, aviso de /picks.
+- Mantenimiento: cuotas de más de 30 días se borran solas cada día; caché del perfil de Novibet limpiada.
+
+**Falta:**
+1. Diagnóstico de Novibet tras el reinicio: si Cloudflare detecta la ventana automatizada, decidir uso manual o pausa (no se
+   implementa nada para esquivar la detección).
+2. Tenis en Novibet, props NBA en Novibet (pendiente §10.2), aces/dobles faltas de tenis (M–L).
+3. Playdoit: una sola sesión por cuenta (entrar en el celular saca a la Mac).
 
 ## 8. Prompt para retomar desde otro equipo
 

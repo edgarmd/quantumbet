@@ -203,3 +203,25 @@ describe('novibet/markets classify — 3-way handicap (2026-10-22)', () => {
     expect(classify({ sysname: 'SOCCER_MATCH_RESULT_HANDICAP', selections: [sel('1', 'A +1.5'), sel('X', 'Empate'), sel('2', 'B -1.5')] }, 'A', 'B')).toBeUndefined();
   });
 });
+
+describe('lista de Novibet vencida: el pick no espera la recarga (2026-11-17: 25–48 s por pick)', () => {
+  it('con la lista vencida pero reciente responde al momento y recarga por detrás; muy vieja sí espera', async () => {
+    const f = fakeSession();
+    let t = NOW;
+    const engine = new NovibetEngine({ session: f.session, warmSports: [], refreshMs: 0, now: () => t }, undefined);
+    await engine.ensure('soccer');
+    const loads = () => f.calls.filter((c) => c.includes('/location/v2/')).length;
+    const first = loads();
+    // 40 min después (vence a los 30): responde con la lista en memoria y la recarga queda en curso
+    let slow!: () => void;
+    const gate = new Promise<void>((r) => { slow = r; });
+    const orig = f.session.fetchJson.bind(f.session);
+    (f.session as unknown as { fetchJson: (p: string) => Promise<unknown> }).fetchJson = async (p: string) => { await gate; return orig(p); };
+    t = NOW + 40 * 60_000;
+    const idx = await engine.ensure('soccer');
+    expect(idx.events.length).toBeGreaterThan(0);
+    slow();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(loads()).toBeGreaterThan(first);
+  });
+});

@@ -201,6 +201,10 @@ function replayFor(tg: GramjsSource, tgStore: TelegramStore, ocr: OcrEngine, orc
 export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   const stores = openStores();
   const { app, bets, memory } = stores;
+  // cuotas de más de 30 días: se borran al arrancar y una vez al día (la base no vuelve a crecer sin límite)
+  const pruneOdds = () => { try { const r = memory.prune(30); if (r.history || r.latest) log.info(`[memoria] cuotas viejas borradas: ${r.history} de historial, ${r.latest} últimas (>30 días)`); } catch (e) { log.warn(`[memoria] no pude borrar cuotas viejas: ${e instanceof Error ? e.message : e}`); } };
+  setTimeout(pruneOdds, 60_000).unref();
+  setInterval(pruneOdds, 24 * 3_600_000).unref();
   const cfg = loadConfig(process.env, opts.engineConfig ?? {});
   const log = opts.log ?? createLogger({ level: cfg.logLevel, dir: cfg.logDir });
 
@@ -324,12 +328,15 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       else if (id === 'novibet') {
         // Novibet México: una ventana propia (perfil .profile-novibet) lee el feed y arma el cupón (selecciones, Bet Builder y monto,
         // nunca colocado). Atiende el ticket HTTP / la CLI y, desde 2026-10-22, también los avisos de Telegram: se cotiza por la
-        // MISMA ventana (Cloudflare solo confía en un navegador real). Perezoso: nada se abre hasta el primer pick que pueda tener.
+        // MISMA ventana (Cloudflare solo confía en un navegador real). Desde 2026-11-17 se abre al arrancar para tener la lista lista.
         novibetSlip = new NovibetSlip({ log });
-        books.set('novibet', new NovibetEngine({ session: novibetSlip, warmSports: [] }, log));
+        // la lista se carga al arrancar (antes: con el primer pick, que esperaba 25–48 s a que abriera la ventana y leyera el feed)
+        const nv = new NovibetEngine({ session: novibetSlip, warmSports: ['soccer', 'basketball'] }, log);
+        void nv.start();
+        books.set('novibet', nv);
         // cuota real del Bet Builder (piernas del mismo partido) en un cupón aparte y oculto, nunca en tu ventana
         novibetPricer = new NovibetBuilderPricer({ log });
-        log.info('[novibet] activa en los avisos y el ticket: ventana propia, se abre con el primer pick que pueda tener');
+        log.info('[novibet] activa en los avisos y el ticket: ventana propia, se abre al arrancar y carga la lista de fútbol y básquet');
       }
     }
     for (const [id, b] of books) if (id !== 'playdoit') otherBooks.set(id, b);

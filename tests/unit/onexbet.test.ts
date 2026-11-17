@@ -208,7 +208,8 @@ describe('OneXBetEngine (draft only)', () => {
     const e = new OneXBetEngine({ feed: f.feed, warmSports: [], refreshMs: 0, maxIndexAgeMs: 1000, fullRefreshMs: 3600_000, now: () => now });
     await e.ensure('soccer');
     now += 5000;
-    await e.ensure('soccer');
+    await e.ensure('soccer'); // vencida pero reciente: responde ya y recarga por detrás
+    await new Promise((r) => setTimeout(r, 0));
     now += 2 * 3600_000;
     await e.ensure('soccer');
     expect(f.calls.map((c) => (c.o.only ? [...c.o.only] : 'full'))).toEqual(['full', [2306111], 'full']);

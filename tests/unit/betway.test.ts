@@ -211,7 +211,8 @@ describe('BetwayEngine (draft only)', () => {
     await e.ensure('soccer');
     f.log.length = 0;
     now += 5000;
-    await e.ensure('soccer');
+    await e.ensure('soccer'); // vencida pero reciente: responde ya y recarga por detrás
+    await new Promise((r) => setTimeout(r, 0));
     expect(f.log).toEqual(['topGroups', 'group:liga-mx', 'events:1']); // no calendar
     f.log.length = 0;
     now += 4 * 3600_000;

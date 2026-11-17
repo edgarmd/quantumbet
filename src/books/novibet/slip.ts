@@ -330,7 +330,8 @@ export class NovibetSlip {
       const page = this.page;
       if (!page || page.isClosed() || Date.now() - this.lastCuponAt < 5 * 60_000) return;
       // solo se dice «mantenida» si la recarga respondió (sin red se escribía igual y parecía que todo iba bien, 2026-11-07)
-      const res = await page.reload({ waitUntil: 'domcontentloaded', timeout: 45_000 }).catch((e: unknown) => e);
+      // 20 s como mucho: la recarga va dentro de la fila de la ventana y una colgada (45 s, visto seguido) frenaba las apuestas
+      const res = await page.reload({ waitUntil: 'domcontentloaded', timeout: 20_000 }).catch((e: unknown) => e);
       if (res instanceof Error) { this.log.warn(`[novibet] no pude recargar para mantener la sesión: ${res.message.split('\n')[0]}`); return; }
       await page.waitForTimeout(2500);
       await this.clearOverlays(page).catch(() => undefined);
