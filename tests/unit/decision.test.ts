@@ -453,3 +453,46 @@ describe('PickDecision — «✂️ Elegir patas» de un parlay (2026-11-06)', (
     expect(notifier.sent.at(-1)!.buttons!.flat().some((b) => b.data.startsWith('dl:'))).toBe(false);
   });
 });
+
+describe('PickDecision — Novibet a pedido (modo ligero, 2026-11-17)', () => {
+  const single = parseAnyBet({ version: 2, requestId: 'tg5-1', type: 'single', legs: [{ sport: 'basketball', event: { home: 'MIL Bucks', away: 'WAS Wizards' }, market: { kind: 'moneyline' }, selection: { side: 'home', team: 'MIL Bucks' } }] });
+  const ready = (price: number): BetResult => ({ requestId: 'tg5-1', type: 'single', status: 'READY', failedLegs: [], warnings: [], legs: [{ index: 0, status: 'RESOLVED', resolved: { event: { name: 'MIL Bucks vs. WAS Wizards' }, market: { name: 'Ganador' }, selection: { name: 'MIL Bucks', priceDecimal: price } } }] } as unknown as BetResult);
+
+  function mk() {
+    let asked = 0;
+    const engine = { prepareBet: async () => ready(1.8), releaseSlip: () => true, clearSlipFor: async () => true } as unknown as PickDecision['d']['engine'];
+    const nv = { prepareBet: async () => { asked++; return ready(1.85); } } as unknown as BookEngine;
+    const notifier = new MemoryNotifier();
+    const d = new PickDecision({ engine, otherBooks: new Map([['novibet' as BookId, nv]]), lazyBooks: new Set<BookId>(['novibet']), notifier, bets: { log: () => {}, setStatus: () => {} } as never, log: silentLogger });
+    return { d, notifier, asked: () => asked };
+  }
+
+  it('no cotiza Novibet sola: la tarjeta trae «🔎 Cotizar en Novibet» y al apretarlo cotiza y manda la tarjeta completa', async () => {
+    const t = mk();
+    await t.d.propose(single, ready(1.8), { channel: 'X' });
+    expect(t.asked()).toBe(0);
+    const texts = t.notifier.sent[0]!.buttons!.flat().map((b) => b.text);
+    expect(texts).toContain('🔎 Cotizar en Novibet');
+    expect(texts.some((x) => x.startsWith('Novibet'))).toBe(false);
+    const dq = t.notifier.sent[0]!.buttons!.flat().find((b) => b.text === '🔎 Cotizar en Novibet')!.data;
+    await t.d.button(dq, async () => {}, async () => {});
+    expect(t.asked()).toBe(1);
+    expect(t.notifier.sent.at(-1)!.buttons!.flat().map((b) => b.text)).toContain('Novibet 1.85');
+  });
+
+  it('preparado a mano (quoteLazy) sí cotiza Novibet desde el inicio', async () => {
+    const t = mk();
+    await t.d.propose(single, ready(1.8), { channel: 'X', quoteLazy: true });
+    expect(t.asked()).toBe(1);
+    expect(t.notifier.sent[0]!.buttons!.flat().map((b) => b.text)).not.toContain('🔎 Cotizar en Novibet');
+  });
+
+  it('🔄 Regenerar deja la tarjeta nueva usable (antes se borraba a sí misma)', async () => {
+    const t = mk();
+    await t.d.propose(single, ready(1.8), { channel: 'X' });
+    await t.d.button('dreg:tg5-1', async () => {}, async () => {});
+    let said = '';
+    await t.d.button('dc:playdoit:tg5-1', async (x) => { said = x; }, async () => {});
+    expect(said).not.toMatch(/ya no está disponible/);
+  });
+});

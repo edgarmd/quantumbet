@@ -58,6 +58,11 @@ export interface PlaceResult {
 export interface DecisionDeps {
   engine: Pick<PlaydoitEngine, 'prepareBet' | 'releaseSlip' | 'clearSlipFor'>;
   otherBooks?: Map<BookId, BookEngine>;
+  /**
+   * Casas «a pedido» (modo ligero, 2026-11-17): no se cotizan solas en cada pick (Cloudflare bloqueó a Novibet tras ~1 300
+   * peticiones/día); la tarjeta lleva «🔎 Cotizar en …» y se cotizan al apretarlo o al preparar a mano.
+   */
+  lazyBooks?: ReadonlySet<BookId>;
   /** Ivibet's real cupón (adds selections server-side). Without it Ivibet stays quote-only ("métela tú"). */
   ivibetSlip?: Pick<IvibetSlip, 'add' | 'remove'>;
   /** Betway's cupón in a visible browser (selections only, never placed). Without it Betway gets a draft ticket + link. */
@@ -79,6 +84,8 @@ export interface DecisionDeps {
 
 interface Pending {
   bet: Bet;
+  /** ya se cotizaron las casas a pedido (Regenerar las vuelve a incluir) */
+  quotedLazy?: boolean;
   channel?: string;
   results: Map<BookId, BetResult>;
   playdoitReady: boolean;
@@ -123,7 +130,11 @@ export class PickDecision {
     if (canPick) this.legPick.set(bet.requestId, { bet, ctx: { channel: ctx.channel, feedback: ctx.feedback }, on: bet.legs.map(() => true), at: this.now() });
     const pickBtn: Button[] = canPick ? [{ text: '✂️ Elegir patas', data: `dl:${bet.requestId}` }] : [];
     const results = new Map<BookId, BetResult>([['playdoit', playdoit]]);
-    await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
+    const lazy = this.d.lazyBooks ?? new Set<BookId>();
+    const skipped = [...(this.d.otherBooks ?? new Map()).keys()].filter((b) => lazy.has(b) && !ctx.quoteLazy) as BookId[];
+    await Promise.all([...(this.d.otherBooks ?? new Map()).entries()].filter(([book]) => !skipped.includes(book)).map(async ([book, engine]) => results.set(book, await (engine as BookEngine).prepareBet(bet, { dryRun: true }).catch(failedResult))));
+    // botón para cotizar a pedido las casas ligeras (una petición pequeña solo cuando tú la pides)
+    const lazyBtn: Button[] = skipped.map((b) => ({ text: `🔎 Cotizar en ${name(b)}`, data: `dq:${bet.requestId}` })).slice(0, 1);
     // la línea exacta no está en una casa: la vecina que da IGUAL O MÁS margen (nunca menos), marcada con «≈» —
     // salvo que sea un total entero donde esa casa solo maneja medias líneas: ahí es la MISMA apuesta (exact=true, sin «≈»)
     const altBets = new Map<BookId, Bet>();
@@ -161,7 +172,8 @@ export class PickDecision {
       // ninguna casa lo tiene (ni con una línea vecina): una tarjeta corta con el porqué de cada una
       const notes = prices.map((p) => `• ${name(p.book)}: ${escapeHtml(whyNot(p.reason, p.alts))}`);
       const html = reviewCard({ icon: '🚫', title: `No está en ${prices.map((p) => name(p.book)).join(' ni ')}`, subtitle: 'Reintenta si crees que ya lo publicaron', bet, channel: ctx.channel, notes: [RULE, ...notes] });
-      const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
+      const rows: Button[][] = [[{ text: '🔁 Reintentar', data: `retry:${bet.requestId}` }, { text: '❌ Descartar', data: `drop:${bet.requestId}` }], ...(lazyBtn.length ? [lazyBtn] : []), ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])];
+      if (lazyBtn.length) this.pending.set(bet.requestId, { bet, channel: ctx.channel, results, playdoitReady: playdoit.status === 'READY', available: [], card: html, at: this.now() });
       await this.d.notifier.send(html, rows, ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => this.d.log.warn(`unavailable card failed: ${e instanceof Error ? e.message : e}`));
       return true;
     }
@@ -171,7 +183,7 @@ export class PickDecision {
     // alguna casa falló con algo que pinta pasajero (red/403/408/429), no un "no existe" real: ofrece volver a buscar
     const hasRetryable = prices.some((p) => p.price === undefined && p.retryable);
     const row2: Button[] = [...(available.length >= 2 ? [{ text: 'Todas', data: `dc:all:${bet.requestId}` }] : []), { text: 'Dejar pasar', data: `dc:skip:${bet.requestId}` }, ...(hasRetryable ? [{ text: '🔄 Regenerar', data: `dreg:${bet.requestId}` }] : [])];
-    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
+    const messageId = await this.d.notifier.send(`${card}\n\n<b>¿Dónde la metemos?</b>`, [...rows, row2, ...(lazyBtn.length ? [lazyBtn] : []), ...(canPick ? [pickBtn] : []), ...(ctx.feedback ? [feedbackRow(bet.requestId)] : [])], ctx.replyTo ? { replyTo: ctx.replyTo } : undefined).catch((e) => {
       this.d.log.warn(`decision card failed: ${e instanceof Error ? e.message : e}`);
       return undefined;
     });
@@ -184,7 +196,7 @@ export class PickDecision {
     const parts = data.split(':');
     const action = parts[0];
     if (action === 'dl' || action === 'dlt' || action === 'dlok' || action === 'dlall') { await this.legButton(action, parts, answer); return true; }
-    if (!['dc', 'da', 'do', 'dp', 'dreg'].includes(action ?? '')) return false;
+    if (!['dc', 'da', 'do', 'dp', 'dreg', 'dq'].includes(action ?? '')) return false;
     const id = action === 'dc' || action === 'da' ? parts[2]! : parts[1]!;
     const p = this.pending.get(id);
     if (!p) {
@@ -200,6 +212,7 @@ export class PickDecision {
     else if (action === 'do') { p.awaitingAmount = true; this.lastAsked = id; await answer('Escribe el monto'); await reply('Escribe el monto (solo el número), ej: 150'); }
     else if (action === 'dp') await this.apostar(id, p, answer, reply);
     else if (action === 'dreg') await this.regenerate(id, p, answer);
+    else if (action === 'dq') await this.quoteLazy(id, p, answer);
     return true;
   }
 
@@ -478,12 +491,24 @@ export class PickDecision {
     p.at = this.now();
     p.choice = undefined;
     p.amount = undefined;
-    await this.propose(p.bet, r, { channel: p.channel });
-    this.pending.delete(id); // propose created a fresh pending under the same requestId
+    // antes se borraba DESPUÉS de proponer y se llevaba la tarjeta nueva («ya no está disponible» en sus botones)
+    this.pending.delete(id);
+    await this.propose(p.bet, r, { channel: p.channel, quoteLazy: p.quotedLazy });
+  }
+
+  /** «🔎 Cotizar en Novibet»: cotiza ahora las casas a pedido y manda la tarjeta completa (Playdoit ya está cotizado). */
+  private async quoteLazy(id: string, p: Pending, answer: (t: string) => Promise<void>): Promise<void> {
+    if (p.choice) { await answer(`Ya elegiste: ${label(p.choice)}`); return; }
+    await answer('Cotizando…');
+    const playdoit = p.results.get('playdoit') ?? (await this.d.engine.prepareBet(p.bet, { dryRun: true }).catch(failedResult));
+    this.pending.delete(id);
+    await this.propose(p.bet, playdoit, { channel: p.channel, quoteLazy: true });
+    const fresh = this.pending.get(id);
+    if (fresh) fresh.quotedLazy = true;
   }
 }
 
-type ProposeCtx = { channel?: string; warnings?: string[]; replyTo?: string; feedback?: boolean };
+type ProposeCtx = { channel?: string; warnings?: string[]; replyTo?: string; feedback?: boolean; /** cotizar también las casas a pedido */ quoteLazy?: boolean };
 
 /** The same pick with only the chosen legs (the tipster's combined odds no longer apply). Exported for tests. */
 export function subsetBet(bet: Bet, on: boolean[], requestId: string): Bet {

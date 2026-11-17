@@ -33,6 +33,7 @@ import { OddsMemory } from '../memory/odds-memory.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
 import { BotApiNotifier } from '../notify/bot-api.js';
+import { underLaunchd } from '../service/leader.js';
 import { ConsoleNotifier, escapeHtml, type Notifier } from '../notify/notifier.js';
 import { createLogger, type Logger } from '../observability/logger.js';
 import { Staking } from '../risk/staking.js';
@@ -292,6 +293,8 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
   const tickets = new TicketStore(stores.store);
   let ticketFlow: TicketFlow | undefined;
   const otherBooks = new Map<BookId, BookEngine>();
+  /** Casas a pedido (modo ligero): no se cotizan solas en cada pick. */
+  const lazyBooks = new Set<BookId>();
   let ivibetSlip: IvibetSlip | undefined;
   let betwaySlip: BetwaySlip | undefined;
   let novibetSlip: NovibetSlip | undefined;
@@ -329,9 +332,17 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
         // Novibet México: una ventana propia (perfil .profile-novibet) lee el feed y arma el cupón (selecciones, Bet Builder y monto,
         // nunca colocado). Atiende el ticket HTTP / la CLI y, desde 2026-10-22, también los avisos de Telegram: se cotiza por la
         // MISMA ventana (Cloudflare solo confía en un navegador real). Desde 2026-11-17 se abre al arrancar para tener la lista lista.
-        novibetSlip = new NovibetSlip({ log });
+        // modo ligero (QB_NOVIBET_LIGHT=0 lo apaga): Cloudflare la bloqueó con ~1 300 peticiones/día; ahora solo cuando la usas
+        const light = process.env.QB_NOVIBET_LIGHT !== '0';
+        if (light) lazyBooks.add('novibet');
+        novibetSlip = new NovibetSlip({
+          log,
+          light,
+          onPaused: (until, why) => void notifier.send(`⏸ <b>Novibet en pausa hasta ${until.toLocaleString('es-MX', { timeZone: app.timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit' })}</b>: Cloudflare volvió a retar la ventana (${escapeHtml(why)}). No le mando nada en ese tiempo; Playdoit sigue normal.`).catch(() => undefined),
+        });
         // la lista se carga al arrancar (antes: con el primer pick, que esperaba 25–48 s a que abriera la ventana y leyera el feed)
-        const nv = new NovibetEngine({ session: novibetSlip, warmSports: ['soccer', 'basketball'] }, log);
+        // ligera: sin lista al arrancar ni recarga cada 20 min; se lee al cotizar/preparar (la lista se reusa hasta 2 h)
+        const nv = new NovibetEngine({ session: novibetSlip, ...(light ? { warmSports: [], refreshMs: 0 } : { warmSports: ['soccer', 'basketball'] }) }, log);
         void nv.start();
         books.set('novibet', nv);
         // cuota real del Bet Builder (piernas del mismo partido) en un cupón aparte y oculto, nunca en tu ventana
@@ -362,9 +373,9 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
           return { placed, detail: out.detail ?? out.outcome };
         }
       : undefined;
-    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, placeBet, notifier, bets, log });
+    const decision = process.env.QB_DECISION_FLOW === '0' ? undefined : new PickDecision({ engine, otherBooks, lazyBooks, ivibetSlip, betwaySlip, novibetSlip, novibetPricer, totpSecret, placeBet, notifier, bets, log });
     verifier = llm?.lookup && llmConfigured(app.llm) ? new ResultVerifier(bets, llm.lookup, log) : undefined;
-    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined, replay: (replayDay = telegram && ocr ? replayFor(telegram, tgStore, ocr, (): Orchestrator => orchestrator!, (chatId) => planReader.isMuted(chatId), log) : undefined) }));
+    const o = (orchestrator = new Orchestrator({ engine, bets, normalizer: stores.normalizer, staking: stores.staking, notifier, interpreter, cfg: app, log, status: statusLines, ticketFlow, tickets, otherBooks, lazyBooks, decision, verifier, plan: { dataDir: app.dataDir, chats: () => tgStore.chats() }, channelStakes: channelStakesFor(stores.store, planReader), picks: pickLedgerFor(stores, log), feedback: FeedbackStore.in(app.dataDir), practiceSource: telegram ? practiceSourceFor(telegram) : undefined, replay: (replayDay = telegram && ocr ? replayFor(telegram, tgStore, ocr, (): Orchestrator => orchestrator!, (chatId) => planReader.isMuted(chatId), log) : undefined) }));
     // picks atorados («Interpretando…» o a medio preparar) y la cola de reintento de la IA: al arrancar (a los 30 s) y cada 5 min
     o.startRecovery();
     // QB_PRACTICE_AT_START=n: al arrancar repite los últimos n picks del día para calificarlos (como `/practicar n`)
@@ -564,6 +575,12 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     if (want === warnedBooks) return;
     warnedBooks = want;
     if (want === bootBooks) return;
+    // bajo launchd se reinicia solo (p. ej. Novibet programada para volver un día): launchd lo levanta en ~30 s con las casas nuevas
+    if (underLaunchd()) {
+      log.warn(`[plan] las casas del día cambiaron a ${want} (corriendo con ${bootBooks}): me reinicio para aplicarlas`);
+      void notifier.send(`🏦 Casas del plan (${now.day}): <b>${escapeHtml(want)}</b>. Me reinicio solo para aplicarlas (≈30 s).`).catch(() => undefined).finally(() => setTimeout(() => process.kill(process.pid, 'SIGTERM'), 5_000));
+      return;
+    }
     log.warn(`[plan] las casas del día cambiaron a ${want} (corriendo con ${bootBooks}): reinicia para aplicarlas`);
     void notifier.send(`🏦 Casas del plan (${now.day}): <b>${escapeHtml(want)}</b>. Ahora corro con ${escapeHtml(bootBooks)}: reinicia el servicio para aplicarlas (<code>tools/service.sh restart</code>).`).catch(() => undefined);
   }, 60_000);

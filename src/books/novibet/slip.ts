@@ -70,6 +70,13 @@ export interface NovibetSlipOptions {
    * kills the browser before the cookies reach the disk, which loses a login from the last 30 s.
    */
   closesOnSignals?: boolean;
+  /**
+   * Modo ligero (2026-11-17, tras el bloqueo de Cloudflare): recarga de mantenimiento cada 45 min (no 8), la ventana se cierra
+   * sola tras 15 min sin uso y, al primer reto de Cloudflare, Novibet se pausa 24 h sin mandar ni una petición más.
+   */
+  light?: boolean;
+  /** Aviso hacia fuera (bot) cuando Novibet se pausa sola por Cloudflare. */
+  onPaused?: (until: Date, why: string) => void;
 }
 
 export interface NovibetPick {
@@ -166,6 +173,10 @@ export function loginCookiesToKeep(cookies: Cookie[], nowSec: number): Cookie[] 
 
 /** Reload cadence to keep Novibet's login alive (its idle cut seemed to be < 40 min). */
 const KEEP_SESSION_ALIVE_MS = 8 * 60_000;
+/** Modo ligero: mantenimiento cada 45 min, cierre tras 15 min sin uso, pausa de 24 h ante un reto de Cloudflare. */
+const LIGHT_KEEP_ALIVE_MS = 45 * 60_000;
+const LIGHT_IDLE_CLOSE_MS = 15 * 60_000;
+const LIGHT_PAUSE_MS = 24 * 3_600_000;
 
 const pickKey = (p: NovibetPick) => `${p.eventId}:${p.marketId}:${p.caption}`;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -198,6 +209,9 @@ export class NovibetSlip {
   readonly pageFailures: string[] = [];
   private lastBlockReportAt = 0;
   private lastBlockRelaunchAt = 0;
+  /** Modo ligero: Novibet en pausa hasta este momento (ms) tras un reto de Cloudflare; mientras, ni una petición. */
+  pausedUntil?: number;
+  private lastUseAt = Date.now();
 
   constructor(private readonly o: NovibetSlipOptions = {}) {
     this.log = o.log ?? silentLogger;
@@ -275,7 +289,12 @@ export class NovibetSlip {
       keeping.unref();
       // Novibet closes an idle login on its side (2026-11-06: logged in 10:24, bet 10:48, logged out by 11:29 with only feed
       // reads in between). While logged in, reload the page now and then like a person using it — never mid-cupón.
-      const alive = setInterval(() => void this.keepSessionAlive(), KEEP_SESSION_ALIVE_MS);
+      const alive = setInterval(() => void this.keepSessionAlive(), this.o.light ? LIGHT_KEEP_ALIVE_MS : KEEP_SESSION_ALIVE_MS);
+      if (this.o.light) {
+        const idle = setInterval(() => void this.closeIfIdle(), 60_000);
+        idle.unref();
+        this.ctx.on('close', () => clearInterval(idle));
+      }
       alive.unref();
       this.ctx.on('close', () => { clearInterval(keeping); clearInterval(alive); this.page = undefined; this.ctx = undefined; });
       return page;
@@ -314,8 +333,16 @@ export class NovibetSlip {
       const kind = r.cf ? `reto de Cloudflare (cf-mitigated: ${r.cf})` : r.html ? 'página HTML de Cloudflare' : 'respuesta 403 sin reto';
       this.log.warn(`[novibet] bloqueo: ${kind} · la página vio: ${this.pageFailures.slice(-8).join(' | ') || '(nada fallido en la página)'}`);
     }
+    if (this.o.light && r.cf && !this.pausedUntil) {
+      this.pausedUntil = now + LIGHT_PAUSE_MS;
+      const until = new Date(this.pausedUntil);
+      this.log.warn(`[novibet] Cloudflare reta la ventana (cf-mitigated: ${r.cf}): pauso Novibet hasta ${until.toISOString()} sin mandar más peticiones`);
+      try { this.o.onPaused?.(until, `cf-mitigated: ${r.cf}`); } catch { /* el aviso nunca rompe la ventana */ }
+      setTimeout(() => void this.serial(async () => { if (!this.owner) await this.ctx?.close().catch(() => undefined); }).catch(() => undefined), 0).unref?.();
+      return;
+    }
     const idle = !this.owner && now - this.lastCuponAt > 5 * 60_000;
-    if (now - this.blockedSince >= 30 * 60_000 && now - this.lastBlockRelaunchAt >= 2 * 3_600_000 && idle) {
+    if (!this.o.light && now - this.blockedSince >= 30 * 60_000 && now - this.lastBlockRelaunchAt >= 2 * 3_600_000 && idle) {
       this.lastBlockRelaunchAt = now;
       setTimeout(() => void this.serial(async () => {
         if (!this.ctx || this.owner) return;
@@ -323,6 +350,18 @@ export class NovibetSlip {
         await this.ctx.close().catch(() => undefined);
       }).catch(() => undefined), 0).unref?.();
     }
+  }
+
+  /** Modo ligero: sin lecturas ni cupón en 15 min → se cierra la ventana (la sesión queda en el perfil; se reabre al usarla). */
+  private async closeIfIdle(): Promise<void> {
+    const now = Date.now();
+    if (!this.ctx || this.owner || now - Math.max(this.lastUseAt, this.lastCuponAt) < LIGHT_IDLE_CLOSE_MS) return;
+    await this.serial(async () => {
+      if (!this.ctx || this.owner || Date.now() - Math.max(this.lastUseAt, this.lastCuponAt) < LIGHT_IDLE_CLOSE_MS) return;
+      await this.keepLogin().catch(() => undefined);
+      this.log.info('[novibet] 15 min sin uso: cierro la ventana (modo ligero; se reabre al necesitarla)');
+      await this.ctx.close().catch(() => undefined);
+    }).catch(() => undefined);
   }
 
   private async keepSessionAlive(): Promise<void> {
@@ -346,7 +385,7 @@ export class NovibetSlip {
       }
       if (probe.status !== 200) { this.log.warn(`[novibet] recargué la ventana pero el feed respondió ${probe.status}${probe.error ? ` (${probe.error})` : ''}`); return; }
       this.markOk();
-      this.log.info(`[novibet] sesión mantenida (recarga cada ${KEEP_SESSION_ALIVE_MS / 60_000} min)`);
+      this.log.info(`[novibet] sesión mantenida (recarga cada ${(this.o.light ? LIGHT_KEEP_ALIVE_MS : KEEP_SESSION_ALIVE_MS) / 60_000} min)`);
     }).catch(() => undefined);
   }
 
@@ -551,6 +590,9 @@ export class NovibetSlip {
    */
   fetchJson<T>(pathAndQuery: string): Promise<T> {
     if (!/^\/spt\/feed\//.test(pathAndQuery)) return Promise.reject(new EngineError('INVALID_REQUEST', `Novibet: solo se leen rutas /spt/feed/ (pedida: ${pathAndQuery})`, { stage: 'novibet.feed', retryable: false }));
+    if (this.pausedUntil && Date.now() < this.pausedUntil) return Promise.reject(new EngineError('ACCESS_BLOCKED', `Novibet en pausa por Cloudflare hasta ${new Date(this.pausedUntil).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' })}`, { stage: 'novibet.feed', retryable: false }));
+    if (this.pausedUntil) { this.pausedUntil = undefined; this.blockedSince = undefined; }
+    this.lastUseAt = Date.now();
     return this.serial(async () => {
       const page = await this.open();
       if (!/^https:\/\/www\.novibet\.mx\//.test(page.url())) {

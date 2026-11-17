@@ -58,6 +58,7 @@ export function showPlan(d: PlanDeps): string[] {
     `  Carpeta: ${eff.carpeta ?? '— (sin carpeta: canales marcados a mano)'}  (${eff.origen.carpeta})`,
     `  Silenciados: ${eff.silenciados.size ? [...eff.silenciados].map((id) => title(chats, id)).join(' · ') : 'ninguno'}`,
     `  Montos: normal $${eff.monto} · alto $${eff.monto * 1.5} · stakazo $${eff.stakazo}`,
+    ...(plan.programado ?? []).filter((x) => x.desde > today).map((x) => `  Programado: desde ${x.desde} → casas ${x.casas.join(', ')} (el servicio se reinicia solo ese día)`),
   ];
   const next = Object.entries(plan.dias ?? {}).filter(([day]) => day > today).sort(([a], [b]) => a.localeCompare(b));
   for (const [day, p] of next) {
@@ -82,7 +83,8 @@ export function runPlan(sub: string | undefined, args: string[], flags: PlanFlag
     case 'casas': {
       const casas = parseBooks(args.join(','));
       const day = scope(flags, 'hoy', now);
-      save(updatePlan(plan, day, (p) => { p.casas = casas; }));
+      // casas «de siempre» elegidas a mano: mandan sobre un cambio programado pendiente o ya empezado (se descarta)
+      save(updatePlan(plan, day, (p) => { p.casas = casas; if (!day) delete (p as DayPlanFile).programado; }));
       return [`Casas ${scopeLabel(day, now)}: ${casas.join(', ')}`, 'Para que el servicio 24/7 las use: tools/service.sh restart (el bot te avisa si cambian).', '', ...showPlan(d)];
     }
     case 'carpeta': {

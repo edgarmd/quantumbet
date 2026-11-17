@@ -105,3 +105,14 @@ describe('plan del día: silenciar canales', () => {
     expect(units).toEqual([]);
   });
 });
+
+describe('cambio de casas programado (Novibet de vuelta el 20-nov)', () => {
+  it('antes de la fecha manda el plan; desde la fecha, lo programado; un día con casas propias sigue mandando', async () => {
+    const { effectivePlan } = await import('../../src/config/day-plan.js');
+    const plan = { casas: ['playdoit'], programado: [{ desde: '2026-11-20', casas: ['playdoit', 'novibet'] }], dias: { '2026-11-21': { casas: ['playdoit'] } } } as never;
+    expect(effectivePlan(plan, '2026-11-19', {}).casas).toEqual(['playdoit']);
+    expect(effectivePlan(plan, '2026-11-20', {})).toMatchObject({ casas: ['playdoit', 'novibet'], origen: { casas: 'programado' } });
+    expect(effectivePlan(plan, '2026-11-21', {}).casas).toEqual(['playdoit']);
+    expect(effectivePlan(plan, '2026-11-22', {}).casas).toEqual(['playdoit', 'novibet']);
+  });
+});

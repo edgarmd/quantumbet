@@ -99,9 +99,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
       leagues: list(env.QB_INDEX_LEAGUES) ?? DEFAULT_LEAGUES,
       champIds: (list(env.QB_INDEX_CHAMP_IDS) ?? []).map(Number).filter(Boolean),
       sportIds: (list(env.QB_INDEX_SPORT_IDS) ?? ['66', '67', '75', '76', '70', '68']).map(Number),
-      leagueRefreshMs: num(env.QB_INDEX_LEAGUE_REFRESH_MS, 60_000),
-      liveRefreshMs: num(env.QB_INDEX_LIVE_REFRESH_MS, 10_000),
-      upcomingRefreshMs: num(env.QB_INDEX_UPCOMING_REFRESH_MS, 120_000),
+      // modo ligero (2026-11-17): antes ~85 000 peticiones/día a Altenar (en vivo cada 10 s, 20 ligas cada minuto) y el 10-nov
+      // Cloudflare empezó a dar 403; ahora ~8 500/día. Los partidos que falten se buscan al momento (SearchEvents) como siempre.
+      leagueRefreshMs: num(env.QB_INDEX_LEAGUE_REFRESH_MS, 15 * 60_000),
+      liveRefreshMs: num(env.QB_INDEX_LIVE_REFRESH_MS, 90_000),
+      upcomingRefreshMs: num(env.QB_INDEX_UPCOMING_REFRESH_MS, 15 * 60_000),
     },
     resolver: {
       minTeamScore: num(env.QB_MIN_TEAM_SCORE, 0.62),

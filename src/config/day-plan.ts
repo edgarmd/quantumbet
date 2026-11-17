@@ -31,6 +31,11 @@ export interface PlanPart {
 
 export interface DayPlanFile extends PlanPart {
   dias?: Record<string, PlanPart>;
+  /**
+   * Casas que pasan a ser las de siempre DESDE una fecha (AAAA-MM-DD), p. ej. Novibet de vuelta tras su pausa por Cloudflare
+   * («desde 2026-11-20: playdoit, novibet»). Gana el último que ya empezó; un día con casas propias sigue mandando.
+   */
+  programado?: Array<{ desde: string; casas: BookId[] }>;
 }
 
 export interface EffectivePlan {
@@ -41,7 +46,7 @@ export interface EffectivePlan {
   monto: number;
   stakazo: number;
   /** De dónde salió cada valor (para `qb plan` y /plan). */
-  origen: { casas: 'día' | 'plan' | '.env' | 'por omisión'; carpeta: 'día' | 'plan' | '.env' | 'ninguna' };
+  origen: { casas: 'día' | 'programado' | 'plan' | '.env' | 'por omisión'; carpeta: 'día' | 'plan' | '.env' | 'ninguna' };
 }
 
 export const planPath = (dataDir: string) => path.join(dataDir, 'plan.json');
@@ -91,7 +96,8 @@ export function writePlan(dataDir: string, plan: DayPlanFile, today = localDay()
 export function effectivePlan(plan: DayPlanFile, day: string, env: NodeJS.ProcessEnv = process.env): EffectivePlan {
   const d = plan.dias?.[day] ?? {};
   const envBooks = (env.QB_BOOKS ?? '').split(',').map((s) => s.trim()).filter(Boolean) as BookId[];
-  const casas = d.casas?.length ? d.casas : plan.casas?.length ? plan.casas : envBooks.length ? envBooks : (['playdoit'] as BookId[]);
+  const prog = [...(plan.programado ?? [])].filter((x) => x.desde <= day && x.casas?.length).sort((a, b) => a.desde.localeCompare(b.desde)).at(-1);
+  const casas = d.casas?.length ? d.casas : prog ? prog.casas : plan.casas?.length ? plan.casas : envBooks.length ? envBooks : (['playdoit'] as BookId[]);
   const carpeta = d.carpeta || plan.carpeta || env.TG_FOLDER || undefined;
   return {
     day,
@@ -101,7 +107,7 @@ export function effectivePlan(plan: DayPlanFile, day: string, env: NodeJS.Proces
     monto: d.monto ?? plan.monto ?? 20,
     stakazo: d.stakazo ?? plan.stakazo ?? 150,
     origen: {
-      casas: d.casas?.length ? 'día' : plan.casas?.length ? 'plan' : envBooks.length ? '.env' : 'por omisión',
+      casas: d.casas?.length ? 'día' : prog ? 'programado' : plan.casas?.length ? 'plan' : envBooks.length ? '.env' : 'por omisión',
       carpeta: d.carpeta ? 'día' : plan.carpeta ? 'plan' : env.TG_FOLDER ? '.env' : 'ninguna',
     },
   };

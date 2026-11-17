@@ -10,7 +10,8 @@ import { PAGE_HELPER } from './page-helper.js';
 import { SafetyGuard } from './safety.js';
 
 /** Cada cuánto se consulta la sesión de Playdoit (y con eso se mantiene viva del lado del servidor). */
-export const LOGIN_PING_MS = 60_000;
+/** Cada cuánto se pregunta a Playdoit si la sesión sigue (/api/player/initDetails). 5 min (antes 1: 1 440 llamadas/día). */
+export const LOGIN_PING_MS = 5 * 60_000;
 const THIRD_PARTY = /(googletagmanager|google-analytics|doubleclick|googleadservices|optimove|d2wzl9lnvjz3bh\.cloudfront|branch\.io|app\.link|fanplayr|freshchat|sentry\.io|tm\.ads\.sportradar|inpref\.com|facebook|tiktok|hotjar|clarity\.ms)/i;
 
 interface Probe {

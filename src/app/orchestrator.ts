@@ -57,6 +57,8 @@ export interface OrchestratorDeps {
   /** Other active books (QB_BOOKS minus playdoit), quoted in dryRun after each pick to say where it
    * pays more. Optional: without it the normal flow is Playdoit-only, as before. */
   otherBooks?: Map<BookId, BookEngine>;
+  /** Casas a pedido (modo ligero): fuera de la comparación automática; se cotizan al preparar a mano o con «🔎 Cotizar». */
+  lazyBooks?: ReadonlySet<BookId>;
   /** Decision card per pick (comparison → which book → amount). Without it: the old two messages. */
   decision?: PickDecision;
   /** Settles non-bot bets whose event ended (web lookup). Optional. */
@@ -343,6 +345,8 @@ export class Orchestrator {
   private readonly lastPick = new Map<string, Array<{ sig: string; id: string; at: number }>>();
   /** betId → id del mensaje con el pick original en el chat del bot (las alertas cuelgan de él). */
   private readonly replyFor = new Map<string, string>();
+  /** Picks que TÚ mandaste preparar (botón): ahí sí se cotizan las casas a pedido. */
+  private readonly humanPrep = new Set<string>();
   /** Id del mensaje de la tarjeta de cada pick: el ⚖️ de cuotas va como respuesta a ella (antes salía suelto). */
   private readonly cardFor = new Map<string, string>();
   /** No repetir un ⚖️ idéntico para el mismo pick (49967/49968 salieron dos iguales seguidos). */
@@ -533,7 +537,8 @@ export class Orchestrator {
     if (opts.quiet) return result;
     if (this.d.decision) {
       const channel = this.d.bets.get(bet.requestId)?.bet.source_channel ?? undefined;
-      if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings, replyTo: this.replyFor.get(bet.requestId), feedback: !!this.d.feedback })) return result;
+      const quoteLazy = this.humanPrep.delete(bet.requestId);
+      if (await this.d.decision.propose(bet, result, { channel, warnings: v?.warnings, replyTo: this.replyFor.get(bet.requestId), feedback: !!this.d.feedback, quoteLazy })) return result;
     }
     const warn = (v?.warnings ?? []).map((w) => `⚠ ${w}`);
     const lines = [...resultLines(bet, result), ...warn];
@@ -546,7 +551,8 @@ export class Orchestrator {
   /** Fire-and-forget: quote the other books (dryRun) and send the comparison as a second message, so
    * the Playdoit cupón is never held up waiting for another book's browser. */
   private compareLater(bet: Bet, playdoit?: BetResult): void {
-    const others = this.d.otherBooks;
+    const lazy = this.d.lazyBooks;
+    const others = this.d.otherBooks && lazy?.size ? new Map([...this.d.otherBooks].filter(([b]) => !lazy.has(b))) : this.d.otherBooks;
     if (!others?.size) return;
     void (async () => {
       const [pd, rest] = await Promise.all([
@@ -693,6 +699,7 @@ export class Orchestrator {
       if (!bet) { await answer('No encontré esa apuesta'); return; }
       await answer('Preparando…');
       this.d.bets.log(id, 'human_approved', {});
+      this.humanPrep.add(id);
       try {
         await this.prepare({ ...bet, receivedAt: bet.receivedAt });
       } catch (e) {
