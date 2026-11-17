@@ -72,6 +72,19 @@ export class BrowserSession {
     this.page.on('request', (r) => {
       if (/playdoit\.mx\/.*\/logout\b/i.test(r.url())) { this.logoutCalls.push(Date.now()); this.log.warn(`[login] la página de Playdoit pidió ${r.method()} /logout`); }
     });
+    // «Error desconocido» al entrar (2026-11-17): se anota QUÉ respondió Playdoit a llamadas que no son GET (login incluido) cuando
+    // fallan: ruta, código HTTP, cf-mitigated y el código/mensaje de error de la respuesta. Nunca el cuerpo de la petición (contraseña).
+    this.page.on('response', (res) => {
+      const req = res.request();
+      const u = new URL(res.url());
+      if (!/playdoit\.mx$/i.test(u.hostname) || req.method() === 'GET' || res.status() < 400) return;
+      const cf = res.headers()['cf-mitigated'];
+      void res.text().then((t) => {
+        const code = t.match(/"(?:errorCode|code|error|message|errorMessage)"\s*:\s*"?([^",}]{1,80})/i)?.[1];
+        const html = /^\s*</.test(t) ? (/cloudflare|cf-chl|just a moment/i.test(t) ? ' (página de Cloudflare)' : ' (HTML)') : '';
+        this.log.warn(`[login] Playdoit respondió ${req.method()} ${u.pathname} → ${res.status()}${cf ? ` cf-mitigated: ${cf}` : ''}${code ? ` · ${code}` : ''}${html}`);
+      }).catch(() => this.log.warn(`[login] Playdoit respondió ${req.method()} ${u.pathname} → ${res.status()}`));
+    });
     this.page.on('requestfailed', (r) => { if (/playdoit\.mx|biahosted/.test(r.url())) this.remember(`requestfailed: ${r.url().split('?')[0]} ${r.failure()?.errorText ?? ''}`); });
     await this.gotoHome();
     if (opts.waitReady !== false) {
