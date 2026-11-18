@@ -199,3 +199,13 @@ describe('10. Novibet findEvent: ni simulados ni Sub-21/femenil por el equipo ma
     expect(findEvent({ home: 'Real Madrid (F)', away: 'Paris FC (F)' }, feed, now)?.match.eventId).toBe(4);
   });
 });
+
+describe('captura de otro canal de Telegram = publicidad de pago (LADY DOBLE LL, S.P.R.T.S APSTS)', () => {
+  it('detecta la cabecera «N suscriptores» / «Canal creado» y no confunde un boleto normal', async () => {
+    const { telegramChannelScreenshot } = await import('../../src/interpret/to-bet.js');
+    expect(telegramChannelScreenshot('CUOTA 3.00 LADY\n27 suscriptores\nCUOTA 3.00 LADY\nLa mando aquí chicos.\nSí 1.72\nPost')).toBe(true);
+    expect(telegramChannelScreenshot('STAKAZO CUOTA 10.00 MA...\n60 suscriptores\nHoy\nCanal creado\nAquí dejaré la apuesta de pago.')).toBe(true);
+    expect(telegramChannelScreenshot('6.000,00€ Sencillas\nReutilizar selecciones\nCompartir\n2.00\nImp:\nGanancias')).toBe(false);
+    expect(telegramChannelScreenshot('Dinamarca vs Noruega\nAmbos equipos anotarán\nSí 1.72')).toBe(false);
+  });
+});

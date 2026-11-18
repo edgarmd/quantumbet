@@ -31,6 +31,20 @@ export function transientSendError(e: unknown): boolean {
   return /fetch failed|network|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket|other side closed|TimeoutError|timed? ?out|aborted due to timeout/i.test(m);
 }
 
+/**
+ * Seguro que Telegram NO lo recibió: no hubo conexión (DNS, conexión rechazada, sin red al conectar) o Telegram respondió con un
+ * error (429 / 5xx). Un tiempo agotado o un corte a media respuesta son AMBIGUOS: Telegram pudo haberlo entregado — 2026-11-17
+ * 13:27 una foto de MK BETS tardó >30 s, se dio por fallida, ya estaba entregada y el reintento la mandó DOBLE. Un envío nuevo
+ * (mensaje, foto, álbum) solo se repite cuando es seguro que no llegó.
+ */
+export function surelyNotDelivered(e: unknown): boolean {
+  if (e instanceof BotApiError) return e.code === 429 || (e.code !== undefined && e.code >= 500);
+  const cause = (e as { cause?: { code?: string; message?: string } })?.cause;
+  const m = `${e instanceof Error ? `${e.name} ${e.message}` : String(e)} ${cause?.code ?? ''} ${cause?.message ?? ''}`;
+  if (/aborted due to timeout|TimeoutError|other side closed|UND_ERR_SOCKET|ECONNRESET|EPIPE|UND_ERR_BODY_TIMEOUT|UND_ERR_HEADERS_TIMEOUT/i.test(m)) return false;
+  return /ECONNREFUSED|ENOTFOUND|EAI_AGAIN|getaddrinfo|ENETUNREACH|EHOSTUNREACH|UND_ERR_CONNECT_TIMEOUT|ENETDOWN|fetch failed/i.test(m);
+}
+
 /** The `result` of a Bot API answer, or a BotApiError (a 502 page from a proxy is not JSON: it still counts as a 5xx). */
 async function botResult<T>(method: string, res: Response): Promise<T> {
   const j = (await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status} (no JSON)` }))) as { ok: boolean; result?: T; description?: string; error_code?: number; parameters?: { retry_after?: number } };
@@ -65,14 +79,21 @@ export class BotApiNotifier implements Notifier {
     return botResult<T>(method, res);
   }
 
-  /** Runs a send again when it failed by network / 5xx / 429, waiting `retryDelaysMs` (or Telegram's retry_after) in between. */
-  private async withRetry<T>(what: string, fn: () => Promise<T>): Promise<T> {
+  /**
+   * Runs a send again when it failed by network / 5xx / 429, waiting `retryDelaysMs` (or Telegram's retry_after) in between.
+   * `idempotent=false` (mensajes, fotos y álbumes NUEVOS): solo si es seguro que no llegó; si quedó en duda, no se repite (un duplicado
+   * en el chat es peor que avisar del fallo en el log).
+   */
+  private async withRetry<T>(what: string, fn: () => Promise<T>, idempotent = false): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await fn();
       } catch (e) {
         const delay = this.retryDelaysMs[attempt];
-        if (delay === undefined || !transientSendError(e)) throw e;
+        if (delay === undefined || !(idempotent ? transientSendError(e) : surelyNotDelivered(e))) {
+          if (!idempotent && transientSendError(e) && !surelyNotDelivered(e)) this.log.warn(`[bot] ${what}: sin respuesta de Telegram (${e instanceof Error ? e.message : e}); no lo repito porque pudo haber llegado`);
+          throw e;
+        }
         const wait = e instanceof BotApiError && e.retryAfterS ? Math.max(delay, e.retryAfterS * 1000) : delay;
         this.log.warn(`[bot] ${what} failed (${e instanceof Error ? e.message : e}): retry ${attempt + 1}/${this.retryDelaysMs.length} in ${Math.round(wait / 1000)} s`);
         await new Promise((r) => setTimeout(r, wait));
@@ -196,7 +217,7 @@ export class BotApiNotifier implements Notifier {
   }
 
   /** Multipart call (photos). */
-  private async apiForm<T = unknown>(method: string, form: FormData, timeoutMs = 30_000): Promise<T> {
+  private async apiForm<T = unknown>(method: string, form: FormData, timeoutMs = 60_000): Promise<T> {
     const res = await this.fetchImpl(`https://api.telegram.org/bot${this.token}/${method}`, { method: 'POST', body: form, signal: AbortSignal.timeout(timeoutMs) });
     return botResult<T>(method, res);
   }
@@ -288,7 +309,7 @@ export class BotApiNotifier implements Notifier {
       disable_web_page_preview: true,
       ...this.markup(buttons),
     };
-    await this.withRetry('editMessageText', () => this.api('editMessageText', body));
+    await this.withRetry('editMessageText', () => this.api('editMessageText', body), true);
   }
 
   onCommand(fn: (c: CommandContext) => Promise<void> | void): void {

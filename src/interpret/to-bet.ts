@@ -151,6 +151,9 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
   // solo lo que dice la CAPTURA (el cupón de la casa marca «APLAZADO»), no el texto del tipster («el de ayer se aplazó, hoy…»)
   const ocrPart = ctx.sourceText?.split(/texto le[ií]do por ocr/i).slice(1).join(' ');
   if (ocrPart && /\b(aplazad[oa]|pospuest[oa]|postponed)\b/.test(fold(ocrPart))) return ignored('postponed', 'partido aplazado (lo dice la captura): no se apuesta');
+  // captura del celular de OTRO canal de Telegram («CUOTA 3.00 LADY · 27 suscriptores», «Canal creado», barra «Post»): es la
+  // publicidad / prueba de un pick de pago mandado en otro grupo, no un pick para apostar (LADY DOBLE LL y S.P.R.T.S APSTS, 2026-11-17)
+  if (ocrPart && telegramChannelScreenshot(ocrPart)) return ignored('paid', 'pick de pago: es la captura de otro canal de Telegram (publicidad de su grupo), no un pick para apostar');
   // la captura de un pick YA ganado («ACERTADO!», «GANADA ✅»): es presumir el resultado, no un pick nuevo (SM Apuestas 68724, 2026-11-09)
   if (ocrPart && /\bacertad[oa]s?\b|\b(ganad[oa]|cobrad[oa])\s*[!✅]|✅\s*(ganad|acertad|cobrad)/iu.test(fold(ocrPart))) return ignored('settled', 'es el resultado de un pick ya jugado (dice ACERTADO/GANADA), no un pick nuevo');
   // captura EN VIVO (marcador con reloj: «3° C 12:00», «2° Tiempo - 84:02», «HT»): se puede meter, pero avisando (2026-11-09)
@@ -240,4 +243,12 @@ export function extractionToBet(x: Extraction, normalizer: MarketNormalizer, ctx
     return { status: 'REVIEW', legs: results, reasons: [...reasons, ...parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)], warnings, confidence: x.overall_confidence };
   }
   return { status: review ? 'REVIEW' : 'OK', bet: parsed.data, legs: results, reasons, warnings, confidence: x.overall_confidence };
+}
+
+/** El texto OCR trae la cabecera de un canal o grupo de Telegram («27 suscriptores», «1.2K miembros») o su pantalla de inicio. */
+export function telegramChannelScreenshot(ocr: string): boolean {
+  const t = ocr.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const header = /(^|\n)\s*[\d.,]+\s*k?\s+(suscriptores|subscribers|miembros|members)\s*($|\n)/.test(t);
+  const chrome = /(^|\n)\s*(post|mensaje|message|publicar|difundir|broadcast)\s*($|\n)|canal creado|channel created/.test(t);
+  return header || (chrome && /\bapuesta de pago\b|\bla mando aqui\b|\bvip\b/.test(t));
 }

@@ -62,7 +62,7 @@ describe('BotApiNotifier: detecta otro proceso mandando con el mismo bot (huecos
   });
 });
 
-import { BotApiError, transientSendError } from '../../src/notify/bot-api.js';
+import { BotApiError, surelyNotDelivered, transientSendError } from '../../src/notify/bot-api.js';
 
 describe('BotApiNotifier: un envío que falla por red se reintenta (tarjeta #1412 perdida por «fetch failed», 2026-11-16)', () => {
   const botWith = (answers: Array<'net' | 'timeout' | 400 | 429 | 502 | 'ok'>) => {
@@ -81,12 +81,22 @@ describe('BotApiNotifier: un envío que falla por red se reintenta (tarjeta #141
     return { bot: new BotApiNotifier('T', '42', silent, fakeFetch, [0, 0, 0]), calls };
   };
 
-  it('fetch failed / timeout / 502 / 429 → se reintenta y la tarjeta llega', async () => {
-    const { bot, calls } = botWith(['net', 'timeout', 502, 'ok']);
-    expect(await bot.send('tarjeta')).toBe('504');
-    expect(calls).toEqual(['net', 'timeout', '502', 'ok']);
+  it('fetch failed / 502 / 429 → se reintenta y la tarjeta llega', async () => {
+    const { bot, calls } = botWith(['net', 502, 'ok']);
+    expect(await bot.send('tarjeta')).toBe('503');
+    expect(calls).toEqual(['net', '502', 'ok']);
     const b2 = botWith([429, 'ok']);
     expect(await b2.bot.send('x')).toBe('502');
+  });
+
+  it('tiempo agotado = pudo haber llegado: un envío nuevo NO se repite (foto doble de MK BETS, 2026-11-17 13:27)', async () => {
+    const { bot, calls } = botWith(['timeout', 'ok']);
+    await expect(bot.send('tarjeta')).rejects.toThrow(/timeout/i);
+    expect(calls).toEqual(['timeout']);
+    expect(surelyNotDelivered(new TypeError('fetch failed'))).toBe(true);
+    expect(surelyNotDelivered(Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_SOCKET', message: 'other side closed' } }))).toBe(false);
+    expect(surelyNotDelivered(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))).toBe(false);
+    expect(surelyNotDelivered(new BotApiError('sendPhoto', 502, 'Bad Gateway'))).toBe(true);
   });
 
   it('un 400 de formato no se reintenta (fallaría igual)', async () => {
