@@ -60,14 +60,14 @@ describe('/stats — estadísticas por canal', () => {
     expect(d).toMatch(/❔ Sin resultado: <b>1<\/b>/);
     expect(d).toMatch(/Acierto <b>67%<\/b> {2}<i>\(2 de 3\)<\/i>/);
     expect(d).toMatch(/ROI \+17%/);
-    expect(d).toMatch(/ÚLTIMOS PICKS[\s\S]*<blockquote>↩️ <code>[\s\S]*⏳ <code>[^\n]*Gana A · <b>1\.90<\/b>\n\s+<i>A vs B<\/i>/);
+    expect(d).toMatch(/ÚLTIMOS PICKS[\s\S]*<blockquote>↩️ Gana A[\s\S]*\n\n⏳ Gana A · <b>1\.90<\/b>\n\s+<i>\(\d+ nov\) A vs B<\/i>/);
     expect(gradeText(row('4', 'A<B', 3, null, 1.7), 1, 5)).toMatch(/Calificar · A B<\/b>[\s\S]*Gana A · <b>1\.70<\/b>/);
   });
 
   it('nombres limpios (letras decoradas, emojis, «||») y picks con icono por estado', () => {
     expect(niceName('𝐃𝐫𝐚𝐠𝐨𝐧 𝐁𝐚𝐥𝐥 - 𝐒𝐭𝐚𝐤𝐞𝐬 𝟏𝟎 🧠')).toBe('Dragon Ball - Stakes 10');
     expect(niceName('Dm7 || GRATUITO || ⚡ 🔞')).toBe('Dm7 GRATUITO');
-    expect(pickLine(row('4', 'UNI', 3, null, 1.7), NOW)).toMatch(/^❔ <code>/);
+    expect(pickLine(row('4', 'UNI', 3, null, 1.7), NOW)).toMatch(/^❔ Gana A · <b>1\.70<\/b>\n\s+<i>\(14 nov\) A vs B<\/i>$/);
     expect(pickLine(row('2', 'UNI', 9, 'lost', 1.8), NOW)).toMatch(/^❌ /);
     const big = Array.from({ length: 80 }, (_, i) => row(`b${i}`, 'UNI', i / 10, 'won', 1.5, { selection: 'x'.repeat(60), match: 'y'.repeat(60) }));
     expect(lastPicksText('UNI', big, 80, NOW).length).toBeLessThan(4096);

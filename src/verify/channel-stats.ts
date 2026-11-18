@@ -93,8 +93,6 @@ const pct = (x?: number) => (x === undefined ? '—' : `${Math.round(x * 100)}%`
 const signed = (x: number, d = 1) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}`;
 const TZ = () => process.env.QB_TIMEZONE || 'America/Mexico_City';
 const day = (iso: string) => new Intl.DateTimeFormat('es-MX', { timeZone: TZ(), day: 'numeric', month: 'short' }).format(new Date(iso)).replace('.', '');
-/** «17 nov» / « 7 nov» en monoespaciado para que las fechas queden alineadas. */
-const dayTag = (iso: string) => `<code>${day(iso).padStart(6, ' ')}</code>`;
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** Nombre limpio del canal: sin letras «decoradas» (𝐃𝐫𝐚𝐠𝐨𝐧 → Dragon), emojis ni «||». */
@@ -145,12 +143,12 @@ export function listText(all: ChannelStats[]): string {
 
 const ICON_OPEN = (r: PickRow, now: number) => (played(r, now) ? '❔' : '⏳');
 
-/** Un pick en dos líneas: icono, fecha y el pick con su cuota; debajo el partido en cursiva. */
+/** Un pick en dos líneas: icono, el pick y su cuota; debajo, en cursiva, (fecha) y el partido. */
 export function pickLine(r: PickRow, now = Date.now()): string {
   const icon = r.result ? ICON[r.result] : ICON_OPEN(r, now);
   const sel = clip(r.selection ?? r.pick, 48);
-  const match = r.match && r.match !== sel ? `\n        <i>${esc(clip(r.match, 40))}</i>` : '';
-  return `${icon} ${dayTag(r.startsAt ?? r.date)}  ${esc(sel)}${r.odds ? ` · <b>${r.odds}</b>` : ''}${match}`;
+  const match = r.match && r.match !== sel ? ` ${esc(clip(r.match, 38))}` : '';
+  return `${icon} ${esc(sel)}${r.odds ? ` · <b>${r.odds}</b>` : ''}\n      <i>(${day(r.startsAt ?? r.date)})${match}</i>`;
 }
 
 /** Picks del canal, del más nuevo al más viejo, cuidando no pasar del límite de 4096 de Telegram. */
@@ -160,11 +158,11 @@ function picksBlock(rows: PickRow[], channel: string, n: number, now: number, bu
   let used = 0;
   for (const r of mine) {
     const l = pickLine(r, now);
-    if (used + l.length + 1 > budget) break;
+    if (used + l.length + 2 > budget) break;
     lines.push(l);
-    used += l.length + 1;
+    used += l.length + 2;
   }
-  return lines.length ? `<blockquote>${lines.join('\n')}</blockquote>` : '<i>Sin picks.</i>';
+  return lines.length ? `<blockquote>${lines.join('\n\n')}</blockquote>` : '<i>Sin picks.</i>';
 }
 
 export function detailText(s: ChannelStats, rows: PickRow[] = [], now = Date.now(), n = 10): string {
