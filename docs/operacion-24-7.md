@@ -56,3 +56,37 @@ macOS protege esas carpetas (TCC). Un servicio de launchd que lee el código ah�
    `~/.nvm/versions/node/v22.22.2/bin/node` en Ajustes del Sistema → Privacidad y seguridad. Es una sola vez. Un servicio "corriendo" sin
    escribir nada en el log casi siempre es esto.
 3. La alternativa que lo evita todo: dejar el repositorio fuera de esas carpetas (p. ej. `~/quantumbet`).
+
+## Guardia cada 7 h y control desde la otra Mac — 2026-11-18
+
+**Guardia** (`com.quantumbet.guardia`, se instala sola con `tools/service.sh install|start|restart`): un segundo LaunchAgent
+mínimo que corre `qb guardia` cada 7 h con prioridad baja (si la Mac dormía, corre al despertar). El servicio deja una señal de
+vida cada minuto en `data/.pulso.json`; la guardia la lee desde fuera y:
+
+| Ve | Hace |
+|---|---|
+| Todo bien, o avisos que el servicio ya atiende (Playdoit, Novibet) | Nada, en silencio (solo una línea en `~/Library/Logs/quantumbet/guardia.log`) |
+| Servicio apagado sin que tú lo detuvieras | Lo levanta y te avisa `🛡️ Guardia … lo levanté y ya responde ✅` |
+| Proceso vivo pero colgado (sin señal de vida > 10 min) o sin leer Telegram > 30 min | Lo reinicia y te avisa |
+| Detenido a mano (`tools/service.sh stop`, deja `data/.detenido`) o el mando lo tiene la otra Mac | Nada: respeta tu decisión |
+| No vuelve tras el intento | `❌ no responde` por el bot |
+
+A mano: `tools/service.sh guardia` (revisa y recupera) · `tools/service.sh guardia --solo-ver` (solo dice qué haría).
+
+**Control desde la otra Mac** (`tools/remoto.sh`, por SSH: sin servidores ni puertos nuevos, nada corriendo de más):
+
+```bash
+tools/remoto.sh estado | detener | iniciar | reiniciar | guardia | logs | probar
+```
+
+Preparación (una vez, la haces tú):
+1. En la Mac **que corre el servicio**: Ajustes del Sistema → General → Compartir → **Inicio de sesión remoto** ✔, «Permitir
+   acceso a: Solo estos usuarios» = tu usuario, y en ⓘ activar **«Permitir acceso total al disco a los usuarios remotos»** (el
+   proyecto vive en `~/Documents`, que macOS protege).
+2. En la **otra Mac**: `ssh-copy-id tu_usuario@<Nombre>.local` (el nombre sale de `scutil --get LocalHostName` en la primera) y en su
+   `.env`: `QB_REMOTO=tu_usuario@<Nombre>.local` (y `QB_REMOTO_REPO=` si el proyecto no está en `Documents/Programas/quantumbet`).
+3. `tools/remoto.sh probar` → `✓ Conexión lista` y `✓ Puede leer el proyecto allá`.
+
+Funciona en la misma red (casa/oficina). Fuera de ella hace falta una VPN personal (p. ej. Tailscale) y usar su nombre en
+`QB_REMOTO`. Es simétrico: con lo mismo al revés, cada Mac controla a la otra. `iniciar` toma el mando (la otra se apaga sola en
+≤1 min, como siempre); si `launchctl` no deja arrancar desde SSH, se lo delega a la guardia, que vive en la sesión gráfica.

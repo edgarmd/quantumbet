@@ -33,7 +33,7 @@ import { OddsMemory } from '../memory/odds-memory.js';
 import type { Bet } from '../model/bet.js';
 import type { BetResult } from '../model/result.js';
 import { BotApiNotifier } from '../notify/bot-api.js';
-import { underLaunchd } from '../service/leader.js';
+import { hostLabel, underLaunchd } from '../service/leader.js';
 import { ConsoleNotifier, escapeHtml, type Notifier } from '../notify/notifier.js';
 import { createLogger, type Logger } from '../observability/logger.js';
 import { Staking } from '../risk/staking.js';
@@ -57,6 +57,7 @@ import { ResultVerifier } from '../verify/results.js';
 import { loadTotpSecret } from './totp-store.js';
 import { IvibetSlip } from '../books/ivibet/slip.js';
 import { formatUptime, heartbeatHeader, plainCause, Watchdog, type HealthIssue, type WatchProbe } from './watchdog.js';
+import { writePulse } from '../service/guard.js';
 import { GramjsSource } from '../telegram/source.js';
 import { photosOf, type TgMessage } from '../telegram/model.js';
 import type { TipImage } from '../interpret/interpreter.js';
@@ -532,6 +533,19 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
     watchdog.start();
   }
 
+  // señal de vida para la guardia externa (src/service/guard.ts, cada 7 h): si el proceso se cuelga deja de escribirse y la guardia
+  // lo reinicia. Un archivo chico cada minuto.
+  const writeLife = () => {
+    try {
+      writePulse(app.dataDir, { host: hostLabel(), pid: process.pid, at: Date.now(), startedAt, problems: watchdog?.problems() ?? [] });
+    } catch (e) {
+      log.warn(`[guardia] no pude escribir la señal de vida: ${e instanceof Error ? e.message : e}`);
+    }
+  };
+  writeLife();
+  const lifeTimer = setInterval(writeLife, 60_000);
+  lifeTimer.unref();
+
   // carpeta del plan del día (o TG_FOLDER): se sigue mientras corre — canales añadidos empiezan a leerse, los quitados no; si el
   // plan cambia de carpeta (otro día, o `qb plan carpeta X`), la siguiente sincronización ya usa la nueva
   let folderSync: ReturnType<typeof setInterval> | undefined;
@@ -595,6 +609,7 @@ export async function buildSystem(opts: SystemOptions = {}): Promise<System> {
       clearInterval(nightlyVerify);
       poller?.stop();
       watchdog?.stop();
+      clearInterval(lifeTimer);
       if (verifySweep) clearInterval(verifySweep);
       await ivibetSlip?.close().catch(() => undefined);
       await betwaySlip?.close().catch(() => undefined);

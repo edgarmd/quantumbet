@@ -237,6 +237,12 @@ export const commands: Record<string, Cmd> = {
     }
   },
 
+  /** Revisión externa del servicio (LaunchAgent cada 7 h): src/cli/guardia.ts. */
+  async guardia(_a, o) {
+    const { guardia } = await import('./guardia.js');
+    await guardia(o);
+  },
+
   async status() {
     const s = db();
     const live = await service<{ lines: string[] }>('/v2/status');

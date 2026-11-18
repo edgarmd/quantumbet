@@ -96,6 +96,14 @@ export class Watchdog {
     };
   }
 
+  /** Lo que falla ahora mismo, con desde cuándo (para la señal de vida que lee la guardia externa). */
+  problems(): Array<{ key: string; label: string; since: number; text: string }> {
+    return this.d.probes.flatMap((p) => {
+      const st = this.state.get(p.key);
+      return st?.since !== undefined && st.last ? [{ key: p.key, label: p.label, since: st.since, text: st.last }] : [];
+    });
+  }
+
   /** One evaluation. Returns the messages sent (for tests). */
   async tick(): Promise<string[]> {
     const sent: string[] = [];
