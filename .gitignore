@@ -30,3 +30,8 @@ data/plan.json
 # 2FA de «Apostar»: por máquina, nunca en git (docs/FUNCIONAMIENTO.md §3)
 data/2fa.secret*
 data/.tomar-mando
+
+# señales del servicio y la guardia (tools/service.sh, src/service/guard.ts)
+data/.pulso.json*
+data/.detenido
+data/.tomar-mando
