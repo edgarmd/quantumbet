@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allChannelStats, channelStats, detailText, gradeText, listText, played, realChannel, toGrade } from '../../src/verify/channel-stats.js';
+import { allChannelStats, channelStats, detailText, gradeText, lastPicksText, listText, niceName, pickLine, played, realChannel, toGrade } from '../../src/verify/channel-stats.js';
 import type { PickRow } from '../../src/verify/pick-ledger.js';
 
 const NOW = Date.parse('2026-11-17T20:00:00Z');
@@ -49,15 +49,27 @@ describe('/stats — estadísticas por canal', () => {
     expect(toGrade('UNI', more, NOW).map((r) => r.id)).toEqual(['9', '4']);
   });
 
-  it('textos claros: lista, detalle y calificación (escapa HTML del nombre)', () => {
+  it('textos claros: lista con semáforo, detalle con los picks enlistados y calificación (escapa HTML del nombre)', () => {
     const list = listText(allChannelStats(rows, NOW));
-    expect(list).toMatch(/solo picks gratis/);
-    expect(list).toMatch(/1\. <b>UNI<\/b> — 6 picks · ✅2 ❌1 · <b>67%<\/b> · \+0\.5 u · ❔1/);
-    const d = detailText(channelStats('UNI', rows, NOW));
+    expect(list).toMatch(/Solo picks gratis/);
+    expect(list).toMatch(/Pocos datos[\s\S]*UNI/); // 3 calificadas < 5: no entra al ranking
+    const many = [...rows, ...[11, 12, 13].map((d, i) => row(`w${i}`, 'UNI', d, 'won', 1.5))];
+    expect(listText(allChannelStats(many, NOW))).toMatch(/🟢 <b>1\. UNI<\/b>\n\s+✅ 5 {2}❌ 1 {2}· {2}<b>83%<\/b> · \+2\.0 u/);
+    const d = detailText(channelStats('UNI', rows, NOW), rows, NOW);
     expect(d).toMatch(/✅ Ganadas: <b>2<\/b>/);
-    expect(d).toMatch(/❔ Sin corroborar: 1 \(ya se jugaron\)/);
-    expect(d).toMatch(/🎯 Acierto: <b>67%<\/b> \(2 de 3 calificadas\)/);
+    expect(d).toMatch(/❔ Sin resultado: <b>1<\/b>/);
+    expect(d).toMatch(/Acierto <b>67%<\/b> {2}<i>\(2 de 3\)<\/i>/);
     expect(d).toMatch(/ROI \+17%/);
-    expect(gradeText(row('4', 'A<B', 3, null, 1.7), 1, 5)).toMatch(/Calificar · A&lt;B<\/b> \(1 de 5\)[\s\S]*Gana A @ 1\.70/);
+    expect(d).toMatch(/ÚLTIMOS PICKS[\s\S]*<blockquote>↩️ <code>[\s\S]*⏳ <code>[^\n]*Gana A · <b>1\.90<\/b>\n\s+<i>A vs B<\/i>/);
+    expect(gradeText(row('4', 'A<B', 3, null, 1.7), 1, 5)).toMatch(/Calificar · A B<\/b>[\s\S]*Gana A · <b>1\.70<\/b>/);
+  });
+
+  it('nombres limpios (letras decoradas, emojis, «||») y picks con icono por estado', () => {
+    expect(niceName('𝐃𝐫𝐚𝐠𝐨𝐧 𝐁𝐚𝐥𝐥 - 𝐒𝐭𝐚𝐤𝐞𝐬 𝟏𝟎 🧠')).toBe('Dragon Ball - Stakes 10');
+    expect(niceName('Dm7 || GRATUITO || ⚡ 🔞')).toBe('Dm7 GRATUITO');
+    expect(pickLine(row('4', 'UNI', 3, null, 1.7), NOW)).toMatch(/^❔ <code>/);
+    expect(pickLine(row('2', 'UNI', 9, 'lost', 1.8), NOW)).toMatch(/^❌ /);
+    const big = Array.from({ length: 80 }, (_, i) => row(`b${i}`, 'UNI', i / 10, 'won', 1.5, { selection: 'x'.repeat(60), match: 'y'.repeat(60) }));
+    expect(lastPicksText('UNI', big, 80, NOW).length).toBeLessThan(4096);
   });
 });

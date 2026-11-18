@@ -12,7 +12,7 @@ import type { StakeSuggestion } from '../risk/channel-stakes.js';
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { ComparisonMemo, comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
-import { allChannelStats, channelStats, detailText, gradeText, lastPicksText, listText, toGrade } from '../verify/channel-stats.js';
+import { allChannelStats, channelStats, detailText, gradeText, lastPicksText, light, listText, niceName, toGrade } from '../verify/channel-stats.js';
 import type { PickRow } from '../verify/pick-ledger.js';
 import type { PickDecision } from './decision.js';
 import type { AppConfig } from '../config/app-config.js';
@@ -677,8 +677,7 @@ export class Orchestrator {
     const rows = this.d.picks!.rows!();
     const all = allChannelStats(rows);
     this.statsChannels = all.map((s) => s.channel);
-    const short = (c: string) => (c.replace(/[^\p{L}\p{N} .|-]/gu, '').trim() || c).slice(0, 22);
-    const btn = all.map((s, i) => ({ text: `${short(s.channel)}${s.won + s.lost ? ` ${Math.round((s.hitRate ?? 0) * 100)}%` : ''}${s.unverified ? ` ❔${s.unverified}` : ''}`, data: `st:c:${i}` }));
+    const btn = all.map((s, i) => ({ text: `${light(s)} ${niceName(s.channel, 16)}${s.won + s.lost ? ` ${Math.round((s.hitRate ?? 0) * 100)}%` : ''}`, data: `st:c:${i}` }));
     const rowsBtn: Button[][] = [];
     for (let i = 0; i < btn.length; i += 2) rowsBtn.push(btn.slice(i, i + 2));
     rowsBtn.push([{ text: '🔎 Verificar con SofaScore', data: 'vp:run' }]);
@@ -698,9 +697,9 @@ export class Orchestrator {
       if (what === 'c') {
         const s = channelStats(channel, rows);
         await answer(channel.slice(0, 60));
-        await this.d.notifier.send(detailText(s), [
-          ...(s.unverified ? [[{ text: `✍️ Calificar las ${s.unverified} sin corroborar`, data: `st:g:${arg}` }]] : []),
-          [{ text: '📋 Últimos 10', data: `st:l:${arg}` }, { text: '⬅️ Canales', data: 'st:all' }],
+        await this.d.notifier.send(detailText(s, rows), [
+          ...(s.unverified ? [[{ text: `✍️ Calificar las ${s.unverified} sin resultado`, data: `st:g:${arg}` }]] : []),
+          [{ text: '📋 Ver más picks', data: `st:l:${arg}` }, { text: '⬅️ Canales', data: 'st:all' }],
         ]);
         return;
       }
@@ -746,10 +745,11 @@ export class Orchestrator {
     const g = this.grading;
     this.grading = undefined;
     if (!g) return;
-    const s = channelStats(g.channel, this.d.picks!.rows!());
-    const html = `✍️ Calificaste <b>${g.done}</b> de ${g.channel.replace(/[<>&]/g, '')}.\n\n${detailText(s)}`;
+    const rows = this.d.picks!.rows!();
+    const s = channelStats(g.channel, rows);
+    const html = `✍️ Calificaste <b>${g.done}</b> picks. ¡Gracias!\n\n${detailText(s, rows, Date.now(), 6)}`;
     const idx = this.statsChannels.indexOf(g.channel);
-    const buttons: Button[][] = [[{ text: '⬅️ Canales', data: 'st:all' }, ...(idx >= 0 ? [{ text: '📋 Últimos 10', data: `st:l:${idx}` }] : [])]];
+    const buttons: Button[][] = [[{ text: '⬅️ Canales', data: 'st:all' }, ...(idx >= 0 ? [{ text: '📋 Ver más picks', data: `st:l:${idx}` }] : [])]];
     if (g.msgId) await this.d.notifier.edit(g.msgId, html, buttons).catch(() => this.d.notifier.send(html, buttons));
     else await this.d.notifier.send(html, buttons);
   }

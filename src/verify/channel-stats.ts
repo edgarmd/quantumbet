@@ -76,54 +76,116 @@ export function channelStats(channel: string, rows: PickRow[], now = Date.now())
   };
 }
 
-/** Todos los canales reales con al menos un pick, ordenados por picks calificados y luego por total. */
+/** Mínimo de picks calificados para entrar al ranking (con menos, el % no dice nada). */
+export const MIN_RANKED = 5;
+
+/** Ranking: primero los que tienen ≥5 calificados, por acierto (empate: más calificados); luego los de pocos datos, por total. */
 export function allChannelStats(rows: PickRow[], now = Date.now()): ChannelStats[] {
   const names = [...new Set(rows.map((r) => r.channel))].filter(realChannel);
-  return names.map((c) => channelStats(c, rows, now)).sort((a, b) => b.won + b.lost - (a.won + a.lost) || b.total - a.total);
+  const all = names.map((c) => channelStats(c, rows, now));
+  const ranked = all.filter((s) => s.won + s.lost >= MIN_RANKED).sort((a, b) => (b.hitRate ?? 0) - (a.hitRate ?? 0) || b.won + b.lost - (a.won + a.lost));
+  const few = all.filter((s) => s.won + s.lost < MIN_RANKED).sort((a, b) => b.won + b.lost - (a.won + a.lost) || b.total - a.total);
+  return [...ranked, ...few];
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pct = (x?: number) => (x === undefined ? '—' : `${Math.round(x * 100)}%`);
 const signed = (x: number, d = 1) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}`;
-const day = (iso: string, tz = process.env.QB_TIMEZONE || 'America/Mexico_City') => new Intl.DateTimeFormat('es-MX', { timeZone: tz, day: 'numeric', month: 'short' }).format(new Date(iso));
+const TZ = () => process.env.QB_TIMEZONE || 'America/Mexico_City';
+const day = (iso: string) => new Intl.DateTimeFormat('es-MX', { timeZone: TZ(), day: 'numeric', month: 'short' }).format(new Date(iso)).replace('.', '');
+/** «17 nov» / « 7 nov» en monoespaciado para que las fechas queden alineadas. */
+const dayTag = (iso: string) => `<code>${day(iso).padStart(6, ' ')}</code>`;
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
-/** Una línea por canal para la lista de /stats. */
+/** Nombre limpio del canal: sin letras «decoradas» (𝐃𝐫𝐚𝐠𝐨𝐧 → Dragon), emojis ni «||». */
+export function niceName(c: string, max = 26): string {
+  const t = c.normalize('NFKC').replace(/[^\p{L}\p{N} .'-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return clip(t || c.trim(), max);
+}
+
+/** Semáforo por acierto: 🟢 ≥60 % · 🟡 50–59 % · 🔴 <50 % · ⚪ pocos datos. */
+export function light(s: ChannelStats): string {
+  if (s.won + s.lost < MIN_RANKED || s.hitRate === undefined) return '⚪';
+  return s.hitRate >= 0.6 ? '🟢' : s.hitRate >= 0.5 ? '🟡' : '🔴';
+}
+
+/** Rendimiento solo si hay suficientes picks con cuota para que signifique algo. */
+const unitsTxt = (s: ChannelStats) => (s.withOdds >= 3 ? ` · ${signed(s.units)} u` : '');
+
+/** Dos líneas por canal: semáforo + nombre, y debajo el récord. */
 export function channelLine(s: ChannelStats, i: number): string {
-  const rec = s.won + s.lost ? `✅${s.won} ❌${s.lost} · <b>${pct(s.hitRate)}</b>${s.withOdds ? ` · ${signed(s.units)} u` : ''}` : 'sin calificar aún';
-  return `${i + 1}. <b>${esc(s.channel)}</b> — ${s.total} picks · ${rec}${s.unverified ? ` · ❔${s.unverified}` : ''}`;
+  return `${light(s)} <b>${i + 1}. ${esc(niceName(s.channel))}</b>\n      ✅ ${s.won}  ❌ ${s.lost}  ·  <b>${pct(s.hitRate)}</b>${unitsTxt(s)}`;
 }
 
 export function listText(all: ChannelStats[]): string {
-  const tot = all.reduce((a, s) => ({ n: a.n + s.total, w: a.w + s.won, l: a.l + s.lost, u: a.u + s.unverified }), { n: 0, w: 0, l: 0, u: 0 });
+  const tot = all.reduce((a, s) => ({ n: a.n + s.total, w: a.w + s.won, l: a.l + s.lost, u: a.u + s.unverified, p: a.p + s.upcoming }), { n: 0, w: 0, l: 0, u: 0, p: 0 });
   const since = all.map((s) => s.since).filter((x): x is string => !!x).sort()[0];
+  const ranked = all.filter((s) => s.won + s.lost >= MIN_RANKED);
+  const few = all.filter((s) => s.won + s.lost < MIN_RANKED);
   return [
-    `📊 <b>Estadísticas por canal</b> · solo picks gratis${since ? ` desde ${day(since)}` : ''}`,
-    `${tot.n} picks · ✅${tot.w} ❌${tot.l} · acierto ${pct(tot.w + tot.l ? tot.w / (tot.w + tot.l) : undefined)} · ❔${tot.u} sin corroborar`,
+    '📊 <b>ESTADÍSTICAS POR CANAL</b>',
+    `<i>Solo picks gratis${since ? ` · desde el ${day(since)}` : ''}</i>`,
     '',
-    ...all.map(channelLine),
+    `📦 <b>${tot.n}</b> picks registrados`,
+    `✅ <b>${tot.w}</b> ganadas   ❌ <b>${tot.l}</b> perdidas`,
+    `🎯 Acierto general: <b>${pct(tot.w + tot.l ? tot.w / (tot.w + tot.l) : undefined)}</b>`,
+    `❔ ${tot.u} sin resultado aún${tot.p ? `   ⏳ ${tot.p} por jugarse` : ''}`,
     '',
-    '<i>❔ = ya se jugó y nadie lo calificó: entra a un canal y aprieta «✍️ Calificar».</i>',
+    '━━━━━━━━━━━━━━━━',
+    `🏆 <b>RANKING</b> <i>(de mejor a peor acierto)</i>`,
+    '',
+    ...ranked.map(channelLine),
+    ...(few.length ? ['', `⚪ <i>Pocos datos (menos de ${MIN_RANKED} calificadas):</i>`, `<i>${few.map((s) => esc(niceName(s.channel, 22))).join(' · ')}</i>`] : []),
+    '━━━━━━━━━━━━━━━━',
+    '<i>🟢 60 % o más · 🟡 50–59 % · 🔴 menos de 50 %</i>',
+    '<i>u = unidades: lo ganado o perdido apostando lo mismo (1) en cada pick.</i>',
+    '<i>👇 Toca un canal para ver sus picks.</i>',
   ].join('\n');
 }
 
-export function detailText(s: ChannelStats): string {
+const ICON_OPEN = (r: PickRow, now: number) => (played(r, now) ? '❔' : '⏳');
+
+/** Un pick en dos líneas: icono, fecha y el pick con su cuota; debajo el partido en cursiva. */
+export function pickLine(r: PickRow, now = Date.now()): string {
+  const icon = r.result ? ICON[r.result] : ICON_OPEN(r, now);
+  const sel = clip(r.selection ?? r.pick, 48);
+  const match = r.match && r.match !== sel ? `\n        <i>${esc(clip(r.match, 40))}</i>` : '';
+  return `${icon} ${dayTag(r.startsAt ?? r.date)}  ${esc(sel)}${r.odds ? ` · <b>${r.odds}</b>` : ''}${match}`;
+}
+
+/** Picks del canal, del más nuevo al más viejo, cuidando no pasar del límite de 4096 de Telegram. */
+function picksBlock(rows: PickRow[], channel: string, n: number, now: number, budget: number): string {
+  const mine = rows.filter((r) => r.channel === channel).slice(-n).reverse();
+  const lines: string[] = [];
+  let used = 0;
+  for (const r of mine) {
+    const l = pickLine(r, now);
+    if (used + l.length + 1 > budget) break;
+    lines.push(l);
+    used += l.length + 1;
+  }
+  return lines.length ? `<blockquote>${lines.join('\n')}</blockquote>` : '<i>Sin picks.</i>';
+}
+
+export function detailText(s: ChannelStats, rows: PickRow[] = [], now = Date.now(), n = 10): string {
   const decided = s.won + s.lost;
-  return [
-    `📊 <b>${esc(s.channel)}</b>${s.since ? ` · desde ${day(s.since)}` : ''}`,
-    `Picks gratis: <b>${s.total}</b>`,
-    `✅ Ganadas: <b>${s.won}</b>`,
-    `❌ Perdidas: <b>${s.lost}</b>`,
-    ...(s.voided ? [`↩️ Nulas: ${s.voided}`] : []),
-    `❔ Sin corroborar: ${s.unverified}${s.unverified ? ' (ya se jugaron)' : ''}`,
-    `⏳ Por jugarse: ${s.upcoming}`,
-    '──────────',
-    `🎯 Acierto: <b>${pct(s.hitRate)}</b>${decided ? ` (${s.won} de ${decided} calificadas)` : ''}`,
-    s.withOdds ? `💰 Rendimiento: <b>${signed(s.units)} u</b>${s.roi !== undefined ? ` · ROI ${signed(s.roi * 100, 0)}%` : ''} <i>(1 u por pick a la cuota del tipster; ${s.withOdds} con cuota)</i>` : '💰 Rendimiento: — (sin cuotas calificadas)',
-    ...(s.avgOdds ? [`📈 Cuota media: ${s.avgOdds.toFixed(2)}`] : []),
-    ...(s.streakCount ? [`🔁 Últimos ${s.streakCount}: ${s.streak}`] : []),
-    `🗓 Últimos 7 días: ${s.last7.total} picks · ✅${s.last7.won} ❌${s.last7.lost}${s.last7.won + s.last7.lost ? ` · ${pct(s.last7.won / (s.last7.won + s.last7.lost))}` : ''}`,
-    `🔎 Calificadas: ${s.bySource.auto} con el marcador real (SofaScore) · ${s.bySource.manual} por ti`,
+  const head = [
+    `📊 <b>${esc(niceName(s.channel, 40))}</b>`,
+    `<i>Picks gratis${s.since ? ` desde el ${day(s.since)}` : ''} · ${s.total} en total</i>`,
+    '',
+    `${light(s)} Acierto <b>${pct(s.hitRate)}</b>${decided ? `  <i>(${s.won} de ${decided})</i>` : ''}`,
+    s.withOdds >= 3 ? `💰 Rendimiento <b>${signed(s.units)} u</b>${s.roi !== undefined ? ` · ROI ${signed(s.roi * 100, 0)}%` : ''}  <i>(${s.withOdds} con cuota)</i>` : '💰 Rendimiento: <i>faltan picks con cuota</i>',
+    ...(s.avgOdds ? [`📈 Cuota media <b>${s.avgOdds.toFixed(2)}</b>`] : []),
+    '',
+    `✅ Ganadas: <b>${s.won}</b>     ❌ Perdidas: <b>${s.lost}</b>`,
+    `❔ Sin resultado: <b>${s.unverified}</b>${s.voided ? `     ↩️ Nulas: ${s.voided}` : ''}${s.upcoming ? `     ⏳ Por jugarse: ${s.upcoming}` : ''}`,
+    ...(s.streakCount ? [`🔁 Racha: ${s.streak}`] : []),
+    `🗓 Esta semana: ${s.last7.total} picks · ✅ ${s.last7.won} ❌ ${s.last7.lost}${s.last7.won + s.last7.lost ? ` · ${pct(s.last7.won / (s.last7.won + s.last7.lost))}` : ''}`,
   ].join('\n');
+  const foot = `\n<i>✅ ganó · ❌ perdió · ↩️ nula · ❔ ya se jugó, sin resultado · ⏳ por jugarse\n🔎 ${s.bySource.auto} calificadas con SofaScore · ${s.bySource.manual} por ti</i>`;
+  if (!rows.length) return head + foot;
+  const title = `\n\n━━━━━━━━━━━━━━━━\n📋 <b>ÚLTIMOS PICKS</b>\n`;
+  return head + title + picksBlock(rows, s.channel, n, now, 3900 - head.length - title.length - foot.length) + foot;
 }
 
 /** Los picks de un canal que ya se jugaron y no tienen resultado, del más nuevo al más viejo (los recuerdas mejor). */
@@ -133,22 +195,19 @@ export function toGrade(channel: string, rows: PickRow[], now = Date.now()): Pic
 
 export function gradeText(p: PickRow, pos: number, total: number): string {
   return [
-    `✍️ <b>Calificar · ${esc(p.channel)}</b> (${pos} de ${total})`,
+    `✍️ <b>Calificar · ${esc(niceName(p.channel, 40))}</b>  <i>(${pos} de ${total})</i>`,
     '',
     `📅 ${day(p.startsAt ?? p.date)}`,
     `⚽ <b>${esc(p.match ?? p.pick)}</b>`,
-    `🎯 ${esc(p.selection ?? p.pick)}${p.odds ? ` @ ${p.odds}` : ''}`,
+    `🎯 ${esc(p.selection ?? p.pick)}${p.odds ? ` · <b>${p.odds}</b>` : ''}`,
     ...(p.detail ? [`<i>SofaScore: ${esc(p.detail.slice(0, 140))}</i>`] : []),
     '',
     '¿Cómo quedó?',
   ].join('\n');
 }
 
-export function lastPicksText(channel: string, rows: PickRow[], n = 10): string {
-  const mine = rows.filter((r) => r.channel === channel).slice(-n).reverse();
-  return [
-    `📋 <b>${esc(channel)}</b> · últimos ${mine.length}`,
-    '',
-    ...mine.map((r) => `${r.result ? ICON[r.result] : '⏳'} ${day(r.startsAt ?? r.date)} · ${esc(r.match ?? r.pick)} — ${esc(r.selection ?? '')}${r.odds ? ` @${r.odds}` : ''}`),
-  ].join('\n');
+export function lastPicksText(channel: string, rows: PickRow[], n = 30, now = Date.now()): string {
+  const head = `📋 <b>${esc(niceName(channel, 40))}</b> · <i>últimos picks</i>\n`;
+  const foot = '\n<i>✅ ganó · ❌ perdió · ↩️ nula · ❔ ya se jugó, sin resultado · ⏳ por jugarse</i>';
+  return head + picksBlock(rows, channel, n, now, 3900 - head.length - foot.length) + foot;
 }
