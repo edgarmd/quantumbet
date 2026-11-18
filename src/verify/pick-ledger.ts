@@ -37,6 +37,12 @@ export interface PickRow {
   stake?: string;
   /** Marcador / explicación de la última calificación automática. */
   detail?: string;
+  /** Hora de inicio del partido (si se conoce): separa «por jugarse» de «sin corroborar». */
+  startsAt?: string;
+  /** Cuota del pick en número (la del tipster o la combinada). */
+  oddsNum?: number;
+  /** Veces que la verificación automática no pudo calificarlo (≥ 2 → lo califica la persona). */
+  unknownChecks?: number;
 }
 
 // ── Monto que muestra la captura (gratis, por reglas sobre el OCR) ───────────────────────────────────────────
@@ -76,7 +82,7 @@ export function stakeShown(raw: string | null | undefined): string | undefined {
 /** Estados que son un pick (los demás: ignorados, sin interpretar, con error). */
 const PICK_STATUSES = `('READY','NEEDS_REVIEW','UNAVAILABLE','UNRECOGNIZED','EXPIRED','RELEASED','PLACED','DISMISSED','REJECTED','HISTORIC')`;
 
-interface BetDbRow { id: string; created_at: string; source_channel: string | null; data_json: string; result: string | null; result_source: string | null; summary: string | null; starts_at: string | null; tip_odds: number | null; combined_odds: number | null; raw_text?: string | null; detail?: string | null }
+interface BetDbRow { id: string; created_at: string; source_channel: string | null; data_json: string; result: string | null; result_source: string | null; summary: string | null; starts_at: string | null; tip_odds: number | null; combined_odds: number | null; raw_text?: string | null; detail?: string | null; unknown_checks?: number }
 
 const betOf = (r: BetDbRow): Bet | undefined => {
   try {
@@ -93,7 +99,8 @@ const fmtDate = (iso: string, tz = process.env.QB_TIMEZONE || 'America/Mexico_Ci
 export function listPicks(store: Store, opts: { since?: string; channel?: string; onlyEnabled?: boolean } = {}): PickRow[] {
   const rows = store.all<BetDbRow>(
     `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds, raw_text,
-       (SELECT detail_json FROM actions_log a WHERE a.bet_id = bets.id AND a.stage = 'result_checked' ORDER BY a.id DESC LIMIT 1) AS detail FROM bets
+       (SELECT detail_json FROM actions_log a WHERE a.bet_id = bets.id AND a.stage = 'result_checked' ORDER BY a.id DESC LIMIT 1) AS detail,
+       (SELECT COUNT(*) FROM actions_log a WHERE a.bet_id = bets.id AND a.stage = 'result_checked' AND a.detail_json LIKE '%"verdict":"unknown"%') AS unknown_checks FROM bets
      WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND created_at >= ? ${opts.onlyEnabled ? 'AND source_channel IN (SELECT title FROM tg_chats WHERE enabled = 1)' : ''} ORDER BY created_at`, opts.since ?? '2000-01-01');
   const ch = opts.channel?.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   return rows
@@ -108,7 +115,7 @@ export function listPicks(store: Store, opts: { since?: string; channel?: string
       let detail: string | undefined;
       try { detail = r.detail ? (JSON.parse(r.detail) as { detail?: string }).detail : undefined; } catch { /* sin detalle */ }
       const stake = stakeShown(r.raw_text);
-      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2) } : {}), result: (r.result as PickRow['result']) ?? null, source: r.result_source, teams, ...(match ? { match } : {}), ...(selection ? { selection } : {}), ...(stake ? { stake } : {}), ...(detail ? { detail } : {}) };
+      return { id: r.id, date: r.created_at, channel: r.source_channel ?? '?', pick, ...(odds ? { odds: odds.toFixed(2), oddsNum: odds } : {}), ...(r.starts_at ? { startsAt: r.starts_at } : {}), unknownChecks: r.unknown_checks ?? 0, result: (r.result as PickRow['result']) ?? null, source: r.result_source, teams, ...(match ? { match } : {}), ...(selection ? { selection } : {}), ...(stake ? { stake } : {}), ...(detail ? { detail } : {}) };
     });
 }
 
@@ -278,8 +285,12 @@ export async function verifyPicks(get: WebGet, store: Store, bets: BetStore, opt
   const before = new Date((opts.now ?? Date.now()) - 3 * 3600_000).toISOString();
   const rows = store.all<BetDbRow>(
     `SELECT id, created_at, source_channel, data_json, result, result_source, summary, starts_at, tip_odds, combined_odds FROM bets
-     WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND result IS NULL AND created_at >= ? AND created_at <= ? ORDER BY created_at DESC LIMIT ?`,
-    opts.since ?? '2000-01-01', before, opts.limit ?? 60);
+     WHERE status IN ${PICK_STATUSES} AND id NOT LIKE 'pr-%' AND result IS NULL AND created_at >= ? AND created_at <= ?
+       -- ya falló 2 veces (props, córners, partido que SofaScore no tiene): lo califica la persona en /stats; antes ocupaba el lote
+       -- cada noche y los demás nunca se revisaban (≈ 350 sin calificar, 2026-11-17)
+       AND (SELECT COUNT(*) FROM actions_log a WHERE a.bet_id = bets.id AND a.stage = 'result_checked' AND a.detail_json LIKE '%"verdict":"unknown"%') < 2
+     ORDER BY created_at DESC LIMIT ?`,
+    opts.since ?? '2000-01-01', before, opts.limit ?? 150);
   let settled = 0;
   let unknown = 0;
   for (const r of rows) {

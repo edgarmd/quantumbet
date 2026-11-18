@@ -12,6 +12,8 @@ import type { StakeSuggestion } from '../risk/channel-stakes.js';
 import type { TicketFlow } from '../approve/flow.js';
 import type { BookEngine, BookId } from '../books/types.js';
 import { ComparisonMemo, comparisonLines, priceOf, quoteOtherBooks } from './compare.js';
+import { allChannelStats, channelStats, detailText, gradeText, lastPicksText, listText, toGrade } from '../verify/channel-stats.js';
+import type { PickRow } from '../verify/pick-ledger.js';
 import type { PickDecision } from './decision.js';
 import type { AppConfig } from '../config/app-config.js';
 import type { PlaydoitEngine, SlipEvent } from '../engine/engine.js';
@@ -66,7 +68,7 @@ export interface OrchestratorDeps {
   /** Plan del día por el bot (/plan, /casas, /carpeta, /silenciar, /activar). Optional. */
   plan?: PlanDeps;
   /** Trazabilidad: lista de picks con resultado y verificación con SofaScore (`/picks`, botón «🔎 Verificar resultados»). Optional. */
-  picks?: { lines(limit: number): string[]; verify(): Promise<string>; mark(id: string, verdict: string): string };
+  picks?: { lines(limit: number): string[]; verify(): Promise<string>; mark(id: string, verdict: string): string; rows?(): PickRow[]; setResult?(id: string, v: 'won' | 'lost' | 'void'): void };
   /** Monto por pick según el nivel del stake y el canal (src/risk/channel-stakes.ts); `/canales`. Optional. */
   /** `/practicar`: vuelve a leer de Telegram un mensaje ya recibido (texto + fotos). Optional. */
   practiceSource?: { fetch(chatId: string, messageId: number): Promise<{ text?: string; photos: TipImage[] } | undefined> };
@@ -665,6 +667,93 @@ export class Orchestrator {
   private readonly recentTaps = new Map<string, number>();
 
   /** true si ese mismo botón ya se tocó hace menos de 20 s (los que alternan —patas del parlay, menús— nunca se frenan). */
+  // ── /stats: estadísticas por canal y calificación a mano ─────────────────────────────────────────────────
+  /** Canales de la última lista (los botones llevan su índice: un nombre no cabe en los 64 bytes del botón). */
+  private statsChannels: string[] = [];
+  /** Calificación en curso: los ids que faltan del canal y el mensaje que se va editando. */
+  private grading?: { channel: string; ids: string[]; pos: number; done: number; msgId?: string };
+
+  private async statsList(): Promise<void> {
+    const rows = this.d.picks!.rows!();
+    const all = allChannelStats(rows);
+    this.statsChannels = all.map((s) => s.channel);
+    const short = (c: string) => (c.replace(/[^\p{L}\p{N} .|-]/gu, '').trim() || c).slice(0, 22);
+    const btn = all.map((s, i) => ({ text: `${short(s.channel)}${s.won + s.lost ? ` ${Math.round((s.hitRate ?? 0) * 100)}%` : ''}${s.unverified ? ` ❔${s.unverified}` : ''}`, data: `st:c:${i}` }));
+    const rowsBtn: Button[][] = [];
+    for (let i = 0; i < btn.length; i += 2) rowsBtn.push(btn.slice(i, i + 2));
+    rowsBtn.push([{ text: '🔎 Verificar con SofaScore', data: 'vp:run' }]);
+    await this.d.notifier.send(listText(all), rowsBtn);
+  }
+
+  private async statsButton(rest: string, answer: (t: string) => Promise<void>): Promise<void> {
+    const picks = this.d.picks;
+    if (!picks?.rows) { await answer('No disponible'); return; }
+    const [what, arg, v] = rest.split(':');
+    if (what === 'all') { await answer('Canales'); await this.statsList(); return; }
+    if (what === 'c' || what === 'l' || what === 'g') {
+      const channel = this.statsChannels[Number(arg)];
+      if (!channel) { await answer('Vuelve a abrir /stats'); return; }
+      const rows = picks.rows();
+      if (what === 'l') { await answer('Últimos picks'); await this.d.notifier.send(lastPicksText(channel, rows)); return; }
+      if (what === 'c') {
+        const s = channelStats(channel, rows);
+        await answer(channel.slice(0, 60));
+        await this.d.notifier.send(detailText(s), [
+          ...(s.unverified ? [[{ text: `✍️ Calificar las ${s.unverified} sin corroborar`, data: `st:g:${arg}` }]] : []),
+          [{ text: '📋 Últimos 10', data: `st:l:${arg}` }, { text: '⬅️ Canales', data: 'st:all' }],
+        ]);
+        return;
+      }
+      const ids = toGrade(channel, rows).map((r) => r.id);
+      if (!ids.length) { await answer('No hay picks sin corroborar en este canal'); return; }
+      await answer('Califica uno por uno');
+      this.grading = { channel, ids, pos: 0, done: 0 };
+      await this.showGrade();
+      return;
+    }
+    if (what === 'r') {
+      // st:r:<id>:w|l|v|s|x — el id en el botón: cada toque es distinto (el filtro de dobles toques no lo frena)
+      const g = this.grading;
+      if (!g || g.ids[g.pos] !== arg) { await answer('Esa calificación ya no está abierta: /stats'); return; }
+      if (v === 'x') { await answer('Listo'); await this.finishGrade(); return; }
+      if (v === 'w' || v === 'l' || v === 'v') {
+        const verdict = v === 'w' ? 'won' : v === 'l' ? 'lost' : 'void';
+        picks.setResult?.(arg!, verdict);
+        g.done++;
+        await answer(verdict === 'won' ? '✅ Ganada' : verdict === 'lost' ? '❌ Perdida' : '↩️ Nula');
+      } else await answer('Saltado');
+      g.pos++;
+      if (g.pos >= g.ids.length) { await this.finishGrade(); return; }
+      await this.showGrade();
+    }
+  }
+
+  private async showGrade(): Promise<void> {
+    const g = this.grading!;
+    const id = g.ids[g.pos]!;
+    const p = this.d.picks!.rows!().find((r) => r.id === id);
+    if (!p) { g.pos++; if (g.pos < g.ids.length) await this.showGrade(); else await this.finishGrade(); return; }
+    const html = gradeText(p, g.pos + 1, g.ids.length);
+    const buttons: Button[][] = [
+      [{ text: '✅ Ganó', data: `st:r:${id}:w` }, { text: '❌ Perdió', data: `st:r:${id}:l` }, { text: '↩️ Nula', data: `st:r:${id}:v` }],
+      [{ text: '⏭ No sé / saltar', data: `st:r:${id}:s` }, { text: '🛑 Terminar', data: `st:r:${id}:x` }],
+    ];
+    if (g.msgId) { const ok = await this.d.notifier.edit(g.msgId, html, buttons).then(() => true).catch(() => false); if (ok) return; }
+    g.msgId = await this.d.notifier.send(html, buttons).catch(() => undefined);
+  }
+
+  private async finishGrade(): Promise<void> {
+    const g = this.grading;
+    this.grading = undefined;
+    if (!g) return;
+    const s = channelStats(g.channel, this.d.picks!.rows!());
+    const html = `✍️ Calificaste <b>${g.done}</b> de ${g.channel.replace(/[<>&]/g, '')}.\n\n${detailText(s)}`;
+    const idx = this.statsChannels.indexOf(g.channel);
+    const buttons: Button[][] = [[{ text: '⬅️ Canales', data: 'st:all' }, ...(idx >= 0 ? [{ text: '📋 Últimos 10', data: `st:l:${idx}` }] : [])]];
+    if (g.msgId) await this.d.notifier.edit(g.msgId, html, buttons).catch(() => this.d.notifier.send(html, buttons));
+    else await this.d.notifier.send(html, buttons);
+  }
+
   private repeatedTap(data: string, now = Date.now()): boolean {
     if (/^(dlt|dlall|ab|dl):/.test(data)) return false;
     const last = this.recentTaps.get(data);
@@ -676,6 +765,7 @@ export class Orchestrator {
   async button(data: string, answer: (t: string) => Promise<void>, reply: (t: string) => Promise<void>): Promise<void> {
     if (this.repeatedTap(data)) { await answer('Ya lo estoy haciendo…'); return; }
     if (data.startsWith('ab:')) { await this.betsMenu(data.slice(3), answer, reply); return; }
+    if (data.startsWith('st:')) { await this.statsButton(data.slice(3), answer); return; }
     if (data.startsWith('ev:')) { await this.feedbackButton(data, answer, reply); return; }
     if (this.d.decision && (await this.d.decision.button(data, answer, reply))) return;
     const [action, id] = data.split(':');
@@ -722,7 +812,8 @@ export class Orchestrator {
       case 'start':
       case 'ayuda':
       case 'help':
-        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n | id] — repite los últimos n picks de hoy (o ese pick) para calificarlos', '/reenviar [3h] — vuelve a leer y mandar TODOS los picks de hoy (o de las últimas horas), con botones para meterlos y calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
+        await reply(['<b>QuantumBet</b>', 'apuestas — menú de apuestas (día · mes · historial)', '/verificar — resultados de apuestas terminadas', '/hoy — registro del día', '/estado — sistema y banca', '/fallidas — no disponibles y errores', '/siguiente — liberar el cupón', '/preparar &lt;id&gt; · /descartar &lt;id&gt;', '/pausar · /reanudar', '/plan — casas, carpeta y canales silenciados del día', '/casas playdoit,novibet [siempre] · /carpeta Nombre [siempre]', '/silenciar canal [hoy] · /activar canal', '/stats — estadísticas por canal (picks gratis): ganadas, perdidas, sin corroborar, y calificar tú las que falten',
+          '/canales — récord de cada canal y montos', '/picks — picks con resultado y botón para verificar · /resultado &lt;id&gt; ganada|perdida|nula', '/aprendizaje — cuántas alertas calificaste y las correcciones que ya usa', '/practicar [n | id] — repite los últimos n picks de hoy (o ese pick) para calificarlos', '/reenviar [3h] — vuelve a leer y mandar TODOS los picks de hoy (o de las últimas horas), con botones para meterlos y calificarlos', '/remoto on|off — confirmar apuestas por Telegram cuando no estés frente al navegador'].join('\n'));
         return;
       case 'plan':
       case 'casas':
@@ -739,6 +830,12 @@ export class Orchestrator {
         } catch (e) {
           await reply(`⚠️ ${escapeHtml(e instanceof Error ? e.message : String(e))}`);
         }
+        return;
+      }
+      case 'stats':
+      case 'estadisticas': {
+        if (!this.d.picks?.rows) { await reply('Las estadísticas no están disponibles en este proceso'); return; }
+        await this.statsList();
         return;
       }
       case 'picks': {

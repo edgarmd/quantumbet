@@ -704,7 +704,7 @@ function pickLedgerFor(stores: Stores, log: Logger) {
       try {
         const ss = await openSofaScore(log);
         try {
-          const r = await verifyPicks(ss.get, stores.store, stores.bets, { limit: 60 });
+          const r = await verifyPicks(ss.get, stores.store, stores.bets, { limit: 150 });
           return `🔎 ${r.settled} picks calificados con el marcador real · ${r.unknown} sin poder calificar solos (/resultado <id> ganada|perdida) · ${r.checked} revisados. Mira /picks y /canales.`;
         } finally {
           await ss.close();
@@ -713,6 +713,8 @@ function pickLedgerFor(stores: Stores, log: Logger) {
         running = false;
       }
     },
+    rows: () => listPicks(stores.store),
+    setResult(id: string, v: 'won' | 'lost' | 'void') { stores.bets.setResult(id, v, 'manual'); },
     mark(id: string, verdict: string) {
       const v = parseVerdict(verdict);
       if (!id || !v) return 'Uso: /resultado <id> ganada|perdida|nula (el id sale en qb picks --csv)';
