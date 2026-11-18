@@ -4,17 +4,47 @@
  */
 import { formatOdds } from '../altenar/odds.js';
 import { legEventText, type Bet, type Leg } from '../model/bet.js';
-import { KIND_LABEL, PERIOD_LABEL, selectionLabel } from '../model/market.js';
+import { KIND_LABEL, PERIOD_LABEL, selectionLabel, TEAM_SCOPED_KINDS } from '../model/market.js';
 import type { AvailabilityReport, BetResult, LegOutcome, MarketOption } from '../model/result.js';
 import { localTime } from '../store/db.js';
 
 export const price = (d: number | null | undefined) => (d && d > 1 ? formatOdds(d) : '—');
 const priceShort = (d: number) => `${d.toFixed(2)}`;
 
+/** El equipo de un mercado «de un equipo» (total por equipo, córners del equipo…). */
+export function teamOf(leg: Leg): string | undefined {
+  if (!TEAM_SCOPED_KINDS.has(leg.market.kind)) return undefined;
+  const t = leg.market.team ?? (leg.selection.side === 'home' || leg.selection.side === 'away' ? leg.selection.side : undefined);
+  return (t ? leg.event[t] : undefined) ?? leg.selection.team ?? undefined;
+}
+
+/** Qué se cuenta en un más/menos, para que el pick diga «Más de 2.5 goles» y no solo «Más de 2.5». */
+const UNIT: Partial<Record<string, string>> = {
+  corners_total: 'córners', team_corners: 'córners', cards_total: 'tarjetas', team_cards: 'tarjetas',
+  shots_on_target_total: 'remates a puerta', team_shots_on_target: 'remates a puerta', shots_total: 'remates', team_shots: 'remates',
+};
+const SPORT_UNIT: Partial<Record<string, string>> = { soccer: 'goles', ice_hockey: 'goles', basketball: 'puntos', american_football: 'puntos', tennis: 'juegos', baseball: 'carreras' };
+export const unitOf = (leg: Leg) => UNIT[leg.market.kind] ?? (leg.market.kind === 'total' || leg.market.kind === 'team_total' ? SPORT_UNIT[leg.sport] : undefined);
+
+/** Mercados de un equipo cuyo nombre se arma con lo que se cuenta y el equipo: «Goles de Portugal», «Córners de Gales». */
+const PER_TEAM = new Set(['team_total', 'team_corners', 'team_cards', 'team_shots', 'team_shots_on_target']);
+
+/** Nombre del mercado que dice qué se apuesta: «Total goles», «Total puntos», «Goles de Portugal» (no solo «Total»). */
+export function marketName(l: Leg): string {
+  const unit = unitOf(l);
+  const team = teamOf(l);
+  if (PER_TEAM.has(l.market.kind) && unit) return `${unit[0]!.toUpperCase()}${unit.slice(1)} de ${team ?? 'equipo'}`;
+  if (l.market.kind === 'total' && unit) return `Total ${unit}`;
+  return KIND_LABEL[l.market.kind];
+}
+
 export function legLabel(l: Leg): string {
   const p = PERIOD_LABEL[l.market.period];
-  const sel = selectionLabel(l.market.kind, l.selection) || l.raw?.selection || '';
-  return `${KIND_LABEL[l.market.kind]}${p ? ` ${p}` : ''}: ${sel}`.trim();
+  let sel = selectionLabel(l.market.kind, l.selection) || l.raw?.selection || '';
+  // «Goles de Portugal: Over 1.5», no «Goles de Portugal: Portugal Over 1.5»
+  const team = PER_TEAM.has(l.market.kind) ? teamOf(l) : undefined;
+  if (team && sel.toLowerCase().startsWith(`${team.toLowerCase()} `)) sel = sel.slice(team.length + 1);
+  return `${marketName(l)}${p ? ` ${p}` : ''}: ${sel}`.trim();
 }
 
 const REASON: Record<AvailabilityReport['reason'], string> = {
