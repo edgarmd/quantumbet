@@ -69,13 +69,17 @@ export const DEFAULT_LEAGUES = [
 const bool = (v: string | undefined, d: boolean) => (v === undefined || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(v.toLowerCase()));
 const num = (v: string | undefined, d: number) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 const list = (v: string | undefined) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean) : undefined);
+// sin esto, Playwright lanza su propio Chromium («Chrome for Testing») en vez de Brave cuando nadie puso QB_BROWSER_EXECUTABLE a
+// mano — pasaba en cada arranque del servicio (p. ej. tras reiniciar el equipo), a diferencia de Novibet/Betway/Ivibet, que ya
+// traían este mismo valor por omisión (src/books/*/session.ts, src/books/*/slip.ts).
+const DEFAULT_BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser';
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Partial<EngineConfig> = {}): EngineConfig {
   const policyMode = (env.QB_PRICE_POLICY as PricePolicy['mode']) || 'any';
   const cfg: EngineConfig = {
     baseUrl: env.QB_BASE_URL || 'https://www.playdoit.mx/',
     profileDir: path.resolve(env.QB_PROFILE_DIR || '.profile'),
-    browserExecutable: env.QB_BROWSER_EXECUTABLE || env.CHROME_PATH || undefined,
+    browserExecutable: env.QB_BROWSER_EXECUTABLE || env.CHROME_PATH || DEFAULT_BRAVE,
     headless: bool(env.QB_HEADLESS, false),
     blockPlacement: bool(env.QB_BLOCK_PLACEMENT, true),
     blockThirdParty: bool(env.QB_BLOCK_THIRD_PARTY, false),
